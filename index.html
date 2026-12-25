@@ -34,6 +34,10 @@ table.drep th{font-weight:700;background:var(--bg)}
 table.drep th.lblc{text-align:right;padding:0 6px;background:var(--card)}
 table.drep input{width:100%;min-width:46px;border:0;background:none;text-align:center;font:inherit;color:#1f4fd8}
 table.drep td.m,table.drep th.m{width:26px;min-width:26px;font-weight:800;background:var(--bg)}
+table.drep td.split{padding:0}
+table.drep td.split .sp{display:flex;align-items:stretch}
+table.drep td.split input{width:50%;min-width:0;border:0;border-inline-end:1px solid var(--mute);border-radius:0;padding:2px 0}
+table.drep td.split input:last-child{border-inline-end:0}
 table.drep tr.sep td{background:var(--bg);height:10px}
 .scroll table.drep .lblc{position:sticky;inset-inline-start:0;z-index:3;background:var(--card)}
 .scroll table.r2 .m{position:sticky;inset-inline-start:0;z-index:4}
@@ -68,7 +72,7 @@ table.rep tr.tot td{font-weight:700}
 <main id="view"></main><div id="sheet"></div><div id="load" hidden><div class="spin"></div><div id="loadtxt">بيحدّث…</div></div><div id="toast" hidden></div><div id="updbar" hidden><span>فيه نسخة جديدة من التطبيق</span><button data-upd>تحديث</button></div>
 
 <script>
-const BUILD='2026-12-25.2001';
+const BUILD='2026-12-25.200708';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -255,8 +259,10 @@ function syncR1(k){
   H8.forEach(h=>{
     const f=num(d['r1_fr_'+h])||0,m=num(d['r1_mr_'+h])||0;
     if(f||m){d['birds'+h]=f+m;d['males'+h]=m;ch=true}
-    const g=num(d['r1_fgm_'+h]);if(g){d['gram'+h]=g;ch=true}
-    const co=String(d['r1_fco_'+h]||'').match(/\d+(?:\.\d+)?/);if(co){d['kg'+h]=co[0];ch=true}
+    const gf=num(d['r1_fgm_'+h+'_f'])||0,gm=num(d['r1_fgm_'+h+'_m'])||0;
+    const g=gf&&gm?(gf+gm)/2:(gf||gm);if(g){d['gram'+h]=g;ch=true}
+    const cf=num(d['r1_fco_'+h+'_f'])||0,cm=num(d['r1_fco_'+h+'_m'])||0;
+    if(cf||cm){d['kg'+h]=cf+cm;ch=true}
   });
   if(ch)try{localStorage.setItem('day:'+k,JSON.stringify(d))}catch(x){}
 }
@@ -277,6 +283,7 @@ function repHead(d,pr,title,sub){
 function rep1(d,pr){
   const rowS=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>cellIn('r1_'+sec+'_'+h,d,pr)).join('')}${cellIn('r1_'+sec+'_D',d,pr)}${cellIn('r1_'+sec+'_W',d,pr)}</tr>`;
   const rowH=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>cellIn('r1_'+sec+'_'+h,d,pr)).join('')}</tr>`;
+  const rowSplit=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>pr?`<td>${safe(d['r1_'+sec+'_'+h+'_f'])} / ${safe(d['r1_'+sec+'_'+h+'_m'])}</td>`:`<td class="split"><span class="sp"><input data-k="r1_${sec}_${h}_f" value="${safe(d['r1_'+sec+'_'+h+'_f'])}" inputmode="decimal" placeholder="إ"><input data-k="r1_${sec}_${h}_m" value="${safe(d['r1_'+sec+'_'+h+'_m'])}" inputmode="decimal" placeholder="ذ"></span></td>`).join('')}</tr>`;
   const headS=`<tr><th rowspan="2" class="lblc">البيان</th><th colspan="8">العنابر</th><th colspan="2">المجموع</th></tr><tr>${H8.map(h=>`<th>${h}</th>`).join('')}<th>D</th><th>W</th></tr>`;
   const headH=`<tr><th class="lblc">البيان</th>${H8.map(h=>`<th>${h}</th>`).join('')}</tr>`;
   const T=(inner)=>`<div class="scroll" style="margin-bottom:10px"><table class="drep">${inner}</table></div>`;
@@ -285,7 +292,7 @@ function rep1(d,pr){
   h+=T(headS+rowS('age','رقم العمر')+rowS('type','نوع الطيور')+rowS('days','العمر باليوم'));
   h+=T(headS+rowS('f','مرجل')+rowS('fd','نفوق')+rowS('fs','فرزة')+rowS('fr','رصيد'));
   h+=T(headS+rowS('m','مرجل')+rowS('md','نفوق')+rowS('mr','رصيد'));
-  h+=T(headH+rowH('ft','نوع')+rowH('frg','مرجل')+rowH('fdk','داخل')+rowH('fco','إستهلاك')+rowH('frb','رصيد')+rowH('fgm','جرام / طائر'));
+  h+=T(headH+rowH('ft','نوع')+rowH('frg','مرجل')+rowH('fdk','داخل')+rowSplit('fco','إستهلاك')+rowH('frb','رصيد')+rowSplit('fgm','جرام / طائر'));
   h+=T(headH+rowH('w','لتر للعبر')+rowH('wb','ملىء / طائر'));
   h+=T(headH+rowH('t','قصوى')+rowH('t2','دنيا'));
   h+=T(`<tr><th class="lblc">رطوبة العبنر</th><th>صباحا</th><th>ظهرا</th><th>مساء</th></tr><tr><th class="lblc"></th>${cellIn('r1_rh_1',d,pr)}${cellIn('r1_rh_2',d,pr)}${cellIn('r1_rh_3',d,pr)}</tr>`);
