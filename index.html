@@ -8,7 +8,7 @@
 *{box-sizing:border-box;margin:0}body{font-family:Cairo,Tahoma,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:90px}
 main,.top>div{max-width:760px;margin:auto}main{padding:0 14px}
 .top{background:var(--brand);color:#fff;padding:20px 16px 56px;border-radius:0 0 28px 28px}
-.top h1{font-size:22px}.top input{margin-top:8px;font:inherit;border:0;border-radius:12px;padding:6px 12px;background:#ffffff26;color:#fff;color-scheme:dark}
+.top h1{font-size:22px}#prev,#next{background:#ffffff2e;color:#fff;border-radius:10px;padding:6px 10px;font-weight:800;font-size:15px;vertical-align:middle}.top input{margin-top:8px;font:inherit;border:0;border-radius:12px;padding:6px 12px;background:#ffffff26;color:#fff;color-scheme:dark}
 .card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 6px 20px #0001}
 .hero{margin-top:-38px;position:relative}.hero b{font-size:44px;font-weight:800;line-height:1.3}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.grid .card b{display:block;font-size:24px}
@@ -36,7 +36,7 @@ table.rep tr.band td{background:var(--bg)}
 table.rep td input.cellin{width:56px;border:0;border-bottom:1px dotted var(--mute);background:none;color:inherit;font:inherit;text-align:center}
 table.rep tr.tot td{font-weight:700}
 </style></head><body>
-<header class="top"><div><h1 id="title"></h1><input type="date" id="date" aria-label="التاريخ"> <span id="day"></span><br><label style="color:#fff">عمر القطيع بالأسبوع <input id="age" inputmode="numeric" style="width:80px;font:inherit;border:0;border-radius:12px;padding:4px;background:#ffffff26;color:#fff;text-align:center"></label><div id="wk" style="margin-top:6px;font-size:13px;opacity:.9"></div></div></header>
+<header class="top"><div><h1 id="title"></h1><input type="date" id="date" aria-label="التاريخ"> <button id="prev" aria-label="اليوم السابق">▶</button> <button id="next" aria-label="اليوم التالي">◀</button> <span id="day"></span><br><label style="color:#fff">عمر القطيع بالأسبوع <input id="age" inputmode="numeric" style="width:80px;font:inherit;border:0;border-radius:12px;padding:4px;background:#ffffff26;color:#fff;text-align:center"></label><div id="wk" style="margin-top:6px;font-size:13px;opacity:.9"></div></div></header>
 <main id="view"></main><div id="sheet"></div>
 <nav id="nav"></nav>
 <script>
@@ -98,10 +98,10 @@ function render(){
       +weekLines(md,'الشهر')}
   if(tab=='r1'||tab=='r2'){
     const ageN=num(age)||0;
-    const cols=[...L.map(l=>[l,[l],l<'G'?'f':'m']),['م.إناث',F,'f'],['م.ذكور',M,'m']];
+    const cols=[...F.map(l=>[l,[l],'f']),['م.إناث',F,'f'],...M.map(l=>[l,[l],'m']),['م.ذكور',M,'m']];
     const per=cols.map(([n,ls,g])=>{
       const eggs=w.reduce((a,x)=>a+stats(x.data,ls).total,0),hatch=w.reduce((a,x)=>a+stats(x.data,ls).ok,0);
-      const b=w.map(x=>num(x.data['birds'+ls[0]])).filter(Boolean);
+      const b=w.map(x=>sum(x.data,'birds',ls)).filter(Boolean);
       const end=b.length?b[b.length-1]:0,start=b.length?b[0]:0;
       const days=w.filter(x=>EGG.some(([k])=>num(x.data[k+ls[0]]))).length;
       const cum=cumEggs(w[6].k,ls);
@@ -126,11 +126,11 @@ function render(){
     const head=`<div class="card"><b>${tab=='r1'?'Weekly Production Report 1':'Weekly Production Report 2'}</b><br><small>Week ${age||'—'} — ${w[0].k} → ${w[6].k}</small></div>`;
     const nf=v=>v?Math.round(v).toLocaleString('en-US'):'';
     const d1=v=>v?v.toFixed(1):'';
-    const inp=(k,n,fmt)=>`<tr><th class="lbl">${n}</th>${per.map((o,i)=>`<td><input data-m="${k}|${i}" inputmode="decimal" value="${safe(mval(w[0].k,k,o.n))}" class="cellin"></td>`).join('')}</tr>`;
+    const inp=(k,n,fmt)=>`<tr><th class="lbl">${n}</th>${per.map((o,i)=>`<td><input data-m="${k}|${o.n}" inputmode="decimal" value="${safe(mval(w[0].k,k,o.n))}" class="cellin"></td>`).join('')}</tr>`;
     const row=(n,f,cls)=>`<tr class="${cls||''}"><th class="lbl">${n}</th>${per.map((o,i)=>`<td>${f(o,i)}</td>`).join('')}</tr>`;
     const band=(n,rows)=>`<tr class="band"><th rowspan="${rows}" class="bandc">${n}</th>${''}</tr>`;
-    const hdr=`<tr><th class="lbl"></th><th class="lbl"></th><th colspan="2">H.(1)</th><th colspan="2">H.(2)</th><th colspan="2">H.(3)</th><th>A.V Females</th><th colspan="2">H.(4)</th><th>A.V Males</th></tr>
-      <tr><th class="lbl"></th><th class="lbl">Line</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr>`;
+    const hdr=`<tr><th class="lbl"></th><th class="lbl"></th><th colspan="2">H.(1)</th><th colspan="2">H.(2)</th><th colspan="2">H.(3)</th><th>A.V Females<br><small>A.B.C.D.E.F</small></th><th colspan="2">H.(4)</th><th>A.V Males<br><small>G.H</small></th></tr>
+      <tr><th class="lbl"></th><th class="lbl">Line</th>${cols.map((c,i)=>`<th>${(i==6||i==9)?'':c[0]}</th>`).join('')}</tr>`;
     let rows='';
     if(tab=='r1'){
       const A=[
@@ -163,26 +163,26 @@ function render(){
           ['House Light',o=>safe(mval(w[0].k,'light',o.n)),'in:light']]]];
       A.forEach(([b,rs])=>{rows+=`<tr class="band"><th rowspan="${rs.length+1}" class="bandc">${b}</th>${cols.map(()=>'<td></td>').join('')}</tr>`;
         rs.forEach(([n,f,cls])=>{ if(cls&&cls.startsWith('in:')){const k=cls.slice(3);
-            rows+=`<tr><th class="lbl">${n}</th>${per.map((o,i)=>`<td><input data-m="${k}|${i}" inputmode="decimal" value="${safe(mval(w[0].k,k,o.n))}" class="cellin"></td>`).join('')}</tr>`}
+            rows+=`<tr><th class="lbl">${n}</th>${per.map((o,i)=>`<td><input data-m="${k}|${o.n}" inputmode="decimal" value="${safe(mval(w[0].k,k,o.n))}" class="cellin"></td>`).join('')}</tr>`}
           else rows+=row(n,f,cls)})});
     } else {
       const A=[
         ['MORTALITY',[
-          ['No. Of Bird Started With',o=>`<input data-m="init|${per.indexOf(o)}" inputmode="decimal" value="${safe(mval(w[0].k,'init',o.n))}" class="cellin">`,''],
+          ['No. Of Bird Started With',o=>`<input data-m="init|${o.n}" inputmode="decimal" value="${safe(mval(w[0].k,'init',o.n))}" class="cellin">`,''],
           ['Age - Days',o=>o.days?String(o.days):'',''],
           ['No. Of Birds Start Week',o=>nf(o.start),''],
           ['Mortality',o=>nf(o.mort),'tot'],
-          ['Culls',o=>`<input data-m="culls|${per.indexOf(o)}" inputmode="decimal" value="${safe(mval(w[0].k,'culls',o.n))}" class="cellin">`,''],
-          ['Selection And Sex Error',o=>`<input data-m="sexerr|${per.indexOf(o)}" inputmode="decimal" value="${safe(mval(w[0].k,'sexerr',o.n))}" class="cellin">`,''],
+          ['Culls',o=>`<input data-m="culls|${o.n}" inputmode="decimal" value="${safe(mval(w[0].k,'culls',o.n))}" class="cellin">`,''],
+          ['Selection And Sex Error',o=>`<input data-m="sexerr|${o.n}" inputmode="decimal" value="${safe(mval(w[0].k,'sexerr',o.n))}" class="cellin">`,''],
           ['No. Of Birds End Week',o=>nf(o.end),'tot'],
           ['% Mortality Birds End Week',o=>d1(o.mortPct),''],
           ['% Mortality Std. Of Week',o=>d1(o.st[9]),''],
           ['% Cumulative Mortality',o=>d1(o.cumMort),''],
           ['% Cumulative Mortality Std',o=>d1(o.st[8]),'']]],
         ['FEED',[
-          ['Feed Type',o=>`<input data-m="feedtype|${per.indexOf(o)}" value="${safe(mval(w[0].k,'feedtype',o.n))}" class="cellin">`,''],
+          ['Feed Type',o=>`<input data-m="feedtype|${o.n}" value="${safe(mval(w[0].k,'feedtype',o.n))}" class="cellin">`,''],
           ['Feed/Bird Per Day (gram)',o=>o.gram?o.gram.toFixed(0):'',''],
-          ['Feed/Bird Per Day (gram) Std',o=>`<input data-m="feedstd|${per.indexOf(o)}" inputmode="decimal" value="${safe(mval(w[0].k,'feedstd',o.n))}" class="cellin">`,''],
+          ['Feed/Bird Per Day (gram) Std',o=>`<input data-m="feedstd|${o.n}" inputmode="decimal" value="${safe(mval(w[0].k,'feedstd',o.n))}" class="cellin">`,''],
           ['Feed/Bird Per Pen (kg) day',o=>o.perDayKg?o.perDayKg.toFixed(1):'',''],
           ['Cumulative Feed Week (kg)',o=>nf(o.feedWeek),'tot'],
           ['Cumulative Feed (kg)',o=>nf(o.cumFeed),''],
@@ -217,9 +217,14 @@ function live(){const d=load($('date').value);
 function sheet(){const d=load($('date').value),cols=[...F.map(l=>[l,[l]]),['إناث',F],...M.map(l=>[l,[l]]),['ذكور',M],['الإجمالي',L]];
   const tr=(n,f)=>`<tr><th>${n}</th>${cols.map(([,ls])=>`<td>${f(ls)}</td>`).join('')}</tr>`,raw=([k,n])=>tr(n,ls=>k=='gram'?(ls.length==1?num(d[k+ls[0]])||'':''):sum(d,k,ls)||'');
   $('sheet').innerHTML=`<h3>قسيمة إنتاج وتدرج البيض — ${$('date').value} — العمر ${ageOf(week()[0].k)||'—'} أسبوع</h3><table><tr><th>البيان</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(raw).join('')}${tr('غير الصالح',ls=>stats(d,ls).bad)}${tr('الإجمالي',ls=>stats(d,ls).total)}${tr('نسبة الإنتاج',ls=>stats(d,ls).prod)}${tr('نسبة التفريخ',ls=>stats(d,ls).hatch)}${MORE.map(raw).join('')}</table>`}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-line],[data-day],[data-print],[data-save]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-line],[data-day],[data-print],[data-save],#prev,#next');if(!t)return;
+  if(t.id=='prev'||t.id=='next'){const dd=new Date($('date').value+'T12:00');dd.setDate(dd.getDate()+(t.id=='next'?1:-1));$('date').value=iso(dd);render();return}
   if(t.dataset.print!==undefined)return print();
-  if(t.dataset.save!==undefined){const k=$('date').value;try{localStorage.setItem('day:'+k,JSON.stringify(load(k)))}catch(x){}t.textContent='تم الحفظ ✓';setTimeout(()=>{t.textContent='حفظ البيانات وترحيلها للأسبوعي والشهري'},1600);return}
+  if(t.dataset.save!==undefined){const k=$('date').value;try{localStorage.setItem('day:'+k,JSON.stringify(load(k)))}catch(x){}
+    const nd=new Date(k+'T12:00');nd.setDate(nd.getDate()+1);$('date').value=iso(nd);render();
+    const nb=document.getElementById('savebtn');
+    if(nb)nb.textContent='تم حفظ '+new Date(k+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})+' '+k+' ✓ — إدخل بيانات '+new Date($('date').value+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'});
+    return}
   if(t.dataset.tab)tab=t.dataset.tab;if(t.dataset.line)line=t.dataset.line;if(t.dataset.day){$('date').value=t.dataset.day;tab='day'}render()});
 document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.m){const[sat,row,col]=[week()[0].k,...e.target.dataset.m.split('|')];try{localStorage.setItem(mkey(sat,row,col),e.target.value)}catch(x){}return}
   if(e.target.id=='date'){if(e.target.value)render();return}
