@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>تقارير المحطة</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e5c4a">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f3f6f5;--card:#fff;--ink:#10231f;--mute:#6b7f79;--brand:#0e5c4a;--yolk:#f5a623;--line:#e1e9e6;color-scheme:light}
@@ -241,4 +244,5 @@ const _r=render;render=function(){_r();if(tab!='home')return;const v=$('view');i
 document.addEventListener('click',e=>{if(e.target.closest('[data-bk]'))bkOut();else if(e.target.closest('[data-bk2]'))$('bkfile').click();else if(e.target.closest('[data-bk3]'))bkCsv()});
 document.addEventListener('change',e=>{if(e.target.id=='bkfile'&&e.target.files[0]){bkIn(e.target.files[0]);e.target.value=''}});
 render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script></body></html>
