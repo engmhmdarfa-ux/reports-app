@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>قسيمة إنتاج وتدرج البيض</title>
+<style>
+body{font-family:Tahoma,Arial,sans-serif;margin:12px;background:#fff;color:#111}
+h1{font-size:20px;text-align:center;margin:8px}
+header{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:10px}
+header input{width:110px;border:0;border-bottom:1px dotted #111;font:inherit;color:#123a9c}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:760px;text-align:center}
+th,td{border:1px solid #222;padding:3px;height:26px}
+th:first-child{text-align:right;white-space:nowrap}
+td input{width:100%;min-width:52px;border:0;text-align:center;font:inherit;font-size:16px;color:#123a9c}
+.sum{background:#eef1f6;font-weight:bold}
+.pct{color:#b0102a;font-weight:bold}
+.sign{display:flex;justify-content:space-between;margin-top:30px}
+button{font:inherit;padding:8px 18px;margin:12px 0 0 8px}
+@media print{@page{size:A4 landscape;margin:8mm}button{display:none}.wrap{overflow:visible}td input{min-width:0}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div>
+<h1>قسيمة إنتاج وتدرج البيض</h1>
+<header>
+<label>التاريخ <input id="date" type="date" style="width:150px"></label>
+<label>اليوم <input id="day" readonly></label>
+<label>قطيع رقم <input id="flock"></label>
+<label>محطة رقم <input id="station"></label>
+<label>العمر بالأسبوع <input id="age"></label>
+</header>
+<div class="wrap"><table id="t"></table></div>
+<div class="sign"><span>مدير المحطة ..............</span><span>رئيس قسم الإنتاج ..............</span><span>مدير المزارع ..............</span></div>
+<button onclick="print()">طباعة</button>
+<button onclick="clearDay()">مسح بيانات اليوم</button>
+<script>
+const F=['A','B','C','D','E','F'],M=['G','H'];
+const cols=[...F,'FT',...M,'MT','ALL'];
+const groups={FT:F,MT:M,ALL:[...F,...M]};
+const rows=[['ok','بيض صالح للتفريخ',1],['small','بيض أقل من 50 جم',1],['bad','بيض مشوه',1],['dbl','بيض شاذ (دبل)',1],['br','بيض كسر',1],['sp','بيض تالف',1],['unfit','مجموع البيض غير الصالح'],['total','إجمالي البيض الكلي'],['birds','عدد الطيور',1],['prod','نسبة الإنتاج %'],['hatch','نسبة بيض التفريخ %'],['fridge','رصيد الثلاجة',1]];
+const $=id=>document.getElementById(id);
+$('t').innerHTML='<tr><th rowspan="2">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>'+[...F,'إجمالي الإناث',...M,'إجمالي الذكور'].map(c=>`<th>${c}</th>`).join('')+'</tr>'+rows.map(([k,n,input])=>`<tr class="${input?'':k=='prod'||k=='hatch'?'pct':'sum'}"><th>${n}</th>`+cols.map(c=>input&&!groups[c]?`<td><input inputmode="numeric" data-k="${k}.${c}" aria-label="${n} ${c}"></td>`:`<td id="${k}.${c}"></td>`).join('')+'</tr>').join('');
+
+const num=v=>Number(String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)))||0;
+const cell=(k,c)=>document.querySelector(`[data-k="${k}.${c}"]`);
+const get=(k,c)=>groups[c]?groups[c].reduce((s,x)=>s+get(k,x),0):num(cell(k,c).value);
+const pct=(a,b)=>b?(a/b*100).toFixed(1):'';
+function calc(){
+  for(const c of cols){
+    const unfit=['small','bad','dbl','br','sp'].reduce((s,k)=>s+get(k,c),0);
+    const ok=get('ok',c),total=ok+unfit;
+    $('unfit.'+c).textContent=unfit||'';
+    $('total.'+c).textContent=total||'';
+    $('hatch.'+c).textContent=pct(ok,total);
+    // لا تُحسب نسبة المجموعة إلا إذا اكتمل عدد الطيور لكل خط
+    const full=(groups[c]||[c]).every(x=>get('birds',x)>0);
+    $('prod.'+c).textContent=full&&total?pct(total,get('birds',c)):'';
+    if(groups[c])for(const k of ['ok','small','bad','dbl','br','sp','birds','fridge'])$(k+'.'+c).textContent=get(k,c)||'';
+  }
+}
+const key=()=>'slip:'+$('date').value+':'+$('station').value;
+const fields=()=>[...document.querySelectorAll('[data-k]')];
+function save(){
+  const d={flock:$('flock').value,age:$('age').value};
+  fields().forEach(i=>d[i.dataset.k]=i.value);
+  try{localStorage.setItem(key(),JSON.stringify(d));localStorage.setItem('slip:station',$('station').value)}catch(e){}
+}
+function load(){
+  let d={};
+  try{d=JSON.parse(localStorage.getItem(key()))||{}}catch(e){}
+  fields().forEach(i=>i.value=d[i.dataset.k]||'');
+  $('flock').value=d.flock||'';$('age').value=d.age||'';
+  $('day').value=$('date').value?new Date($('date').value+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'}):'';
+  calc();
+}
+function clearDay(){
+  if(confirm('تمسح بيانات هذا اليوم؟')){try{localStorage.removeItem(key())}catch(e){}load()}
+}
+document.addEventListener('input',e=>{
+  if(e.target.id=='date'||e.target.id=='station')load();else{calc();save()}
+});
+const now=new Date();
+$('date').value=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+try{$('station').value=localStorage.getItem('slip:station')||''}catch(e){}
+load();
+</script>
+</body>
+</html>
