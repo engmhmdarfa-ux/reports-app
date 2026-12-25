@@ -68,7 +68,7 @@ table.rep tr.tot td{font-weight:700}
 <main id="view"></main><div id="sheet"></div><div id="load" hidden><div class="spin"></div><div id="loadtxt">بيحدّث…</div></div><div id="toast" hidden></div><div id="updbar" hidden><span>فيه نسخة جديدة من التطبيق</span><button data-upd>تحديث</button></div>
 
 <script>
-const BUILD='2026-12-25.1958';
+const BUILD='2026-12-25.2001';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -249,14 +249,24 @@ const group=(d,k,ls)=>k=='gram'?'':sum(d,k,ls)||'';
 function slip(d){
   const inputRow=([k,n])=>`<tr><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>ls.length==1?`<td><input data-k="${k+c}" aria-label="${n} ${c}" inputmode="decimal" value="${safe(d[k+c])}"></td>`:`<td class="t" data-g="${k}|${i}">${group(d,k,ls)}</td>`).join('')}</tr>`;
   const calcRow=([k,n,f])=>`<tr class="${k=='prod_'||k=='hatch_'?'red':'t'}"><th class="lblc">${n}</th>${COLS.map(([,ls],i)=>`<td data-c="${k}|${i}">${f(d,ls)}</td>`).join('')}</tr>`;
-  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station)}"></p><div class="scroll"><table><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${MORE.map(inputRow).join('')}</table></div></div>`}
+  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station)}"></p><div class="scroll"><table><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}</table></div></div>`}
+function syncR1(k){
+  const d=load(k);let ch=false;
+  H8.forEach(h=>{
+    const f=num(d['r1_fr_'+h])||0,m=num(d['r1_mr_'+h])||0;
+    if(f||m){d['birds'+h]=f+m;d['males'+h]=m;ch=true}
+    const g=num(d['r1_fgm_'+h]);if(g){d['gram'+h]=g;ch=true}
+    const co=String(d['r1_fco_'+h]||'').match(/\d+(?:\.\d+)?/);if(co){d['kg'+h]=co[0];ch=true}
+  });
+  if(ch)try{localStorage.setItem('day:'+k,JSON.stringify(d))}catch(x){}
+}
 function toast(t){const el=$('toast');if(!el)return;el.textContent=t;el.hidden=false;clearTimeout(window.__tt);window.__tt=setTimeout(()=>{el.hidden=true},4000)}
 function live(){const d=load($('date').value);
   document.querySelectorAll('[data-c]').forEach(e=>{const[k,i]=e.dataset.c.split('|');e.textContent=CALC.find(c=>c[0]==k)[2](d,COLS[i][1])});
   document.querySelectorAll('[data-g]').forEach(e=>{const[k,i]=e.dataset.g.split('|');e.textContent=group(d,k,COLS[i][1])})}
 function sheet(){const d=load($('date').value),cols=[...F.map(l=>[l,[l]]),['إناث',F],...M.map(l=>[l,[l]]),['ذكور',M],['الإجمالي',L]];
   const tr=(n,f)=>`<tr><th class="lblc">${n}</th>${cols.map(([,ls])=>`<td>${f(ls)}</td>`).join('')}</tr>`,raw=([k,n])=>tr(n,ls=>k=='gram'?(ls.length==1?num(d[k+ls[0]])||'':''):sum(d,k,ls)||'');
-  $('sheet').innerHTML=`<h3>قسيمة إنتاج وتدرج البيض — ${$('date').value} — العمر ${ageOf(week()[0].k)||'—'} أسبوع</h3><table><tr><th class="lblc">البيان</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(raw).join('')}${tr('غير الصالح',ls=>stats(d,ls).bad)}${tr('الإجمالي',ls=>stats(d,ls).total)}${tr('نسبة الإنتاج',ls=>stats(d,ls).prod)}${tr('نسبة التفريخ',ls=>stats(d,ls).hatch)}${MORE.map(raw).join('')}</table>`}
+  $('sheet').innerHTML=`<h3>قسيمة إنتاج وتدرج البيض — ${$('date').value} — العمر ${ageOf(week()[0].k)||'—'} أسبوع</h3><table><tr><th class="lblc">البيان</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(raw).join('')}${tr('غير الصالح',ls=>stats(d,ls).bad)}${tr('الإجمالي',ls=>stats(d,ls).total)}${tr('نسبة الإنتاج',ls=>stats(d,ls).prod)}${tr('نسبة التفريخ',ls=>stats(d,ls).hatch)}${[MORE[0]].map(raw).join('')}</table>`}
 
 const H8=['A','B','C','D','E','F','G','H'];
 const cellIn=(k,d,pr,cls)=>pr?`<td class="${cls||''}">${safe(d[k])}</td>`:`<td class="${cls||''}"><input data-k="${k}" value="${safe(d[k])}" inputmode="decimal"></td>`;
@@ -320,7 +330,9 @@ document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.m){c
   if(e.target.id=='date'){if(e.target.value)render();return}
   if(e.target.id=='age'){try{localStorage.setItem('age:'+week()[0].k,e.target.value)}catch(x){}if(tab=='week')render();else sheet();return}
   const date=$('date').value,d=load(date);d[e.target.dataset.k]=e.target.value;
-  try{localStorage.setItem('day:'+date,JSON.stringify(d))}catch(x){}live();sheet()});
+  try{localStorage.setItem('day:'+date,JSON.stringify(d))}catch(x){}
+  if(String(e.target.dataset.k||'').startsWith('r1_'))syncR1(date);
+  live();sheet()});
 $('date').value=iso(new Date());render();
 /* نسخة احتياطية */
 const BK=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(day|age):/.test(k))o[k]=localStorage.getItem(k)}return o};
