@@ -36,7 +36,7 @@ table.rep tr.band>*:first-child{background:var(--bg)}
 #sheet{display:none}
 @media print{body>*{display:none}body{background:#fff;color:#000;padding:0}body>#sheet{display:block}td,th{border-color:#000}@page{size:landscape}}
 .wide main,.wide .top>div{max-width:1200px}
-.slip{margin-top:-38px;position:relative}.slip h3{text-align:center}.slip p{text-align:center;margin:8px}.slip p input{width:90px;font:inherit;border:0;border-bottom:1px dotted var(--mute);background:none;color:var(--ink);text-align:center}
+.slip{margin-top:-38px;position:relative}.chips+.slip{margin-top:0}.slip h3{text-align:center}.slip p{text-align:center;margin:8px}.slip p input{width:90px;font:inherit;border:0;border-bottom:1px dotted var(--mute);background:none;color:var(--ink);text-align:center}
 .slip table{min-width:860px}.slip th,.slip td{border-color:var(--mute);height:32px;padding:2px}.slip tr th:first-child{text-align:right;white-space:nowrap;padding:0 6px}
 .slip td input{width:100%;min-width:50px;border:0;background:none;font:inherit;font-size:16px;text-align:center;color:#1f4fd8}.slip .t{background:var(--bg);font-weight:800}.slip .red td,.slip .red th{color:#c4163a;font-weight:800}
 table.rep{font-size:12px}table.rep th,table.rep td{border:1px solid var(--mute);padding:2px 4px;text-align:center;white-space:nowrap}
@@ -57,7 +57,7 @@ const $=id=>document.getElementById(id);
 const num=v=>Number(String(v??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫','.'))||0;
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const load=d=>{try{return JSON.parse(localStorage.getItem('day:'+d))||{}}catch(e){return{}}};
-let tab='home',line='A';
+let tab='home',line='A',dtab='slip';
 const sum=(data,k,ls)=>ls.reduce((s,l)=>s+num(data[k+l]),0);
 function stats(d,ls){const ok=sum(d,'ok',ls),total=EGG.reduce((s,[k])=>s+sum(d,k,ls),0),birds=sum(d,'birds',ls);
   const full=ls.every(l=>!EGG.some(([k])=>num(d[k+l]))||num(d['birds'+l])>0);
@@ -82,14 +82,18 @@ const tiles=s=>`<div class="grid">${tile('نسبة الإنتاج',s.prod)}${til
 function render(){
   const date=$('date').value,d=load(date);
   $('day').textContent=new Date(date+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'});
-  $('title').textContent={home:'تقارير المحطة',day:'القسيمة اليومية',week:'الأسبوع',month:'التقرير الشهري',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2'}[tab];
-  $('nav').innerHTML=[['home','الرئيسية'],['day','القسيمة'],['r1','تقرير 1'],['r2','تقرير 2'],['month','الشهر']].map(([k,n])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${n}</button>`).join('');
+  $('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2'}[tab];
+  $('nav').innerHTML=[['home','الرئيسية'],['day','التقارير اليومية'],['r1','تقرير 1'],['r2','تقرير 2']].map(([k,n])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${n}</button>`).join('');
   const w=week(),age=ageOf(w[0].k);
   $('wk').textContent='الأسبوع: السبت '+w[0].k+' ← الجمعة '+w[6].k;
   if(document.activeElement!=$('age'))$('age').value=age;
   if(tab=='home'){const s=stats(d,L),t=w.map(x=>stats(x.data,L).total),max=Math.max(...t,1);
     $('view').innerHTML=`<div class="card hero"><small>إجمالي بيض اليوم</small><br><b>${s.total}</b></div>${tiles(s)}<div class="card"><small>إنتاج الأسبوع</small><div class="bars">${w.map((x,i)=>`<div data-day="${x.k}">${t[i]||''}<i style="height:${t[i]/max*80}px"></i>${x.n}</div>`).join('')}</div></div>`}
-  if(tab=='day')$('view').innerHTML=slip(d)+'<button class="print" data-save style="background:var(--yolk);color:#10231f" id="savebtn">حفظ البيانات وترحيلها للأسبوعي والشهري</button><button class="print" data-print>طباعة القسيمة</button>';
+  if(tab=='day'){
+    const dtabs=[['slip','القسيمة']];
+    let body='';
+    if(dtab=='slip')body=slip(d)+'<button class="print" data-save style="background:var(--yolk);color:#10231f" id="savebtn">حفظ البيانات وترحيلها للأسبوعي</button><button class="print" data-print>طباعة القسيمة</button>';
+    $('view').innerHTML=`<div class="chips">${dtabs.map(([k,n])=>`<button data-dtab="${k}" class="${k==dtab?'on':''}">${n}</button>`).join('')}</div>`+body;}
   document.body.classList.toggle('wide',tab!='home');
   if(tab=='week'){const all={};const t=w.map(x=>stats(x.data,L));
     $('view').innerHTML=`<div class="card hero"><small>الأسبوع ${age||'—'} من العمر، من السبت ${w[0].k} إلى الجمعة ${w[6].k}</small><br><small>إجمالي البيض</small><br><b>${t.reduce((a,s)=>a+s.total,0)}</b></div><div class="card scroll"><table><tr><th>اليوم</th><th>الكلي</th><th>صالح</th><th>إنتاج</th><th>تفريخ</th></tr>${w.map((x,i)=>`<tr><th class="lblc">${x.n}</th><td>${t[i].total}</td><td>${t[i].ok}</td><td>${t[i].prod}</td><td>${t[i].hatch}</td></tr>`).join('')}</table></div>`+weekLines(w)}
@@ -236,7 +240,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
     const nb=document.getElementById('savebtn');
     if(nb)nb.textContent='تم حفظ '+new Date(k+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})+' '+k+' ✓ — إدخل بيانات '+new Date($('date').value+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'});
     return}
-  if(t.dataset.tab)tab=t.dataset.tab;if(t.dataset.line)line=t.dataset.line;if(t.dataset.day){$('date').value=t.dataset.day;tab='day'}render()});
+  if(t.dataset.dtab)dtab=t.dataset.dtab;if(t.dataset.tab)tab=t.dataset.tab;if(t.dataset.line)line=t.dataset.line;if(t.dataset.day){$('date').value=t.dataset.day;tab='day'}render()});
 document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.m){const[sat,row,col]=[week()[0].k,...e.target.dataset.m.split('|')];try{localStorage.setItem(mkey(sat,row,col),e.target.value)}catch(x){}return}
   if(e.target.id=='date'){if(e.target.value)render();return}
   if(e.target.id=='age'){try{localStorage.setItem('age:'+week()[0].k,e.target.value)}catch(x){}if(tab=='week')render();else sheet();return}
