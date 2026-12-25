@@ -76,7 +76,7 @@ table.rep tr.tot td{font-weight:700}
 <main id="view"></main><div id="sheet"></div><div id="load" hidden><div class="spin"></div><div id="loadtxt">بيحدّث…</div></div><div id="toast" hidden></div><div id="updbar" hidden><span id="updmsg">فيه نسخة جديدة من التطبيق</span><button data-upd>تحديث</button></div>
 
 <script>
-const BUILD='2026-12-25.202124';
+const BUILD='2026-12-25.202411';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -263,8 +263,9 @@ function slip(d){
 function refreshFeedTotals(){
   const v=$('view');if(!v)return;
   const t=feedTotals(load($('date').value));
-  const tf=v.querySelector('[data-tot="f"]');if(tf)tf.textContent=t.ft==='12'?`١: ${t.f1} — ٢: ${t.f2}`:(t.ft==='1'?t.f1:t.f2);
-  const tm=v.querySelector('[data-tot="m"]');if(tm)tm.textContent=t.m;
+  const a=v.querySelector('[data-tot="f1"]');if(a)a.textContent=t.ft==='2'?'—':t.f1;
+  const b=v.querySelector('[data-tot="f2"]');if(b)b.textContent=t.ft==='1'?'—':t.f2;
+  const c=v.querySelector('[data-tot="m"]');if(c)c.textContent=t.m;
 }
 function syncR1(k){
   const d=load(k);let ch=false;
@@ -316,12 +317,13 @@ function rep1(d,pr){
   const ftv=feedTotals(d);
   const ftBar=pr?'':`<div class="feedbar"><span>نوع العلف:</span>${[['1','إنتاجي ١'],['2','إنتاجي ٢'],['12','إنتاجي ١ و٢']].map(([k,n])=>`<button data-feed="${k}" class="${ftv.ft==k?'on':''}">${n}</button>`).join('')}</div>`;
   const totF=ftv.ft==='12'?`١: ${ftv.f1} — ٢: ${ftv.f2}`:(ftv.ft==='1'?ftv.f1:ftv.f2);
-  const rowHT=(sec,t,tot)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>cellIn('r1_'+sec+'_'+h,d,pr)).join('')}<td class="totc">${tot===undefined?'':tot}</td></tr>`;
-  const rowSplitT=(sec,t,tot,attr)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>pr?`<td>${safe(d['r1_'+sec+'_'+h+'_f'])} / ${safe(d['r1_'+sec+'_'+h+'_m'])}</td>`:`<td class="split"><span class="sp"><input data-k="r1_${sec}_${h}_f" value="${safe(d['r1_'+sec+'_'+h+'_f'])}" inputmode="decimal" placeholder="إ"><input data-k="r1_${sec}_${h}_m" value="${safe(d['r1_'+sec+'_'+h+'_m'])}" inputmode="decimal" placeholder="ذ"></span></td>`).join('')}<td class="totc" ${attr||''}>${tot===undefined?'':tot}</td></tr>`;
-  h+=ftBar+T(`<tr><th class="lblc">البيان</th>${H8.map(x=>`<th>${x}</th>`).join('')}<th>الإجمالي</th></tr>`
+  const empT='<td class="totc"></td><td class="totc"></td><td class="totc"></td>';
+  const rowHT=(sec,t,three)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>cellIn('r1_'+sec+'_'+h,d,pr)).join('')}${three||empT}</tr>`;
+  const rowSplitT=(sec,t,three)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>pr?`<td>${safe(d['r1_'+sec+'_'+h+'_f'])} / ${safe(d['r1_'+sec+'_'+h+'_m'])}</td>`:`<td class="split"><span class="sp"><input data-k="r1_${sec}_${h}_f" value="${safe(d['r1_'+sec+'_'+h+'_f'])}" inputmode="decimal" placeholder="إ"><input data-k="r1_${sec}_${h}_m" value="${safe(d['r1_'+sec+'_'+h+'_m'])}" inputmode="decimal" placeholder="ذ"></span></td>`).join('')}${three||empT}</tr>`;
+  const totCells=`<td class="totc" data-tot="f1">${ftv.ft==='2'?'—':ftv.f1}</td><td class="totc" data-tot="f2">${ftv.ft==='1'?'—':ftv.f2}</td><td class="totc" data-tot="m">${ftv.m}</td>`;
+  h+=ftBar+T(`<tr><th rowspan="2" class="lblc">البيان</th><th colspan="8">العنابر</th><th colspan="3">الإجمالي</th></tr><tr>${H8.map(x=>`<th>${x}</th>`).join('')}<th>إنتاجي ١</th><th>إنتاجي ٢</th><th>ذكور</th></tr>`
     +rowHT('ft','نوع')+rowHT('frg','مرجل')+rowHT('fdk','داخل')
-    +rowSplitT('fco','إستهلاك',totF,'data-tot="f"')+rowHT('frb','رصيد')+rowSplitT('fgm','جرام / طائر')
-    +`<tr><th class="lblc">إجمالي علف الذكور</th>${H8.map(()=>'<td></td>').join('')}<td class="totc" data-tot="m">${ftv.m}</td></tr>`);
+    +rowSplitT('fco','إستهلاك',totCells)+rowHT('frb','رصيد')+rowSplitT('fgm','جرام / طائر'));
   h+=T(headH+rowH('w','لتر للعبر')+rowH('wb','ملىء / طائر'));
   h+=T(headH+rowH('t','قصوى')+rowH('t2','دنيا'));
   h+=T(`<tr><th class="lblc">رطوبة العبنر</th><th>صباحا</th><th>ظهرا</th><th>مساء</th></tr><tr><th class="lblc"></th>${cellIn('r1_rh_1',d,pr)}${cellIn('r1_rh_2',d,pr)}${cellIn('r1_rh_3',d,pr)}</tr>`);
