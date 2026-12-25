@@ -11,7 +11,7 @@
 *{box-sizing:border-box;margin:0}body{font-family:Cairo,Tahoma,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:90px}
 main,.top>div{max-width:760px;margin:auto}main{padding:0 14px}
 .top{background:var(--brand);color:#fff;padding:20px 16px 56px;border-radius:0 0 28px 28px}
-.top h1{font-size:22px}#prev,#next{background:#ffffff2e;color:#fff;border-radius:10px;padding:6px 10px;font-weight:800;font-size:15px;vertical-align:middle}.top input{margin-top:8px;font:inherit;border:0;border-radius:12px;padding:6px 12px;background:#ffffff26;color:#fff;color-scheme:dark}
+.top h1{font-size:22px}#menuBtn{position:absolute;inset-inline-start:0;top:0;width:40px;height:40px;border-radius:12px;background:#ffffff2e;color:#fff;font-size:22px;line-height:1;font-weight:800}#menu{position:absolute;inset-inline-start:0;top:48px;z-index:60;background:var(--card);color:var(--ink);border-radius:16px;padding:8px;box-shadow:0 10px 30px #0003;display:flex;flex-direction:column;gap:6px;min-width:200px}#menu button{padding:10px 12px;border-radius:12px;background:var(--bg);text-align:start;font-weight:600;font-size:14px}.top>div{position:relative}#prev,#next{background:#ffffff2e;color:#fff;border-radius:10px;padding:6px 10px;font-weight:800;font-size:15px;vertical-align:middle}.top input{margin-top:8px;font:inherit;border:0;border-radius:12px;padding:6px 12px;background:#ffffff26;color:#fff;color-scheme:dark}
 .card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 6px 20px #0001}
 .hero{margin-top:-38px;position:relative}.hero b{font-size:44px;font-weight:800;line-height:1.3}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.grid .card b{display:block;font-size:24px}
@@ -39,7 +39,7 @@ table.rep tr.band td{background:var(--bg)}
 table.rep td input.cellin{width:56px;border:0;border-bottom:1px dotted var(--mute);background:none;color:inherit;font:inherit;text-align:center}
 table.rep tr.tot td{font-weight:700}
 </style></head><body>
-<header class="top"><div><h1 id="title"></h1><input type="date" id="date" aria-label="التاريخ"> <button id="prev" aria-label="اليوم السابق">▶</button> <button id="next" aria-label="اليوم التالي">◀</button> <span id="day"></span><br><label style="color:#fff">عمر القطيع بالأسبوع <input id="age" inputmode="numeric" style="width:80px;font:inherit;border:0;border-radius:12px;padding:4px;background:#ffffff26;color:#fff;text-align:center"></label><div id="wk" style="margin-top:6px;font-size:13px;opacity:.9"></div></div></header>
+<header class="top"><div><button id="menuBtn" aria-label="المزيد">⋮</button><div id="menu" hidden><button data-bk>تصدير نسخة احتياطية</button><button data-bk2>استرجاع نسخة</button><button data-bk3>تصدير CSV</button><button data-upd>البحث عن تحديث</button><input type="file" id="bkfile" accept=".json" hidden></div><h1 id="title"></h1><input type="date" id="date" aria-label="التاريخ"> <button id="prev" aria-label="اليوم السابق">▶</button> <button id="next" aria-label="اليوم التالي">◀</button> <span id="day"></span><br><label style="color:#fff">عمر القطيع بالأسبوع <input id="age" inputmode="numeric" style="width:80px;font:inherit;border:0;border-radius:12px;padding:4px;background:#ffffff26;color:#fff;text-align:center"></label><div id="wk" style="margin-top:6px;font-size:13px;opacity:.9"></div></div></header>
 <main id="view"></main><div id="sheet"></div>
 <nav id="nav"></nav>
 <script>
@@ -220,7 +220,8 @@ function live(){const d=load($('date').value);
 function sheet(){const d=load($('date').value),cols=[...F.map(l=>[l,[l]]),['إناث',F],...M.map(l=>[l,[l]]),['ذكور',M],['الإجمالي',L]];
   const tr=(n,f)=>`<tr><th>${n}</th>${cols.map(([,ls])=>`<td>${f(ls)}</td>`).join('')}</tr>`,raw=([k,n])=>tr(n,ls=>k=='gram'?(ls.length==1?num(d[k+ls[0]])||'':''):sum(d,k,ls)||'');
   $('sheet').innerHTML=`<h3>قسيمة إنتاج وتدرج البيض — ${$('date').value} — العمر ${ageOf(week()[0].k)||'—'} أسبوع</h3><table><tr><th>البيان</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(raw).join('')}${tr('غير الصالح',ls=>stats(d,ls).bad)}${tr('الإجمالي',ls=>stats(d,ls).total)}${tr('نسبة الإنتاج',ls=>stats(d,ls).prod)}${tr('نسبة التفريخ',ls=>stats(d,ls).hatch)}${MORE.map(raw).join('')}</table>`}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-line],[data-day],[data-print],[data-save],#prev,#next');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-line],[data-day],[data-print],[data-save],#prev,#next,#menuBtn,[data-bk],[data-bk2],[data-bk3],[data-upd]');if(!t)return;
+  const mn=$('menu');if(t.id=='menuBtn'){mn.hidden=!mn.hidden;return}if(mn)mn.hidden=true;
   if(t.id=='prev'||t.id=='next'){const dd=new Date($('date').value+'T12:00');dd.setDate(dd.getDate()+(t.id=='next'?1:-1));$('date').value=iso(dd);render();return}
   if(t.dataset.print!==undefined)return print();
   if(t.dataset.save!==undefined){const k=$('date').value;try{localStorage.setItem('day:'+k,JSON.stringify(load(k)))}catch(x){}
@@ -240,7 +241,7 @@ const BK=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localSto
 function bkOut(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,data:BK()})],{type:'application/json'}));a.download='station-'+iso(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function bkIn(f){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result),d=o.data||o;let n=0;Object.keys(d).forEach(k=>{if(/^(day|age):/.test(k)){localStorage.setItem(k,d[k]);n++}});render();alert('تم استرجاع '+n+' سجل')}catch(e){alert('الملف مش سليم')}};r.readAsText(f)}
 function bkCsv(){const BOM=String.fromCharCode(65279);const rows=[['التاريخ',...EGG.map(e=>e[1]),'إجمالي','صالح','غير صالح','نسبة الإنتاج','نسبة التفريخ','الطيور','العلف كجم']];Object.keys(BK()).filter(k=>k.startsWith('day:')).sort().forEach(k=>{const d=load(k.slice(4)),s=stats(d,L);rows.push([k.slice(4),...EGG.map(e=>sum(d,e[0],L)),s.total,s.ok,s.bad,s.prod,s.hatch,sum(d,'birds',L),sum(d,'kg',L)])});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([BOM+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='station-'+iso(new Date())+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-const _r=render;render=function(){_r();if(tab!='home')return;const v=$('view');if(v.querySelector('#bk'))return;const c=document.createElement('div');c.className='card';c.id='bk';c.innerHTML='<small>نسخة احتياطية من بياناتك</small><div style="display:flex;gap:8px;margin-top:8px"><button class="print" style="margin:0" data-bk>تصدير</button><button class="print" style="margin:0;background:var(--mute)" data-bk2>استرجاع</button><button class="print" style="margin:0;background:var(--yolk);color:#10231f" data-bk3>CSV</button></div><input type="file" id="bkfile" accept=".json" hidden><div style="display:flex;gap:8px;margin-top:8px"><button class="print" style="margin:0;background:var(--brand)" data-upd>البحث عن تحديث</button></div>';v.appendChild(c)};
+
 async function checkUpd(){
   try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister()}}catch(x){}
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(x){}
