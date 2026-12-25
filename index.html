@@ -23,11 +23,24 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.row label{font-size:15px;color:var(--ink)}
 .row input{width:110px;font:inherit;font-size:18px;text-align:center;background:var(--bg);color:var(--ink);border:2px solid transparent;border-radius:12px;padding:4px}.row input:focus{border-color:var(--brand);outline:0}
 nav{position:fixed;bottom:12px;left:12px;right:12px;max-width:520px;margin:auto;display:flex;background:var(--card);border-radius:22px;padding:6px;box-shadow:0 8px 30px #0003}
-nav button{flex:1;padding:10px;border-radius:16px;font-weight:600}nav .on{background:var(--brand);color:#fff}
+nav button{flex:1;min-width:0;padding:9px 4px;border-radius:16px;font-weight:600;font-size:13px;line-height:1.15;white-space:normal}nav .on{background:var(--brand);color:#fff}
 table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th{border:1px solid var(--line);padding:4px}.scroll{overflow-x:auto}
 .scroll{position:relative}
 .scroll .lblc,.scroll th.lbl{position:sticky;inset-inline-start:0;z-index:3;background:var(--card);box-shadow:0 0 0 1px var(--line)}
 table.rep tr.band>*:first-child{background:var(--bg)}
+table.drep{border-collapse:collapse;width:100%;font-size:12px}
+table.drep th,table.drep td{border:1px solid var(--mute);padding:2px;text-align:center;white-space:nowrap}
+table.drep th{font-weight:700;background:var(--bg)}
+table.drep th.lblc{text-align:right;padding:0 6px;background:var(--card)}
+table.drep input{width:100%;min-width:46px;border:0;background:none;text-align:center;font:inherit;color:#1f4fd8}
+table.drep td.m,table.drep th.m{width:26px;min-width:26px;font-weight:800;background:var(--bg)}
+table.drep tr.sep td{background:var(--bg);height:10px}
+.scroll table.drep .lblc{position:sticky;inset-inline-start:0;z-index:3;background:var(--card)}
+.scroll table.r2 .m{position:sticky;inset-inline-start:0;z-index:4}
+.scroll table.r2 .lblc{inset-inline-start:26px;z-index:3}
+.dhead{text-align:center;font-weight:800;margin:6px 0}
+.dhead input{width:80px;font:inherit;border:0;border-bottom:1px dotted var(--mute);background:none;color:var(--ink);text-align:center}
+.dsep{height:10px}
 .print{width:100%;padding:12px;border-radius:14px;background:var(--brand);color:#fff;font-weight:800;margin-top:10px}
 #load{position:fixed;inset:0;z-index:999;background:var(--brand);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-size:17px;font-weight:800}
 #load[hidden]{display:none}
@@ -90,9 +103,11 @@ function render(){
   if(tab=='home'){const s=stats(d,L),t=w.map(x=>stats(x.data,L).total),max=Math.max(...t,1);
     $('view').innerHTML=`<div class="card hero"><small>إجمالي بيض اليوم</small><br><b>${s.total}</b></div>${tiles(s)}<div class="card"><small>إنتاج الأسبوع</small><div class="bars">${w.map((x,i)=>`<div data-day="${x.k}">${t[i]||''}<i style="height:${t[i]/max*80}px"></i>${x.n}</div>`).join('')}</div></div>`}
   if(tab=='day'){
-    const dtabs=[['slip','القسيمة']];
+    const dtabs=[['slip','القسيمة'],['d1','تقرير يومي ١'],['d2','تقرير يومي ٢']];
     let body='';
     if(dtab=='slip')body=slip(d)+'<button class="print" data-save style="background:var(--yolk);color:#10231f" id="savebtn">حفظ البيانات وترحيلها للأسبوعي</button><button class="print" data-print>طباعة القسيمة</button>';
+    else if(dtab=='d1')body=rep1(d,false)+'<button class="print" data-print>طباعة التقرير</button>';
+    else if(dtab=='d2')body=rep2(d,false)+'<button class="print" data-print>طباعة التقرير</button>';
     $('view').innerHTML=`<div class="chips">${dtabs.map(([k,n])=>`<button data-dtab="${k}" class="${k==dtab?'on':''}">${n}</button>`).join('')}</div>`+body;}
   document.body.classList.toggle('wide',tab!='home');
   if(tab=='week'){const all={};const t=w.map(x=>stats(x.data,L));
@@ -231,10 +246,60 @@ function live(){const d=load($('date').value);
 function sheet(){const d=load($('date').value),cols=[...F.map(l=>[l,[l]]),['إناث',F],...M.map(l=>[l,[l]]),['ذكور',M],['الإجمالي',L]];
   const tr=(n,f)=>`<tr><th class="lblc">${n}</th>${cols.map(([,ls])=>`<td>${f(ls)}</td>`).join('')}</tr>`,raw=([k,n])=>tr(n,ls=>k=='gram'?(ls.length==1?num(d[k+ls[0]])||'':''):sum(d,k,ls)||'');
   $('sheet').innerHTML=`<h3>قسيمة إنتاج وتدرج البيض — ${$('date').value} — العمر ${ageOf(week()[0].k)||'—'} أسبوع</h3><table><tr><th class="lblc">البيان</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(raw).join('')}${tr('غير الصالح',ls=>stats(d,ls).bad)}${tr('الإجمالي',ls=>stats(d,ls).total)}${tr('نسبة الإنتاج',ls=>stats(d,ls).prod)}${tr('نسبة التفريخ',ls=>stats(d,ls).hatch)}${MORE.map(raw).join('')}</table>`}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-line],[data-day],[data-print],[data-save],#prev,#next,#menuBtn,[data-bk],[data-bk2],[data-bk3],[data-upd]');if(!t)return;
+
+const H8=['A','B','C','D','E','F','G','H'];
+const cellIn=(k,d,pr,cls)=>pr?`<td class="${cls||''}">${safe(d[k])}</td>`:`<td class="${cls||''}"><input data-k="${k}" value="${safe(d[k])}" inputmode="decimal"></td>`;
+function repHead(d,pr,title,sub){
+  const st=(k,lb)=>pr?`${lb} ${safe(d[k])||'…'}`:`${lb} <input data-k="${k}" value="${safe(d[k])}">`;
+  return `<div class="card"><div class="dhead">${title}<br><small>${st('station','محطة رقم')} &nbsp; ${st('flock','قطيع رقم')}</small><br><small>اليوم: ${new Date($('date').value+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})} الموافق ${$('date').value}</small></div>`;
+}
+function rep1(d,pr){
+  const rowS=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>cellIn('r1_'+sec+'_'+h,d,pr)).join('')}${cellIn('r1_'+sec+'_D',d,pr)}${cellIn('r1_'+sec+'_W',d,pr)}</tr>`;
+  const rowH=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>cellIn('r1_'+sec+'_'+h,d,pr)).join('')}</tr>`;
+  const headS=`<tr><th rowspan="2" class="lblc">البيان</th><th colspan="8">العنابر</th><th colspan="2">المجموع</th></tr><tr>${H8.map(h=>`<th>${h}</th>`).join('')}<th>D</th><th>W</th></tr>`;
+  const headH=`<tr><th class="lblc">البيان</th>${H8.map(h=>`<th>${h}</th>`).join('')}</tr>`;
+  const T=(inner)=>`<div class="scroll" style="margin-bottom:10px"><table class="drep">${inner}</table></div>`;
+  const wide=(k)=>pr?`<td colspan="10">${safe(d[k])}</td>`:`<td colspan="10"><input data-k="${k}" value="${safe(d[k])}"></td>`;
+  let h=repHead(d,pr,'التقرير اليومى لمحطة','');
+  h+=T(headS+rowS('age','رقم العمر')+rowS('type','نوع الطيور')+rowS('days','العمر باليوم'));
+  h+=T(headS+rowS('f','مرجل')+rowS('fd','نفوق')+rowS('fs','فرزة')+rowS('fr','رصيد'));
+  h+=T(headS+rowS('m','مرجل')+rowS('md','نفوق')+rowS('mr','رصيد'));
+  h+=T(headH+rowH('ft','نوع')+rowH('frg','مرجل')+rowH('fdk','داخل')+rowH('fco','إستهلاك')+rowH('frb','رصيد')+rowH('fgm','جرام / طائر'));
+  h+=T(headH+rowH('w','لتر للعبر')+rowH('wb','ملىء / طائر'));
+  h+=T(headH+rowH('t','قصوى')+rowH('t2','دنيا'));
+  h+=T(`<tr><th class="lblc">رطوبة العبنر</th><th>صباحا</th><th>ظهرا</th><th>مساء</th></tr><tr><th class="lblc"></th>${cellIn('r1_rh_1',d,pr)}${cellIn('r1_rh_2',d,pr)}${cellIn('r1_rh_3',d,pr)}</tr>`);
+  h+=T(`<tr><th class="lblc">نلاجة البيض</th><th>حرارة قصوى</th>${pr?`<td>${safe(d.r1_nl_1)}</td>`:`<td><input data-k="r1_nl_1" value="${safe(d.r1_nl_1)}"></td>`}<th>حرارة دنيا</th>${pr?`<td>${safe(d.r1_nl_2)}</td>`:`<td><input data-k="r1_nl_2" value="${safe(d.r1_nl_2)}"></td>`}</tr><tr><th class="lblc"></th><th>رطوبة صباحا</th>${pr?`<td>${safe(d.r1_nl_3)}</td>`:`<td><input data-k="r1_nl_3" value="${safe(d.r1_nl_3)}"></td>`}<th>رطوبة مساء</th>${pr?`<td>${safe(d.r1_nl_4)}</td>`:`<td><input data-k="r1_nl_4" value="${safe(d.r1_nl_4)}"></td>`}</tr>`);
+  h+=T(`<tr><th class="lblc">ساعات الإثارة</th>${wide('r1_lit')}</tr><tr><th class="lblc">تطهير سير البيض</th>${wide('r1_cln')}</tr><tr><th class="lblc">فحص سيارات نقل البيض</th>${wide('r1_car')}</tr><tr><th class="lblc">ملاحظات</th>${wide('r1_note')}</tr>`);
+  return h+'</div>';
+}
+function rep2(d,pr){
+  const C6=['A','B','C','D','E','F'];
+  const head=`<tr><th class="m">م</th><th class="lblc">البيان / مقطع</th>${C6.map(x=>`<th>${x}</th>`).join('')}<th>متوسط L58</th><th>G</th><th>H</th><th>متوسط LCM10</th></tr>`;
+  const rowN=(n,t,sec)=>`<tr><td class="m">${n}</td><th class="lblc">${t}</th>${C6.map(x=>cellIn('r2_'+sec+'_'+x,d,pr)).join('')}${cellIn('r2_'+sec+'_L58',d,pr)}${cellIn('r2_'+sec+'_G',d,pr)}${cellIn('r2_'+sec+'_H',d,pr)}${cellIn('r2_'+sec+'_LCM',d,pr)}</tr>`;
+  const rowM=(n,t,sec)=>`<tr><td class="m">${n}</td><th class="lblc">${t}</th>${pr?`<td colspan="10">${safe(d['r2_'+sec])}</td>`:`<td colspan="10"><input data-k="r2_${sec}" value="${safe(d['r2_'+sec])}"></td>`}</tr>`;
+  const sep=`<tr class="sep"><td class="m"></td><td colspan="11"></td></tr>`;
+  let h=repHead(d,pr,'التقرير اليومى 2 إنتاج','');
+  h+=`<div class="scroll"><table class="drep r2">${head}
+    ${rowN(1,'متوسط وزن البيضة','w')}
+    ${rowN(2,'نسبة البيض الارضى','ar')}
+    ${rowN(3,'نسبة الاحصاب للعينة','hs')}
+    ${sep}
+    ${rowN(4,'زمن استهلاك علف الاناث','f1')}
+    ${rowN(5,'زمن استهلاك علف الديوك','f2')}
+    ${sep}
+    ${rowM(6,'التحصينات','v6')}
+    ${rowM(7,'الاضافات البطرية فى ماء الشرب','v7')}
+    ${rowM(8,'الاضافات البطرية فى الاعلاف','v8')}
+    ${rowM(9,'معاملات الديوك','v9')}
+    <tr><td class="m"></td><th class="lblc">ملاحظات</th>${pr?`<td colspan="10">${safe(d.r2_note)}</td>`:`<td colspan="10"><input data-k="r2_note" value="${safe(d.r2_note)}"></td>`}</tr>
+  </table></div>`;
+  return h+'</div>';
+}
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-dtab],[data-line],[data-day],[data-print],[data-save],#prev,#next,#menuBtn,[data-bk],[data-bk2],[data-bk3],[data-upd]');if(!t)return;
   const mn=$('menu');if(t.id=='menuBtn'){mn.hidden=!mn.hidden;return}if(mn)mn.hidden=true;
   if(t.id=='prev'||t.id=='next'){const dd=new Date($('date').value+'T12:00');dd.setDate(dd.getDate()+(t.id=='next'?1:-1));$('date').value=iso(dd);render();return}
-  if(t.dataset.print!==undefined)return print();
+  if(t.dataset.print!==undefined){const pd=load($('date').value);if(tab=='day'&&dtab=='d1')$('sheet').innerHTML=rep1(pd,true);else if(tab=='day'&&dtab=='d2')$('sheet').innerHTML=rep2(pd,true);else sheet();return print();}
   if(t.dataset.save!==undefined){const k=$('date').value;try{localStorage.setItem('day:'+k,JSON.stringify(load(k)))}catch(x){}
     const nd=new Date(k+'T12:00');nd.setDate(nd.getDate()+1);$('date').value=iso(nd);render();
     const nb=document.getElementById('savebtn');
