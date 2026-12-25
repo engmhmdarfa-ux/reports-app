@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقارير المحطة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f5;--card:#fff;--ink:#10231f;--mute:#6b7f79;--brand:#0e5c4a;--yolk:#f5a623;--line:#e1e9e6;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1513;--card:#15221f;--ink:#e8f2ef;--mute:#93a8a1;--line:#263833;color-scheme:dark}}
+*{box-sizing:border-box;margin:0}body{font-family:Cairo,Tahoma,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:90px}
+main,.top>div{max-width:760px;margin:auto}main{padding:0 14px}
+.top{background:var(--brand);color:#fff;padding:20px 16px 56px;border-radius:0 0 28px 28px}
+.top h1{font-size:22px}.top input{margin-top:8px;font:inherit;border:0;border-radius:12px;padding:6px 12px;background:#ffffff26;color:#fff;color-scheme:dark}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 6px 20px #0001}
+.hero{margin-top:-38px;position:relative}.hero b{font-size:44px;font-weight:800;line-height:1.3}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.grid .card b{display:block;font-size:24px}
+small,label{color:var(--mute);font-size:13px}
+.bars{display:flex;gap:8px;height:130px;align-items:flex-end}.bars div{flex:1;text-align:center;font-size:11px;cursor:pointer}.bars i{display:block;background:var(--yolk);border-radius:8px 8px 3px 3px;min-height:4px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:-38px;position:relative;padding:10px;background:var(--card);border-radius:20px;margin-bottom:12px}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.chips button{flex:1;min-width:44px;height:44px;border-radius:14px;background:var(--bg);font-weight:800}.chips .on{background:var(--yolk);color:#10231f}
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.row label{font-size:15px;color:var(--ink)}
+.row input{width:110px;font:inherit;font-size:18px;text-align:center;background:var(--bg);color:var(--ink);border:2px solid transparent;border-radius:12px;padding:4px}.row input:focus{border-color:var(--brand);outline:0}
+nav{position:fixed;bottom:12px;left:12px;right:12px;max-width:520px;margin:auto;display:flex;background:var(--card);border-radius:22px;padding:6px;box-shadow:0 8px 30px #0003}
+nav button{flex:1;padding:10px;border-radius:16px;font-weight:600}nav .on{background:var(--brand);color:#fff}
+table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}td,th{border:1px solid var(--line);padding:4px}.scroll{overflow-x:auto}
+.print{width:100%;padding:12px;border-radius:14px;background:var(--brand);color:#fff;font-weight:800;margin-top:10px}
+#sheet{display:none}
+@media print{body>*{display:none}body{background:#fff;color:#000;padding:0}body>#sheet{display:block}td,th{border-color:#000}@page{size:landscape}}
+.wide main,.wide .top>div{max-width:1200px}
+.slip{margin-top:-38px;position:relative}.slip h3{text-align:center}.slip p{text-align:center;margin:8px}.slip p input{width:90px;font:inherit;border:0;border-bottom:1px dotted var(--mute);background:none;color:var(--ink);text-align:center}
+.slip table{min-width:860px}.slip th,.slip td{border-color:var(--mute);height:32px;padding:2px}.slip tr th:first-child{text-align:right;white-space:nowrap;padding:0 6px}
+.slip td input{width:100%;min-width:50px;border:0;background:none;font:inherit;font-size:16px;text-align:center;color:#1f4fd8}.slip .t{background:var(--bg);font-weight:800}.slip .red td,.slip .red th{color:#c4163a;font-weight:800}
+</style></head><body>
+<header class="top"><div><h1 id="title"></h1><input type="date" id="date" aria-label="التاريخ"> <span id="day"></span><br><label style="color:#fff">عمر القطيع بالأسبوع <input id="age" inputmode="numeric" style="width:80px;font:inherit;border:0;border-radius:12px;padding:4px;background:#ffffff26;color:#fff;text-align:center"></label></div></header>
+<main id="view"></main><div id="sheet"></div>
+<nav id="nav"></nav>
+<script>
+const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
+const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
+const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
+const $=id=>document.getElementById(id);
+const num=v=>Number(String(v??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫','.'))||0;
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const load=d=>{try{return JSON.parse(localStorage.getItem('day:'+d))||{}}catch(e){return{}}};
+let tab='home',line='A';
+const sum=(data,k,ls)=>ls.reduce((s,l)=>s+num(data[k+l]),0);
+function stats(d,ls){const ok=sum(d,'ok',ls),total=EGG.reduce((s,[k])=>s+sum(d,k,ls),0),birds=sum(d,'birds',ls);
+  const full=ls.every(l=>!EGG.some(([k])=>num(d[k+l]))||num(d['birds'+l])>0);
+  return{ok,total,bad:total-ok,prod:full&&birds?(total/birds*100).toFixed(1)+'%':'—',hatch:total?(ok/total*100).toFixed(1)+'%':'—'}}
+function week(){const d=new Date($('date').value+'T12:00');d.setDate(d.getDate()-(d.getDay()+1)%7);
+  return[...Array(7)].map(()=>{const k=iso(d),n=d.toLocaleDateString('ar-EG',{weekday:'long'});d.setDate(d.getDate()+1);return{k,n,data:load(k)}})}
+// العمر محفوظ لكل أسبوع (بداية السبت)، ولو فاضي يتحسب من آخر أسبوع سابق
+function ageOf(sat){try{const k=Object.keys(localStorage).filter(k=>k.startsWith('age:')&&k.slice(4)<=sat&&num(localStorage[k])).sort().pop();
+  return k?num(localStorage[k])+Math.round((new Date(sat)-new Date(k.slice(4)))/6048e5):''}catch(e){return''}}
+function weekLines(w){const cols=[...L.map(l=>[l,[l]]),['إناث',F],['ذكور',M]];
+  const one=l=>{const days=w.filter(x=>EGG.some(([k])=>num(x.data[k+l]))).length,b=w.map(x=>num(x.data['birds'+l])).filter(Boolean),g=w.map(x=>num(x.data['gram'+l])).filter(Boolean);
+    return{total:w.reduce((a,x)=>a+stats(x.data,[l]).total,0),ok:w.reduce((a,x)=>a+num(x.data['ok'+l]),0),days,start:b[0]||0,end:b[b.length-1]||0,kg:w.reduce((a,x)=>a+num(x.data['kg'+l]),0),gram:g.length?g.reduce((a,c)=>a+c,0)/g.length:0}};
+  const c=cols.map(([n,ls])=>{const a=ls.map(one),t=k=>a.reduce((s,o)=>s+o[k],0),full=a.every(o=>!o.total||o.end),den=a.reduce((s,o)=>s+o.end*o.days,0);
+    return{n,total:t('total'),ok:t('ok'),prod:full&&den?(t('total')/den*100).toFixed(1)+'%':'—',hatch:t('total')?(t('ok')/t('total')*100).toFixed(1)+'%':'—',end:t('end')||'',dead:a.every(o=>o.end)?t('start')-t('end'):'—',kg:t('kg')||'',gram:ls.length==1&&a[0].gram?a[0].gram.toFixed(0):''}});
+  const rows=[['total','إجمالي البيض'],['ok','صالح للتفريخ'],['prod','نسبة الإنتاج'],['hatch','نسبة التفريخ'],['end','الطيور آخر الأسبوع'],['dead','النقص في الطيور'],['kg','العلف (كجم)'],['gram','متوسط جم/طائر']];
+  return`<div class="card scroll"><table style="min-width:640px"><tr><th>البيان</th>${c.map(o=>`<th>${o.n}</th>`).join('')}</tr>${rows.map(([k,n])=>`<tr><th>${n}</th>${c.map(o=>`<td>${o[k]}</td>`).join('')}</tr>`).join('')}</table></div>`}
+const tile=(t,v)=>`<div class="card"><small>${t}</small><b>${v}</b></div>`;
+const tiles=s=>`<div class="grid">${tile('نسبة الإنتاج',s.prod)}${tile('نسبة بيض التفريخ',s.hatch)}${tile('صالح للتفريخ',s.ok)}${tile('غير صالح',s.bad)}</div>`;
+function render(){
+  const date=$('date').value,d=load(date);
+  $('day').textContent=new Date(date+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'});
+  $('title').textContent={home:'تقارير المحطة',day:'الإدخال اليومي',week:'الأسبوع'}[tab];
+  $('nav').innerHTML=[['home','الرئيسية'],['day','اليوم'],['week','الأسبوع']].map(([k,n])=>`<button data-tab="${k}" class="${k==tab?'on':''}">${n}</button>`).join('');
+  const w=week(),age=ageOf(w[0].k);
+  if(document.activeElement!=$('age'))$('age').value=age;
+  if(tab=='home'){const s=stats(d,L),t=w.map(x=>stats(x.data,L).total),max=Math.max(...t,1);
+    $('view').innerHTML=`<div class="card hero"><small>إجمالي بيض اليوم</small><br><b>${s.total}</b></div>${tiles(s)}<div class="card"><small>إنتاج الأسبوع</small><div class="bars">${w.map((x,i)=>`<div data-day="${x.k}">${t[i]||''}<i style="height:${t[i]/max*80}px"></i>${x.n}</div>`).join('')}</div></div>`}
+  if(tab=='day')$('view').innerHTML=slip(d)+'<button class="print" data-print>طباعة القسيمة</button>';
+  document.body.classList.toggle('wide',tab!='home');
+  if(tab=='week'){const all={};const t=w.map(x=>stats(x.data,L));
+    $('view').innerHTML=`<div class="card hero"><small>الأسبوع ${age||'—'} من العمر، من السبت ${w[0].k} إلى الجمعة ${w[6].k}</small><br><small>إجمالي البيض</small><br><b>${t.reduce((a,s)=>a+s.total,0)}</b></div><div class="card scroll"><table><tr><th>اليوم</th><th>الكلي</th><th>صالح</th><th>إنتاج</th><th>تفريخ</th></tr>${w.map((x,i)=>`<tr><th>${x.n}</th><td>${t[i].total}</td><td>${t[i].ok}</td><td>${t[i].prod}</td><td>${t[i].hatch}</td></tr>`).join('')}</table></div>`+weekLines(w)}
+  sheet();
+}
+const COLS=[...F.map(l=>[l,[l]]),['إجمالي الإناث',F],...M.map(l=>[l,[l]]),['إجمالي الذكور',M],['الإجمالي',L]];
+const CALC=[['bad_','مجموع البيض غير الصالح',(d,ls)=>stats(d,ls).bad||''],['total_','إجمالي البيض الكلي',(d,ls)=>stats(d,ls).total||''],['prod_','نسبة الإنتاج %',(d,ls)=>stats(d,ls).prod.replace(/[%—]/,'')],['hatch_','نسبة بيض التفريخ %',(d,ls)=>stats(d,ls).hatch.replace(/[%—]/,'')]];
+const safe=v=>String(v??'').replace(/[<>"&]/g,'');
+const group=(d,k,ls)=>k=='gram'?'':sum(d,k,ls)||'';
+function slip(d){
+  const inputRow=([k,n])=>`<tr><th>${n}</th>${COLS.map(([c,ls],i)=>ls.length==1?`<td><input data-k="${k+c}" aria-label="${n} ${c}" inputmode="decimal" value="${safe(d[k+c])}"></td>`:`<td class="t" data-g="${k}|${i}">${group(d,k,ls)}</td>`).join('')}</tr>`;
+  const calcRow=([k,n,f])=>`<tr class="${k=='prod_'||k=='hatch_'?'red':'t'}"><th>${n}</th>${COLS.map(([,ls],i)=>`<td data-c="${k}|${i}">${f(d,ls)}</td>`).join('')}</tr>`;
+  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station)}"></p><div class="scroll"><table><tr><th rowspan="2">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${MORE.map(inputRow).join('')}</table></div></div>`}
+function live(){const d=load($('date').value);
+  document.querySelectorAll('[data-c]').forEach(e=>{const[k,i]=e.dataset.c.split('|');e.textContent=CALC.find(c=>c[0]==k)[2](d,COLS[i][1])});
+  document.querySelectorAll('[data-g]').forEach(e=>{const[k,i]=e.dataset.g.split('|');e.textContent=group(d,k,COLS[i][1])})}
+function sheet(){const d=load($('date').value),cols=[...F.map(l=>[l,[l]]),['إناث',F],...M.map(l=>[l,[l]]),['ذكور',M],['الإجمالي',L]];
+  const tr=(n,f)=>`<tr><th>${n}</th>${cols.map(([,ls])=>`<td>${f(ls)}</td>`).join('')}</tr>`,raw=([k,n])=>tr(n,ls=>k=='gram'?(ls.length==1?num(d[k+ls[0]])||'':''):sum(d,k,ls)||'');
+  $('sheet').innerHTML=`<h3>قسيمة إنتاج وتدرج البيض — ${$('date').value} — العمر ${ageOf(week()[0].k)||'—'} أسبوع</h3><table><tr><th>البيان</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(raw).join('')}${tr('غير الصالح',ls=>stats(d,ls).bad)}${tr('الإجمالي',ls=>stats(d,ls).total)}${tr('نسبة الإنتاج',ls=>stats(d,ls).prod)}${tr('نسبة التفريخ',ls=>stats(d,ls).hatch)}${MORE.map(raw).join('')}</table>`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-line],[data-day],[data-print]');if(!t)return;
+  if(t.dataset.print!==undefined)return print();
+  if(t.dataset.tab)tab=t.dataset.tab;if(t.dataset.line)line=t.dataset.line;if(t.dataset.day){$('date').value=t.dataset.day;tab='day'}render()});
+document.addEventListener('input',e=>{if(e.target.id=='date'){if(e.target.value)render();return}
+  if(e.target.id=='age'){try{localStorage.setItem('age:'+week()[0].k,e.target.value)}catch(x){}if(tab=='week')render();else sheet();return}
+  const date=$('date').value,d=load(date);d[e.target.dataset.k]=e.target.value;
+  try{localStorage.setItem('day:'+date,JSON.stringify(d))}catch(x){}live();sheet()});
+$('date').value=iso(new Date());render();
+/* نسخة احتياطية */
+const BK=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^(day|age):/.test(k))o[k]=localStorage.getItem(k)}return o};
+function bkOut(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,data:BK()})],{type:'application/json'}));a.download='station-'+iso(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function bkIn(f){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result),d=o.data||o;let n=0;Object.keys(d).forEach(k=>{if(/^(day|age):/.test(k)){localStorage.setItem(k,d[k]);n++}});render();alert('تم استرجاع '+n+' سجل')}catch(e){alert('الملف مش سليم')}};r.readAsText(f)}
+function bkCsv(){const BOM=String.fromCharCode(65279);const rows=[['التاريخ',...EGG.map(e=>e[1]),'إجمالي','صالح','غير صالح','نسبة الإنتاج','نسبة التفريخ','الطيور','العلف كجم']];Object.keys(BK()).filter(k=>k.startsWith('day:')).sort().forEach(k=>{const d=load(k.slice(4)),s=stats(d,L);rows.push([k.slice(4),...EGG.map(e=>sum(d,e[0],L)),s.total,s.ok,s.bad,s.prod,s.hatch,sum(d,'birds',L),sum(d,'kg',L)])});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([BOM+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='station-'+iso(new Date())+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+const _r=render;render=function(){_r();if(tab!='home')return;const v=$('view');if(v.querySelector('#bk'))return;const c=document.createElement('div');c.className='card';c.id='bk';c.innerHTML='<small>نسخة احتياطية من بياناتك</small><div style="display:flex;gap:8px;margin-top:8px"><button class="print" style="margin:0" data-bk>تصدير</button><button class="print" style="margin:0;background:var(--mute)" data-bk2>استرجاع</button><button class="print" style="margin:0;background:var(--yolk);color:#10231f" data-bk3>CSV</button></div><input type="file" id="bkfile" accept=".json" hidden>';v.appendChild(c)};
+document.addEventListener('click',e=>{if(e.target.closest('[data-bk]'))bkOut();else if(e.target.closest('[data-bk2]'))$('bkfile').click();else if(e.target.closest('[data-bk3]'))bkCsv()});
+document.addEventListener('change',e=>{if(e.target.id=='bkfile'&&e.target.files[0]){bkIn(e.target.files[0]);e.target.value=''}});
+render();
+</script></body></html>
