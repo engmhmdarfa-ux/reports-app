@@ -106,8 +106,8 @@ function render(){
     const dtabs=[['slip','القسيمة'],['d1','تقرير يومي ١'],['d2','تقرير يومي ٢']];
     let body='';
     if(dtab=='slip')body=slip(d)+'<button class="print" data-save style="background:var(--yolk);color:#10231f" id="savebtn">حفظ البيانات وترحيلها للأسبوعي</button><button class="print" data-print>طباعة القسيمة</button>';
-    else if(dtab=='d1')body=rep1(d,false)+'<button class="print" data-print>طباعة التقرير</button>';
-    else if(dtab=='d2')body=rep2(d,false)+'<button class="print" data-print>طباعة التقرير</button>';
+    else if(dtab=='d1')body=rep1(d,false)+'<button class="print" data-save style="background:var(--yolk);color:#10231f" id="savebtn">حفظ وترحيل لليوم اللي بعده</button><button class="print" data-print>طباعة التقرير</button>';
+    else if(dtab=='d2')body=rep2(d,false)+'<button class="print" data-save style="background:var(--yolk);color:#10231f" id="savebtn">حفظ وترحيل لليوم اللي بعده</button><button class="print" data-print>طباعة التقرير</button>';
     $('view').innerHTML=`<div class="chips">${dtabs.map(([k,n])=>`<button data-dtab="${k}" class="${k==dtab?'on':''}">${n}</button>`).join('')}</div>`+body;}
   document.body.classList.toggle('wide',tab!='home');
   if(tab=='week'){const all={};const t=w.map(x=>stats(x.data,L));
