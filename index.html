@@ -32,7 +32,7 @@ table.drep{border-collapse:collapse;width:100%;font-size:12px}
 table.drep th,table.drep td{border:1px solid var(--mute);padding:2px;text-align:center;white-space:nowrap}
 table.drep th{font-weight:700;background:var(--bg)}
 table.drep th.lblc{text-align:right;padding:0 6px;background:var(--card)}
-table.drep input{width:100%;min-width:46px;border:0;background:none;text-align:center;font:inherit;color:#1f4fd8}
+table.drep input{width:100%;min-width:56px;border:0;background:none;text-align:center;font:inherit;font-size:13px;color:#1f4fd8}
 table.drep td.m,table.drep th.m{width:26px;min-width:26px;font-weight:800;background:var(--bg)}
 table.drep td.totc{font-weight:800;background:var(--bg);min-width:72px;color:var(--ink)}
 .frow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.frow input{width:56%;font:inherit;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}.frow b{font-size:15px}
@@ -63,20 +63,20 @@ table.drep tr.sep td{background:var(--bg);height:10px}
 #sheet{display:none}
 @media print{body>*{display:none}body{background:#fff;color:#000;padding:0}body>#sheet{display:block}td,th{border-color:#000}@page{size:landscape}}
 .wide main,.wide .top>div{max-width:1200px}
-.slip{margin-top:-38px;position:relative}.chips+.slip{margin-top:0}.slip h3{text-align:center}.slip p{text-align:center;margin:8px}.slip p input{width:90px;font:inherit;border:0;border-bottom:1px dotted var(--mute);background:none;color:var(--ink);text-align:center}
+.slip{margin-top:-38px;position:relative;padding-left:6px;padding-right:6px}.chips+.slip{margin-top:0}.slip h3{text-align:center}.slip p{text-align:center;margin:8px}.slip p input{width:90px;font:inherit;border:0;border-bottom:1px dotted var(--mute);background:none;color:var(--ink);text-align:center}
 .slip table{min-width:860px}.slip th,.slip td{border-color:var(--mute);height:32px;padding:2px}.slip tr th:first-child{text-align:right;white-space:nowrap;padding:0 6px}
 .slip td input{width:100%;min-width:50px;border:0;background:none;font:inherit;font-size:16px;text-align:center;color:#1f4fd8}.slip .t{background:var(--bg);font-weight:800}.slip .red td,.slip .red th{color:#c4163a;font-weight:800}
 .slip table{min-width:0}
 .slip table{table-layout:fixed}
-.slip th,.slip td{height:52px;padding:2px;font-size:15px}
-.slip tr th:first-child{white-space:normal;width:74px;padding:0 3px;font-size:12px;line-height:1.2}
-.slip td input{min-width:0;font-size:19px;padding:0 1px;height:100%}
+.slip th,.slip td{height:44px;padding:1px;font-size:14px}
+.slip tr th:first-child{white-space:normal;width:56px;padding:0 2px;font-size:10px;line-height:1.12}
+.slip td input{min-width:0;font-size:16px;padding:0 1px;height:100%}
 .slip th{font-size:15px;padding:3px}
 table.rep{font-size:12px}table.rep th,table.rep td{border:1px solid var(--mute);padding:2px 4px;text-align:center;white-space:nowrap}
 table.rep th.lbl{text-align:left;font-weight:400;background:var(--card)}
 table.rep th.bandc{background:var(--bg);font-weight:800;writing-mode:vertical-rl;text-orientation:mixed;letter-spacing:1px;padding:4px}
 table.rep tr.band td{background:var(--bg)}
-table.rep td input.cellin{width:56px;border:0;border-bottom:1px dotted var(--mute);background:none;color:inherit;font:inherit;text-align:center}
+table.rep td input.cellin{width:64px;border:0;border-bottom:1px dotted var(--mute);background:none;color:inherit;font:inherit;font-size:12px;text-align:center}
 table.rep tr.tot td{font-weight:700}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -124,7 +124,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-26.144144';
+const BUILD='2026-12-26.151638';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -192,7 +192,7 @@ function render(){
     const dtabs=[['slip','القسيمة'],['d1','تقرير يومي ١'],['d2','تقرير يومي ٢']];
     let body='';
     if(dtab=='slip')body=slip(d);
-    else if(dtab=='d1')body=rep1(d,false);
+    else if(dtab=='d1')body=rep1(birdRoll($('date').value),false);
     else if(dtab=='d2')body=rep2(d,false);
     $('view').innerHTML=`<div class="chips">${dtabs.map(([k,n])=>`<button data-dtab="${k}" class="${k==dtab?'on':''}">${n}</button>`).join('')}</div>`+body;}
   document.body.classList.toggle('wide',tab!='home');
@@ -329,7 +329,7 @@ const group=(d,k,ls)=>k=='gram'?'':sum(d,k,ls)||'';
 function slip(d){
   const inputRow=([k,n])=>`<tr><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>ls.length==1?`<td><input data-k="${k+c}" aria-label="${n} ${c}" inputmode="decimal" value="${safe(d[k+c])}"></td>`:`<td class="t" data-g="${k}|${i}">${group(d,k,ls)}</td>`).join('')}</tr>`;
   const calcRow=([k,n,f])=>`<tr class="${k=='prod_'||k=='hatch_'?'red':'t'}"><th class="lblc">${n}</th>${COLS.map(([,ls],i)=>`<td data-c="${k}|${i}">${f(d,ls)}</td>`).join('')}</tr>`;
-  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:74px">${`<col style="width:42px">`.repeat(10)}<col style="width:54px"></colgroup><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}</table></div></div>`}
+  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:56px">${`<col style="width:46px">`.repeat(10)}<col style="width:54px"></colgroup><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}</table></div></div>`}
 function refreshFeedTotals(){
   const v=$('view');if(!v)return;
   const t=feedTotals(load($('date').value));
@@ -375,6 +375,38 @@ function feedTotals(d){
   });
   return{ft,f1,f2,m};
 }
+const INITKEY='birdsInit';
+const loadInit=()=>{try{return JSON.parse(localStorage.getItem(INITKEY))||{}}catch(e){return{}}};
+const saveInit=o=>{try{localStorage.setItem(INITKEY,JSON.stringify(o))}catch(e){}};
+function birdRoll(dk){
+  const d=load(dk),g=loadInit();
+  const prevKeys=Object.keys(BK()).map(k=>k.replace(/^day:/,'')).filter(x=>x<dk).sort();
+  let prev=null;
+  for(let i=prevKeys.length-1;i>=0;i--){const pd=load(prevKeys[i]);if(H8.some(h=>num(pd['r1_fr_'+h])||num(pd['r1_mr_'+h]))){prev=pd;break}}
+  let ch=false;
+  H8.forEach(h=>{
+    const pf=prev?num(prev['r1_fr_'+h]):0, pm=prev?num(prev['r1_mr_'+h]):0;
+    const inf=num(g['f_'+h]), inm=num(g['m_'+h]);
+    const cf=pf||inf, cm=pm||inm;
+    if(cf&&String(d['r1_f_'+h]||'')!==String(cf)){d['r1_f_'+h]=String(cf);ch=true}
+    if(cm&&String(d['r1_m_'+h]||'')!==String(cm)){d['r1_m_'+h]=String(cm);ch=true}
+    const mort=num(d['r1_fd_'+h]),cull=num(d['r1_fs_'+h]),mm=num(d['r1_md_'+h]);
+    if(cf){const v=cf-mort-cull;if(String(d['r1_fr_'+h]||'')!==String(v)){d['r1_fr_'+h]=String(v);ch=true}}
+    if(cm){const v=cm-mm;if(String(d['r1_mr_'+h]||'')!==String(v)){d['r1_mr_'+h]=String(v);ch=true}}
+  });
+  if(ch){try{localStorage.setItem('day:'+dk,JSON.stringify(d))}catch(e){}}
+  return d;
+}
+function refreshBirds(){
+  try{const dk=$('date').value;const d=birdRoll(dk);
+    document.querySelectorAll('[data-b]').forEach(el=>{el.textContent=d['r1_'+el.dataset.b]||''});
+  }catch(e){}
+}
+document.addEventListener('input',function(e){
+  const t=e.target;if(!t||!t.dataset)return;
+  if(t.dataset.init){const g=loadInit();g[t.dataset.init]=t.value;saveInit(g);refreshBirds();return}
+  if(/^r1_(fd|fs|md)_/.test(t.dataset.k||''))refreshBirds();
+});
 function rep1(d,pr){
   const rowS=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>cellIn('r1_'+sec+'_'+h,d,pr)).join('')}${cellIn('r1_'+sec+'_D',d,pr)}${cellIn('r1_'+sec+'_W',d,pr)}</tr>`;
   const rowH=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>cellIn('r1_'+sec+'_'+h,d,pr)).join('')}</tr>`;
@@ -384,9 +416,12 @@ function rep1(d,pr){
   const T=(inner)=>`<div class="scroll" style="margin-bottom:10px"><table class="drep">${inner}</table></div>`;
   const wide=(k)=>pr?`<td colspan="10">${safe(d[k])}</td>`:`<td colspan="10"><input data-k="${k}" value="${safe(d[k])}"></td>`;
   let h=repHead(d,pr,'التقرير اليومى لمحطة','');
-  h+=T(headS+rowS('age','رقم العمر')+rowS('type','نوع الطيور')+rowS('days','العمر باليوم'));
-  h+=T(headS+rowS('f','مرجل')+rowS('fd','نفوق')+rowS('fs','فرزة')+rowS('fr','رصيد'));
-  h+=T(headS+rowS('m','مرجل')+rowS('md','نفوق')+rowS('mr','رصيد'));
+  const gi=loadInit();
+  const rowCalc=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>`<td class="t" data-b="${sec}_${h}">${safe(d['r1_'+sec+'_'+h])}</td>`).join('')}<td class="totc"></td><td class="totc"></td></tr>`;
+  const rowInit=`<tr><th class="lblc">عدد الطيور عند الاستلام</th>${H8.map(h=>pr?`<td>${safe(gi['f_'+h]||'')} / ${safe(gi['m_'+h]||'')}</td>`:`<td class="split"><span class="sp"><input data-init="f_${h}" value="${safe(gi['f_'+h]||'')}" inputmode="decimal" placeholder="إ"><input data-init="m_${h}" value="${safe(gi['m_'+h]||'')}" inputmode="decimal" placeholder="ذ"></span></td>`).join('')}</tr>`;
+  h+=T(headS+rowS('age','رقم العمر')+rowS('type','نوع الطيور')+rowS('days','العمر باليوم')+rowInit);
+  h+=T(headS+rowCalc('f','مرحل')+rowS('fd','نفوق')+rowS('fs','فرزة')+rowCalc('fr','رصيد'));
+  h+=T(headS+rowCalc('m','مرحل')+rowS('md','نفوق')+rowCalc('mr','رصيد'));
   const ftv=feedTotals(d);
   const ftBar=pr?'':`<div class="feedbar"><span>نوع العلف:</span>${[['1','إنتاجي ١'],['2','إنتاجي ٢'],['12','إنتاجي ١ و٢']].map(([k,n])=>`<button data-feed="${k}" class="${ftv.ft==k?'on':''}">${n}</button>`).join('')}</div>`;
   const totF=ftv.ft==='12'?`١: ${ftv.f1} — ٢: ${ftv.f2}`:(ftv.ft==='1'?ftv.f1:ftv.f2);
@@ -395,7 +430,7 @@ function rep1(d,pr){
   const rowSplitT=(sec,t,three)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>pr?`<td>${safe(d['r1_'+sec+'_'+h+'_f'])} / ${safe(d['r1_'+sec+'_'+h+'_m'])}</td>`:`<td class="split"><span class="sp"><input data-k="r1_${sec}_${h}_f" value="${safe(d['r1_'+sec+'_'+h+'_f'])}" inputmode="decimal" placeholder="إ"><input data-k="r1_${sec}_${h}_m" value="${safe(d['r1_'+sec+'_'+h+'_m'])}" inputmode="decimal" placeholder="ذ"></span></td>`).join('')}${three||empT}</tr>`;
   const totCells=`<td class="totc" data-tot="f1">${ftv.ft==='2'?'—':ftv.f1}</td><td class="totc" data-tot="f2">${ftv.ft==='1'?'—':ftv.f2}</td><td class="totc" data-tot="m">${ftv.m}</td>`;
   h+=ftBar+T(`<tr><th rowspan="2" class="lblc">البيان</th><th colspan="8">العنابر</th><th colspan="3">الإجمالي</th></tr><tr>${H8.map(x=>`<th>${x}</th>`).join('')}<th>إنتاجي ١</th><th>إنتاجي ٢</th><th>ذكور</th></tr>`
-    +rowHT('ft','نوع')+rowHT('frg','مرجل')+rowHT('fdk','داخل')
+    +rowHT('ft','نوع')+rowHT('frg','مرحل')+rowHT('fdk','داخل')
     +rowSplitT('fco','إستهلاك',totCells)+rowHT('frb','رصيد')+rowSplitT('fgm','جرام / طائر'));
   h+=T(headH+rowH('w','لتر للعبر')+rowH('wb','ملىء / طائر'));
   h+=T(headH+rowH('t','قصوى')+rowH('t2','دنيا'));
@@ -431,7 +466,7 @@ function rep2(d,pr){
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-dtab],[data-wtab],[data-feed],[data-flsave],[data-flnew],[data-flcancel],[data-line],[data-day],[data-print],[data-save],#prev,#next,#menuBtn,[data-bk],[data-bk2],[data-bk3],[data-upd]');if(!t)return;
   const mn=$('menu');if(t.id=='menuBtn'){mn.hidden=!mn.hidden;return}if(mn)mn.hidden=true;
   if(t.id=='prev'||t.id=='next'){const dd=new Date($('date').value+'T12:00');dd.setDate(dd.getDate()+(t.id=='next'?1:-1));$('date').value=iso(dd);render();return}
-  if(t.dataset.print!==undefined){const pd=load($('date').value);if(tab=='day'&&dtab=='d1')$('sheet').innerHTML=rep1(pd,true);else if(tab=='day'&&dtab=='d2')$('sheet').innerHTML=rep2(pd,true);else sheet();return print();}
+  if(t.dataset.print!==undefined){const pd=load($('date').value);if(tab=='day'&&dtab=='d1')$('sheet').innerHTML=rep1(birdRoll($('date').value),true);else if(tab=='day'&&dtab=='d2')$('sheet').innerHTML=rep2(pd,true);else sheet();return print();}
   if(t.dataset.save!==undefined){const k=$('date').value;try{localStorage.setItem('day:'+k,JSON.stringify(load(k)))}catch(x){}
     const nd=new Date(k+'T12:00');nd.setDate(nd.getDate()+1);$('date').value=iso(nd);render();
     toast('تم حفظ '+new Date(k+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})+' '+k+' ✓ — إدخل بيانات '+new Date($('date').value+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'}));
@@ -449,6 +484,18 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
   }
   if(t.dataset.feed){const dd=load($('date').value);dd.r1_feed=t.dataset.feed;try{localStorage.setItem('day:'+$('date').value,JSON.stringify(dd))}catch(x){}render();return}
   if(t.dataset.dtab)dtab=t.dataset.dtab;if(t.dataset.wtab)wtab=t.dataset.wtab;if(t.dataset.tab)tab=t.dataset.tab;if(t.dataset.line)line=t.dataset.line;if(t.dataset.day){$('date').value=t.dataset.day;tab='day'}render()});
+
+function __fit(el){try{
+  if(!el||el.tagName!=='INPUT')return;
+  if(!el.dataset.fsb)el.dataset.fsb=getComputedStyle(el).fontSize.replace('px','');
+  const base=parseFloat(el.dataset.fsb)||14;
+  const w=el.clientWidth||60, len=String(el.value||'').length;
+  el.style.fontSize=(len?(Math.max(8,Math.min(base,Math.floor(w/(len*0.60))))):base)+'px';
+}catch(e){}}
+function __fitAll(){try{document.querySelectorAll('.slip td input, table.drep input, table.rep input.cellin').forEach(__fit)}catch(e){}}
+document.addEventListener('input',function(e){if(e.target&&e.target.tagName==='INPUT')__fit(e.target)},true);
+try{new MutationObserver(function(){clearTimeout(window.__ft);window.__ft=setTimeout(__fitAll,80)}).observe(document.body,{subtree:true,childList:true})}catch(e){}
+
 document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.m){const[sat,row,col]=[week()[0].k,...e.target.dataset.m.split('|')];try{localStorage.setItem(mkey(sat,row,col),e.target.value)}catch(x){}return}
   if(e.target.id=='date'){if(e.target.value)render();return}
   if(e.target.id=='age'){try{localStorage.setItem('age:'+week()[0].k,e.target.value)}catch(x){}if(tab=='week')render();else sheet();return}
