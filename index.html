@@ -129,7 +129,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-26.194913';
+const BUILD='2026-12-26.200548';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -443,6 +443,14 @@ const loadInit=()=>{const all=__allInit(),k=__initKey();
 const saveInit=o=>{const all=__allInit(),k=__initKey(),clean={};
   Object.keys(all).forEach(x=>{if(String(x).charAt(0)==='k')clean[x]=all[x]});
   clean[k]=o;try{localStorage.setItem(INITKEY,JSON.stringify(clean))}catch(e){}};
+const FMKEY=()=>'feedmode:'+__initKey();
+const feedMode=()=>{try{return localStorage.getItem(FMKEY())||'batch'}catch(e){return'batch'}};
+const feedStable=()=>feedMode()==='stable';
+const FEEDRE=/^(r1_fco_|r1_fgm_|kg|gram)/;
+function setFeedMode(m){try{localStorage.setItem(FMKEY(),m)}catch(e){}
+  if(m==='stable'){const wk=week().map(x=>x.k),src=load(wk[0]);
+    wk.slice(1).forEach(dk=>{const dd=load(dk);Object.keys(src).filter(k=>FEEDRE.test(k)).forEach(k=>dd[k]=src[k]);
+      try{localStorage.setItem('day:'+dk,JSON.stringify(dd))}catch(e){}})}}
 const TYPEKEY='birdTypes';
 const __allTypes=()=>{try{return JSON.parse(localStorage.getItem(TYPEKEY))||{}}catch(e){return{}}};
 const loadTypes=()=>{const all=__allTypes(),k=__initKey();return all[k]||{}};
@@ -496,7 +504,10 @@ function initTab(){
   const head=`<tr><th class="lblc">البيان</th>${H8.map(h=>`<th>${h}</th>`).join('')}<th>مج.إناث</th><th>مج.ذكور</th></tr>`;
   const sumOf=(key,ls)=>ls.reduce((acc,h)=>acc+num(gi[key+'_'+h]),0);
   const row=(key,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>`<td><input data-init="${key}_${h}" value="${safe(gi[key+'_'+h]||'')}" inputmode="decimal"></td>`).join('')}<td class="totc">${sumOf(key,['A','B','C','D','E','F'])||''}</td><td class="totc">${sumOf(key,['G','H'])||''}</td></tr>`;
+  const fm=feedMode();
   return `<div class="card"><div class="dhead">الإدخالات أول مرة<br><small>${__stName()||''} — ${new Date(dk+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})} ${dk}</small></div></div>`
+    +`<div class="card"><b>مرحلة العلف</b><div style="margin-top:10px"><button data-fm="batch" style="display:block;width:100%;margin-bottom:8px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:${fm=='batch'?'var(--yolk)':'var(--card)'};color:${fm=='batch'?'#10231f':'var(--ink)'}">مرحلة الدفعات العلفية</button><button data-fm="stable" style="display:block;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:${fm=='stable'?'var(--yolk)':'var(--card)'};color:${fm=='stable'?'#10231f':'var(--ink)'}">مرحلة ثبات العلف</button></div>`
+    +`<small style="display:block;margin-top:10px">${fm=='stable'?'العلف بيتكتب مرة واحدة يوم السبت وبيتنسخ على كل أيام الأسبوع.':'بتدخل علف كل يوم في تقرير يومي ١.'}</small></div>`
     +`<div class="card scroll"><table class="drep">${head}${row('f','عدد الطيور عند الاستلام — إناث')}${row('m','عدد الطيور عند الاستلام — ذكور')}</table></div>`
     +`<div class="card scroll"><table class="drep"><tr><th class="lblc">نوع الطيور</th><th>إناث</th><th>ذكورها</th></tr>`
     +`<tr><th class="lblc">خط الإناث</th><td><input data-type="ff" value="${safe(ty.ff||'')}"></td><td><input data-type="fm" value="${safe(ty.fm||'')}"></td></tr>`
@@ -565,7 +576,7 @@ function rep2(d,pr){
   return h+'</div>';
 }
 
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-dtab],[data-wtab],[data-feed],[data-flsave],[data-flnew],[data-flcancel],[data-line],[data-day],[data-print],[data-save],#prev,#next,#menuBtn,[data-bk],[data-bk2],[data-bk3],[data-upd]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-dtab],[data-wtab],[data-fm],[data-feed],[data-flsave],[data-flnew],[data-flcancel],[data-line],[data-day],[data-print],[data-save],#prev,#next,#menuBtn,[data-bk],[data-bk2],[data-bk3],[data-upd]');if(!t)return;
   const mn=$('menu');if(t.id=='menuBtn'){mn.hidden=!mn.hidden;return}if(mn)mn.hidden=true;
   if(t.id=='prev'||t.id=='next'){const dd=new Date($('date').value+'T12:00');dd.setDate(dd.getDate()+(t.id=='next'?1:-1));$('date').value=iso(dd);render();return}
   if(t.dataset.print!==undefined){const pd=load($('date').value);if(tab=='day'&&dtab=='d1')$('sheet').innerHTML=rep1(birdRoll($('date').value),true);else if(tab=='day'&&dtab=='d2')$('sheet').innerHTML=rep2(pd,true);else sheet();return print();}
@@ -573,6 +584,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
     const nd=new Date(k+'T12:00');nd.setDate(nd.getDate()+1);$('date').value=iso(nd);render();
     toast('تم حفظ '+new Date(k+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})+' '+k+' ✓ — إدخل بيانات '+new Date($('date').value+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'}));
     return}
+  if(t.dataset.fm){setFeedMode(t.dataset.fm);render();return}
   if(t.dataset.flnew!==undefined){editFl=true;render();return}
   if(t.dataset.flcancel!==undefined){editFl=false;render();return}
   if(t.dataset.flsave!==undefined){
@@ -603,6 +615,9 @@ document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.m){c
   if(e.target.id=='age'){try{localStorage.setItem('age:'+week()[0].k,e.target.value)}catch(x){}if(tab=='week')render();else sheet();return}
   const date=$('date').value,d=load(date);d[e.target.dataset.k]=e.target.value;
   try{localStorage.setItem('day:'+date,JSON.stringify(d))}catch(x){}
+  if(feedStable()&&FEEDRE.test(String(e.target.dataset.k||''))){
+    week().map(x=>x.k).forEach(dk=>{if(dk===date)return;const dd=load(dk);dd[e.target.dataset.k]=e.target.value;
+      try{localStorage.setItem('day:'+dk,JSON.stringify(dd))}catch(x){}});}
   if(String(e.target.dataset.k||'').startsWith('r1_'))syncR1(date);
   if(String(e.target.dataset.k||'').startsWith('r1_fco_'))refreshFeedTotals();
   live();sheet()});
