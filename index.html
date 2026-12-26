@@ -124,7 +124,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-26.151638';
+const BUILD='2026-12-26.160453';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -404,8 +404,11 @@ function refreshBirds(){
 }
 document.addEventListener('input',function(e){
   const t=e.target;if(!t||!t.dataset)return;
-  if(t.dataset.init){const g=loadInit();g[t.dataset.init]=t.value;saveInit(g);refreshBirds();return}
-  if(/^r1_(fd|fs|md)_/.test(t.dataset.k||''))refreshBirds();
+  if(t.dataset.init){const g=loadInit();g[t.dataset.init]=t.value;saveInit(g);setTimeout(refreshBirds,0);return}
+  if(/^r1_(fd|fs|md)_/.test(t.dataset.k||''))setTimeout(refreshBirds,0);
+});
+document.addEventListener('change',function(e){
+  const t=e.target;if(t&&t.dataset&&t.dataset.init){setTimeout(function(){try{render()}catch(x){}},60)}
 });
 function rep1(d,pr){
   const rowS=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>cellIn('r1_'+sec+'_'+h,d,pr)).join('')}${cellIn('r1_'+sec+'_D',d,pr)}${cellIn('r1_'+sec+'_W',d,pr)}</tr>`;
@@ -419,7 +422,7 @@ function rep1(d,pr){
   const gi=loadInit();
   const rowCalc=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>`<td class="t" data-b="${sec}_${h}">${safe(d['r1_'+sec+'_'+h])}</td>`).join('')}<td class="totc"></td><td class="totc"></td></tr>`;
   const rowInit=`<tr><th class="lblc">عدد الطيور عند الاستلام</th>${H8.map(h=>pr?`<td>${safe(gi['f_'+h]||'')} / ${safe(gi['m_'+h]||'')}</td>`:`<td class="split"><span class="sp"><input data-init="f_${h}" value="${safe(gi['f_'+h]||'')}" inputmode="decimal" placeholder="إ"><input data-init="m_${h}" value="${safe(gi['m_'+h]||'')}" inputmode="decimal" placeholder="ذ"></span></td>`).join('')}</tr>`;
-  h+=T(headS+rowS('age','رقم العمر')+rowS('type','نوع الطيور')+rowS('days','العمر باليوم')+rowInit);
+  h+=T(headS+rowInit+rowS('age','رقم العمر')+rowS('type','نوع الطيور')+rowS('days','العمر باليوم'));
   h+=T(headS+rowCalc('f','مرحل')+rowS('fd','نفوق')+rowS('fs','فرزة')+rowCalc('fr','رصيد'));
   h+=T(headS+rowCalc('m','مرحل')+rowS('md','نفوق')+rowCalc('mr','رصيد'));
   const ftv=feedTotals(d);
