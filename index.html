@@ -124,7 +124,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-26.160453';
+const BUILD='2026-12-26.161231';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -329,7 +329,7 @@ const group=(d,k,ls)=>k=='gram'?'':sum(d,k,ls)||'';
 function slip(d){
   const inputRow=([k,n])=>`<tr><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>ls.length==1?`<td><input data-k="${k+c}" aria-label="${n} ${c}" inputmode="decimal" value="${safe(d[k+c])}"></td>`:`<td class="t" data-g="${k}|${i}">${group(d,k,ls)}</td>`).join('')}</tr>`;
   const calcRow=([k,n,f])=>`<tr class="${k=='prod_'||k=='hatch_'?'red':'t'}"><th class="lblc">${n}</th>${COLS.map(([,ls],i)=>`<td data-c="${k}|${i}">${f(d,ls)}</td>`).join('')}</tr>`;
-  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:56px">${`<col style="width:46px">`.repeat(10)}<col style="width:54px"></colgroup><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}</table></div></div>`}
+  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:56px">${`<col style="width:46px">`.repeat(10)}<col style="width:54px"></colgroup><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}</table></div></div>`+`<div style="margin:12px 0 22px"><button class="print" data-nextday style="background:var(--yolk);color:#10231f;width:100%">حفظ وترحيل لليوم التالي</button></div>`}
 function refreshFeedTotals(){
   const v=$('view');if(!v)return;
   const t=feedTotals(load($('date').value));
@@ -384,10 +384,12 @@ function birdRoll(dk){
   let prev=null;
   for(let i=prevKeys.length-1;i>=0;i--){const pd=load(prevKeys[i]);if(H8.some(h=>num(pd['r1_fr_'+h])||num(pd['r1_mr_'+h]))){prev=pd;break}}
   let ch=false;
+  const initDate=g._date||'';
+  const isFirst=!initDate||dk===initDate;
   H8.forEach(h=>{
     const pf=prev?num(prev['r1_fr_'+h]):0, pm=prev?num(prev['r1_mr_'+h]):0;
     const inf=num(g['f_'+h]), inm=num(g['m_'+h]);
-    const cf=pf||inf, cm=pm||inm;
+    const cf=isFirst?inf:(pf||inf), cm=isFirst?inm:(pm||inm);
     if(cf&&String(d['r1_f_'+h]||'')!==String(cf)){d['r1_f_'+h]=String(cf);ch=true}
     if(cm&&String(d['r1_m_'+h]||'')!==String(cm)){d['r1_m_'+h]=String(cm);ch=true}
     const mort=num(d['r1_fd_'+h]),cull=num(d['r1_fs_'+h]),mm=num(d['r1_md_'+h]);
@@ -404,7 +406,7 @@ function refreshBirds(){
 }
 document.addEventListener('input',function(e){
   const t=e.target;if(!t||!t.dataset)return;
-  if(t.dataset.init){const g=loadInit();g[t.dataset.init]=t.value;saveInit(g);setTimeout(refreshBirds,0);return}
+  if(t.dataset.init){const g=loadInit();g[t.dataset.init]=t.value;g._date=$('date').value;saveInit(g);setTimeout(refreshBirds,0);return}
   if(/^r1_(fd|fs|md)_/.test(t.dataset.k||''))setTimeout(refreshBirds,0);
 });
 document.addEventListener('change',function(e){
@@ -440,6 +442,7 @@ function rep1(d,pr){
   h+=T(`<tr><th class="lblc">رطوبة العبنر</th><th>صباحا</th><th>ظهرا</th><th>مساء</th></tr><tr><th class="lblc"></th>${cellIn('r1_rh_1',d,pr)}${cellIn('r1_rh_2',d,pr)}${cellIn('r1_rh_3',d,pr)}</tr>`);
   h+=T(`<tr><th class="lblc">نلاجة البيض</th><th>حرارة قصوى</th>${pr?`<td>${safe(d.r1_nl_1)}</td>`:`<td><input data-k="r1_nl_1" value="${safe(d.r1_nl_1)}"></td>`}<th>حرارة دنيا</th>${pr?`<td>${safe(d.r1_nl_2)}</td>`:`<td><input data-k="r1_nl_2" value="${safe(d.r1_nl_2)}"></td>`}</tr><tr><th class="lblc"></th><th>رطوبة صباحا</th>${pr?`<td>${safe(d.r1_nl_3)}</td>`:`<td><input data-k="r1_nl_3" value="${safe(d.r1_nl_3)}"></td>`}<th>رطوبة مساء</th>${pr?`<td>${safe(d.r1_nl_4)}</td>`:`<td><input data-k="r1_nl_4" value="${safe(d.r1_nl_4)}"></td>`}</tr>`);
   h+=T(`<tr><th class="lblc">ساعات الإثارة</th>${wide('r1_lit')}</tr><tr><th class="lblc">تطهير سير البيض</th>${wide('r1_cln')}</tr><tr><th class="lblc">فحص سيارات نقل البيض</th>${wide('r1_car')}</tr><tr><th class="lblc">ملاحظات</th>${wide('r1_note')}</tr>`);
+  if(!pr)h+=`<div style="margin:12px 0 22px"><button class="print" data-nextday style="background:var(--yolk);color:#10231f;width:100%">حفظ وترحيل لليوم التالي</button></div>`;
   return h+'</div>';
 }
 function rep2(d,pr){
@@ -546,7 +549,9 @@ async function checkUpd(){
   T.textContent='انت على أحدث نسخة ✓';
   setTimeout(()=>{L.hidden=true},2000);
 }
-document.addEventListener('click',e=>{if(e.target.closest('[data-bk]'))bkOut();else if(e.target.closest('[data-bk2]'))$('bkfile').click();else if(e.target.closest('[data-bk3]'))bkCsv();else if(e.target.closest('[data-upd]')){checkUpd()}});
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-nextday]')){const dk=$('date').value;try{localStorage.setItem('day:'+dk,JSON.stringify(load(dk)))}catch(x){}const dt=new Date(dk+'T12:00');dt.setDate(dt.getDate()+1);$('date').value=iso(dt);render();window.scrollTo(0,0);return}
+  if(e.target.closest('[data-bk]'))bkOut();else if(e.target.closest('[data-bk2]'))$('bkfile').click();else if(e.target.closest('[data-bk3]'))bkCsv();else if(e.target.closest('[data-upd]')){checkUpd()}});
 document.addEventListener('change',e=>{if(e.target.id=='flSel'){try{localStorage.setItem('curFlock',e.target.value)}catch(x){}render();return}
   if(e.target.id=='bkfile'&&e.target.files[0]){bkIn(e.target.files[0]);e.target.value=''}});
 render();
