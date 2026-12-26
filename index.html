@@ -77,8 +77,8 @@ table.rep{font-size:12px}table.rep th,table.rep td{border:1px solid var(--mute);
 table.rep th.lbl{text-align:left;font-weight:400;background:var(--card)}
 table.rep th.bandc{background:var(--bg);font-weight:800;writing-mode:vertical-rl;text-orientation:mixed;letter-spacing:1px;padding:4px}
 table.rep tr.band td{background:var(--bg)}
-.sp2{display:inline-flex;gap:2px;width:100%}.sp2 input{width:50%;min-width:0}
 table.rep td input.cellin{width:64px;border:0;border-bottom:1px dotted var(--mute);background:none;color:inherit;font:inherit;font-size:12px;text-align:center}
+.sp2{display:inline-flex;gap:5px;width:100%;padding:1px}table.rep td .sp2 input{width:50%;min-width:0;border:1px solid var(--mute);border-radius:7px;background:var(--bg);padding:3px 0;text-align:center}
 table.rep tr.tot td{font-weight:700}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -126,7 +126,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-26.191248';
+const BUILD='2026-12-26.192140';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
