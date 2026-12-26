@@ -67,10 +67,10 @@ table.drep tr.sep td{background:var(--bg);height:10px}
 .slip table{min-width:860px}.slip th,.slip td{border-color:var(--mute);height:32px;padding:2px}.slip tr th:first-child{text-align:right;white-space:nowrap;padding:0 6px}
 .slip td input{width:100%;min-width:50px;border:0;background:none;font:inherit;font-size:16px;text-align:center;color:#1f4fd8}.slip .t{background:var(--bg);font-weight:800}.slip .red td,.slip .red th{color:#c4163a;font-weight:800}
 .slip table{min-width:0}
-.slip th,.slip td{height:26px;padding:1px;font-size:11px}
-.slip tr th:first-child{white-space:normal;max-width:62px;padding:0 3px;font-size:10px;line-height:1.15}
-.slip td input{min-width:0;font-size:12px;padding:0 1px}
-.slip th{font-size:11px;padding:1px}
+.slip th,.slip td{height:32px;padding:2px;font-size:13px}
+.slip tr th:first-child{white-space:normal;max-width:76px;padding:0 4px;font-size:11px;line-height:1.2}
+.slip td input{min-width:0;font-size:15px;padding:0 2px}
+.slip th{font-size:13px;padding:2px}
 table.rep{font-size:12px}table.rep th,table.rep td{border:1px solid var(--mute);padding:2px 4px;text-align:center;white-space:nowrap}
 table.rep th.lbl{text-align:left;font-weight:400;background:var(--card)}
 table.rep th.bandc{background:var(--bg);font-weight:800;writing-mode:vertical-rl;text-orientation:mixed;letter-spacing:1px;padding:4px}
@@ -123,7 +123,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-26.142735';
+const BUILD='2026-12-26.143021';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
