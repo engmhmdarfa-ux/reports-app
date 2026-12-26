@@ -116,7 +116,7 @@ const __LS=new Proxy({},{
   getOwnPropertyDescriptor:function(t,p){return {enumerable:true,configurable:true,value:__cache.get(p)}}
 });
 const __app=function(localStorage){
-const BUILD='2026-12-26.141631';
+const BUILD='2026-12-26.141915';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -565,6 +565,13 @@ else{
   if(pw)pw.addEventListener('keydown',function(e){if(e.key==='Enter'){const x=document.getElementById('lgBtn');if(x)x.click()}});
   __auth.onAuthStateChanged(function(u){ if(u){__enter()} else {__showLogin('')} });
   const mn=document.getElementById('menu');
-  if(mn){const sb=document.createElement('button');sb.textContent='تسجيل الخروج';sb.onclick=function(){__auth.signOut().then(function(){location.reload()}).catch(function(){location.reload()})};mn.appendChild(sb)}
+  if(mn){const cp=document.createElement('button');cp.textContent='تغيير كلمة السر';cp.onclick=async function(){
+    const np=prompt('اكتب كلمة السر الجديدة (٦ حروف على الأقل)');
+    if(np===null)return;
+    if(String(np).length<6){alert('لازم ٦ حروف على الأقل');return}
+    try{ await __auth.currentUser.updatePassword(String(np)); alert('اتغيرت ✅'); }
+    catch(e){ const c=(e&&e.code)||''; if(c==='auth/requires-recent-login'){alert('سجّل خروج وادخل تاني، وبعدين غيّرها')} else alert('مش عارف أغيرها ('+c+')'); }
+  };mn.appendChild(cp);
+  const sb=document.createElement('button');sb.textContent='تسجيل الخروج';sb.onclick=function(){__auth.signOut().then(function(){location.reload()}).catch(function(){location.reload()})};mn.appendChild(sb)}
 }
 </script></body></html>
