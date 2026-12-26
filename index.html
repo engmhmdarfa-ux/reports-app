@@ -115,8 +115,10 @@ const __LS=new Proxy({},{
   ownKeys:function(){return [...__cache.keys()]},
   getOwnPropertyDescriptor:function(t,p){return {enumerable:true,configurable:true,value:__cache.get(p)}}
 });
+const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-26.141915';
+const BUILD='2026-12-26.142402';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -155,7 +157,7 @@ function render(){
     const a=flocks(),cf=curFl();
     if(!cf||editFl){
       $('view').innerHTML=`<div class="card"><b>بيانات القطيع</b>
-        <div class="frow"><label>اسم المحطة</label><input id="fStation" value="${safe(editFl&&cf?cf.station:'')}"></div>
+        <div class="frow"><label>اسم المحطة</label><input id="fStation" value="${safe(editFl&&cf?cf.station:__stName())}"></div>
         <div class="frow"><label>قطيع رقم</label><input id="fNo" inputmode="numeric" value=""></div>
         <div class="frow"><label>عمر القطيع</label><input id="fAge" inputmode="numeric" placeholder="بالأسابيع"></div>
         <div class="frow"><label>تاريخ الاستلام</label><input id="fDate" type="date"></div>
@@ -321,7 +323,7 @@ const group=(d,k,ls)=>k=='gram'?'':sum(d,k,ls)||'';
 function slip(d){
   const inputRow=([k,n])=>`<tr><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>ls.length==1?`<td><input data-k="${k+c}" aria-label="${n} ${c}" inputmode="decimal" value="${safe(d[k+c])}"></td>`:`<td class="t" data-g="${k}|${i}">${group(d,k,ls)}</td>`).join('')}</tr>`;
   const calcRow=([k,n,f])=>`<tr class="${k=='prod_'||k=='hatch_'?'red':'t'}"><th class="lblc">${n}</th>${COLS.map(([,ls],i)=>`<td data-c="${k}|${i}">${f(d,ls)}</td>`).join('')}</tr>`;
-  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station)}">`})()}</p><div class="scroll"><table><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}</table></div></div>`}
+  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}</table></div></div>`}
 function refreshFeedTotals(){
   const v=$('view');if(!v)return;
   const t=feedTotals(load($('date').value));
@@ -355,7 +357,7 @@ const H8=['A','B','C','D','E','F','G','H'];
 const cellIn=(k,d,pr,cls)=>pr?`<td class="${cls||''}">${safe(d[k])}</td>`:`<td class="${cls||''}"><input data-k="${k}" value="${safe(d[k])}" inputmode="decimal"></td>`;
 function repHead(d,pr,title,sub){
   const cf0=curFl();
-  const st=(k,lb)=>cf0?(k==='flock'?`قطيع رقم ${safe(cf0.no)}`:`${safe(cf0.station)||"—"}`):(pr?`${lb} ${safe(d[k])||'…'}`:`${lb} <input data-k="${k}" value="${safe(d[k])}">`);
+  const st=(k,lb)=>{if(cf0)return k==='flock'?`قطيع رقم ${safe(cf0.no)}`:`${safe(cf0.station)||"—"}`;const def=(k==='station'&&__stName())?__stName():(d[k]||'');return pr?`${lb} ${safe(def)||'…'}`:`${lb} <input data-k="${k}" value="${safe(def)}">`};
   return `<div class="card"><div class="dhead">${title}<br><small>${st('station','محطة رقم')} &nbsp; ${st('flock','قطيع رقم')}</small><br><small>اليوم: ${new Date($('date').value+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})} الموافق ${$('date').value}</small></div>`;
 }
 function feedTotals(d){
@@ -540,6 +542,7 @@ else{
   const lb=document.getElementById('lgBtn');
   if(lb)lb.addEventListener('click',async function(){
     const st=document.getElementById('lgSt').value, pw=document.getElementById('lgPw').value;
+    try{window.localStorage.setItem('__st',st)}catch(e){}
     const msg=document.getElementById('lgMsg');
     lb.disabled=true; if(msg)msg.textContent='';
     try{ await __auth.signInWithEmailAndPassword(__EMAILS[st],pw); }
