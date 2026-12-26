@@ -78,6 +78,7 @@ table.rep th.lbl{text-align:left;font-weight:400;background:var(--card)}
 table.rep th.bandc{background:var(--bg);font-weight:800;writing-mode:vertical-rl;text-orientation:mixed;letter-spacing:1px;padding:4px}
 table.rep tr.band td{background:var(--bg)}
 table.rep td input.cellin{width:64px;border:0;border-bottom:1px dotted var(--mute);background:none;color:inherit;font:inherit;font-size:12px;text-align:center}
+table.rep.r2w{min-width:1560px}table.rep.r2w td{min-width:140px}table.rep.r2w input.cellin{font-size:11px}
 .sp2{display:inline-flex;gap:5px;width:100%;padding:1px}table.rep td .sp2 input{width:50%;min-width:0;border:1px solid var(--mute);border-radius:7px;background:var(--bg);padding:3px 0;text-align:center}
 table.rep tr.tot td{font-weight:700}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -126,7 +127,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-26.192140';
+const BUILD='2026-12-26.192732';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -232,7 +233,8 @@ function render(){
       const end=b.length?b[b.length-1]:0,start=b.length?b[0]:0;
       const days=w.filter(x=>EGG.some(([k])=>num(x.data[k+ls[0]]))).length;
       const cum=cumEggs(w[6].k,ls);
-      const init=num(mval(w[0].k,'init',n))||start;
+      const gi0=loadInit();
+      const init=num(mval(w[0].k,'init',n))||((num(gi0['f_'+n])+num(gi0['m_'+n]))||start);
       const st=std(g,ageN)||[];
       const feedWeek=w.reduce((a,x)=>a+sum(x.data,'kg',ls),0);
       const gs=w.map(x=>num(x.data['gram'+ls[0]])).filter(Boolean);
@@ -295,35 +297,45 @@ function render(){
     } else {
       const sm=(k,o)=>{const fv=mval(w[0].k,k+'#f',o.n),mv=mval(w[0].k,k+'#m',o.n);
         return `<span class="sp2"><input data-m="${k}#f|${o.n}" inputmode="decimal" value="${safe(fv)}" class="cellin" placeholder="إ"><input data-m="${k}#m|${o.n}" inputmode="decimal" value="${safe(mv)}" class="cellin" placeholder="ذ"></span>`};
+      const pc=(k,o,cf,cm)=>{const fv=mval(w[0].k,k+'#f',o.n),mv=mval(w[0].k,k+'#m',o.n);
+        const a=fv||(cf||''),b=mv||(cm||'');
+        return `<span class="sp2"><input data-m="${k}#f|${o.n}" inputmode="decimal" value="${safe(a)}" class="cellin" placeholder="إ"><input data-m="${k}#m|${o.n}" inputmode="decimal" value="${safe(b)}" class="cellin" placeholder="ذ"></span>`};
+      const calc=(k,o,v)=>o.g=='m'?pc(k,o,'',v):pc(k,o,v,'');
+      const n0=v=>v?String(Math.round(v)):'';
+      const smI=(o)=>{const gi=loadInit();
+        const fv=mval(w[0].k,'init#f',o.n)||gi['f_'+o.n]||'',mv=mval(w[0].k,'init#m',o.n)||gi['m_'+o.n]||'';
+        return `<span class="sp2"><input data-m="init#f|${o.n}" inputmode="decimal" value="${safe(fv)}" class="cellin" placeholder="إ"><input data-m="init#m|${o.n}" inputmode="decimal" value="${safe(mv)}" class="cellin" placeholder="ذ"></span>`};
+      const txt=(k,o)=>{const fv=mval(w[0].k,k+'#f',o.n),mv=mval(w[0].k,k+'#m',o.n);
+        return `<span class="sp2"><input data-m="${k}#f|${o.n}" value="${safe(fv)}" class="cellin" placeholder="إ"><input data-m="${k}#m|${o.n}" value="${safe(mv)}" class="cellin" placeholder="ذ"></span>`};
       const A=[
         ['MORTALITY',[
-          ['No. Of Bird Started With',o=>sm('init',o),''],
-          ['Age - Days',o=>o.days?String(o.days):'',''],
-          ['No. Of Birds Start Week',o=>nf(o.start),''],
-          ['Mortality',o=>nf(o.mort),'tot'],
+          ['No. Of Bird Started With',o=>smI(o),''],
+          ['Age - Days',o=>o.days?pc('aged',o,String(o.days),String(o.days)):'',''],
+          ['No. Of Birds Start Week',o=>calc('start',o,n0(o.start)),''],
+          ['Mortality',o=>calc('mort',o,n0(o.mort)),'tot'],
           ['Culls',o=>sm('culls',o),''],
           ['Selection And Sex Error',o=>sm('sexerr',o),''],
-          ['No. Of Birds End Week',o=>nf(o.end),'tot'],
-          ['% Mortality Birds End Week',o=>d1(o.mortPct),''],
-          ['% Mortality Std. Of Week',o=>d1(o.st[9]),''],
-          ['% Cumulative Mortality',o=>d1(o.cumMort),''],
-          ['% Cumulative Mortality Std',o=>d1(o.st[8]),'']]],
+          ['No. Of Birds End Week',o=>calc('endb',o,n0(o.end)),'tot'],
+          ['% Mortality Birds End Week',o=>calc('mortpct',o,d1(o.mortPct)),''],
+          ['% Mortality Std. Of Week',o=>pc('mortstd',o,d1(o.st[9]),d1(o.st[9])),''],
+          ['% Cumulative Mortality',o=>calc('cummort',o,d1(o.cumMort)),''],
+          ['% Cumulative Mortality Std',o=>pc('cummortstd',o,d1(o.st[8]),d1(o.st[8])),'']]],
         ['FEED',[
-          ['Feed Type',o=>`<input data-m="feedtype|${o.n}" value="${safe(mval(w[0].k,'feedtype',o.n))}" class="cellin">`,''],
-          ['Feed/Bird Per Day (gram)',o=>o.gram?o.gram.toFixed(0):'',''],
+          ['Feed Type',o=>txt('feedtype',o),''],
+          ['Feed/Bird Per Day (gram)',o=>calc('grampd',o,o.gram?o.gram.toFixed(0):''),''],
           ['Feed/Bird Per Day (gram) Std',o=>sm('feedstd',o),''],
-          ['Feed/Bird Per Pen (kg) day',o=>o.perDayKg?o.perDayKg.toFixed(1):'',''],
-          ['Cumulative Feed Week (kg)',o=>nf(o.feedWeek),'tot'],
-          ['Cumulative Feed (kg)',o=>nf(o.cumFeed),''],
-          ['Total Feed Per Hen (kg)',o=>o.totalFeedPerHen?o.totalFeedPerHen.toFixed(1):'',''],
-          ['Protein - Per Bird (g)',o=>o.gram?(o.gram*0.14).toFixed(1):'',''],
-          ['Kilo Calories Per Bird',o=>o.gram?(o.gram*2860/1000).toFixed(0):'','']]]];
+          ['Feed/Bird Per Pen (kg) day',o=>calc('perdaykg',o,o.perDayKg?o.perDayKg.toFixed(1):''),''],
+          ['Cumulative Feed Week (kg)',o=>calc('feedweek',o,n0(o.feedWeek)),'tot'],
+          ['Cumulative Feed (kg)',o=>calc('cumfeed',o,n0(o.cumFeed)),''],
+          ['Total Feed Per Hen (kg)',o=>calc('tfph',o,o.totalFeedPerHen?o.totalFeedPerHen.toFixed(1):''),''],
+          ['Protein - Per Bird (g)',o=>calc('prot',o,o.gram?(o.gram*0.14).toFixed(1):''),''],
+          ['Kilo Calories Per Bird',o=>calc('kcal',o,o.gram?(o.gram*2860/1000).toFixed(0):''),'']]]];
       A.forEach(([b,rs])=>{rows+=`<tr class="band"><th rowspan="${rs.length+1}" class="bandc">${b}</th>${cols.map(()=>'<td></td>').join('')}</tr>`;
         rs.forEach(([n,f,cls])=>rows+=row(n,f,cls))});
     }
     const fw=w.reduce((a,x)=>{const t=feedTotals(x.data);a.f1+=t.f1;a.f2+=t.f2;a.m+=t.m;return a},{f1:0,f2:0,m:0});
     const feedCard=`<div class="card"><b>إجمالي العلف في الأسبوع</b><div class="grid" style="margin-top:8px">${tile('إنتاجي ١ (إناث)',fw.f1)}${tile('إنتاجي ٢ (إناث)',fw.f2)}${tile('الذكور',fw.m)}</div></div>`;
-    $('view').innerHTML=wchips+head+`<div class="card scroll"><table class="rep" dir="ltr"><thead>${hdr}</thead><tbody>${rows}</tbody></table></div>`+feedCard;
+    $('view').innerHTML=wchips+head+`<div class="card scroll"><table class="rep${wtab=='r2'?' r2w':''}" dir="ltr"><thead>${hdr}</thead><tbody>${rows}</tbody></table></div>`+feedCard;
   }
   sheet();
 }
