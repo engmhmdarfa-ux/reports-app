@@ -129,7 +129,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-26.193708';
+const BUILD='2026-12-26.194340';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -257,7 +257,7 @@ function render(){
       const gramF=avgS('r1_fgm_')||0, gramM=(function(){const arr=w.map(x=>{const v=ls.map(l=>num(x.data['r1_fgm_'+l+'_m'])).filter(Boolean);return v.length?v.reduce((p,c)=>p+c,0)/v.length:0}).filter(Boolean);return arr.length?arr.reduce((p,c)=>p+c,0)/arr.length:0})();
       const cumSex=(suf)=>{let t=0;try{Object.keys(BK()).filter(k=>k.startsWith('day:')&&k.slice(4)<=w[6].k).forEach(k=>{const dd=load(k.slice(4));t+=ls.reduce((b2,l)=>b2+num(dd['r1_fco_'+l+suf]),0)})}catch(e){}return t};
       const cumFF=cumSex('_f'), cumFM=cumSex('_m');
-      return{n,g,st,eggs,hatch,start,end,days,cum,init,feedWeek,gram,cumFeed,
+      return{n,ls,g,st,eggs,hatch,start,end,days,cum,init,feedWeek,gram,cumFeed,
         startF,startM,endF,endM,initF,initM,feedF,feedM,gramF,gramM,cumFF,cumFM,
         mortF:startF-endF,mortM:startM-endM,
         mortPctF:endF?(startF-endF)/endF*100:0,mortPctM:endM?(startM-endM)/endM*100:0,
@@ -329,7 +329,9 @@ function render(){
       const calc=(k,o,v)=>o.g=='m'?pc(k,o,'',v):pc(k,o,v,'');
       const n0=v=>v?String(Math.round(v)):'';
       const smI=(o)=>{const gi=loadInit();
-        const fv=mval(w[0].k,'init#f',o.n)||gi['f_'+o.n]||'',mv=mval(w[0].k,'init#m',o.n)||gi['m_'+o.n]||'';
+        const sf=(o.ls||[o.n]).reduce((acc,l)=>acc+num(gi['f_'+l]),0);
+        const sm2=(o.ls||[o.n]).reduce((acc,l)=>acc+num(gi['m_'+l]),0);
+        const fv=mval(w[0].k,'init#f',o.n)||sf||'',mv=mval(w[0].k,'init#m',o.n)||sm2||'';
         return `<span class="sp2"><input data-m="init#f|${o.n}" inputmode="decimal" value="${safe(fv)}" class="cellin" placeholder="إ"><input data-m="init#m|${o.n}" inputmode="decimal" value="${safe(mv)}" class="cellin" placeholder="ذ"></span>`};
       const txt=(k,o)=>{const fv=mval(w[0].k,k+'#f',o.n),mv=mval(w[0].k,k+'#m',o.n);
         return `<span class="sp2"><input data-m="${k}#f|${o.n}" value="${safe(fv)}" class="cellin" placeholder="إ"><input data-m="${k}#m|${o.n}" value="${safe(mv)}" class="cellin" placeholder="ذ"></span>`};
@@ -488,8 +490,9 @@ document.addEventListener('input',function(e){
 
 function initTab(){
   const gi=loadInit(),ty=loadTypes(),dk=$('date').value;
-  const head=`<tr><th class="lblc">البيان</th>${H8.map(h=>`<th>${h}</th>`).join('')}</tr>`;
-  const row=(key,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>`<td><input data-init="${key}_${h}" value="${safe(gi[key+'_'+h]||'')}" inputmode="decimal"></td>`).join('')}</tr>`;
+  const head=`<tr><th class="lblc">البيان</th>${H8.map(h=>`<th>${h}</th>`).join('')}<th>مج.إناث</th><th>مج.ذكور</th></tr>`;
+  const sumOf=(key,ls)=>ls.reduce((acc,h)=>acc+num(gi[key+'_'+h]),0);
+  const row=(key,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>`<td><input data-init="${key}_${h}" value="${safe(gi[key+'_'+h]||'')}" inputmode="decimal"></td>`).join('')}<td class="totc">${sumOf(key,['A','B','C','D','E','F'])||''}</td><td class="totc">${sumOf(key,['G','H'])||''}</td></tr>`;
   return `<div class="card"><div class="dhead">الإدخالات أول مرة<br><small>${__stName()||''} — ${new Date(dk+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})} ${dk}</small></div></div>`
     +`<div class="card scroll"><table class="drep">${head}${row('f','عدد الطيور عند الاستلام — إناث')}${row('m','عدد الطيور عند الاستلام — ذكور')}</table></div>`
     +`<div class="card scroll"><table class="drep"><tr><th class="lblc">نوع الطيور</th><th>إناث</th><th>ذكورها</th></tr>`
