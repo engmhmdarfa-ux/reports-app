@@ -94,7 +94,7 @@ table.rep tr.tot td{font-weight:700}
 <button id="lgBtn" style="width:100%;margin-top:12px;padding:13px;border-radius:14px;background:var(--brand);color:#fff;font-weight:800;font-size:16px">دخول</button>
 <div id="lgMsg" style="color:#d61f2b;font-size:13px;margin-top:10px;min-height:18px;text-align:center"></div>
 </div></div>
-<main id="view"></main><div id="sheet"></div><div id="load" hidden><div class="spin"></div><div id="loadtxt">بيحدّث…</div></div><div id="toast" hidden></div><div id="updbar" hidden><span id="updmsg">فيه نسخة جديدة من التطبيق</span><button data-upd>تحديث</button></div>
+<main id="view"></main><div id="sheet"></div><div id="load" hidden><div class="spin"></div><div id="loadtxt">بيحدّث…</div><div id="loadbar" hidden style="width:220px;max-width:80vw;height:10px;border-radius:99px;background:#ffffff33;margin:12px auto 0;overflow:hidden"><i id="loadfill" style="display:block;height:100%;width:0%;background:var(--yolk);border-radius:99px;transition:width .18s"></i></div><div id="loadpct" style="font-weight:800;margin-top:6px"></div></div><div id="toast" hidden></div><div id="updbar" hidden><span id="updmsg">فيه نسخة جديدة من التطبيق</span><button data-upd>تحديث</button></div>
 
 <script>
 
@@ -124,7 +124,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-26.161756';
+const BUILD='2026-12-26.162025';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -538,25 +538,36 @@ async function fetchRemote(){
 }
 function isNewer(rm){return !!rm&&((rm.build&&rm.build!==BUILD)||(rm.len&&Math.abs(rm.len-selfScriptLen())>2))}
 async function checkUpd(){
-  const L=$('load'),T=$('loadtxt');
-  L.hidden=false;T.textContent='بيجيب أحدث نسخة…';
+  const L=$('load'),T=$('loadtxt'),F=$('loadfill'),P=$('loadpct'),B=$('loadbar');
+  L.hidden=false;B.hidden=false;
+  const set=p=>{p=Math.max(0,Math.min(100,p));F.style.width=p+'%';P.textContent=Math.round(p)+'%'};
+  const anim=(to,ms)=>new Promise(res=>{const from=parseFloat(F.style.width)||0,t0=performance.now();
+    const step=()=>{const k=Math.min(1,(performance.now()-t0)/ms);set(from+(to-from)*k);k<1?requestAnimationFrame(step):res()};step()});
+  set(0);
+  T.textContent='بيتأكد من النسخة…';
   try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister()}}catch(x){}
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(x){}
+  await anim(25,500);
   let rm=null;
   for(let i=0;i<5;i++){
     rm=await fetchRemote();
     if(rm&&isNewer(rm))break;
-    if(i<4){T.textContent='مستني السيرفر يخلّص…';await new Promise(r=>setTimeout(r,3000))}
+    if(i<4){T.textContent='مستني السيرفر يخلّص…';await anim(30+i*10,700);await new Promise(r=>setTimeout(r,2200))}
   }
-  if(!rm){T.textContent='معرفتش أوصل للسيرفر — اتأكد من النت وجرب تاني';setTimeout(()=>{L.hidden=true},2500);return}
+  if(!rm){set(0);T.textContent='معرفت أوصل للسيرفر — اتأكد من النت وجرب تاني';setTimeout(()=>{L.hidden=true},2500);return}
   if(isNewer(rm)){
+    T.textContent='بينزّل النسخة الجديدة…';
+    await anim(100,1600);
+    T.textContent='تم التحديث ✅';
+    P.textContent='';
     try{sessionStorage.setItem('expB',rm.build||'x')}catch(x){}
-    T.textContent='نزّل النسخة الجديدة…';
+    await new Promise(r=>setTimeout(r,800));
     location.replace(location.pathname+'?v='+Date.now());
     return;
   }
+  await anim(100,700);
   T.textContent='انت على أحدث نسخة ✓';
-  setTimeout(()=>{L.hidden=true},2000);
+  setTimeout(()=>{L.hidden=true;set(0)},2000);
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-nextday]')){const dk=$('date').value;try{localStorage.setItem('day:'+dk,JSON.stringify(load(dk)))}catch(x){}const dt=new Date(dk+'T12:00');dt.setDate(dt.getDate()+1);$('date').value=iso(dt);render();window.scrollTo(0,0);return}
