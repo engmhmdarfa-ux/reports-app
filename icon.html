@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أيقونة التطبيق</title>
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f3f6f5;color:#123;margin:0;padding:24px;display:flex;flex-direction:column;align-items:center;gap:16px}
+h1{font-size:20px;margin:0}
+p{margin:0;color:#456;font-size:15px;text-align:center;max-width:420px;line-height:1.6}
+.pv{width:180px;height:180px;border-radius:34px;box-shadow:0 8px 24px #0f3b3022;overflow:hidden;background:#fff}
+.pv img{width:100%;height:100%;display:block}
+button{font:inherit;font-weight:700;font-size:16px;padding:14px 22px;border:0;border-radius:14px;background:#0e5c4a;color:#fff;cursor:pointer;width:260px}
+button.alt{background:#e8b84b;color:#3a2a00}
+small{color:#678;font-size:13px;text-align:center;max-width:420px;line-height:1.7}
+</style></head><body>
+<h1>أيقونة التطبيق</h1>
+<div class="pv"><img id="pv" alt=""></div>
+<p>دوس الزرارين، هينزلوا في مجلد التنزيلات.</p>
+<button id="b192">نزّل icon-192.png</button>
+<button id="b512" class="alt">نزّل icon-512.png</button>
+<small>بعد كده ارفع الملفين على جيت هاب في نفس مكان index.html، وبعدها ثبّت التطبيق من جديد.</small>
+<script>
+const SVG_DATA='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+CjxkZWZzPgo8Y2xpcFBhdGggaWQ9ImNwIj48cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjE2OCIgcnk9IjE2OCIvPjwvY2xpcFBhdGg+CjxmaWx0ZXIgaWQ9InNoIiB4PSItMzAlIiB5PSItMzAlIiB3aWR0aD0iMTYwJSIgaGVpZ2h0PSIxNjAlIj48ZmVEcm9wU2hhZG93IGR4PSIxMCIgZHk9IjEyIiBzdGREZXZpYXRpb249IjE0IiBmbG9vZC1jb2xvcj0iIzBmM2IzMCIgZmxvb2Qtb3BhY2l0eT0iMC4xOCIvPjwvZmlsdGVyPgo8L2RlZnM+CjxnIGNsaXAtcGF0aD0idXJsKCNjcCkiPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iI2U5ZjdmMSIvPgo8ZyBmaWx0ZXI9InVybCgjc2gpIj48Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNDgiIHI9IjkyIiBmaWxsPSIjZThiODRiIi8+PC9nPgo8Y2lyY2xlIGN4PSIyNTYiIGN5PSIxODIiIHI9IjEzIiBmaWxsPSIjZThiODRiIi8+PGNpcmNsZSBjeD0iMjg0IiBjeT0iMTk2IiByPSIxMSIgZmlsbD0iI2U4Yjg0YiIvPgo8Y2lyY2xlIGN4PSIyMjgiIGN5PSIyMzQiIHI9IjEzIiBmaWxsPSIjMGYzYjMwIi8+PGNpcmNsZSBjeD0iMjI4IiBjeT0iMjM0IiByPSI1IiBmaWxsPSIjZmZmIi8+CjxjaXJjbGUgY3g9IjI4NiIgY3k9IjIzNCIgcj0iMTMiIGZpbGw9IiMwZjNiMzAiLz48Y2lyY2xlIGN4PSIyODYiIGN5PSIyMzQiIHI9IjUiIGZpbGw9IiNmZmYiLz4KPHBhdGggZD0iTTI0NCAyNzAgbDI4IDE2IGwtMjggMTYgeiIgZmlsbD0iI2UwN2EyYiIvPgo8cGF0aCBkPSJNMTIwIDMzMCBMMTQ4IDMwMiBMMTc2IDMzNCBMMjA0IDMwNCBMMjMyIDMzNiBMMjYwIDMwNiBMMjg4IDMzNiBMMzE2IDMwNCBMMzQ0IDMzNCBMMzcyIDMwMiBMMzk2IDMzMCBBIDEzOCAxNTIgMCAwIDEgMTIwIDMzMCBaIiBmaWxsPSIjZmZmZmZmIiBmaWx0ZXI9InVybCgjc2gpIi8+CjwvZz4KPC9zdmc+';
+const img=new Image();
+img.onload=function(){
+  document.getElementById('pv').src=img.src;
+  function make(size,name){
+    const c=document.createElement('canvas');c.width=size;c.height=size;
+    const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,0,0,size,size);
+    c.toBlob(function(b){
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
+    },'image/png');
+  }
+  document.getElementById('b192').onclick=function(){make(192,'icon-192.png')};
+  document.getElementById('b512').onclick=function(){make(512,'icon-512.png')};
+};
+img.src=SVG_DATA;
+</script>
+</body></html>
