@@ -82,7 +82,7 @@ table.rep tr.tot td{font-weight:700}
 <h2 style="font-size:20px;margin-bottom:4px">تسجيل الدخول</h2>
 <small>اختار المحطة واكتب كلمة السر</small>
 <select id="lgSt" style="width:100%;margin-top:14px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink)">
-<option value="1">محطة ١</option><option value="2">محطة ٢</option><option value="3">محطة ٣</option>
+<option value="1">محطة ١</option><option value="2">محطة ٢</option><option value="3">محطة ٣</option><option value="4">محطة ٤</option><option value="5">محطة ٥</option><option value="6">محطة ٦</option><option value="7">محطة ٧</option><option value="8">محطة ٨</option>
 </select>
 <input id="lgPw" type="password" inputmode="text" placeholder="كلمة السر" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center">
 <button id="lgBtn" style="width:100%;margin-top:12px;padding:13px;border-radius:14px;background:var(--brand);color:#fff;font-weight:800;font-size:16px">دخول</button>
@@ -116,7 +116,7 @@ const __LS=new Proxy({},{
   getOwnPropertyDescriptor:function(t,p){return {enumerable:true,configurable:true,value:__cache.get(p)}}
 });
 const __app=function(localStorage){
-const BUILD='2026-12-26.141120';
+const BUILD='2026-12-26.141631';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -529,7 +529,7 @@ async function __go(){
   try{__app(__LS)}catch(e){console.error('boot',e)}
 }
 /* ---- login ---- */
-const __EMAILS={'1':'s1@reports.app','2':'s2@reports.app','3':'s3@reports.app'};
+const __EMAILS={'1':'s1@reports.app','2':'s2@reports.app','3':'s3@reports.app','4':'s4@reports.app','5':'s5@reports.app','6':'s6@reports.app','7':'s7@reports.app','8':'s8@reports.app'};
 let __started=false,__auth=null;
 try{__auth=firebase.auth()}catch(e){}
 function __showLogin(msg){const el=document.getElementById('login');if(!el)return;el.style.display='flex';const m=document.getElementById('lgMsg');if(m)m.textContent=msg||''}
