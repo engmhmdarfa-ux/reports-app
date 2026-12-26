@@ -57,6 +57,12 @@ table.drep tr.sep td{background:var(--bg);height:10px}
 #updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:var(--ink);color:#fff;border-radius:99px;padding:11px 18px;display:flex;align-items:center;gap:9px;font-weight:800;font-size:14px;box-shadow:0 10px 26px #0003;z-index:210;cursor:pointer;white-space:nowrap}
 #updbar[hidden]{display:none}
 #updbar .ic{color:var(--yolk);font-size:16px}
+#exitbar{position:fixed;left:12px;right:12px;bottom:78px;max-width:520px;margin:auto;background:#0e2b24;color:#fff;border-radius:16px;padding:13px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 14px 34px #0005;z-index:220}
+#exitbar[hidden]{display:none}
+#exitbar span{flex:1;font-size:14px;font-weight:800;line-height:1.4;text-align:right}
+#exitbar button{border:0;font:inherit;font-weight:800;font-size:13px;padding:9px 12px;border-radius:11px;white-space:nowrap}
+#exitbar .no{background:#ffffff22;color:#fff}
+#exitbar .go{background:#fff;color:#0e2b24}
 .spin{width:48px;height:48px;border:4px solid #ffffff40;border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 #sheet{display:none}
@@ -110,7 +116,7 @@ table.rep tr.tot td{font-weight:700}
 <button id="lgBtn" style="width:100%;margin-top:12px;padding:13px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:16px">دخول</button>
 <div id="lgMsg" style="color:#d61f2b;font-size:13px;margin-top:10px;min-height:18px;text-align:center"></div>
 </div></div>
-<main id="view"></main><div id="sheet"></div><div id="load" hidden><div class="spin"></div><div id="loadtxt">بيحدّث…</div><div id="loadbar" hidden style="width:220px;max-width:80vw;height:10px;border-radius:99px;background:#ffffff33;margin:12px auto 0;overflow:hidden"><i id="loadfill" style="display:block;height:100%;width:0%;background:var(--yolk);border-radius:99px;transition:width .18s"></i></div><div id="loadpct" style="font-weight:800;margin-top:6px"></div></div><div id="toast" hidden></div><div id="updbar" hidden data-upd role="button"><span class="ic">&#8635;</span><span id="updmsg">تحديث متاح</span></div>
+<main id="view"></main><div id="sheet"></div><div id="load" hidden><div class="spin"></div><div id="loadtxt">بيحدّث…</div><div id="loadbar" hidden style="width:220px;max-width:80vw;height:10px;border-radius:99px;background:#ffffff33;margin:12px auto 0;overflow:hidden"><i id="loadfill" style="display:block;height:100%;width:0%;background:var(--yolk);border-radius:99px;transition:width .18s"></i></div><div id="loadpct" style="font-weight:800;margin-top:6px"></div></div><div id="toast" hidden></div><div id="updbar" hidden data-upd role="button"><span class="ic">&#8635;</span><span id="updmsg">تحديث متاح</span></div><div id="exitbar" hidden><span>تخرج من التطبيق؟</span><button class="no" type="button">كمّل</button><button class="go" type="button">خروج</button></div>
 
 <script>
 
@@ -140,7 +146,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-26.202855';
+const BUILD='2026-12-26.203447';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -772,4 +778,28 @@ else{
   };mn.appendChild(cp);
   const sb=document.createElement('button');sb.textContent='تسجيل الخروج';sb.onclick=function(){__auth.signOut().then(function(){location.reload()}).catch(function(){location.reload()})};mn.appendChild(sb)}
 }
+
+/* ===== exit confirm (back button) ===== */
+(function(){
+  var bar=document.getElementById('exitbar'); if(!bar) return;
+  var armed=false, leaving=false, tmr=null;
+  var pill=document.getElementById('updbar');
+  function hide(){ armed=false; bar.hidden=true; clearTimeout(tmr); if(pill&&pill.dataset.wasShown==='1'){pill.hidden=false; pill.dataset.wasShown=''} }
+  function show(){ armed=true; if(pill&&!pill.hidden){pill.dataset.wasShown='1'; pill.hidden=true}
+    bar.hidden=false; clearTimeout(tmr); tmr=setTimeout(hide,7000) }
+  function reallyLeave(){
+    try{ if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App&&Capacitor.Plugins.App.exitApp) return Capacitor.Plugins.App.exitApp() }catch(e){}
+    try{ if(navigator.app&&navigator.app.exitApp) return navigator.app.exitApp() }catch(e){}
+    try{ history.back(); setTimeout(function(){ try{history.back()}catch(e){} },120) }catch(e){}
+  }
+  function leave(){ leaving=true; hide(); reallyLeave() }
+  bar.querySelector('.no').onclick=hide;
+  bar.querySelector('.go').onclick=leave;
+  try{ history.pushState({exitGuard:1},'') }catch(e){}
+  window.addEventListener('popstate',function(){
+    if(leaving) return;
+    try{ history.pushState({exitGuard:1},'') }catch(e){}
+    if(armed) leave(); else show();
+  });
+})();
 </script></body></html>
