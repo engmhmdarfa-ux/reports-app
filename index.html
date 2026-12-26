@@ -146,7 +146,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-26.204015';
+const BUILD='2026-12-26.210500';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -704,7 +704,9 @@ async function checkUpd(){
     if(i<4){T.textContent='مستني السيرفر يخلّص…';await anim(30+i*10,700);await new Promise(r=>setTimeout(r,2200))}
   }
   if(!rm){set(0);T.textContent='معرفت أوصل للسيرفر — اتأكد من النت وجرب تاني';setTimeout(()=>{L.hidden=true},2500);return}
-  if(isNewer(rm)){
+  const __cur=await fileSig(),__saved=getSig(),__sigNew=!!__cur&&!!__saved&&__saved!==__cur;
+  if(isNewer(rm)||__sigNew){
+    try{localStorage.setItem('filesSig',__cur)}catch(x){}
     T.textContent='بينزّل النسخة الجديدة…';
     await anim(100,1600);
     T.textContent='تم التحديث ✅';
@@ -715,6 +717,7 @@ async function checkUpd(){
     return;
   }
   await anim(100,700);
+  try{localStorage.setItem('filesSig',__cur)}catch(x){}
   T.textContent='انت على أحدث نسخة ✓';
   setTimeout(()=>{L.hidden=true;set(0)},2000);
 }
@@ -724,14 +727,31 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{if(e.target.id=='flSel'){try{localStorage.setItem('curFlock',e.target.value)}catch(x){}render();return}
   if(e.target.id=='bkfile'&&e.target.files[0]){bkIn(e.target.files[0]);e.target.value=''}});
 render();
+function sigOf(){return ['index.html','manifest.webmanifest','sw.js']}
+async function fileSig(){
+  const out={};
+  for(const f of sigOf()){
+    try{const r=await fetch(f+'?t='+Date.now(),{method:'HEAD',cache:'no-store'});
+      const lm=r.headers.get('last-modified')||'';
+      if(!r.ok||!lm)return null;
+      out[f]=lm+'/'+(r.headers.get('content-length')||'')}
+    catch(e){return null}
+  }
+  return JSON.stringify(out);
+}
+function getSig(){try{return localStorage.getItem('filesSig')}catch(e){return null}}
 async function silentCheck(){
   const msg=$('updmsg'),bar=$('updbar');
   let exp=null;try{exp=sessionStorage.getItem('expB')}catch(x){}
   if(exp&&exp>BUILD){if(msg)msg.textContent='التحديث مفتحش — دوس تاني';if(bar)bar.hidden=false;return}
   if(exp){try{sessionStorage.removeItem('expB')}catch(x){}}
   const rm=await fetchRemote();
-  if(isNewer(rm)){if(msg)msg.textContent='تحديث متاح';if(bar)bar.hidden=false}
-  else if(bar)bar.hidden=true
+  const cur=await fileSig();
+  const saved=getSig();
+  if(isNewer(rm)){if(msg)msg.textContent='تحديث متاح';if(bar)bar.hidden=false;return}
+  if(cur&&saved&&saved!==cur){if(msg)msg.textContent='فيه تحديث جديد — دوس';if(bar)bar.hidden=false;return}
+  if(!saved){try{localStorage.setItem('filesSig',cur)}catch(x){}}
+  if(bar)bar.hidden=true
 }
 setTimeout(silentCheck,2500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(silentCheck,800)});
