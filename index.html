@@ -74,14 +74,26 @@ table.rep td input.cellin{width:56px;border:0;border-bottom:1px dotted var(--mut
 table.rep tr.tot td{font-weight:700}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 </head><body>
 <header class="top"><div><button id="menuBtn" aria-label="المزيد">⋮</button><div id="menu" hidden><button id="mSave" data-save hidden>حفظ وترحيل</button><button id="mPrint" data-print hidden>طباعة</button><button data-bk>تصدير نسخة احتياطية</button><button data-bk2>استرجاع نسخة</button><button data-bk3>تصدير CSV</button><button id="mHome" data-tab="home">الرئيسية</button><button id="mData" data-tab="data">البيانات</button><button id="mDay" data-tab="day"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="4" y="8" width="15" height="12" rx="2" fill="#0e5c4a" stroke="#0a4636" stroke-width="1.2"/><rect x="6" y="4" width="15" height="12" rx="2" fill="#f5a623" stroke="#d08b0e" stroke-width="1.2"/><rect x="9" y="7.5" width="9" height="1.6" rx=".8" fill="#fff" opacity=".75"/><rect x="7" y="13" width="9" height="1.6" rx=".8" fill="#fff" opacity=".55"/></svg>التقارير اليومية</button><button id="mWk" data-tab="wk"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><ellipse cx="17.5" cy="16" rx="3.6" ry="4.6" fill="#fff" stroke="#9fb3ac" stroke-width="1.1"/><circle cx="9" cy="14.5" r="6" fill="#fff" stroke="#9fb3ac" stroke-width="1.1"/><circle cx="7" cy="7.5" r="3.4" fill="#fff" stroke="#9fb3ac" stroke-width="1.1"/><path d="M5.2 3.2l1.1 2.2-2.4 0z" fill="#d61f2b"/><path d="M3.7 7.6l-2.1 1.1 2.1 1.1z" fill="#f5a623"/><circle cx="7.9" cy="6.9" r=".75" fill="#10231f"/></svg>الأسبوعي</button><button data-upd>البحث عن تحديث</button><input type="file" id="bkfile" accept=".json" hidden></div><h1 id="title"></h1><input type="date" id="date" aria-label="التاريخ"> <button id="prev" aria-label="اليوم السابق">▶</button> <button id="next" aria-label="اليوم التالي">◀</button> <span id="day"></span><br><label style="color:#fff">عمر القطيع بالأسبوع <input id="age" inputmode="numeric" style="width:80px;font:inherit;border:0;border-radius:12px;padding:4px;background:#ffffff26;color:#fff;text-align:center"></label><div id="wk" style="margin-top:6px;font-size:13px;opacity:.9"></div></div></header>
+<div id="login" style="display:none;position:fixed;inset:0;z-index:999;background:var(--bg);align-items:center;justify-content:center;padding:18px">
+<div class="card" style="width:100%;max-width:360px">
+<h2 style="font-size:20px;margin-bottom:4px">تسجيل الدخول</h2>
+<small>اختار المحطة واكتب كلمة السر</small>
+<select id="lgSt" style="width:100%;margin-top:14px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink)">
+<option value="1">محطة ١</option><option value="2">محطة ٢</option><option value="3">محطة ٣</option>
+</select>
+<input id="lgPw" type="password" inputmode="text" placeholder="كلمة السر" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center">
+<button id="lgBtn" style="width:100%;margin-top:12px;padding:13px;border-radius:14px;background:var(--brand);color:#fff;font-weight:800;font-size:16px">دخول</button>
+<div id="lgMsg" style="color:#d61f2b;font-size:13px;margin-top:10px;min-height:18px;text-align:center"></div>
+</div></div>
 <main id="view"></main><div id="sheet"></div><div id="load" hidden><div class="spin"></div><div id="loadtxt">بيحدّث…</div></div><div id="toast" hidden></div><div id="updbar" hidden><span id="updmsg">فيه نسخة جديدة من التطبيق</span><button data-upd>تحديث</button></div>
 
 <script>
 
 /* ===== shared data (Firestore) ===== */
-const __FBCFG={apiKey:"AIzaSyArp57tmhgp1SNYSX_qZz9Nj2GNriR03kI",authDomain:"reports-app-bebea.firebaseapp.com",projectId:"reports-app-bebea",storageBucket:"reports-app-bebea.firebasestorage.app",messagingSenderId:"143395257017",appId:"1:143395257017:web:3a8be53cc91264cc4f7968"};
+const __FBCFG={apiKey:"AIzaSyArp57tmhgpiSNYSX_qZz9Nj2GNriR03kI",authDomain:"reports-app-bebea.firebaseapp.com",projectId:"reports-app-bebea",storageBucket:"reports-app-bebea.firebasestorage.app",messagingSenderId:"143395257017",appId:"1:143395257017:web:3a8be53cc91264cc4f7968"};
 const __cache=new Map();
 let __db=null,__col=null;
 try{firebase.initializeApp(__FBCFG);__db=firebase.firestore();__col=__db.collection('kv')}catch(e){console.warn('fb',e)}
@@ -104,7 +116,7 @@ const __LS=new Proxy({},{
   getOwnPropertyDescriptor:function(t,p){return {enumerable:true,configurable:true,value:__cache.get(p)}}
 });
 const __app=function(localStorage){
-const BUILD='2026-12-26.134459';
+const BUILD='2026-12-26.141120';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -497,7 +509,7 @@ window.__rerender=function(){try{
   render()}catch(e){console.warn('rr',e)}};
 document.addEventListener('focusout',function(){if(window.__pending){window.__pending=false;setTimeout(function(){try{render()}catch(e){}},400)}});
 };
-(async function(){
+async function __go(){
   try{for(let i=0;i<window.localStorage.length;i++){const k=window.localStorage.key(i);__cache.set(k,window.localStorage.getItem(k))}}catch(e){}
   if(__col){
     let __n=0;
@@ -515,5 +527,44 @@ document.addEventListener('focusout',function(){if(window.__pending){window.__pe
       if(ch&&window.__rerender)window.__rerender()})}catch(e){console.warn('snap',e)}
   }
   try{__app(__LS)}catch(e){console.error('boot',e)}
-})();
+}
+/* ---- login ---- */
+const __EMAILS={'1':'s1@reports.app','2':'s2@reports.app','3':'s3@reports.app'};
+let __started=false,__auth=null;
+try{__auth=firebase.auth()}catch(e){}
+function __showLogin(msg){const el=document.getElementById('login');if(!el)return;el.style.display='flex';const m=document.getElementById('lgMsg');if(m)m.textContent=msg||''}
+function __hideLogin(){const el=document.getElementById('login');if(el)el.style.display='none'}
+async function __enter(){ if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)} }
+if(!__auth){ __enter(); }
+else{
+  const lb=document.getElementById('lgBtn');
+  if(lb)lb.addEventListener('click',async function(){
+    const st=document.getElementById('lgSt').value, pw=document.getElementById('lgPw').value;
+    const msg=document.getElementById('lgMsg');
+    lb.disabled=true; if(msg)msg.textContent='';
+    try{ await __auth.signInWithEmailAndPassword(__EMAILS[st],pw); }
+    catch(e){
+      const c=(e&&e.code)||'';
+      if(c==='auth/network-request-failed'){ if(msg)msg.textContent='مفيش نت — بندخل بالبيانات المحفوظة'; await __enter(); }
+      else{
+        try{
+          await __auth.createUserWithEmailAndPassword(__EMAILS[st],pw);
+          if(msg)msg.textContent='أول مرة للمحطة دي — اتعمل الحساب ✅';
+        }catch(e2){
+          const c2=(e2&&e2.code)||'';
+          if(c2==='auth/email-already-in-use'){ if(msg)msg.textContent='كلمة السر غلط'; }
+          else if(c2==='auth/weak-password'){ if(msg)msg.textContent='كلمة السر ٦ حروف على الأقل'; }
+          else if(c2==='auth/network-request-failed'){ if(msg)msg.textContent='مفيش نت — بندخل بالبيانات المحفوظة'; await __enter(); }
+          else if(msg)msg.textContent='مش عارف أدخل ('+c2+')';
+        }
+      }
+    }
+    lb.disabled=false;
+  });
+  const pw=document.getElementById('lgPw');
+  if(pw)pw.addEventListener('keydown',function(e){if(e.key==='Enter'){const x=document.getElementById('lgBtn');if(x)x.click()}});
+  __auth.onAuthStateChanged(function(u){ if(u){__enter()} else {__showLogin('')} });
+  const mn=document.getElementById('menu');
+  if(mn){const sb=document.createElement('button');sb.textContent='تسجيل الخروج';sb.onclick=function(){__auth.signOut().then(function(){location.reload()}).catch(function(){location.reload()})};mn.appendChild(sb)}
+}
 </script></body></html>
