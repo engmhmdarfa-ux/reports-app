@@ -129,7 +129,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-26.194340';
+const BUILD='2026-12-26.194913';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -254,15 +254,18 @@ function render(){
       const feedF=w.reduce((acc,x)=>acc+ls.reduce((b2,l)=>b2+num(x.data['r1_fco_'+l+'_f']),0),0);
       const feedM=w.reduce((acc,x)=>acc+ls.reduce((b2,l)=>b2+num(x.data['r1_fco_'+l+'_m']),0),0);
       const avgS=(pre)=>{const arr=w.map(x=>{const v=ls.map(l=>num(x.data[pre+l])).filter(Boolean);return v.length?v.reduce((p,c)=>p+c,0)/v.length:0}).filter(Boolean);return arr.length?arr.reduce((p,c)=>p+c,0)/arr.length:0};
-      const gramF=avgS('r1_fgm_')||0, gramM=(function(){const arr=w.map(x=>{const v=ls.map(l=>num(x.data['r1_fgm_'+l+'_m'])).filter(Boolean);return v.length?v.reduce((p,c)=>p+c,0)/v.length:0}).filter(Boolean);return arr.length?arr.reduce((p,c)=>p+c,0)/arr.length:0})();
+      const avgSex=(suf)=>{const arr=w.map(x=>{const v=ls.map(l=>num(x.data['r1_fgm_'+l+suf])).filter(Boolean);return v.length?v.reduce((p,c)=>p+c,0)/v.length:0}).filter(Boolean);return arr.length?arr.reduce((p,c)=>p+c,0)/arr.length:0};
+      const gramF=avgSex('_f')||avgS('r1_fgm_')||gram||0, gramM=avgSex('_m')||0;
       const cumSex=(suf)=>{let t=0;try{Object.keys(BK()).filter(k=>k.startsWith('day:')&&k.slice(4)<=w[6].k).forEach(k=>{const dd=load(k.slice(4));t+=ls.reduce((b2,l)=>b2+num(dd['r1_fco_'+l+suf]),0)})}catch(e){}return t};
+      const feedDaysF=w.filter(x=>ls.some(l=>num(x.data['r1_fco_'+l+'_f']))).length;
+      const feedDaysM=w.filter(x=>ls.some(l=>num(x.data['r1_fco_'+l+'_m']))).length;
       const cumFF=cumSex('_f'), cumFM=cumSex('_m');
       return{n,ls,g,st,eggs,hatch,start,end,days,cum,init,feedWeek,gram,cumFeed,
         startF,startM,endF,endM,initF,initM,feedF,feedM,gramF,gramM,cumFF,cumFM,
         mortF:startF-endF,mortM:startM-endM,
         mortPctF:endF?(startF-endF)/endF*100:0,mortPctM:endM?(startM-endM)/endM*100:0,
         cumMortF:initF?(initF-endF)/initF*100:0,cumMortM:initM?(initM-endM)/initM*100:0,
-        perDayF:days?feedF/days:0,perDayM:days?feedM/days:0,
+        perDayF:(feedDaysF?feedF/feedDaysF:(days?feedWeek/days:0)),perDayM:(feedDaysM?feedM/feedDaysM:0),
         tfphF:initF?cumFF/initF:0,tfphM:initM?cumFM/initM:0,
         prod:end&&days?eggs/(end*days)*100:0,
         perHen:init?cum.t/init:0,hatchPerHen:init?cum.ok/init:0,
