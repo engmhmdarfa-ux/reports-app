@@ -357,7 +357,56 @@ table.mon tr.mtot td{background:#f2eee2;height:25px}
 </style>
 <style id="pgsize"></style>
 <style>@media (max-width:520px){.slip .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.slip table{min-width:660px;table-layout:auto}.slip th,.slip td{height:42px;padding:2px 5px;font-size:13px;white-space:nowrap}.slip th{font-size:11px;line-height:1.2;white-space:normal;padding:4px 5px}.spkc{padding:0!important}.spkc .spkrow{display:flex;align-items:center;gap:3px;padding:4px 3px;line-height:1.25;min-height:24px}.spkc .spkrow+.spkrow{border-top:1px dashed var(--line)}.spkc .spkrow i{font-size:9px;font-style:normal;color:var(--mute);width:12px;text-align:center;font-weight:700}.spkc .spkrow input,.spkc .spkrow b{width:100%;min-width:0;border:0;background:none;font:inherit;font-size:13px;text-align:center;font-weight:700}
-.slip th.lblc{position:sticky;right:0;z-index:3;background:var(--card);min-width:52px;font-size:10.5px;line-height:1.15;white-space:normal;padding:0 3px;box-shadow:inset -1px 0 0 var(--line)}.slip tr.t th.lblc,.slip tr.red th.lblc{background:var(--bg)}.slip tr:first-child th.lblc{z-index:5}.slip td input{font-size:13px;min-width:52px;padding:0 3px;height:100%}.slip .t,.slip .red{font-weight:800}}</style></head><body>
+.slip th.lblc{position:sticky;right:0;z-index:3;background:var(--card);min-width:52px;font-size:10.5px;line-height:1.15;white-space:normal;padding:0 3px;box-shadow:inset -1px 0 0 var(--line)}.slip tr.t th.lblc,.slip tr.red th.lblc{background:var(--bg)}.slip tr:first-child th.lblc{z-index:5}.slip td input{font-size:13px;min-width:52px;padding:0 3px;height:100%}.slip .t,.slip .red{font-weight:800}}
+/* weekly production chart - design 1: actual trend vs standard */
+.w1card .w1big{font-size:33px;font-weight:800;line-height:1.02;color:var(--ink);text-align:center;margin:3px 0 5px;letter-spacing:-.6px}
+.w1card .w1sum{display:flex;align-items:center;justify-content:center;gap:7px;font-size:11px;font-weight:700;color:#3d4a45;flex-wrap:wrap;text-align:center}
+.w1card .w1sum b{color:var(--ink);font-weight:800}
+.w1card .w1sum .d{display:inline-block;width:9px;height:9px;border-radius:3px;margin-inline-end:4px}
+.w1card .w1sum .d.f{background:var(--ink)}
+.w1card .w1sum .d.m{background:var(--yolk)}
+.w1card .w1pl{color:#9aa7a1;font-weight:800}
+.w1card .w1lg{display:flex;align-items:center;justify-content:center;gap:14px;margin:9px 0 2px;font-size:10px;font-weight:700;color:#4d5a55}
+.w1card .w1lg span{display:inline-flex;align-items:center;gap:5px}
+.w1card .w1lg .ln{display:inline-block;width:15px;height:3px;border-radius:2px}
+.w1card .w1lg .ln.f{background:var(--ink)}
+.w1card .w1lg .ln.s{background:repeating-linear-gradient(90deg,var(--yolk) 0 4px,transparent 4px 7px)}
+.w1card .w1lg b{color:var(--ink);font-weight:800}
+.w1card .w1ch{margin:4px 0 0}
+.w1card .w1ch svg{display:block;width:100%;height:auto}
+.w1card .w1lb{display:flex;justify-content:space-between;gap:1px;margin-top:1px}
+.w1card .w1lb div{flex:1;min-width:0;text-align:center;cursor:pointer}
+.w1card .w1lb b{display:block;font-size:9px;font-weight:800;color:var(--ink);direction:ltr;unicode-bidi:isolate}
+.w1card .w1lb .nm{display:block;font-size:9px;font-weight:700;color:#7f8f88;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.w1card .w1lb .gp{display:block;font-size:8px;font-weight:800;color:#9aa7a1;margin-top:1px;direction:ltr;unicode-bidi:isolate}
+.w1card .w1lb .gp.up{color:#2f7d5f}
+.w1card .w1lb .gp.dn{color:#b5544a}
+.w1card .w1cap{margin-top:5px;font-size:9px;color:#9aa7a1;text-align:center;font-weight:600;line-height:1.5}
+
+/* ---- weekly report screens: same visual language as the daily report ---- */
+body.wkmode table.rep{border-collapse:separate;border-spacing:0;font-size:10px!important}
+body.wkmode table.rep th,body.wkmode table.rep td{border:1px solid #cfe0d6!important;background:#fff;padding:3px 2px!important}
+body.wkmode table.rep thead tr:first-child th{background:#0f3a2f!important;color:#fff!important;font-weight:800!important;border-color:#0f3a2f!important}
+body.wkmode table.rep thead tr:nth-child(2) th{background:#eef4ee!important;color:#0f3a2f!important;font-weight:800!important;border-color:#cfe0d6!important}
+body.wkmode table.rep thead tr:nth-child(2) th.lbl{background:#0f3a2f!important;color:#bfe0d5!important;border-color:#0f3a2f!important}
+body.wkmode table.rep th.lbl{color:#0f3a2f!important;font-weight:800!important;text-align:right!important;border-inline-end:2px solid #0f3a2f!important}
+body.wkmode table.rep th.lbl.bname{background:#0f3a2f!important;color:#fff!important;text-align:right!important;border-color:#0f3a2f!important}
+body.wkmode table.rep tr.band td{background:#eef4ee!important}
+body.wkmode table.rep tr.tyrow th.lbl{background:#0f3a2f!important;color:#fff!important}
+body.wkmode table.rep tr.tyrow td{background:#fbf6ea!important;color:#0f3a2f!important;font-weight:800!important}
+body.wkmode table.rep tr.tot td{background:#0f3a2f!important;color:#e0a83a!important;font-weight:800!important;border-color:#0f3a2f!important}
+body.wkmode table.rep tr.tot td input.cellin{background:#ffffff1a!important;color:#fff!important;border-color:#e0a83a!important}
+body.wkmode table.rep td input.cellin{background:#fff!important;border:1.5px solid #0f3a2f!important;border-radius:6px!important;padding:1px 0!important;color:#0f3a2f!important;font-weight:700!important}
+body.wkmode table.rep input.cellin[readonly]{background:#eef4ee!important;border-style:solid!important;color:#0f3a2f!important}
+body.wkmode table.rep td .sp2 input{background:#fff!important;border:1.5px solid #0f3a2f!important;border-radius:6px!important;color:#0f3a2f!important;font-weight:700!important}
+body.wkmode table.rep td .sp2 input[readonly]{background:#eef4ee!important;border-style:solid!important}
+body.wkmode table:not(.rep) th{background:#0f3a2f!important;color:#fff!important;font-weight:800!important}
+body.wkmode table:not(.rep) th.lblc{background:#eef4ee!important;color:#0f3a2f!important}
+body.wkmode table:not(.rep) td{background:#fff!important}
+body.wkmode table:not(.rep) td input{background:#fff!important;border:1.5px solid #0f3a2f!important;border-radius:6px!important}
+body.wkmode .wkhint{margin:10px 2px 4px;font-size:10px;color:#7f8f88;font-weight:700;text-align:center;line-height:1.6}
+body.wkmode .wkhint b{color:#0f3a2f}
+</style></head><body>
 <div id="splash"><div class="s1">made by</div><div class="s2">المهندس محمد السعيد عرفة</div><div class="s5"></div><div class="s3">اللهم اجعل هذا العمل خالصًا لوجهك</div><div class="s4">دعوة من القلب</div></div>
 <script>setTimeout(function(){var el=document.getElementById('splash');if(!el)return;el.classList.add('hide');setTimeout(function(){try{el.remove()}catch(e){}},700)},2500);</script>
 
@@ -403,7 +452,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.600000';
+const BUILD='2026-12-27.620000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -645,9 +694,35 @@ function render(){
       +`<button class="qbtn" data-tab="data"><span class="qic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.6" width="14" height="16" rx="3" fill="#fff" stroke="#bfe0d5" stroke-width="1.3"/><rect x="9" y="2.9" width="6" height="4" rx="1.4" fill="#e8b84b" stroke="#c1942f" stroke-width="1.1"/><path d="M8.4 11h7.2M8.4 14.2h7.2M8.4 17.4h4.4" stroke="#0f3a2f" stroke-width="1.5" stroke-linecap="round" opacity=".5"/></svg></span><span>بيانات القطيع</span><b class="qch">›</b></button>`
       +`<button class="qbtn" data-tab="find"><span class="qic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.6" fill="none" stroke="#0f3a2f" stroke-width="1.9"/><path d="M14.8 14.8L19.6 19.6" stroke="#0f3a2f" stroke-width="1.9" stroke-linecap="round"/><circle cx="10.5" cy="10.5" r="2" fill="#e8b84b"/></svg></span><span>البحث بالعمر</span><b class="qch">›</b></button>`
       +`</div>`
-      +`<div class="card"><small>إنتاج الأسبوع</small>${(()=>{const fs_=w.map(x=>stats(x.data,F)),ms_=w.map(x=>stats(x.data,M));const ft=fs_.reduce((a,s)=>a+s.total,0),mt=ms_.reduce((a,s)=>a+s.total,0);const mx=Math.max(1,...w.map((x,i)=>fs_[i].total+ms_[i].total));
-        return `<div class="lg"><span><i class="d f"></i>إناث</span><span><i class="d m"></i>ديوك</span><b>إجمالي الإناث ${ft} + إجمالي الديوك ${mt} = الإجمالي ${ft+mt}</b></div><div class="bars">${w.map((x,i)=>{const f=fs_[i].total,m=ms_[i].total;if(!f&&!m)return `<div data-day="${x.k}">${x.n}</div>`;const H=Math.max(6,Math.round((f+m)/mx*74));const hm=Math.round(H*m/(f+m)),hf=H-hm;
-          return `<div data-day="${x.k}"><span class="bt">${f+m}</span><div class="bar" style="height:${H}px">${m?`<i class="m" style="height:${hm}px"><span>${ms_[i].hatch}</span></i>`:''}${f?`<i class="f" style="height:${hf}px"><span>${fs_[i].hatch}</span></i>`:''}</div>${x.n}</div>`}).join('')}</div>`})()}</div>`
+      +`<div class="card w1card"><small>إنتاج الأسبوع</small>${(()=>{
+        const N=v=>v?v.toLocaleString('en-US'):'0';
+        const fs_=w.map(x=>stats(x.data,F)),ms_=w.map(x=>stats(x.data,M));
+        const ft=fs_.reduce((a,s)=>a+s.total,0),mt=ms_.reduce((a,s)=>a+s.total,0),tt=ft+mt;
+        const tv=w.map((x,i)=>fs_[i].total+ms_[i].total);
+        const ageN=num(age)||0,stF=std('f',ageN)||[],stM=std('m',ageN)||[];
+        const bF=w.map(x=>sum(x.data,'birds',F)).filter(Boolean),bM=w.map(x=>sum(x.data,'birds',M)).filter(Boolean);
+        const eF=bF.length?bF[bF.length-1]:0,eM=bM.length?bM[bM.length-1]:0;
+        const stdDay=(eF||eM)?Math.round(eF*(stF[1]||0)/100+eM*(stM[1]||0)/100):0;
+        const mx=Math.max(1,stdDay,...tv),top=mx*1.16,W=336,H=134,pad=W/14,step=W/7;
+        const px=i=>W-pad-i*step,py=v=>H-8-(v/top)*(H-28);
+        const pts=w.map((x,i)=>({x:px(i),y:py(tv[i]),v:tv[i]}));
+        const av=pts.filter(p=>p.v>0);
+        const line=av.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');
+        const area=av.length>1?line+' L'+av[av.length-1].x.toFixed(1)+' '+H+' L'+av[0].x.toFixed(1)+' '+H+' Z':'';
+        const dots=av.map(p=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.4" fill="#fff" stroke="#0f3a2f" stroke-width="2"/>`).join('');
+        const vals=av.map(p=>`<text x="${p.x.toFixed(1)}" y="${(p.y-9).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="800" fill="#0f3a2f" font-family="Cairo,sans-serif" paint-order="stroke" stroke="#fff" stroke-width="2.8" stroke-linejoin="round">${N(p.v)}</text>`).join('');
+        const sline=stdDay?`<line x1="${(W-pad).toFixed(1)}" y1="${py(stdDay).toFixed(1)}" x2="${pad.toFixed(1)}" y2="${py(stdDay).toFixed(1)}" stroke="#e0a83a" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>`:'';
+        const lbl=w.map((x,i)=>{const f=fs_[i].total,m=ms_[i].total,t=f+m;
+          const pc=t?(f/t*100).toFixed(1)+'%':'—';
+          const gp=(stdDay&&t)?t-stdDay:null;
+          const gs=gp===null?'—':(gp>0?'+':gp<0?'\u2212':'')+N(Math.abs(gp));
+          return `<div data-day="${x.k}"><b>${pc}</b><span class="nm">${x.n}</span><span class="gp${gp>0?' up':gp<0?' dn':''}">${gs}</span></div>`}).join('');
+        return `<div class="w1big">${N(tt)}</div>
+          <div class="w1sum"><span><i class="d f"></i>إجمالي الإناث <b>${N(ft)}</b></span><span class="w1pl">+</span><span><i class="d m"></i>إجمالي الديوك <b>${N(mt)}</b></span></div>
+          <div class="w1lg"><span><i class="ln f"></i>الإنتاج الفعلي</span><span><i class="ln s"></i>القياسي <b>${stdDay?N(stdDay)+'/يوم':'—'}</b></span></div>
+          <div class="w1ch"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="إنتاج الأسبوع الفعلي مقابل القياسي"><defs><linearGradient id="w1g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3a2f" stop-opacity=".20"/><stop offset="1" stop-color="#0f3a2f" stop-opacity="0"/></linearGradient></defs>${area?`<path d="${area}" fill="url(#w1g)"/>`:''}${sline}${av.length>1?`<path d="${line}" fill="none" stroke="#0f3a2f" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`:''}${dots}${vals}</svg></div>
+          <div class="w1lb">${lbl}</div>
+          <div class="w1cap">${stdDay?'النسبة = نصيب الإناث من إنتاج اليوم · الفرق = الفعلي − القياسي':'مفيش عدد طيور مسجّل للأسبوع ده، فالقياسي مش بيتحسب'}</div>`})()}</div>`
       +`<div class="card reports"><small class="rtitle">التقارير</small><div class="rtiles">`
       +`<button class="rtile" data-tab="day"><span class="ric"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="15" height="12" rx="2" fill="#dcefe8" stroke="#bfe0d5" stroke-width="1.2"/><rect x="6" y="4" width="15" height="12" rx="2" fill="#e8b84b" stroke="#c1942f" stroke-width="1.2"/><rect x="9" y="7.5" width="9" height="1.6" rx=".8" fill="#fff" opacity=".75"/><rect x="7" y="13" width="9" height="1.6" rx=".8" fill="#fff" opacity=".55"/></svg></span><span class="rlab">التقارير<br>اليومية</span></button>`
       +`<button class="rtile" data-tab="week"><span class="ric"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="17.5" cy="16" rx="3.6" ry="4.6" fill="#fbfdf9" stroke="#7f9c93" stroke-width="1.1"/><circle cx="9" cy="14.5" r="6" fill="#fbfdf9" stroke="#7f9c93" stroke-width="1.1"/><circle cx="7" cy="7.5" r="3.4" fill="#fbfdf9" stroke="#7f9c93" stroke-width="1.1"/><path d="M5.2 3.2l1.1 2.2-2.4 0z" fill="#d61f2b"/><path d="M3.7 7.6l-2.1 1.1 2.1 1.1z" fill="#e8b84b"/><circle cx="7.9" cy="6.9" r=".75" fill="#0d3b30"/></svg></span><span class="rlab">التقارير<br>الأسبوعية</span></button>`
@@ -662,10 +737,11 @@ function render(){
     else if(dtab=='d2')body=rep2(d,false);
     $('view').innerHTML=`<div class="chips">${dtabs.map(([k,n])=>`<button data-dtab="${k}" class="${k==dtab?'on':''}">${n}</button>`).join('')}</div>`+body;}
   document.body.classList.toggle('wide',tab!='home');
-  document.body.classList.toggle('daymode',tab=='day');
+  document.body.classList.toggle('daymode',tab=='day'||tab=='week'||tab=='wk');
+  document.body.classList.toggle('wkmode',tab=='week'||tab=='wk');
   if((tab=='week'||tab=='wk')&&wtab!='sum'){$('view').innerHTML=wkReport();}
   if((tab=='week'||tab=='wk')&&wtab=='sum'){const all={};const t=w.map(x=>stats(x.data,L));
-    $('view').innerHTML=weekChips()+`<div class="card hero"><small>الأسبوع ${age||'—'} من العمر، من السبت ${w[0].k} إلى الجمعة ${w[6].k}</small><br><small>إجمالي البيض</small><br><b>${t.reduce((a,s)=>a+s.total,0)}</b></div><div class="card scroll"><table><tr><th>اليوم</th><th>الكلي</th><th>صالح</th><th>إنتاج</th><th>تفريخ</th></tr>${w.map((x,i)=>`<tr><th class="lblc">${x.n}</th><td>${t[i].total}</td><td>${t[i].ok}</td><td>${t[i].prod}</td><td>${t[i].hatch}</td></tr>`).join('')}</table></div>`+weekLines(w)}
+    $('view').innerHTML=weekChips()+`<div class="card hero"><small>الأسبوع ${age||'—'} من العمر، من السبت ${w[0].k} إلى الجمعة ${w[6].k}</small><br><small>إجمالي البيض</small><br><b>${t.reduce((a,s)=>a+s.total,0)}</b></div><div class="card scroll"><table><tr><th>اليوم</th><th>الكلي</th><th>صالح</th><th>إنتاج</th><th>تفريخ</th></tr>${w.map((x,i)=>`<tr><th class="lblc">${x.n}</th><td>${t[i].total}</td><td>${t[i].ok}</td><td>${t[i].prod}</td><td>${t[i].hatch}</td></tr>`).join('')}</table></div>`+weekLines(w)+`<div class="wkhint">اسحب الجدول لآخر جهة — عمود <b>البيان</b> ثابت، والصفوف الغامقة هي <b>الإجماليات</b></div>`}
   if(tab=='month'){const md=monthDays(),t=md.map(x=>stats(x.data,L));
     const tot=t.reduce((a,s)=>a+s.total,0),ok=t.reduce((a,s)=>a+s.ok,0),bad=tot-ok;
     const bs=md.reduce((a,x)=>a+sum(x.data,'birds',L),0),max=Math.max(...t.map(s=>s.total),1);
@@ -736,7 +812,7 @@ function render(){
         perDayKg:days?feedWeek/days:0,
         totalFeedPerHen:init?cumFeed/init:0};
     });
-    const head=`<div class="card"><b>${wtab=='r1'?'Weekly Production Report 1':'Weekly Production Report 2'}</b><br><small>Week ${age||'—'} — ${w[0].k} → ${w[6].k}</small></div>`;
+    const head=`<div class="card"><div class="dhead">${wtab=='r1'?'Weekly Production Report 1':'Weekly Production Report 2'}<small>Week ${age||'—'}</small><small>${w[0].k} → ${w[6].k}</small></div></div>`;
     const nf=v=>v?Math.round(v).toLocaleString('en-US'):'';
     const d1=v=>v?v.toFixed(1):'';
     const inp=(k,n,fmt)=>`<tr><th class="lbl">${n}</th>${per.map((o,i)=>`<td><input data-m="${k}|${o.n}" inputmode="decimal" value="${safe(mval(w[0].k,k,o.n))}" class="cellin"></td>`).join('')}</tr>`;
@@ -826,7 +902,7 @@ function render(){
     if(__tF||__tM)rows='<tr class="tyrow"><th class="lbl">نوع الطيور</th>'+cols.map(c=>'<td>'+safe(c[2]==='m'?__tM:__tF)+'</td>').join('')+'</tr>'+rows;
     const fw=w.reduce((a,x)=>{const t=feedTotals(x.data);a.f1+=t.f1;a.f2+=t.f2;a.m+=t.m;return a},{f1:0,f2:0,m:0});
     const feedCard=`<div class="card"><b>إجمالي العلف في الأسبوع</b><div class="grid" style="margin-top:8px">${tile('إنتاجي ١ (إناث)',fw.f1)}${tile('إنتاجي ٢ (إناث)',fw.f2)}${tile('الذكور',fw.m)}</div></div>`;
-    return wchips+head+`<div class="card scroll"><table class="rep ${wtab=='r2'?'r2w':'r1w'}" dir="ltr"><thead>${hdr}</thead><tbody>${rows}</tbody></table></div>`+feedCard;
+    return wchips+head+`<div class="card scroll"><table class="rep ${wtab=='r2'?'r2w':'r1w'}" dir="ltr"><thead>${hdr}</thead><tbody>${rows}</tbody></table></div>`+`<div class="wkhint">اسحب الجدول لآخر جهة — عمود <b>البيان</b> ثابت، والصفوف الغامقة هي <b>الإجماليات</b></div>`+feedCard;
   }
   sheet();
 }
