@@ -167,6 +167,13 @@ table.cumt input{min-width:0;width:100%;padding:8px 2px}
 table.cumt th{white-space:normal;font-size:11px;line-height:1.25;padding:4px 2px}
 table.cumt td.totc{min-width:58px;padding:4px 2px}
 body.locked input:not(#date),body.locked textarea{pointer-events:none!important;opacity:.92}
+.wkfind{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:8px 10px;margin:0 0 10px;font-size:12px;font-weight:800}
+.wkfind span{color:#0f3a2f;flex:none}
+.wkfind input{flex:1;min-width:0;font:inherit;font-size:13px;text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff;color:var(--ink)}
+.wkfind button{flex:none;padding:9px 14px;border-radius:10px;border:0;background:#0f3a2f;color:#e8a83a;font:inherit;font-size:12px;font-weight:800}
+.wkfind button.wback{background:var(--yolk);color:#2a1d03}
+.wkfound{background:#0f3a2f;color:#e8a83a;border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:11.5px;font-weight:800;text-align:center}
+.wkfound b{color:#fff}
 .dbthbar{background:#0f3a2f;color:#fff;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:12px;font-weight:800;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 8px rgba(15,58,47,.18)}
 .dbthbar b{color:#e8a83a}
 .dbthbar .row2{display:flex;gap:8px}
@@ -505,7 +512,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.800000';
+const BUILD='2026-12-27.820000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -515,6 +522,7 @@ const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const load=d=>{try{return JSON.parse(localStorage.getItem('day:'+d))||{}}catch(e){return{}}};
 let tab='home',line='A',dtab='slip',wtab='sum',editFl=false,editNo=null,fq={type:'',age:''};
 let DBFIX={on:false,date:'',snap:null,lastRows:[]},DBSHOW='home';
+let WKFIND=null;
 const sum=(data,k,ls)=>ls.reduce((s,l)=>s+num(data[k+l]),0);
 function prodDen(d,ls){let den=0,full=true;ls.forEach(l=>{const has=EGG.some(([k])=>num(d[k+l]));const r=d['r1_fr_'+l];const rv=(r!==undefined&&r!==null&&String(r)!=='')?num(r):null;const b=num(d['birds'+l]);
     if(rv!==null){den+=rv}else{den+=b;if(has&&!(b>0))full=false}});
@@ -525,6 +533,19 @@ function stats(d,ls){const ok=sum(d,'ok',ls),total=EGG.reduce((s,[k])=>s+sum(d,k
 function week(){const d=new Date($('date').value+'T12:00');d.setDate(d.getDate()-(d.getDay()+1)%7);
   return[...Array(7)].map(()=>{const k=iso(d),n=d.toLocaleDateString('ar-EG',{weekday:'long'});d.setDate(d.getDate()+1);return{k,n,data:load(k)}})}
 const satOf=k=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()-(d.getDay()+1)%7);return iso(d)};
+function satForWeek(n){
+  const ks=Object.keys(localStorage).filter(k=>k.indexOf('age:')===0&&num(localStorage[k]));
+  if(!ks.length){const fl=curFl();if(fl&&fl.date){const s0=satOf(fl.date),a0=ageOf(s0);if(a0!=='')ks.push('age:'+s0)}}
+  if(!ks.length)return '';
+  ks.sort(function(x,y){return Math.abs(num(localStorage[x])-n)-Math.abs(num(localStorage[y])-n)});
+  const k=ks[0],a=num(localStorage[k]),d=new Date(k.slice(4)+'T12:00');
+  d.setDate(d.getDate()+(n-a)*7);
+  return iso(d);
+}
+function weekHasData(sat){try{const s=new Date(sat+'T12:00');
+  for(let i=0;i<7;i++){const d=new Date(s);d.setDate(d.getDate()+i);const dd=load(iso(d));
+    if(dd&&Object.keys(dd).some(x=>/^(r1_|birds|ok)/.test(x)))return true}
+  return false}catch(e){return false}}
 function monthDays(){const b=new Date($('date').value+'T12:00'),y=b.getFullYear(),m=b.getMonth(),n=new Date(y,m+1,0).getDate();
   return[...Array(n)].map((_,i)=>{const d=new Date(y,m,i+1,12),k=iso(d);return{k,n:String(i+1),data:load(k)}})}
 // العمر محفوظ لكل أسبوع (بداية السبت)، ولو فاضي يتحسب من آخر أسبوع سابق
@@ -699,7 +720,12 @@ function monForm(){
    +'</div>';
 }
 
-const weekChips=()=>`<div class="chips wchips">${[['sum','الملخص'],['r1','تقرير ١'],['r2','تقرير ٢'],['cum','التراكمي قبل التطبيق']].map(([k,n])=>`<button data-wtab="${k}" class="${k==wtab?'on':''}">${n}</button>`).join('')}</div>`;
+const weekChips=()=>{
+  const tabs=WKFIND?[['r1','تقرير ١'],['r2','تقرير ٢']]:[['sum','الملخص'],['r1','تقرير ١'],['r2','تقرير ٢'],['cum','التراكمي قبل التطبيق']];
+  return `<div class="chips wchips">${tabs.map(([k,n])=>`<button data-wtab="${k}" class="${k==wtab?'on':''}">${n}</button>`).join('')}</div>`
+   +`<div class="wkfind"><span>بحث عن أسبوع</span><input id="wkFindN" inputmode="numeric" placeholder="رقم الأسبوع" value="${WKFIND?WKFIND.n:''}"><button data-wkgo>بحث</button>${WKFIND?'<button class="wback" data-wkback>رجوع</button>':''}</div>`
+   +(WKFIND?`<div class="wkfound">بتعرض الأسبوع <b>${WKFIND.n}</b><br>من السبت ${WKFIND.sat} إلى الجمعة ${iso(new Date(new Date(WKFIND.sat+'T12:00').getTime()+6*864e5))}</div>`:'');
+};
 const cumCells=()=>{const co=loadCumOpen(),lk=cumLocked();
   const cell=(k,h)=>`<td><input data-cum="${k}_${h}" inputmode="decimal" value="${safe(co[k+'_'+h]||'')}" placeholder="0"${lk?' readonly tabindex="-1" class="cumro"':''}></td>`;
   const row=h=>`<tr><th class="lblc">${h}</th>${cell('feedf',h)}${cell('feedm',h)}${cell('eggs',h)}${cell('hatch',h)}</tr>`;
@@ -1028,6 +1054,7 @@ function render(){
   }
   if($('mSave'))$('mSave').hidden=!(tab=='day');
   if($('mPrint'))$('mPrint').hidden=!(tab=='day'||tab=='wk'||tab=='week'||tab=='month');
+  try{if(WKFIND&&satOf($('date').value)!==WKFIND.sat)WKFIND=null}catch(e){}
   const w=week(),age=ageOf(w[0].k);
   $('wk').textContent='الأسبوع: السبت '+w[0].k+' ← الجمعة '+w[6].k+' — رقم الأسبوع '+(wkNo($('date').value)||'—')+' · اليوم رقم '+dyNo($('date').value);
   if(document.activeElement!=$('age'))$('age').value=age;
@@ -1104,6 +1131,7 @@ function render(){
       +weekLines(md,'الشهر');setTimeout(monTot,0)}
   function wkReport(){
     const wchips=weekChips();
+    if(WKFIND&&!weekHasData(WKFIND.sat))return wchips+`<div class="card"><b>الأسبوع ${WKFIND.n}</b><small style="display:block;margin-top:8px;line-height:1.9">مفيش أي بيانات مسجلة في الأسبوع ده — من السبت ${WKFIND.sat} إلى الجمعة ${iso(new Date(new Date(WKFIND.sat+'T12:00').getTime()+6*864e5))}.</small><button class="print" data-wkback style="margin-top:12px;background:var(--ink);color:#fff">رجوع</button></div>`;
     const ageN=num(age)||0;
     const __co=cumOpenV();
     const cols=[...F.map(l=>[l,[l],'f']),['م.إناث',F,'f'],...M.map(l=>[l,[l],'m']),['م.ذكور',M,'m']];
@@ -1489,6 +1517,18 @@ function reRollDay(dk){
   birdRoll(dk);
 }
 document.addEventListener('click',function(e){
+  const g=e.target&&e.target.closest?e.target.closest('[data-wkgo],[data-wkback]'):null;
+  if(g){
+    if(g.dataset.wkback!==undefined){WKFIND=null;wtab='sum';$('date').value=iso(new Date());render();return}
+    const el=document.getElementById('wkFindN');const n=Math.round(num(el?el.value:''));
+    if(!n){try{toast('اكتب رقم الأسبوع')}catch(x){}return}
+    const sat=satForWeek(n);
+    if(!sat){try{toast('مش لاقي الأسبوع ده')}catch(x){}return}
+    WKFIND={n:n,sat:sat};$('date').value=sat;
+    if(wtab!=='r1'&&wtab!=='r2')wtab='r1';
+    render();try{window.scrollTo(0,0)}catch(x){}
+    return;
+  }
   const _t=e.target;if(_t&&_t.closest){if(_t.closest('[data-rr-no]')){rrClose();return}if(_t.closest('[data-rr-ok]')){rrClose();reRollDay($('date').value);render();return}}
   const b=e.target&&e.target.closest?e.target.closest('[data-reroll]'):null;if(!b)return;if(appLocked()){try{toast('البيانات مقفولة')}catch(x){}return}
   const dk=$('date').value;
@@ -1611,7 +1651,8 @@ function rep1(d,pr,fix){
   const rowType=`<tr><th class="lblc">نوع الطيور</th>${H8.map((h,i)=>`<td>${safe(i<6?tF:tM)}</td>`).join('')}<td class="totc"></td><td class="totc"></td></tr>`;
   const __ageD=ageDaysOf($('date').value);
   const ageRow=`<tr><th class="lblc">العمر باليوم</th>${H8.map(h=>`<td class="t">${safe(d['r1_days_'+h]||__ageD)}</td>`).join('')}<td class="totc"></td><td class="totc"></td></tr>`;
-  h+=T(headS+rowS('age','رقم العمر',false)+rowType+ageRow);
+  const penRow='<tr><th class="lblc">رقم العنبر</th>'+H8.map(function(h){return '<td class="t">'+h+'</td>'}).join('')+'<td class="totc"></td><td class="totc"></td></tr>';
+  h+=T(headS+penRow+rowType+ageRow);
   h+=T(headS+rowStage('f','مرحل')+rowS('fd','نفوق')+rowS('fs','مباع')+rowCalc('fr','رصيد'));
   const spk=h=>spkOn(d,h,$('date').value);
   const spkBar=pr?'':`<div class="feedbar"><span>استلام سبايكينج:</span>${['A','G'].map(h=>`<button data-spk="${h}" class="${spk(h)?'on':''}">عنبر ${h}</button>`).join('')}<small style="font-size:9px;color:var(--mute)">ج = جديدة · ق = قديمة</small></div>`;
