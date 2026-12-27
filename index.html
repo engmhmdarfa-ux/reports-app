@@ -104,7 +104,7 @@ table.rep tr.tot td{font-weight:700}
 <div id="splash"><div class="s1">made by</div><div class="s2">المهندس محمد السعيد عرفة</div><div class="s5"></div><div class="s3">اللهم اجعل هذا العمل خالصًا لوجهك</div><div class="s4">دعوة من القلب</div></div>
 <script>setTimeout(function(){var el=document.getElementById('splash');if(!el)return;el.classList.add('hide');setTimeout(function(){try{el.remove()}catch(e){}},700)},2500);</script>
 
-<header class="top"><div><button id="menuBtn" aria-label="المزيد">⋮</button><div id="menu" hidden><button id="mSave" data-save hidden>حفظ وترحيل</button><button id="mPrint" data-print hidden>طباعة</button><button data-bk>تصدير نسخة احتياطية</button><button data-bk2>استرجاع نسخة</button><button data-bk3>تصدير CSV</button><button id="mHome" data-tab="home">الرئيسية</button><button id="mData" data-tab="data">البيانات</button><button id="mDay" data-tab="day"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="4" y="8" width="15" height="12" rx="2" fill="#dcefe8" stroke="#bfe0d5" stroke-width="1.2"/><rect x="6" y="4" width="15" height="12" rx="2" fill="#e8b84b" stroke="#c1942f" stroke-width="1.2"/><rect x="9" y="7.5" width="9" height="1.6" rx=".8" fill="#fff" opacity=".75"/><rect x="7" y="13" width="9" height="1.6" rx=".8" fill="#fff" opacity=".55"/></svg>التقارير اليومية</button><button id="mWk" data-tab="wk"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><ellipse cx="17.5" cy="16" rx="3.6" ry="4.6" fill="#fff" stroke="#9fb3ac" stroke-width="1.1"/><circle cx="9" cy="14.5" r="6" fill="#fff" stroke="#9fb3ac" stroke-width="1.1"/><circle cx="7" cy="7.5" r="3.4" fill="#fff" stroke="#9fb3ac" stroke-width="1.1"/><path d="M5.2 3.2l1.1 2.2-2.4 0z" fill="#d61f2b"/><path d="M3.7 7.6l-2.1 1.1 2.1 1.1z" fill="#e8b84b"/><circle cx="7.9" cy="6.9" r=".75" fill="#0d3b30"/></svg>الأسبوعي</button><button data-upd>البحث عن تحديث</button><input type="file" id="bkfile" accept=".json" hidden></div><h1 id="title"></h1><input type="date" id="date" aria-label="التاريخ"> <button id="prev" aria-label="اليوم السابق">▶</button> <button id="next" aria-label="اليوم التالي">◀</button> <span id="day"></span><br><label style="color:var(--ink)">عمر القطيع بالأسبوع <input id="age" inputmode="numeric" style="width:80px;font:inherit;border:0;border-radius:12px;padding:4px;background:#00000012;color:var(--ink);text-align:center"></label><div id="wk" style="margin-top:6px;font-size:13px;font-weight:600"></div></div></header>
+<header class="top"><div><button id="menuBtn" aria-label="المزيد">⋮</button><div id="menu" hidden><button id="mSave" data-save hidden>حفظ وترحيل</button><button id="mPrint" data-print hidden>طباعة</button><button data-bk>تصدير نسخة احتياطية</button><button data-bk2>استرجاع نسخة</button><button data-bk3>تصدير CSV</button><button id="mHome" data-tab="home">الرئيسية</button><button id="mData" data-tab="data">البيانات</button><button id="mDay" data-tab="day"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="4" y="8" width="15" height="12" rx="2" fill="#dcefe8" stroke="#bfe0d5" stroke-width="1.2"/><rect x="6" y="4" width="15" height="12" rx="2" fill="#e8b84b" stroke="#c1942f" stroke-width="1.2"/><rect x="9" y="7.5" width="9" height="1.6" rx=".8" fill="#fff" opacity=".75"/><rect x="7" y="13" width="9" height="1.6" rx=".8" fill="#fff" opacity=".55"/></svg>التقارير اليومية</button><button id="mFind" data-tab="find"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.6" fill="none" stroke="#0d3b30" stroke-width="1.9"/><path d="M14.8 14.8L19.6 19.6" stroke="#0d3b30" stroke-width="1.9" stroke-linecap="round"/><circle cx="10.5" cy="10.5" r="2" fill="#e8b84b"/></svg>البحث بالعمر</button><button id="mWk" data-tab="wk"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><ellipse cx="17.5" cy="16" rx="3.6" ry="4.6" fill="#fff" stroke="#9fb3ac" stroke-width="1.1"/><circle cx="9" cy="14.5" r="6" fill="#fff" stroke="#9fb3ac" stroke-width="1.1"/><circle cx="7" cy="7.5" r="3.4" fill="#fff" stroke="#9fb3ac" stroke-width="1.1"/><path d="M5.2 3.2l1.1 2.2-2.4 0z" fill="#d61f2b"/><path d="M3.7 7.6l-2.1 1.1 2.1 1.1z" fill="#e8b84b"/><circle cx="7.9" cy="6.9" r=".75" fill="#0d3b30"/></svg>الأسبوعي</button><button data-upd>البحث عن تحديث</button><input type="file" id="bkfile" accept=".json" hidden></div><h1 id="title"></h1><input type="date" id="date" aria-label="التاريخ"> <button id="prev" aria-label="اليوم السابق">▶</button> <button id="next" aria-label="اليوم التالي">◀</button> <span id="day"></span><br><label style="color:var(--ink)">عمر القطيع بالأسبوع <input id="age" inputmode="numeric" style="width:80px;font:inherit;border:0;border-radius:12px;padding:4px;background:#00000012;color:var(--ink);text-align:center"></label><div id="wk" style="margin-top:6px;font-size:13px;font-weight:600"></div></div></header>
 <div id="login" style="display:none;position:fixed;inset:0;z-index:999;background:var(--bg);align-items:center;justify-content:center;padding:18px">
 <div class="card" style="width:100%;max-width:360px">
 <h2 style="font-size:20px;margin-bottom:4px">تسجيل الدخول</h2>
@@ -146,7 +146,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-26.213500';
+const BUILD='2026-12-27.090000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -154,7 +154,7 @@ const $=id=>document.getElementById(id);
 const num=v=>Number(String(v??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫','.'))||0;
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const load=d=>{try{return JSON.parse(localStorage.getItem('day:'+d))||{}}catch(e){return{}}};
-let tab='home',line='A',dtab='slip',wtab='r1',editFl=false;
+let tab='home',line='A',dtab='slip',wtab='r1',editFl=false,editNo=null,fq={type:'',age:''};
 const sum=(data,k,ls)=>ls.reduce((s,l)=>s+num(data[k+l]),0);
 function stats(d,ls){const ok=sum(d,'ok',ls),total=EGG.reduce((s,[k])=>s+sum(d,k,ls),0),birds=sum(d,'birds',ls);
   const full=ls.every(l=>!EGG.some(([k])=>num(d[k+l]))||num(d['birds'+l])>0);
@@ -176,23 +176,115 @@ function weekLines(w,endLabel){const cols=[...L.map(l=>[l,[l]]),['إناث',F],[
   return`<div class="card scroll"><table style="min-width:640px"><tr><th class="lblc">البيان</th>${c.map(o=>`<th>${o.n}</th>`).join('')}</tr>${rows.map(([k,n])=>`<tr><th class="lblc">${n}</th>${c.map(o=>`<td>${o[k]}</td>`).join('')}</tr>`).join('')}</table></div>`}
 const tile=(t,v)=>`<div class="card"><small>${t}</small><b>${v}</b></div>`;
 const tiles=s=>`<div class="grid">${tile('نسبة الإنتاج',s.prod)}${tile('نسبة بيض التفريخ',s.hatch)}${tile('صالح للتفريخ',s.ok)}${tile('غير صالح',s.bad)}</div>`;
+/* ===== البحث بالعمر: نوع القطيع + العمر => كل اللي اتسجل في العمر ده ===== */
+const R1N={age:'رقم العمر',days:'العمر باليوم',f:'مرحل (إناث)',m:'مرحل (ذكور)',fd:'نفوق (إناث)',fs:'فرزة (إناث)',fr:'رصيد (إناث)',md:'نفوق (ذكور)',mr:'رصيد (ذكور)',ft:'نوع العلف',frg:'مرحل',fdk:'داخل',fco:'استهلاك',frb:'رصيد',fgm:'جرام / طائر',w:'لتر للعبر',wb:'ملء / طائر',t:'حرارة قصوى',t2:'حرارة دنيا',lit:'ساعات الإثارة',cln:'تطهير سير البيض',car:'فحص سيارات نقل البيض',note:'ملاحظات',rh:'رطوبة العنبر',nl:'نلاجة البيض',feed:'نوع العلف'};
+const RHN={1:'صباحا',2:'ظهرا',3:'مساء'},NLN={1:'حرارة قصوى',2:'حرارة دنيا',3:'رطوبة صباحا',4:'رطوبة مساء'};
+const R2N={w:'متوسط وزن البيضة',ar:'نسبة البيض الأرضي',hs:'نسبة الإحصاب للعينة',f1:'زمن استهلاك علف الإناث',f2:'زمن استهلاك علف الديوك',v6:'التحصينات',v7:'إضافات بطرية في ماء الشرب',v8:'إضافات بطرية في الأعلاف',v9:'معاملات الديوك',note:'ملاحظات'};
+const WKVN={eggwt:'متوسط وزن البيضة',unif:'التجانس',temp:'الحرارة',light:'الإضاءة',bodywt:'وزن الجسم',feedtype:'نوع العلف',culls:'فرزة',sexerr:'خطأ جنسي',init:'عدد الطيور',aged:'العمر بالأيام',start:'طيور بداية الأسبوع',endb:'طيور آخر الأسبوع',mort:'نفوق',mortpct:'نسبة النفوق',mortstd:'نسبة النفوق (ستاندرد)',cummort:'النفوق التراكمي',cummortstd:'النفوق التراكمي (ستاندرد)',grampd:'جرام / طائر / يوم',feedstd:'جرام / طائر (ستاندرد)',perdaykg:'علف / عنبر / يوم',feedweek:'علف الأسبوع',cumfeed:'العلف التراكمي',tfph:'العلف / طائر',prot:'بروتين / طائر',kcal:'كيلو كالوري / طائر'};
+function lblOf(k){
+  let m;
+  if(k=='flock')return 'قطيع رقم';
+  if(k=='station')return 'محطة رقم';
+  if(k=='r1_feed')return 'نوع العلف';
+  if((m=/^(ok|small|bad|dbl|br|sp)([A-H])$/.exec(k))){const e=EGG.find(x=>x[0]===m[1]);return (e?e[1]:m[1])+' — '+m[2]}
+  if((m=/^(fridge|birds|males|gram|kg)([A-H])$/.exec(k))){const e=MORE.find(x=>x[0]===m[1]);return (e?e[1]:m[1])+' — '+m[2]}
+  if(k.indexOf('r1_')===0){const p=k.slice(3).split('_');let n=R1N[p[0]]||p[0];let tail='';
+    if(p[0]=='rh'||p[0]=='nl'){tail=(p[0]=='rh'?RHN:NLN)[p[1]]||''}
+    else{if((p[0]=='fco'||p[0]=='fgm')&&(p[2]=='f'||p[2]=='m'))n+=' '+(p[2]=='f'?'إناث':'ذكور');
+      if(/^[A-H]$/.test(p[1]||''))tail=p[1];}
+    return n+(tail?' — '+tail:'')}
+  if(k.indexOf('r2_')===0){const p=k.slice(3).split('_');const n=R2N[p[0]]||p[0];const ex=[];
+    if(/^[A-H]$/.test(p[1]||''))ex.push(p[1]);else if(p[1]=='L58')ex.push('متوسط L58');else if(p[1]=='LCM')ex.push('متوسط LCM');
+    return n+(ex.length?' — '+ex.join(' '):'')}
+  return k;
+}
+function ageWeeks(){const seen={};try{Object.keys(BK()).filter(k=>k.indexOf('day:')===0).forEach(k=>{seen[satOf(k.slice(4))]=1})}catch(e){}
+  const out=[];Object.keys(seen).sort().forEach(x=>{const a=ageOf(x);if(a!==''&&a!=null)out.push({sat:x,age:Number(a)})});return out}
+function flockTypeText(f){const ty=__allTypes()['k'+f.no]||{};const a=[ty.ff,ty.fm,ty.mf,ty.mm].filter(Boolean);return a.filter((v,i)=>a.indexOf(v)===i).join(' / ')}
+function matchFlocks(q){const t=String(q||'').trim().toLowerCase();if(!t)return [];
+  return flocks().filter(f=>{const h=(flockTypeText(f)+' قطيع '+String(f.no)+' '+(f.station||'')).toLowerCase();return h.indexOf(t)>=0})}
+function flockWindow(f){const from=f&&f.date?String(f.date):'';let to='';
+  if(from){const arr=flocks().filter(x=>x.date).sort((a,b)=>String(a.date)<String(b.date)?-1:1);
+    const i=arr.findIndex(x=>String(x.no)===String(f.no));
+    if(i>=0&&arr[i+1]){const d=new Date(arr[i+1].date+'T12:00');d.setDate(d.getDate()-1);to=iso(d)}}
+  return {from,to}}
+function wkvRows(sat){const out=[];try{Object.keys(localStorage).filter(k=>k.indexOf('wkv:'+sat+':')===0).forEach(k=>{const v=localStorage.getItem(k);if(v===null||v==='')return;
+    const rest=k.slice(('wkv:'+sat+':').length).split(':');const row=rest[0]||'',col=rest[1]||'';
+    const base=row.split('#')[0],sex=row.indexOf('#f')>=0?'إناث':row.indexOf('#m')>=0?'ذكور':'';
+    out.push({n:(WKVN[base]||base)+(sex?' ('+sex+')':'')+(col?' — '+col:''),v})})}catch(e){}
+  return out}
+function findTab(){
+  const f1=v=>{const n=Number(v);return isFinite(n)&&n?String(Math.round(n*10)/10):''};
+  const types=[];flocks().forEach(f=>{const t=flockTypeText(f);if(t&&types.indexOf(t)<0)types.push(t)});
+  const ageStr=String(fq.age||'').trim(),N=num(ageStr);
+  let h=`<div class="card"><b>البحث بالعمر</b><small style="display:block;margin-top:6px;line-height:1.7">اكتب نوع القطيع والعمر بالأسبوع، وهيطلعلك كل اللي اتسجل في العمر ده.</small>
+    <div class="frow"><label>نوع القطيع</label><input id="qType" data-q list="qTypes" value="${safe(fq.type)}" placeholder="مثال: لوهمان"></div>
+    <datalist id="qTypes">${types.map(t=>`<option value="${safe(t)}"></option>`).join('')}</datalist>
+    <div class="frow"><label>العمر بالأسبوع</label><input id="qAge" data-q inputmode="numeric" value="${safe(fq.age)}" placeholder="مثال: ٣٠"></div>
+    <button class="print" data-fsearch style="background:var(--yolk);color:#0d3b30">بحث</button></div>`;
+  const ages=[];ageWeeks().forEach(x=>{if(ages.indexOf(x.age)<0)ages.push(x.age)});
+  if(ages.length)h+=`<div class="card"><small>الأعمار المسجلة — دوس على العمر</small><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">`
+    +ages.slice(0,80).map(a=>`<button data-fage="${a}" style="background:${(ageStr&&String(a)===String(N))?'var(--ink)':'var(--bg)'};color:${(ageStr&&String(a)===String(N))?'#fff':'var(--ink)'};border-radius:10px;padding:7px 12px;font-weight:800;font-size:14px">${a}</button>`).join('')+`</div></div>`;
+  if(!ageStr)return h+`<div class="card"><small>اكتب العمر، أو دوس على واحد من الأعمار اللي فوق.</small></div>`;
+  if(!N)return h+`<div class="card"><small>العمر لازم يكون رقم بالأسبوع (مثال: ٣٠).</small></div>`;
+  const matches=matchFlocks(fq.type),fl=matches.length?matches[matches.length-1]:null,win=fl?flockWindow(fl):{from:'',to:''};
+  let weeks=ageWeeks().filter(x=>x.age===N);
+  if(fl&&win.from)weeks=weeks.filter(x=>x.sat>=win.from&&(!win.to||x.sat<=win.to));
+  const days=[];
+  weeks.forEach(wk=>{for(let i=0;i<7;i++){const dt=new Date(wk.sat+'T12:00');dt.setDate(dt.getDate()+i);const k=iso(dt),dd=load(k);
+    if(Object.keys(dd).some(x=>x!=='undefined'&&String(dd[x]==null?'':dd[x])!==''))days.push({k,dd})}});
+  if(String(fq.type).trim()){
+    if(fl){
+      h+=`<div class="card"><b>القطيع</b>${[['اسم المحطة',fl.station],['قطيع رقم',fl.no],['نوع الطيور',flockTypeText(fl)],['تاريخ الاستلام',fl.date],['عمر القطيع',fl.age],['مدير المحطة',fl.mgr],['نائب مدير المحطة',fl.dep],['المهندس الثالث',fl.eng]].filter(r=>r[1]).map(r=>`<div class="frow"><label>${r[0]}</label><b>${safe(r[1])}</b></div>`).join('')}`
+        +(win.from?`<small style="display:block;margin-top:8px">بنبحث في فترة القطيع ده: من ${win.from}${win.to?' إلى '+win.to:''}</small>`:'')+`</div>`;
+      if(matches.length>1)h+=`<div class="card"><small>فيه ${matches.length} قطيع بالنوع ده — ده أحدثهم (قطيع ${safe(fl.no)}).</small></div>`;
+    }else{
+      h+=`<div class="card"><small>مفيش قطيع مسجل بالنوع «${safe(fq.type)}» — النتيجة دي من كل البيانات.</small></div>`;
+    }
+  }
+  if(!days.length)return h+`<div class="card"><b>مفيش بيانات</b><small style="display:block;margin-top:6px">${fl?'مفيش تسجيل للعمر '+N+' أسبوع في القطيع ده.':'مفيش تسجيل للعمر '+N+' أسبوع في البيانات.'}</small></div>`;
+  let tot=0,ok=0,kg=0,pSum=0,pN=0,bFirst=0,bLast=0;
+  const perLine={};L.forEach(l=>{perLine[l]={tot:0,ok:0,kg:0,birds:0}});
+  days.forEach(o=>{const dd=o.dd,s=stats(dd,L);
+    tot+=s.total;ok+=s.ok;kg+=sum(dd,'kg',L);
+    if(s.prod!=='—'){pSum+=Number(String(s.prod).replace('%',''));pN++}
+    const b=sum(dd,'birds',L);if(b){if(!bFirst)bFirst=b;bLast=b}
+    L.forEach(l=>{perLine[l].tot+=stats(dd,[l]).total;perLine[l].ok+=num(dd['ok'+l]);perLine[l].kg+=num(dd['kg'+l]);
+      const bl=num(dd['birds'+l]);if(bl)perLine[l].birds=bl})});
+  const hatch=tot?(ok/tot*100).toFixed(1)+'%':'—',prod=pN?(pSum/pN).toFixed(1)+'%':'—',mort=(bFirst&&bLast)?bFirst-bLast:0;
+  h+=`<div class="card"><small>إجمالي البيض في العمر ${N} أسبوع${fl?' — قطيع '+safe(fl.no):''}</small><br><b style="font-size:38px;line-height:1.35">${tot}</b><br><small>${days.length} يوم فيه بيانات — من ${days[0].k} إلى ${days[days.length-1].k}</small></div>`;
+  h+=`<div class="grid">${tile('صالح للتفريخ',ok)}${tile('غير صالح',tot-ok)}${tile('نسبة الإنتاج',prod)}${tile('نسبة التفريخ',hatch)}</div>`;
+  h+=`<div class="grid">${tile('عدد الأيام',days.length)}${tile('العلف كجم',f1(kg))}${tile('الطيور آخر يوم',bLast||'—')}${tile('النافق في العمر ده',mort)}</div>`;
+  h+=`<div class="card scroll"><table><tr><th class="lblc">الخط</th><th>إجمالي البيض</th><th>صالح</th><th>الطيور آخر يوم</th><th>العلف كجم</th></tr>${L.map(l=>`<tr><th class="lblc">${l}</th><td>${perLine[l].tot||''}</td><td>${perLine[l].ok||''}</td><td>${perLine[l].birds||''}</td><td>${f1(perLine[l].kg)}</td></tr>`).join('')}</table></div>`;
+  h+=days.map(o=>{const dd=o.dd,s=stats(dd,L);
+    const nm=new Date(o.k+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'});
+    const rows=[['إجمالي البيض',s.total],['صالح للتفريخ',s.ok],['غير صالح',s.bad],['نسبة الإنتاج',s.prod],['نسبة التفريخ',s.hatch],['الطيور',sum(dd,'birds',L)],['الذكور',sum(dd,'males',L)],['العلف كجم',f1(sum(dd,'kg',L))],['متوسط جم / طائر',(function(){const g=L.map(x=>num(dd['gram'+x])).filter(Boolean);return g.length?String(Math.round(g.reduce((a,b)=>a+b,0)/g.length)):''})()]].filter(r=>r[1]!==''&&r[1]!=null&&r[1]!==0&&r[1]!=='—');
+    const all=Object.keys(dd).filter(x=>x!=='undefined'&&String(dd[x]==null?'':dd[x])!=='').map(x=>({n:lblOf(x),v:dd[x]}));
+    return `<div class="card"><b>${nm} ${o.k}</b>
+      <table style="margin-top:8px">${rows.map(r=>`<tr><th class="lblc" style="text-align:start;font-weight:600">${r[0]}</th><td>${safe(r[1])}</td></tr>`).join('')}</table>
+      <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;color:var(--mute);font-size:13px">كل الحقول المسجلة (${all.length})</summary>
+      <div class="scroll"><table style="margin-top:8px"><tr><th class="lblc">البيان</th><th>القيمة</th></tr>${all.map(r=>`<tr><th class="lblc" style="text-align:start;font-weight:600">${safe(r.n)}</th><td>${safe(r.v)}</td></tr>`).join('')}</table></div></details></div>`}).join('');
+  const wks=weeks.filter(wk=>wkvRows(wk.sat).length);
+  if(wks.length)h+=`<div class="card"><b>إدخالات التقرير الأسبوعي</b>${wks.map(wk=>`<div class="dhead" style="margin-top:12px">أسبوع ${wk.sat}</div><table>${wkvRows(wk.sat).map(r=>`<tr><th class="lblc" style="text-align:start;font-weight:600">${safe(r.n)}</th><td>${safe(r.v)}</td></tr>`).join('')}</table>`).join('')}</div>`;
+  return h;
+}
 function render(){
   const date=$('date').value,d=load(date);
   $('day').textContent=new Date(date+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'});
-  $('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2'}[tab];
-  ['mHome','mData','mDay','mWk'].forEach((id,i)=>{const el=$(id);if(el)el.classList.toggle('on',['home','data','day','wk'][i]==tab)});
+  $('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر'}[tab];
+  ['mHome','mData','mDay','mWk','mFind'].forEach((id,i)=>{const el=$(id);if(el)el.classList.toggle('on',['home','data','day','wk','find'][i]==tab)});
   if(tab=='data'){
-    const a=flocks(),cf=curFl();
+    const a=flocks(),cf=curFl(),ef=(editFl&&cf)?cf:null,vf=k=>safe(ef?(ef[k]||''):'');
     if(!cf||editFl){
-      $('view').innerHTML=`<div class="card"><b>بيانات القطيع</b>
-        <div class="frow"><label>اسم المحطة</label><input id="fStation" value="${safe(editFl&&cf?cf.station:__stName())}"></div>
-        <div class="frow"><label>قطيع رقم</label><input id="fNo" inputmode="numeric" value=""></div>
-        <div class="frow"><label>عمر القطيع</label><input id="fAge" inputmode="numeric" placeholder="بالأسابيع"></div>
-        <div class="frow"><label>تاريخ الاستلام</label><input id="fDate" type="date"></div>
-        <div class="frow"><label>مدير المحطة</label><input id="fMgr"></div>
-        <div class="frow"><label>نائب مدير المحطة</label><input id="fDep"></div>
-        <div class="frow"><label>المهندس الثالث</label><input id="fEng"></div>
-        <button class="print" data-flsave style="background:var(--yolk);color:#0d3b30">حفظ البيانات</button>
+      $('view').innerHTML=`<div class="card"><b>${ef?'تعديل بيانات القطيع':'بيانات القطيع'}</b>
+        <div class="frow"><label>اسم المحطة</label><input id="fStation" value="${ef?vf('station'):safe(__stName())}"></div>
+        <div class="frow"><label>قطيع رقم</label><input id="fNo" inputmode="numeric" value="${vf('no')}"></div>
+        <div class="frow"><label>عمر القطيع</label><input id="fAge" inputmode="numeric" placeholder="بالأسابيع" value="${vf('age')}"></div>
+        <div class="frow"><label>تاريخ الاستلام</label><input id="fDate" type="date" value="${vf('date')}"></div>
+        <div class="frow"><label>مدير المحطة</label><input id="fMgr" value="${vf('mgr')}"></div>
+        <div class="frow"><label>نائب مدير المحطة</label><input id="fDep" value="${vf('dep')}"></div>
+        <div class="frow"><label>المهندس الثالث</label><input id="fEng" value="${vf('eng')}"></div>
+        <button class="print" data-flsave style="background:var(--yolk);color:#0d3b30">${ef?'حفظ التعديل':'حفظ البيانات'}</button>
         ${cf?'<button class="print" data-flcancel style="background:var(--bg);color:var(--ink)">رجوع</button>':''}
       </div>`;
     } else {
@@ -200,9 +292,11 @@ function render(){
       const sel=a.length>1?`<div class="card"><label>اختار القطيع</label><br><select id="flSel" style="width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--card);color:var(--ink)">${a.map(f=>`<option value="${safe(f.no)}" ${String(f.no)===String(cf.no)?'selected':''}>قطيع ${safe(f.no)} — ${safe(f.station||'')}</option>`).join('')}</select></div>`:'';
       $('view').innerHTML=`<div class="card"><b>بيانات القطيع الحالي</b>
         ${row('اسم المحطة',cf.station)}${row('قطيع رقم',cf.no)}${row('عمر القطيع',cf.age)}${row('تاريخ الاستلام',cf.date)}${row('مدير المحطة',cf.mgr)}${row('نائب مدير المحطة',cf.dep)}${row('المهندس الثالث',cf.eng)}</div>`
-        +sel+`<button class="print" data-flnew style="background:var(--yolk);color:#0d3b30">قطيع جديد</button>`;
+        +sel+`<button class="print" data-fledit style="background:var(--brandDark);color:var(--ink)">تعديل البيانات</button>`
+        +`<button class="print" data-flnew style="background:var(--yolk);color:#0d3b30">قطيع جديد</button>`;
     }
   }
+  if(tab=='find')$('view').innerHTML=findTab();
   if($('mSave'))$('mSave').hidden=!(tab=='day');
   if($('mPrint'))$('mPrint').hidden=!(tab=='day'||tab=='wk');
   const w=week(),age=ageOf(w[0].k);
@@ -215,6 +309,7 @@ function render(){
       +`<button data-tab="week">التقارير الأسبوعية<b>›</b></button>`
       +`<button data-tab="month">التقارير الشهرية<b>›</b></button>`
       +`<button data-tab="data">بيانات القطيع<b>›</b></button>`
+      +`<button data-tab="find">البحث بالعمر<b>›</b></button>`
       +`</div>`
       +`<div class="card"><small>إنتاج الأسبوع</small><div class="bars">${w.map((x,i)=>`<div data-day="${x.k}">${t[i]||''}<i style="height:${t[i]/max*80}px"></i>${x.n}</div>`).join('')}</div></div>`}
   if(tab=='day'){
@@ -426,6 +521,11 @@ function syncR1(k){
 }
 function flocks(){try{return JSON.parse(localStorage.getItem('flocks')||'[]')}catch(x){return[]}}
 function curFl(){const a=flocks();const id=localStorage.getItem('curFlock');return a.find(f=>String(f.no)===String(id))||a[a.length-1]||null}
+function migrateFlockKeys(a,b){if(String(a)===String(b))return;try{
+  const i=__allInit();if(i['k'+a]!==undefined){i['k'+b]=i['k'+a];delete i['k'+a];localStorage.setItem(INITKEY,JSON.stringify(i))}
+  const t=__allTypes();if(t['k'+a]!==undefined){t['k'+b]=t['k'+a];delete t['k'+a];localStorage.setItem(TYPEKEY,JSON.stringify(t))}
+  const fm=localStorage.getItem('feedmode:k'+a);if(fm!==null){localStorage.setItem('feedmode:k'+b,fm);localStorage.removeItem('feedmode:k'+a)}
+}catch(e){}}
 function toast(t){const el=$('toast');if(!el)return;el.textContent=t;el.hidden=false;clearTimeout(window.__tt);window.__tt=setTimeout(()=>{el.hidden=true},4000)}
 function live(){const d=load($('date').value);
   document.querySelectorAll('[data-c]').forEach(e=>{const[k,i]=e.dataset.c.split('|');e.textContent=CALC.find(c=>c[0]==k)[2](d,COLS[i][1])});
@@ -604,18 +704,37 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
     return}
   if(t.dataset.fm){setFeedMode(t.dataset.fm);render();return}
   if(t.dataset.flnew!==undefined){editFl=true;render();return}
-  if(t.dataset.flcancel!==undefined){editFl=false;render();return}
+  if(t.dataset.flcancel!==undefined){editFl=false;editNo=null;render();return}
   if(t.dataset.flsave!==undefined){
     const g=id=>{const el=$(id);return el?el.value.trim():''};
     const no=g('fNo');if(!no){toast('اكتب رقم القطيع');return}
     const arr=flocks();
+    const rec={no,station:g('fStation'),age:g('fAge'),date:g('fDate'),mgr:g('fMgr'),dep:g('fDep'),eng:g('fEng')};
+    const edIdx=editFl&&editNo!=null?arr.findIndex(f=>String(f.no)===String(editNo)):-1;
+    if(edIdx>=0){
+      if(String(no)!==String(editNo)&&arr.some((f,j)=>j!==edIdx&&String(f.no)===String(no))){toast('رقم القطيع ده موجود بالفعل');return}
+      arr[edIdx]=Object.assign({},arr[edIdx],rec);
+      try{localStorage.setItem('flocks',JSON.stringify(arr));
+        if(String(no)!==String(editNo))migrateFlockKeys(editNo,no);
+        if(String(localStorage.getItem('curFlock'))===String(editNo))localStorage.setItem('curFlock',no);
+      }catch(x){}
+      editFl=false;editNo=null;toast('تم تعديل بيانات القطيع '+no+' ✓');render();return;
+    }
     if(arr.some(f=>String(f.no)===String(no))){toast('رقم القطيع ده موجود بالفعل');return}
-    arr.push({no,station:g('fStation'),age:g('fAge'),date:g('fDate'),mgr:g('fMgr'),dep:g('fDep'),eng:g('fEng')});
+    arr.push(rec);
     try{localStorage.setItem('flocks',JSON.stringify(arr));localStorage.setItem('curFlock',no)}catch(x){}
-    editFl=false;toast('تم حفظ بيانات القطيع '+no);render();return;
+    editFl=false;editNo=null;toast('تم حفظ بيانات القطيع '+no);render();return;
   }
   if(t.dataset.feed){const dd=load($('date').value);dd.r1_feed=t.dataset.feed;try{localStorage.setItem('day:'+$('date').value,JSON.stringify(dd))}catch(x){}render();return}
   if(t.dataset.dtab)dtab=t.dataset.dtab;if(t.dataset.wtab)wtab=t.dataset.wtab;if(t.dataset.tab)tab=t.dataset.tab;if(t.dataset.line)line=t.dataset.line;if(t.dataset.day){$('date').value=t.dataset.day;tab='day'}render();navPushed(__navBefore)});
+document.addEventListener('click',e=>{
+  const q=e.target.closest('[data-fsearch]');
+  if(q){const a=$('qType'),b=$('qAge');fq.type=a?a.value:'';fq.age=b?b.value:'';render();window.scrollTo(0,0);return}
+  const c=e.target.closest('[data-fage]');
+  if(c){fq.age=c.dataset.fage;if(tab!='find')tab='find';render();return}
+  const d=e.target.closest('[data-fledit]');
+  if(d){const cf=curFl();if(cf){editNo=cf.no;editFl=true;render()}return}
+});
 /* ===== back button: in-app history, then exit confirm ===== */
 function navSnap(){return{tab:tab,dtab:dtab,wtab:wtab,date:$('date').value}}
 function navApply(s){if(!s)return;tab=s.tab||'home';dtab=s.dtab||'slip';wtab=s.wtab||'r1';if(s.date)$('date').value=s.date;render()}
@@ -658,6 +777,7 @@ document.addEventListener('input',function(e){if(e.target&&e.target.tagName==='I
 try{new MutationObserver(function(){clearTimeout(window.__ft);window.__ft=setTimeout(__fitAll,80)}).observe(document.body,{subtree:true,childList:true})}catch(e){}
 
 document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.m){const[sat,row,col]=[week()[0].k,...e.target.dataset.m.split('|')];try{localStorage.setItem(mkey(sat,row,col),e.target.value)}catch(x){}return}
+  if(e.target.dataset&&e.target.dataset.q!==undefined)return;
   if(e.target.id=='date'){if(e.target.value)render();return}
   if(e.target.id=='age'){try{localStorage.setItem('age:'+week()[0].k,e.target.value)}catch(x){}if(tab=='week')render();else sheet();return}
   const date=$('date').value,d=load(date);d[e.target.dataset.k]=e.target.value;
