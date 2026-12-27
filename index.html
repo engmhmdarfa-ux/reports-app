@@ -576,7 +576,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.960000';
+const BUILD='2026-12-27.970000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1201,6 +1201,7 @@ document.addEventListener('click',function(e){
     if(xs.dataset.wtxsex!==undefined){wtxSexSet(xs.dataset.wtxsex);render();return}
     if(xs.dataset.wtxgen!==undefined){wtxGenDlg();return}
     if(xs.dataset.genclose!==undefined){WTXGEN=null;render();return}
+    if(xs.dataset.pushtog!==undefined){pushToggle();setTimeout(function(){try{render()}catch(e){}},600);return}
     if(xs.dataset.wtxadd!==undefined){const h=xs.dataset.wtxadd;const el=document.querySelector('[data-wtxi="'+h+'"]');
       if(el&&wtxInd(h,el.value)){render()}else{try{toast('اكتب وزن الأول')}catch(x){}}return}
     if(xs.dataset.wtxundo!==undefined){wtxIndUndo(xs.dataset.wtxundo);render();return}
@@ -1257,6 +1258,10 @@ function render(){
     $('view').innerHTML=`<div class="card"><b>تقارير المحطة</b>
       <div class="frow"><label>الإصدار</label><b>${BUILD}</b></div>
       <div class="frow"><label>المحطة</label><b>${safe(stn||'—')}</b></div>
+      <div class="frow"><label>طريقة الفتح</label><b>${safe(shellLabel())}</b></div>
+      <div class="frow"><label>الإشعارات</label><b>${notifPerm()==='granted'?'مسموحة':(notifPerm()==='denied'?'مقفولة من المتصفح':'لسه مش مسموحة')}</b></div>
+      <div class="frow"><label>اشتراك التحديثات</label><b>${window.__pushSub?'متسجل':(window.__pushErr?('مش شغال — '+safe(window.__pushErr)):'لسه')}</b></div>
+      <button class="print" data-pushtog="1" style="background:var(--bg);color:var(--ink);margin-top:10px">${notifPerm()==='granted'?'اقفل إشعارات التحديث':'فعّل إشعارات التحديث'}</button>
       <div class="aboutline">تطبيق لتسجيل إنتاج البيض اليومي وتقارير المحطة اليومية والأسبوعية والشهرية.</div>
       <button class="print" data-tab="home" style="background:var(--ink);color:#fff">رجوع</button></div>`;
   }
@@ -2306,6 +2311,85 @@ function bkCsv(){const BOM=String.fromCharCode(65279);
   if(mrows.length){rows.push([]);rows.push(['التقرير الشهري']);rows.push(['الشهر','القسم','البيان','الخانة','القيمة']);mrows.forEach(r=>rows.push(r))}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([BOM+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='station-'+iso(new Date())+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 
+/* ===== اشتراك الإشعارات (push) — البصمة بس في الصفحة، المفتاح الخاص بره ===== */
+const VAPID_PUB='BKahF1SOADSgQdenTkJvFU7RgL6gtaUYLtQ0_wEZgt6unC7Z7ed_15SnTj93Hwkdud91rUaqPGef6MRxq9pKC5s';
+function b64uToBytes(str){
+  const pad='='.repeat((4-String(str).length%4)%4);
+  const b=atob((String(str)+pad).replace(/-/g,'+').replace(/_/g,'/'));
+  const u=new Uint8Array(b.length);
+  for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+  return u;
+}
+function bytesToB64u(buf){
+  try{
+    const u=new Uint8Array(buf);let t='';
+    for(let i=0;i<u.length;i++)t+=String.fromCharCode(u[i]);
+    return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }catch(e){return ''}
+}
+function shellKind(){
+  try{
+    if(document.referrer&&document.referrer.indexOf('android-app://')===0)return 'twa';
+    if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return 'standalone';
+    if(navigator.standalone)return 'standalone';
+  }catch(e){}
+  return 'browser';
+}
+const shellLabel=()=>({twa:'تطبيق مثبّت (TWA)',standalone:'تطبيق مثبّت',browser:'متصفح'}[shellKind()]);
+function pushSupported(){try{return ('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window)}catch(e){return false}}
+function pushDocFor(sub){
+  try{
+    if(!sub||!sub.endpoint)return null;
+    const k=sub.getKey?sub.getKey('p256dh'):null,a=sub.getKey?sub.getKey('auth'):null;
+    const id='push:'+__sha256(sub.endpoint).slice(0,24);
+    const payload=JSON.stringify({endpoint:sub.endpoint,p256dh:bytesToB64u(k),auth:bytesToB64u(a),station:String(window.localStorage.getItem('__st')||''),shell:shellKind(),userAgent:String(navigator.userAgent||'').slice(0,220),added:Date.now()});
+    return {id:id,payload:payload};
+  }catch(e){return null}
+}
+function pushSave(sub){
+  try{
+    const d=pushDocFor(sub);
+    if(!d)return '';
+    if(__col){try{__col.doc(d.id).set({v:d.payload,ts:Date.now()}).catch(function(){})}catch(e){}}
+    return d.id;
+  }catch(e){return ''}
+}
+function pushSub(){
+  try{
+    if(!pushSupported()){window.__pushErr='push مش مدعوم في القشرة دي';return}
+    if(notifPerm()!=='granted'){window.__pushErr='الإشعارات مش مسموحة';return}
+    navigator.serviceWorker.ready.then(function(r){
+      if(!r||!r.pushManager)return null;
+      return r.pushManager.getSubscription().then(function(s){
+        if(s)return s;
+        return r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToBytes(VAPID_PUB)});
+      });
+    }).then(function(s){
+      if(!s)return;
+      window.__pushSub=s.endpoint;
+      window.__pushErr='';
+      pushSave(s);
+    }).catch(function(e){
+      window.__pushErr=String((e&&(e.name||e.message))||e).slice(0,140);
+    });
+  }catch(e){window.__pushErr=String(e&&e.message||e).slice(0,140)}
+}
+function pushOff(){
+  try{
+    if(!pushSupported())return Promise.resolve();
+    return navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(s){
+      if(!s)return;
+      const d=pushDocFor(s);
+      if(d&&__col){try{__col.doc(d.id).delete().catch(function(){})}catch(e){}}
+      return s.unsubscribe();
+    }).then(function(){window.__pushSub='';window.__pushErr='';try{toast('إشعارات التحديث اتقفلت')}catch(e){}}).catch(function(){});
+  }catch(e){return Promise.resolve()}
+}
+function pushToggle(){
+  if(notifPerm()==='granted'){pushOff();notifSet('off');return}
+  notifCardShow(true);
+}
+setTimeout(function(){try{if(notifPerm()==='granted')pushSub()}catch(e){}},12000);
 /* ===== إشعار التحديث على التليفون ===== */
 const notifFlag=()=>{try{return window.localStorage.getItem('notifAsk')||''}catch(e){return ''}};
 const notifSet=f=>{try{window.localStorage.setItem('notifAsk',f)}catch(e){}};
@@ -2325,7 +2409,7 @@ function notifCardShow(force){
   document.body.appendChild(d);
   const yes=document.getElementById('notifYes'),no=document.getElementById('notifNo');
   if(yes)yes.onclick=function(){d.remove();
-    try{Notification.requestPermission().then(function(p){notifSet(p==='granted'?'yes':'no')}).catch(function(){notifSet('no')})}
+    try{Notification.requestPermission().then(function(p){notifSet(p==='granted'?'yes':'no');if(p==='granted')pushSub()}).catch(function(){notifSet('no')})}
     catch(e){notifSet('no')}};
   if(no)no.onclick=function(){d.remove();notifSet('no')};
 }
