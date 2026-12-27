@@ -522,7 +522,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.850000';
+const BUILD='2026-12-27.870000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -530,7 +530,7 @@ const $=id=>document.getElementById(id);
 const num=v=>Number(String(v??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫','.'))||0;
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const load=d=>{try{return JSON.parse(localStorage.getItem('day:'+d))||{}}catch(e){return{}}};
-let tab='home',line='A',dtab='slip',wtab='sum',editFl=false,editNo=null,fq={type:'',age:''};
+let tab='home',line='A',dtab='slip',wtab='r1',editFl=false,editNo=null,fq={type:'',age:''};
 let DBFIX={on:false,date:'',snap:null,lastRows:[]},DBSHOW='home';
 let WKFIND=null;
 const sum=(data,k,ls)=>ls.reduce((s,l)=>s+num(data[k+l]),0);
@@ -731,7 +731,7 @@ function monForm(){
 }
 
 const weekChips=()=>{
-  const tabs=WKFIND?[['r1','تقرير ١'],['r2','تقرير ٢']]:[['sum','الملخص'],['r1','تقرير ١'],['r2','تقرير ٢'],['cum','التراكمي قبل التطبيق']];
+  const tabs=WKFIND?[['r1','تقرير ١'],['r2','تقرير ٢']]:[['r1','تقرير ١'],['r2','تقرير ٢'],['cum','التراكمي قبل التطبيق']];
   return `<div class="chips wchips">${tabs.map(([k,n])=>`<button data-wtab="${k}" class="${k==wtab?'on':''}">${n}</button>`).join('')}</div>`
    +`<div class="wkfind"><span>بحث عن أسبوع</span><input id="wkFindN" inputmode="numeric" placeholder="رقم الأسبوع" value="${WKFIND?WKFIND.n:''}"><button data-wkgo>بحث</button>${WKFIND?'<button class="wback" data-wkback>رجوع</button>':''}</div>`
    +(WKFIND?`<div class="wkfound">بتعرض الأسبوع <b>${WKFIND.n}</b><br>من السبت ${WKFIND.sat} إلى الجمعة ${iso(new Date(new Date(WKFIND.sat+'T12:00').getTime()+6*864e5))}</div>`:'');
@@ -900,16 +900,101 @@ document.addEventListener('click',function(e){
     setPw(p1);return;
   }
 });
+/* ===== ملخص الأسبوع: هذا الأسبوع مقابل اللي فات ===== */
+function wkAgg(sat){
+  const s0=new Date(sat+'T12:00'),days=[];
+  for(let i=0;i<7;i++){const d=new Date(s0);d.setDate(d.getDate()+i);days.push(iso(d))}
+  const dd=days.map(k=>load(k));
+  const has=d=>!!d&&Object.keys(d).some(x=>/^(r1_|birds|ok)/.test(x));
+  const nDays=dd.filter(has).length;
+  const edge=(pre,ls,rev)=>{const a=rev?dd.slice().reverse():dd;
+    for(let i=0;i<a.length;i++){const v=ls.reduce((s,l)=>s+num(a[i][pre+l]),0);if(v)return v}return 0};
+  const startF=edge('r1_f_',F),startM=edge('r1_m_',M);
+  const endF=edge('r1_fr_',F,true),endM=edge('r1_mr_',M,true);
+  let eggs=0,ok=0;
+  dd.forEach(d=>{EGG.forEach(([k])=>{eggs+=sum(d,k,L)});ok+=sum(d,'ok',L)});
+  const wts=[];dd.forEach(d=>{L.forEach(h=>{const v=num(d['r2_w_'+h]);if(v>0)wts.push(v)})});
+  const wt=wts.length?wts.reduce((a,b)=>a+b,0)/wts.length:null;
+  const mortF=Math.max(0,startF-endF),mortM=Math.max(0,startM-endM);
+  const trt=[];const TT=[['v6','تحصينات'],['v7','إضافات طبية في ماء الشرب'],['v8','إضافات طبية في الأعلاف'],['v9','معاملات الديوك']];
+  days.forEach((k,i)=>TT.forEach(([f,lab])=>{const v=String(dd[i]['r2_'+f]||'').trim();if(v)trt.push({lab,day:k,v})}));
+  let bad3=0;dd.forEach(d=>{['br','sp','dbl'].forEach(k=>{bad3+=sum(d,k,L)})});
+  const gi=loadInit();const initF=F.reduce((a,l)=>a+num(gi['f_'+l]),0),initM=M.reduce((a,l)=>a+num(gi['m_'+l]),0);
+  const initB=initF+initM;
+  const birds=endF+endM;
+  return{sat,days,nDays,eggs,ok,startF,startM,endF,endM,mortF,mortM,miss:days.filter((k,i)=>!has(dd[i])),
+    mortPctF:endF?mortF/endF*100:null,mortPctM:endM?mortM/endM*100:null,
+    prod:(birds&&nDays&&eggs)?eggs/(birds*nDays)*100:null,
+    bad3pct:eggs?bad3/eggs*100:null,bad3,
+    alive:birds,
+    cumMort:initB?Math.max(0,initB-birds)/initB*100:null,
+    dayAvg:nDays?eggs/nDays:null,
+    hatch:eggs?ok/eggs*100:null,wt,trt};
+}
+function wkSum(){
+  const curSat=satOf($('date').value),prevSat=iso(new Date(new Date(curSat+'T12:00').getTime()-7*864e5));
+  const A=wkAgg(curSat),B=wkAgg(prevSat);
+  const n=v=>v===null||v===undefined?'—':(Math.round(v*10)/10).toLocaleString('en-US');
+  const i0=v=>v===null||v===undefined?'—':Math.round(v).toLocaleString('en-US');
+  const row=(t,a,b,cls)=>`<tr class="${cls||''}"><th class="lblc">${t}</th><td>${a}</td><td>${b}</td></tr>`;
+  const band=t=>`<tr class="band"><th class="lblc" colspan="3">${t}</th></tr>`;
+  const card=(X,lab)=>{
+    const sub=lab===curSat?`السبت ${X.days[0]} → الجمعة ${X.days[6]}`:`السبت ${X.days[0]} → الجمعة ${X.days[6]}`;
+    return `<div class="card"><b>${lab===curSat?'هذا الأسبوع':'الأسبوع اللي فات'}</b><small style="display:block;margin-top:4px;color:#7f9c93">${sub} · ${X.nDays} من 7 أيام مسجّلة</small></div>`};
+  if(!A.nDays&&!B.nDays){
+    return `<div class="card"><b>ملخص الأسبوع</b><small style="display:block;margin-top:8px;line-height:1.8">مفيش أي بيانات مسجّلة في الأسبوع ده ولا اللي فات. سجّل يوم الأول وبعدين افتح الملخص.</small></div>`
+      +`<div class="card"><button class="print" data-dbhome style="margin-top:0;background:var(--ink);color:#fff">رجوع</button></div>`;
+  }
+  let h=`<div class="card"><b style="font-size:17px;display:block">ملخص الأسبوع</b>`
+   +`<small style="display:block;margin-top:6px;line-height:1.9;color:#4a5f57">${__stName()||''} · هذا الأسبوع ${A.days[0]} → ${A.days[6]}<br>مقابل الأسبوع اللي فات ${B.days[0]} → ${B.days[6]}</small></div>`;
+  if(!A.nDays)h+=`<div class="card"><small style="line-height:1.9;color:#a03">مفيش بيانات في الأسبوع الحالي — الأرقام اللي تحت كلها «—».</small></div>`;
+  h+=`<div class="card scroll"><table class="drep wksumt"><tr><th class="lblc">البيان</th><th>هذا الأسبوع</th><th>اللي فات</th></tr>`
+   +band('الأيام')
+   +row('أيام مسجّلة',A.nDays+' / 7',B.nDays+' / 7')
+   +band('النافق')
+   +row('نافق — خط الإناث (عدد)',i0(A.mortF),i0(B.mortF))
+   +row('نافق — خط الإناث (%)',n(A.mortPctF),n(B.mortPctF))
+   +row('نافق — خط الديوك (عدد)',i0(A.mortM),i0(B.mortM))
+   +row('نافق — خط الديوك (%)',n(A.mortPctM),n(B.mortPctM))
+   +band('الإنتاج')
+   +row('البيض الكلي (عدد)',i0(A.eggs),i0(B.eggs))
+   +row('صالح للتفريخ (عدد)',i0(A.ok),i0(B.ok))
+   +row('نسبة الإنتاج %',n(A.prod),n(B.prod))
+   +row('نسبة بيض التفريخ %',n(A.hatch),n(B.hatch))
+   +row('وزن البيضة (متوسط جم)',n(A.wt),n(B.wt))
+   +row('نسبة (كسر + تالف + شاذ) %',n(A.bad3pct),n(B.bad3pct))
+   +band('الطيور')
+   +row('رصيد الطيور آخر الأسبوع',i0(A.alive),i0(B.alive))
+   +row('النافق التراكمي من أول الدورة %',n(A.cumMort),n(B.cumMort))
+   +row('متوسط البيض في اليوم المسجّل',i0(A.dayAvg),i0(B.dayAvg))
+   +`</table></div>`;
+  const trt=(X,lab)=>{
+    if(!X.trt.length)return `<div class="card"><b>${lab}</b><small style="display:block;margin-top:6px;color:#7f9c93">مفيش معاملات مسجّلة — «—»</small></div>`;
+    return `<div class="card"><b>${lab}</b><small style="display:block;margin-top:6px;line-height:1.9">`
+      +X.trt.map(x=>`${x.day} · ${x.lab}: ${safe(x.v)}`).join('<br>')+`</small></div>`};
+  const missCard=(X,lab)=>X.miss.length?`<div class="card"><b>${lab}: ${X.miss.length} يوم ناقص</b><small style="display:block;margin-top:6px;line-height:1.9;color:#a03">${X.miss.join(' · ')}</small><small style="display:block;margin-top:6px;color:#7f9c93">المتوسطات فوق محسوبة على ${X.nDays} يوم بس، مش على 7.</small></div>`:'';
+  h+=missCard(A,'هذا الأسبوع')+missCard(B,'الأسبوع اللي فات');
+  h+=trt(A,'المعاملات البيطرية — هذا الأسبوع');
+  h+=trt(B,'المعاملات البيطرية — الأسبوع اللي فات');
+  const nx=wkAgg(iso(new Date(new Date(curSat+'T12:00').getTime()+7*864e5)));
+  h+=`<div class="card"><b>المعاملات البيطرية — الأسبوع الجاي</b><small style="display:block;margin-top:6px;line-height:1.9">`
+    +(nx.trt.length?nx.trt.map(x=>`${x.day} · ${x.lab}: ${safe(x.v)}`).join('<br>'):'— (مش متسجل)')
+    +`</small><small style="display:block;margin-top:8px;color:#7f9c93">اللي بيتكتب في تقرير يومي ٢ بيتجمّع هنا لوحده.</small></div>`;
+  h+=`<div class="card"><small style="line-height:1.9;color:#7f9c93">الأرقام كلها من اللي إنت مسجّله. الأسبوع اللي فيه أيام ناقصة مكتوب فوقه عدد الأيام المسجّلة، وأي رقم مينفعش يتحسب بيتكتب «—».</small></div>`;
+  h+=`<div class="card"><button class="print" data-dbhome style="margin-top:0;background:var(--ink);color:#fff">رجوع</button></div>`;
+  return h;
+}
 /* ===== قاعدة البيانات: تصحيح بيانات يوم ===== */
 const __dbKeys=()=>Object.keys(BK()).map(k=>k.replace(/^day:/,'')).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).sort();
 const __dbHas=k=>{const d=load(k);return !!d&&Object.keys(d).some(x=>/^(r1_|birds)/.test(x))};
 const dbDays=()=>__dbKeys().filter(__dbHas).reverse();
 const dbToday=()=>iso(new Date());
-function dbView(){return DBSHOW==='list'?dbList():dbHome()}
+function dbView(){return DBSHOW==='list'?dbList():(DBSHOW==='wksum'?wkSum():dbHome())}
 function dbHome(){
   const n=dbDays().length;
   return `<div class="card"><b>قاعدة البيانات</b><small style="display:block;margin-top:8px;line-height:1.8">من هنا تصلّح بيانات يوم اتسجلت غلط. التطبيق يعيد حساب رصيد اليوم ده، ويرحّل الأيام اللي بعده لوحده.</small></div>`
-   +`<div class="card"><button class="print" data-dblist style="margin-top:0;background:#0f3a2f;color:#e8a83a">تصحيح بيانات يوم</button>`
+   +`<div class="card"><button class="print" data-wksum style="margin-top:0;background:#0f3a2f;color:#e8a83a">ملخص الأسبوع</button>`
+   +`<button class="print" data-dblist style="margin-top:8px;background:#0f3a2f;color:#e8a83a">تصحيح بيانات يوم</button>`
    +`<small style="display:block;margin-top:8px;text-align:center;color:#7f9c93">${n} يوم فيه بيانات</small></div>`
    +`<div class="card"><small style="line-height:1.9">اللي بيتغير: المرحل والأرصدة في الأيام اللي بعد اليوم اللي تصلحه.<br>اللي كتبته بإيدك في الأيام دي — نفوق، مباع، بيض، علف، سبايكينج — بيفضل زي ما هو.</small></div>`;
 }
@@ -1011,12 +1096,15 @@ function dbCancel(){
 }
 function dbCloseModal(){const m=document.getElementById('dbModal');if(m)m.remove()}
 document.addEventListener('click',function(e){
-  const t=e.target&&e.target.closest?e.target.closest('[data-dblist],[data-dbopen],[data-dbreview],[data-dbcancel],[data-dbcommit],[data-dbclose]'):null;
+  if(e.target&&e.target.closest&&e.target.closest('[data-brk]')){brkPanel();return}
+  const t=e.target&&e.target.closest?e.target.closest('[data-dblist],[data-wksum],[data-dbhome],[data-dbopen],[data-dbreview],[data-dbcancel],[data-dbcommit],[data-dbclose]'):null;
   if(!t)return;
   const d=t.dataset;
   if((d.dblist!==undefined||d.dbopen!==undefined||d.dbreview!==undefined||d.dbcommit!==undefined)&&appLocked()){
     try{toast('البيانات مقفولة — افتحها من زرار «فتح البيانات» فوق')}catch(x){}return}
   if(d.dblist!==undefined){DBSHOW='list';render();try{window.scrollTo(0,0)}catch(x){}return}
+  if(d.wksum!==undefined){DBSHOW='wksum';render();try{window.scrollTo(0,0)}catch(x){}return}
+  if(d.dbhome!==undefined){DBSHOW='home';render();try{window.scrollTo(0,0)}catch(x){}return}
   if(d.dbopen!==undefined){dbOpen(d.dbopen);return}
   if(d.dbreview!==undefined){dbReview();return}
   if(d.dbcommit!==undefined){dbCommit();return}
@@ -1120,9 +1208,7 @@ function render(){
   document.body.classList.toggle('daymode',tab=='day'||tab=='week'||tab=='wk');
   document.body.classList.toggle('wkmode',tab=='week'||tab=='wk');
   if((tab=='week'||tab=='wk')&&wtab=='cum'){$('view').innerHTML=cumTab();}
-  else if((tab=='week'||tab=='wk')&&wtab!='sum'){$('view').innerHTML=wkReport();}
-  if((tab=='week'||tab=='wk')&&wtab=='sum'){const all={};const t=w.map(x=>stats(x.data,L));
-    $('view').innerHTML=weekChips()+`<div class="card hero"><small>الأسبوع ${age||'—'} من العمر، من السبت ${w[0].k} إلى الجمعة ${w[6].k}</small><br><small>إجمالي البيض</small><br><b>${t.reduce((a,s)=>a+s.total,0)}</b></div><div class="card scroll"><table><tr><th>اليوم</th><th>الكلي</th><th>صالح</th><th>إنتاج</th><th>تفريخ</th></tr>${w.map((x,i)=>`<tr><th class="lblc">${x.n}</th><td>${t[i].total}</td><td>${t[i].ok}</td><td>${t[i].prod}</td><td>${t[i].hatch}</td></tr>`).join('')}</table></div>`+weekLines(w)+`<div class="wkhint">اسحب الجدول لآخر جهة — عمود <b>البيان</b> ثابت، والصفوف الغامقة هي <b>الإجماليات</b></div>`}
+  else if(tab=='week'||tab=='wk'){$('view').innerHTML=wkReport();}
   if(tab=='month'){const md=monthDays(),t=md.map(x=>stats(x.data,L));
     const tot=t.reduce((a,s)=>a+s.total,0),ok=t.reduce((a,s)=>a+s.ok,0),bad=tot-ok;
     const bs=md.reduce((a,x)=>a+sum(x.data,'birds',L),0),max=Math.max(...t.map(s=>s.total),1);
@@ -1326,7 +1412,23 @@ const group=(d,k,ls)=>k=='gram'?'':sum(d,k,ls)||'';
 function slip(d){
   const inputRow=([k,n])=>`<tr><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>ls.length==1?`<td><input data-k="${k+c}" aria-label="${n} ${c}" inputmode="decimal" value="${safe(d[k+c])}"></td>`:`<td class="t" data-g="${k}|${i}">${group(d,k,ls)}</td>`).join('')}</tr>`;
   const calcRow=([k,n,f])=>`<tr class="${k=='prod_'||k=='hatch_'?'red':'t'}"><th class="lblc">${n}</th>${COLS.map(([,ls],i)=>`<td data-c="${k}|${i}">${((k=='prod_'||k=='hatch_')&&i===10)?'':f(d,ls)}</td>`).join('')}</tr>`;
-  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:56px">${`<col style="width:46px">`.repeat(10)}<col style="width:54px"></colgroup><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}</table></div></div>`+`<div style="margin:12px 0 22px"><button class="print" data-nextday style="background:var(--yolk);color:#2a1d03;width:100%">حفظ وترحيل لليوم التالي</button></div>`}
+  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:56px">${`<col style="width:46px">`.repeat(10)}<col style="width:54px"></colgroup><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}</table></div></div>`+`<div style="margin:12px 0 0"><button class="print" data-brk="1" style="margin-top:0;background:var(--ink);color:#fff;width:100%">عرض نسبة الكسر والتالف</button></div>`+`<div id="brkPanel" hidden></div>`+`<div style="margin:12px 0 22px"><button class="print" data-nextday style="background:var(--yolk);color:#2a1d03;width:100%">حفظ وترحيل لليوم التالي</button></div>`}
+function brkPanel(){
+  const el=document.getElementById('brkPanel');if(!el)return;
+  const d=load($('date').value);
+  const pc=(k,h)=>{const tot=EGG.reduce((a,[kk])=>a+num(d[kk+h]),0);return tot?num(d[k+h])/tot*100:null};
+  const N=v=>v===null||v===undefined?'—':(Math.round(v*10)/10)+'%';
+  const row=(h,t)=>`<tr><th class="lblc">${t}</th><td>${N(pc('br',h))}</td><td>${N(pc('sp',h))}</td></tr>`;
+  const T=(k)=>{let a=0,b=0;L.forEach(h=>{EGG.forEach(([kk])=>{a+=num(d[kk+h])});b+=num(d[k+h])});return a?b/a*100:null};
+  el.hidden=false;
+  el.innerHTML=`<div class="card scroll"><table class="drep"><tr><th class="lblc">المقطع</th><th>كسر %</th><th>تالف %</th></tr>`
+    +L.map(h=>row(h,h)).join('')
+    +`<tr class="band"><th class="lblc" colspan="3">الإجمالي</th></tr>`
+    +`<tr><th class="lblc">الإجمالي</th><td><b>${N(T('br'))}</b></td><td><b>${N(T('sp'))}</b></td></tr>`
+    +`</table></div>`
+    +`<div class="card"><small style="line-height:1.9;color:#7f9c93">النسبة من إجمالي البيض المسجّل في القسيمة لنفس اليوم. لو المقطع مفيهوش بيض مسجّل بتظهر «—».</small></div>`;
+  try{el.scrollIntoView({block:'nearest'})}catch(e){}
+}
 function refreshFeedTotals(){
   const v=$('view');if(!v)return;
   const t=feedTotals(load($('date').value));
