@@ -10,7 +10,7 @@
 *{box-sizing:border-box;margin:0}body{font-family:Cairo,Tahoma,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:24px}
 main,.top>div{max-width:760px;margin:auto}main{padding:0 14px}
 .top{background:var(--brand);color:var(--ink);padding:20px 16px 56px;border-radius:0 0 28px 28px}
-.top h1{font-size:22px}#menuBtn{position:absolute;inset-inline-end:0;top:0;width:40px;height:40px;border-radius:12px;background:#00000012;color:var(--ink);font-size:22px;line-height:1;font-weight:800}#menu[hidden]{display:none}#menu{position:absolute;inset-inline-end:0;top:48px;z-index:60;background:var(--card);color:var(--ink);border-radius:16px;padding:8px;box-shadow:0 10px 30px #0003;display:flex;flex-direction:column;gap:6px;min-width:200px}#menu button{padding:10px 12px;border-radius:12px;background:var(--bg);text-align:start;font-weight:600;font-size:14px}#menu button.on{background:var(--ink);color:#fff}#menu .ic{vertical-align:-4px;margin-inline-end:7px}.top>div{position:relative}#prev,#next{background:#00000012;color:var(--ink);border-radius:10px;padding:6px 10px;font-weight:800;font-size:15px;vertical-align:middle}.top input{margin-top:8px;font:inherit;border:0;border-radius:12px;padding:6px 12px;background:#00000010;color:var(--ink);color-scheme:light}
+.top h1{font-size:22px}.lkrow{line-height:0;margin:6px 0 2px}#lkBtn{display:inline-flex;align-items:center;gap:6px;margin:0;padding:7px 12px;border-radius:11px;border:0;background:#0f3a2f;color:#e8a83a;font:inherit;font-size:12px;font-weight:800;line-height:1;box-shadow:0 2px 6px #0f3a2f33}#lkBtn svg{width:15px;height:15px;flex:none;display:block}#lkBtn.on{background:#e0a83a;color:#0f3a2f}body.daymode #lkBtn:not(.on){border:1.5px solid #e0a83a}#menuBtn{position:absolute;inset-inline-end:0;top:0;width:40px;height:40px;border-radius:12px;background:#00000012;color:var(--ink);font-size:22px;line-height:1;font-weight:800}#menu[hidden]{display:none}#menu{position:absolute;inset-inline-end:0;top:48px;z-index:60;background:var(--card);color:var(--ink);border-radius:16px;padding:8px;box-shadow:0 10px 30px #0003;display:flex;flex-direction:column;gap:6px;min-width:200px}#menu button{padding:10px 12px;border-radius:12px;background:var(--bg);text-align:start;font-weight:600;font-size:14px}#menu button.on{background:var(--ink);color:#fff}#menu .ic{vertical-align:-4px;margin-inline-end:7px}.top>div{position:relative}#prev,#next{background:#00000012;color:var(--ink);border-radius:10px;padding:6px 10px;font-weight:800;font-size:15px;vertical-align:middle}.top input{margin-top:8px;font:inherit;border:0;border-radius:12px;padding:6px 12px;background:#00000010;color:var(--ink);color-scheme:light}
 .card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;border:1px solid var(--line)}
 .hero{margin-top:-38px;position:relative}.hero b{font-size:44px;font-weight:800;line-height:1.3}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.grid .card b{display:block;font-size:24px}
@@ -443,7 +443,7 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 <div id="splash"><div class="s1">made by</div><div class="s2">المهندس محمد السعيد عرفة</div><div class="s5"></div><div class="s3">اللهم اجعل هذا العمل خالصًا لوجهك</div><div class="s4">دعوة من القلب</div></div>
 <script>setTimeout(function(){var el=document.getElementById('splash');if(!el)return;el.classList.add('hide');setTimeout(function(){try{el.remove()}catch(e){}},700)},2500);</script>
 
-<header class="top"><div><button id="menuBtn" aria-label="المزيد">⋮</button><div id="menu" class="m4" hidden><span class="m4caret"></span><button id="mSave" data-save hidden>حفظ وترحيل</button><button id="mPrint" data-print hidden>طباعة</button><button data-tab="about"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="#0f3a2f" stroke-width="1.7"/><circle cx="12" cy="8.3" r="1.15" fill="#0f3a2f"/><path d="M12 11.2v5.1" stroke="#0f3a2f" stroke-width="1.9" stroke-linecap="round"/></svg></span>معلومات عن التطبيق</button><button data-upd><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1" fill="none" stroke="#0f3a2f" stroke-width="1.8" stroke-linecap="round"/><path d="M19.6 4.4v4.2h-4.2" fill="none" stroke="#0f3a2f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.5" fill="#e0a83a"/></svg></span>البحث عن تحديث</button><div class="m4sep"></div><button data-bk><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 8.4h14.8v9.6a2 2 0 0 1-2 2H6.6a2 2 0 0 1-2-2z" fill="#fbf6ea" stroke="#0f3a2f" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.2 8.4h17.6l-1.4-3.1a1.6 1.6 0 0 0-1.5-1H6.1a1.6 1.6 0 0 0-1.5 1z" fill="#e0a83a" stroke="#0f3a2f" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 18.4v-5.6M9.9 14.9 12 12.8l2.1 2.1" fill="none" stroke="#0f3a2f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>تصدير نسخة احتياطية</button><button data-bk2><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 8.4h14.8v9.6a2 2 0 0 1-2 2H6.6a2 2 0 0 1-2-2z" fill="#fbf6ea" stroke="#0f3a2f" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.2 8.4h17.6l-1.4-3.1a1.6 1.6 0 0 0-1.5-1H6.1a1.6 1.6 0 0 0-1.5 1z" fill="#e0a83a" stroke="#0f3a2f" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 12.6v5.6M9.9 16.1 12 18.2l2.1-2.1" fill="none" stroke="#0f3a2f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>استرجاع نسخة</button><button data-bk3><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.6h7.4l4.6 4.6v12.2H6z" fill="#fbf6ea" stroke="#0f3a2f" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.2 3.8v4.6h4.4" fill="none" stroke="#0f3a2f" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.6 12.6h6.8M8.6 15.4h6.8M8.6 18.2h4.2" stroke="#e0a83a" stroke-width="1.7" stroke-linecap="round"/></svg></span>تصدير CSV</button><div class="m4sep"></div><button id="mPass" class="m4acc"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.6" cy="8.6" r="3.6" fill="none" stroke="#0f3a2f" stroke-width="1.8"/><path d="M11.2 11.2 19 19M16.4 16.4l1.9-1.9M14.1 14.1l1.9-1.9" fill="none" stroke="#0f3a2f" stroke-width="1.8" stroke-linecap="round"/><circle cx="8.6" cy="8.6" r="1.1" fill="#e0a83a"/></svg></span>تغيير كلمة السر</button><button id="mOut" class="m4acc m4out"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 4.8H6.4a1.8 1.8 0 0 0-1.8 1.8v10.8a1.8 1.8 0 0 0 1.8 1.8h8" fill="none" stroke="#0f3a2f" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 12h7.2M16.8 8.8 20 12l-3.2 3.2" fill="none" stroke="#0f3a2f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>تسجيل الخروج</button><input type="file" id="bkfile" accept=".json" hidden></div><h1 id="title"></h1><input type="date" id="date" aria-label="التاريخ"> <button id="prev" aria-label="اليوم السابق">▶</button> <button id="next" aria-label="اليوم التالي">◀</button> <span id="day"></span><br><label style="color:var(--ink)">عمر القطيع بالأسبوع <input id="age" inputmode="numeric" style="width:64px;font:inherit;border:0;border-radius:12px;padding:5px 4px;background:var(--ink);color:#fff;text-align:center;font-weight:800"></label><div id="wk" style="margin-top:6px;font-size:13px;font-weight:600"></div></div></header>
+<header class="top"><div><button id="menuBtn" aria-label="المزيد">⋮</button><div id="menu" class="m4" hidden><span class="m4caret"></span><button id="mSave" data-save hidden>حفظ وترحيل</button><button id="mPrint" data-print hidden>طباعة</button><button data-tab="about"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="#0f3a2f" stroke-width="1.7"/><circle cx="12" cy="8.3" r="1.15" fill="#0f3a2f"/><path d="M12 11.2v5.1" stroke="#0f3a2f" stroke-width="1.9" stroke-linecap="round"/></svg></span>معلومات عن التطبيق</button><button data-upd><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1" fill="none" stroke="#0f3a2f" stroke-width="1.8" stroke-linecap="round"/><path d="M19.6 4.4v4.2h-4.2" fill="none" stroke="#0f3a2f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.5" fill="#e0a83a"/></svg></span>البحث عن تحديث</button><div class="m4sep"></div><button data-bk><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 8.4h14.8v9.6a2 2 0 0 1-2 2H6.6a2 2 0 0 1-2-2z" fill="#fbf6ea" stroke="#0f3a2f" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.2 8.4h17.6l-1.4-3.1a1.6 1.6 0 0 0-1.5-1H6.1a1.6 1.6 0 0 0-1.5 1z" fill="#e0a83a" stroke="#0f3a2f" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 18.4v-5.6M9.9 14.9 12 12.8l2.1 2.1" fill="none" stroke="#0f3a2f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>تصدير نسخة احتياطية</button><button data-bk2><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 8.4h14.8v9.6a2 2 0 0 1-2 2H6.6a2 2 0 0 1-2-2z" fill="#fbf6ea" stroke="#0f3a2f" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.2 8.4h17.6l-1.4-3.1a1.6 1.6 0 0 0-1.5-1H6.1a1.6 1.6 0 0 0-1.5 1z" fill="#e0a83a" stroke="#0f3a2f" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 12.6v5.6M9.9 16.1 12 18.2l2.1-2.1" fill="none" stroke="#0f3a2f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>استرجاع نسخة</button><button data-bk3><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.6h7.4l4.6 4.6v12.2H6z" fill="#fbf6ea" stroke="#0f3a2f" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.2 3.8v4.6h4.4" fill="none" stroke="#0f3a2f" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.6 12.6h6.8M8.6 15.4h6.8M8.6 18.2h4.2" stroke="#e0a83a" stroke-width="1.7" stroke-linecap="round"/></svg></span>تصدير CSV</button><div class="m4sep"></div><button id="mPass" class="m4acc"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.6" cy="8.6" r="3.6" fill="none" stroke="#0f3a2f" stroke-width="1.8"/><path d="M11.2 11.2 19 19M16.4 16.4l1.9-1.9M14.1 14.1l1.9-1.9" fill="none" stroke="#0f3a2f" stroke-width="1.8" stroke-linecap="round"/><circle cx="8.6" cy="8.6" r="1.1" fill="#e0a83a"/></svg></span>تغيير كلمة السر</button><button id="mOut" class="m4acc m4out"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 4.8H6.4a1.8 1.8 0 0 0-1.8 1.8v10.8a1.8 1.8 0 0 0 1.8 1.8h8" fill="none" stroke="#0f3a2f" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 12h7.2M16.8 8.8 20 12l-3.2 3.2" fill="none" stroke="#0f3a2f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>تسجيل الخروج</button><input type="file" id="bkfile" accept=".json" hidden></div><h1 id="title"></h1><div class="lkrow"><button id="lkBtn" type="button" data-cumlock="lock" aria-label="قفل البيانات"></button></div><input type="date" id="date" aria-label="التاريخ"> <button id="prev" aria-label="اليوم السابق">▶</button> <button id="next" aria-label="اليوم التالي">◀</button> <span id="day"></span><br><label style="color:var(--ink)">عمر القطيع بالأسبوع <input id="age" inputmode="numeric" style="width:64px;font:inherit;border:0;border-radius:12px;padding:5px 4px;background:var(--ink);color:#fff;text-align:center;font-weight:800"></label><div id="wk" style="margin-top:6px;font-size:13px;font-weight:600"></div></div></header>
 <div id="login" style="display:none;position:fixed;inset:0;z-index:999;background:var(--bg);align-items:center;justify-content:center;padding:18px">
 <div class="card" style="width:100%;max-width:360px">
 <h2 style="font-size:20px;margin-bottom:4px">تسجيل الدخول</h2>
@@ -485,7 +485,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.730000';
+const BUILD='2026-12-27.750000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -693,13 +693,15 @@ function cumTab(){
   }
   const co=loadCumOpen(),lk=cumLocked();
   return ch+`<div class="card"><b>التراكمي قبل التطبيق</b><small style="display:block;margin-top:6px;line-height:1.7">اكتب اللي عندك من الأسابيع اللي فاتت لكل عنبر لوحده — مرة واحدة للقطيع ده.</small>${co._a?`<small style="display:block;margin-top:4px">التراكمي بيتحسب من ${co._a} — الأيام اللي قبله داخلة في أرقامك ومش بتتضاف تاني.</small>`:''}</div>`
-    +`<div class="card"><button class="print" data-cumlock="${lk?'unlock':'lock'}" style="margin-top:0;background:#0f3a2f;color:#e8a83a">${lk?'فتح البيانات':'قفل البيانات'}</button>${lk?'<small style="display:block;margin-top:8px;text-align:center;color:#7f9c93">الأرقام مقفولة — للقراية بس</small>':''}</div>`
     +cumCells()
     +`<div class="wkhint">العلف بالكيلو، والبيض بالعدد · التطبيق بيزوّد اللي بيتسجل من أول الأسبوع · اللي تسيبه فاضي بيتحسب <b>صفر</b></div>`;
 }
 /* ===== قفل بيانات التراكمي (باسورد محفوظ كهاش بس) ===== */
 const LOCKKEY='cumLock';
-let __cumUnlockedFor='';
+const __genGen=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+const __devKey=()=>'cumUnl:'+__initKey();
+const __devGen=()=>{try{return String(localStorage.getItem(__devKey())||'')}catch(e){return ''}};
+const __setDevGen=g=>{try{if(g)localStorage.setItem(__devKey(),String(g));else localStorage.removeItem(__devKey())}catch(e){}};
 function __sha256(str){
   function rr(v,n){return (v>>>n)|(v<<(32-n))}
   var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
@@ -731,9 +733,25 @@ const saveLock=o=>{const a=__allLock(),k=__initKey(),clean={};
   Object.keys(a).forEach(x=>{if(String(x).charAt(0)==='k')clean[x]=a[x]});
   if(o&&o.h)clean[k]=o;else delete clean[k];
   try{localStorage.setItem(LOCKKEY,JSON.stringify(clean))}catch(e){}};
-const cumLocked=()=>{const l=loadLock();return !!(l&&l.h)&&__cumUnlockedFor!==__initKey()};
+const cumLocked=()=>{const l=loadLock();if(!(l&&l.h))return false;
+  const g=String(l.g||'');if(!g)return true;            /* old record with no generation: stay locked */
+  return __devGen()!==g};
 const appLocked=cumLocked;
+const __lkIcoClosed='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.4" y="10.4" width="15.2" height="10" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8.2 10.4V8a3.8 3.8 0 0 1 7.6 0v2.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="15.4" r="1.5" fill="currentColor"/></svg>';
+const __lkIcoOpen='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.4" y="10.4" width="15.2" height="10" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8.2 10.4V8a3.8 3.8 0 0 1 7.2-1.7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="15.4" r="1.5" fill="currentColor"/></svg>';
+function __lkSync(){const b=document.getElementById('lkBtn');if(!b)return;const lk=appLocked();
+  b.dataset.cumlock=lk?'unlock':'lock';
+  b.classList.toggle('on',lk);
+  b.innerHTML=(lk?__lkIcoClosed:__lkIcoOpen)+'<span>'+(lk?'فتح البيانات':'قفل البيانات')+'</span>';
+}
 const __genCode=()=>String(Math.floor(100000+Math.random()*900000));
+function __lockNow(){const l=loadLock();if(!(l&&l.h))return;
+  const g=__genGen();
+  saveLock({h:l.h,s:l.s,rh:l.rh,g:g});
+  __setDevGen('');
+  try{toast('البيانات اتقفلت')}catch(x){}
+  render();
+}
 function __cumMsg(t){const el=document.getElementById('cumMsg');if(el)el.textContent=t||''}
 function __cumClose(){const m=document.getElementById('cumDlg');if(m)m.remove()}
 function __cumCodeCard(code){
@@ -776,7 +794,9 @@ document.addEventListener('click',function(e){
   const t=e.target&&e.target.closest?e.target.closest('[data-cumlock],[data-cumok],[data-cumno],[data-cumforgot]'):null;
   if(!t)return;
   if(t.dataset.cumlock!==undefined&&t.dataset.cumlock!==''){
-    if(cumLocked())__cumDlg('unlock');else __cumDlg('set');
+    if(cumLocked())__cumDlg('unlock');
+    else if(loadLock().h)__lockNow();
+    else __cumDlg('set');
     return;
   }
   if(t.dataset.cumforgot!==undefined){__cumDlg('recover');return}
@@ -787,9 +807,9 @@ document.addEventListener('click',function(e){
     const val=id=>{const el=document.getElementById(id);return el?String(el.value||'').trim():''};
     const setPw=function(p1){
       const s=Math.random().toString(36).slice(2,10)+Date.now().toString(36);
-      const code=__genCode();
-      saveLock({h:__sha256(s+':'+p1),s:s,rh:__sha256(s+':'+code)});
-      __cumUnlockedFor='';
+      const code=__genCode(),g=__genGen();
+      saveLock({h:__sha256(s+':'+p1),s:s,rh:__sha256(s+':'+code),g:g});
+      __setDevGen(g);
       __cumCodeCard(code);
       render();
     };
@@ -804,7 +824,9 @@ document.addEventListener('click',function(e){
       const l=loadLock();
       if(!l||!l.h){__cumClose();render();return}
       if(__sha256(String(l.s||'')+':'+val('cumP1'))!==l.h)return __cumMsg('الباسورد غلط');
-      __cumUnlockedFor=__initKey();
+      let g=String(l.g||'');
+      if(!g){g=__genGen();saveLock({h:l.h,s:l.s,rh:l.rh,g:g})}
+      __setDevGen(g);
       __cumClose();render();try{toast('البيانات اتفتحت')}catch(x){}
       return;
     }
@@ -1089,10 +1111,10 @@ function render(){
     const feedCard=`<div class="card"><b>إجمالي العلف في الأسبوع</b><div class="grid" style="margin-top:8px">${tile('إنتاجي ١ (إناث)',fw.f1)}${tile('إنتاجي ٢ (إناث)',fw.f2)}${tile('الذكور',fw.m)}</div></div>`;
     return wchips+head+`<div class="card scroll"><table class="rep ${wtab=='r2'?'r2w':'r1w'}" dir="ltr"><thead>${hdr}</thead><tbody>${rows}</tbody></table></div>`+`<div class="wkhint">اسحب الجدول لآخر جهة — عمود <b>البيان</b> ثابت، والصفوف الغامقة هي <b>الإجماليات</b></div>`+cumNote+feedCard;
   }
-  try{const __lk=appLocked();document.body.classList.toggle('locked',__lk);
+  try{const __lk=appLocked();document.body.classList.toggle('locked',__lk);__lkSync();
     const v=$('view');
-    if(__lk&&v&&!((tab=='week'||tab=='wk')&&wtab=='cum')){
-      if(!document.getElementById('__lockbar'))v.insertAdjacentHTML('afterbegin','<div class="lockbar" id="__lockbar">البيانات مقفولة — للقراية بس · عشان تفتحها: الأسبوع › التراكمي قبل التطبيق › فتح البيانات</div>');
+    if(__lk&&v){
+      if(!document.getElementById('__lockbar'))v.insertAdjacentHTML('afterbegin','<div class="lockbar" id="__lockbar">البيانات مقفولة — للقراية بس · عشان تفتحها: زرار «فتح البيانات» فوق في الشريط العلوي</div>');
     }else{const b=document.getElementById('__lockbar');if(b)b.remove()}
   }catch(e){}
   sheet();
@@ -1470,7 +1492,7 @@ function rep2(d,pr){
 }
 
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-dtab],[data-wtab],[data-fm],[data-spk],[data-feed],[data-flsave],[data-flnew],[data-flcancel],[data-flm],[data-line],[data-day],[data-print],[data-save],#prev,#next,#menuBtn,[data-bk],[data-bk2],[data-bk3],[data-upd]');if(!t)return;
-  if(appLocked()&&t.dataset&&(t.dataset.save!==undefined||t.dataset.flsave!==undefined||t.dataset.flnew!==undefined||t.dataset.spk!==undefined||t.dataset.fm!==undefined||t.dataset.flm!==undefined||t.dataset.bk2!==undefined)){try{toast('البيانات مقفولة — افتحها من «الأسبوع › التراكمي قبل التطبيق»')}catch(x){}return}
+  if(appLocked()&&t.dataset&&(t.dataset.save!==undefined||t.dataset.flsave!==undefined||t.dataset.flnew!==undefined||t.dataset.spk!==undefined||t.dataset.fm!==undefined||t.dataset.flm!==undefined||t.dataset.bk2!==undefined)){try{toast('البيانات مقفولة — افتحها من زرار «فتح البيانات» فوق')}catch(x){}return}
   const __navBefore=navSnap();
   const mn=$('menu');if(t.id=='menuBtn'){mn.hidden=!mn.hidden;return}if(mn)mn.hidden=true;
   if(t.id=='prev'||t.id=='next'){const dd=new Date($('date').value+'T12:00');dd.setDate(dd.getDate()+(t.id=='next'?1:-1));$('date').value=iso(dd);render();navPushed(__navBefore);return}
