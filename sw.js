@@ -7,12 +7,14 @@ self.addEventListener('activate',e=>{
   e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
 });
 const DATA=/firestore\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|firebaseio\.com|firebaseinstallations/;
+const BYPASS=/version\.json$/;
 self.addEventListener('fetch',e=>{
   const req=e.request;
   if(req.method!=='GET')return;
   const u=new URL(req.url);
   if(DATA.test(u.hostname+u.pathname))return;
   if(u.origin===self.location.origin){
+    if(BYPASS.test(u.pathname)){e.respondWith(fetch(req,{cache:'no-store'}));return;}
     const nav=req.mode==='navigate'||/\/$|index\.html$/.test(u.pathname);
     if(nav){
       e.respondWith(fetch(req,{cache:'no-store'}).then(r=>{
