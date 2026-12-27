@@ -406,6 +406,24 @@ body.wkmode table:not(.rep) td{background:#fff!important}
 body.wkmode table:not(.rep) td input{background:#fff!important;border:1.5px solid #0f3a2f!important;border-radius:6px!important}
 body.wkmode .wkhint{margin:10px 2px 4px;font-size:10px;color:#7f8f88;font-weight:700;text-align:center;line-height:1.6}
 body.wkmode .wkhint b{color:#0f3a2f}
+
+/* ---- standard (Std) figures: one red, distinct from the dark green and the gold ---- */
+body.wkmode table.rep tr.stdrow td{color:#c62828!important;font-weight:800!important}
+body.wkmode table.rep tr.stdrow td input.cellin{color:#c62828!important}
+body.wkmode table.rep tr.stdrow td .sp2 input{color:#c62828!important}
+body.wkmode table.rep tr.stdrow.tot td{color:#ff8a80!important}
+
+/* ---- A.V Females / A.V Males: one marking down the whole column; Std rows read as one red line ---- */
+body.wkmode table.rep thead tr:first-child th.avh{background:#cfdcee!important;color:#12314a!important;border-color:#a9bcd6!important}
+body.wkmode table.rep thead tr:nth-child(2)>th:nth-child(8),body.wkmode table.rep thead tr:nth-child(2)>th:nth-child(11){background:#cfdcee!important;color:#12314a!important;border-color:#a9bcd6!important}
+body.wkmode table.rep tbody tr:not(.tot)>td:nth-child(8),body.wkmode table.rep tbody tr:not(.tot)>td:nth-child(11){background:#e7edf5!important}
+body.wkmode table.rep tbody tr.band>td:nth-child(8),body.wkmode table.rep tbody tr.band>td:nth-child(11){background:#dde6f0!important}
+body.wkmode table.rep tbody tr:not(.tot)>td:nth-child(8) input.cellin,body.wkmode table.rep tbody tr:not(.tot)>td:nth-child(11) input.cellin{background:#f8fafd!important}
+body.wkmode table.rep tbody tr:not(.tot)>td:nth-child(8) .sp2 input,body.wkmode table.rep tbody tr:not(.tot)>td:nth-child(11) .sp2 input{background:#f8fafd!important}
+body.wkmode table.rep tbody tr.stdrow>th.lbl{color:#c62828!important}
+body.wkmode table.rep tbody tr.stdrow>td{background:#fdf2f1!important}
+body.wkmode table.rep tbody tr.stdrow>td input.cellin{background:#fdf2f1!important}
+body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important}
 </style></head><body>
 <div id="splash"><div class="s1">made by</div><div class="s2">المهندس محمد السعيد عرفة</div><div class="s5"></div><div class="s3">اللهم اجعل هذا العمل خالصًا لوجهك</div><div class="s4">دعوة من القلب</div></div>
 <script>setTimeout(function(){var el=document.getElementById('splash');if(!el)return;el.classList.add('hide');setTimeout(function(){try{el.remove()}catch(e){}},700)},2500);</script>
@@ -452,7 +470,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.620000';
+const BUILD='2026-12-27.640000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -816,9 +834,9 @@ function render(){
     const nf=v=>v?Math.round(v).toLocaleString('en-US'):'';
     const d1=v=>v?v.toFixed(1):'';
     const inp=(k,n,fmt)=>`<tr><th class="lbl">${n}</th>${per.map((o,i)=>`<td><input data-m="${k}|${o.n}" inputmode="decimal" value="${safe(mval(w[0].k,k,o.n))}" class="cellin"></td>`).join('')}</tr>`;
-    const row=(n,f,cls)=>`<tr class="${cls||''}"><th class="lbl">${n}</th>${per.map((o,i)=>`<td>${f(o,i)}</td>`).join('')}</tr>`;
+    const row=(n,f,cls)=>`<tr class="${cls||''}${/Std/.test(n)?' stdrow':''}"><th class="lbl">${n}</th>${per.map((o,i)=>`<td>${f(o,i)}</td>`).join('')}</tr>`;
     const band=(n,rows)=>`<tr class="band"><th rowspan="${rows}" class="bandc">${n}</th>${''}</tr>`;
-    const hdr=`<tr><th class="lbl"></th><th colspan="2">H.(1)</th><th colspan="2">H.(2)</th><th colspan="2">H.(3)</th><th>A.V Females<br><small>A.B.C.D.E.F</small></th><th colspan="2">H.(4)</th><th>A.V Males<br><small>G.H</small></th></tr>
+    const hdr=`<tr><th class="lbl"></th><th colspan="2">H.(1)</th><th colspan="2">H.(2)</th><th colspan="2">H.(3)</th><th class="avh">A.V Females<br><small>A.B.C.D.E.F</small></th><th colspan="2">H.(4)</th><th class="avh">A.V Males<br><small>G.H</small></th></tr>
       <tr><th class="lbl">Line</th>${cols.map((c,i)=>`<th>${(i==6||i==9)?'':c[0]}</th>`).join('')}</tr>`;
     let rows='';
     if(wtab=='r1'){
