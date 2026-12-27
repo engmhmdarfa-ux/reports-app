@@ -197,6 +197,12 @@ table.cumt input.cumro,body.wkmode table.cumt input.cumro{background:#eef4ee!imp
 body.wkmode .scroll table.rep thead tr:nth-child(2) th.lbl{background:#0f3a2f!important;border-inline-end:2px solid #0f3a2f!important}
 body.wkmode table.cumt td.cumav,table.cumt tr td.cumav{background:#0f3a2f!important;color:#e8a83a!important;font-weight:800;padding:6px 2px;text-align:center;min-width:58px}
 body.wkmode table.cumt th.cumavl,table.cumt tr th.cumavl{background:#eef4ee!important;color:#0f3a2f!important;font-weight:800}
+
+/* frozen label column: card-edge flush, opaque, above the scrolled cells, readable width */
+.scroll:has(th.lblc){padding-inline:0!important}
+.scroll th.lblc{inset-inline-start:0!important;background:var(--card)!important;z-index:20!important;box-shadow:none!important;border-inline-end:2px solid #0f3a2f!important}
+body.daymode .scroll th.lblc{background:#eef4ee!important}
+.scroll table th.lblc,.scroll table td.lblc{width:88px!important;min-width:88px!important;max-width:88px!important;white-space:normal!important;word-break:normal!important;line-height:1.2!important;padding:2px 4px!important}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -512,7 +518,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.820000';
+const BUILD='2026-12-27.840000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
