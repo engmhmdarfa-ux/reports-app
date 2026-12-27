@@ -268,7 +268,8 @@ table.mon tr.mtot td{background:#f2eee2;height:25px}
 }
 </style>
 <style id="pgsize"></style>
-<style>@media (max-width:520px){.slip .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.slip table{min-width:660px;table-layout:auto}.slip th,.slip td{height:42px;padding:2px 5px;font-size:13px;white-space:nowrap}.slip th{font-size:11px;line-height:1.2;white-space:normal;padding:4px 5px}.slip th.lblc{position:sticky;right:0;z-index:3;background:var(--card);min-width:52px;font-size:10.5px;line-height:1.15;white-space:normal;padding:0 3px;box-shadow:inset -1px 0 0 var(--line)}.slip tr.t th.lblc,.slip tr.red th.lblc{background:var(--bg)}.slip tr:first-child th.lblc{z-index:5}.slip td input{font-size:13px;min-width:52px;padding:0 3px;height:100%}.slip .t,.slip .red{font-weight:800}}</style></head><body>
+<style>@media (max-width:520px){.slip .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.slip table{min-width:660px;table-layout:auto}.slip th,.slip td{height:42px;padding:2px 5px;font-size:13px;white-space:nowrap}.slip th{font-size:11px;line-height:1.2;white-space:normal;padding:4px 5px}.spkc{padding:0!important}.spkc .spkrow{display:flex;align-items:center;gap:2px;padding:1px 2px;line-height:1.1}.spkc .spkrow+.spkrow{border-top:1px dashed var(--line)}.spkc .spkrow i{font-size:8px;font-style:normal;color:var(--mute);width:10px;text-align:center}.spkc .spkrow input,.spkc .spkrow b{width:100%;min-width:0;border:0;background:none;font:inherit;font-size:13px;text-align:center;font-weight:700}
+.slip th.lblc{position:sticky;right:0;z-index:3;background:var(--card);min-width:52px;font-size:10.5px;line-height:1.15;white-space:normal;padding:0 3px;box-shadow:inset -1px 0 0 var(--line)}.slip tr.t th.lblc,.slip tr.red th.lblc{background:var(--bg)}.slip tr:first-child th.lblc{z-index:5}.slip td input{font-size:13px;min-width:52px;padding:0 3px;height:100%}.slip .t,.slip .red{font-weight:800}}</style></head><body>
 <div id="splash"><div class="s1">made by</div><div class="s2">المهندس محمد السعيد عرفة</div><div class="s5"></div><div class="s3">اللهم اجعل هذا العمل خالصًا لوجهك</div><div class="s4">دعوة من القلب</div></div>
 <script>setTimeout(function(){var el=document.getElementById('splash');if(!el)return;el.classList.add('hide');setTimeout(function(){try{el.remove()}catch(e){}},700)},2500);</script>
 
@@ -314,7 +315,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.270000';
+const BUILD='2026-12-27.350000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -348,10 +349,10 @@ function weekLines(w,endLabel){const cols=[...L.map(l=>[l,[l]]),['إناث',F],[
 const tile=(t,v)=>`<div class="card"><small>${t}</small><b>${v}</b></div>`;
 const tiles=s=>`<div class="grid">${tile('نسبة الإنتاج',s.prod)}${tile('نسبة بيض التفريخ',s.hatch)}${tile('صالح للتفريخ',s.ok)}${tile('غير صالح',s.bad)}</div>`;
 /* ===== البحث بالعمر: نوع القطيع + العمر => كل اللي اتسجل في العمر ده ===== */
-const R1N={age:'رقم العمر',days:'العمر باليوم',f:'مرحل (إناث)',m:'مرحل (ذكور)',fd:'نفوق (إناث)',fs:'فرزة (إناث)',fr:'رصيد (إناث)',md:'نفوق (ذكور)',mr:'رصيد (ذكور)',ft:'نوع العلف',frg:'مرحل',fdk:'داخل',fco:'استهلاك',frb:'رصيد',fgm:'جرام / طائر',w:'لتر للعبر',wb:'ملء / طائر',t:'حرارة قصوى',t2:'حرارة دنيا',lit:'ساعات الإثارة',cln:'تطهير سير البيض',car:'فحص سيارات نقل البيض',note:'ملاحظات',rh:'رطوبة العنبر',nl:'نلاجة البيض',feed:'نوع العلف'};
+const R1N={age:'رقم العمر',days:'العمر باليوم',f:'مرحل (إناث)',m:'مرحل (ذكور)',fd:'نفوق (إناث)',fs:'مباع (إناث)',fr:'رصيد (إناث)',md:'نفوق (ذكور)',mr:'رصيد (ذكور)',ft:'نوع العلف',frg:'مرحل',fdk:'داخل',fco:'استهلاك',frb:'رصيد',fgm:'جرام / طائر',w:'لتر للعبر',wb:'ملء / طائر',t:'حرارة قصوى',t2:'حرارة دنيا',lit:'ساعات الإثارة',cln:'تطهير سير البيض',car:'فحص سيارات نقل البيض',note:'ملاحظات',rh:'رطوبة العنبر',nl:'نلاجة البيض',feed:'نوع العلف'};
 const RHN={1:'صباحا',2:'ظهرا',3:'مساء'},NLN={1:'حرارة قصوى',2:'حرارة دنيا',3:'رطوبة صباحا',4:'رطوبة مساء'};
 const R2N={w:'متوسط وزن البيضة',ar:'نسبة البيض الأرضي',hs:'نسبة الإحصاب للعينة',f1:'زمن استهلاك علف الإناث',f2:'زمن استهلاك علف الديوك',v6:'التحصينات',v7:'إضافات بطرية في ماء الشرب',v8:'إضافات بطرية في الأعلاف',v9:'معاملات الديوك',note:'ملاحظات'};
-const WKVN={eggwt:'متوسط وزن البيضة',unif:'التجانس',temp:'الحرارة',light:'الإضاءة',bodywt:'وزن الجسم',feedtype:'نوع العلف',culls:'فرزة',sexerr:'خطأ جنسي',init:'عدد الطيور',aged:'العمر بالأيام',start:'طيور بداية الأسبوع',endb:'طيور آخر الأسبوع',mort:'نفوق',mortpct:'نسبة النفوق',mortstd:'نسبة النفوق (ستاندرد)',cummort:'النفوق التراكمي',cummortstd:'النفوق التراكمي (ستاندرد)',grampd:'جرام / طائر / يوم',feedstd:'جرام / طائر (ستاندرد)',perdaykg:'علف / عنبر / يوم',feedweek:'علف الأسبوع',cumfeed:'العلف التراكمي',tfph:'العلف / طائر',prot:'بروتين / طائر',kcal:'كيلو كالوري / طائر'};
+const WKVN={eggwt:'متوسط وزن البيضة',unif:'التجانس',temp:'الحرارة',light:'الإضاءة',bodywt:'وزن الجسم',feedtype:'نوع العلف',culls:'مباع',sexerr:'خطأ جنسي',init:'عدد الطيور',aged:'العمر بالأيام',start:'طيور بداية الأسبوع',endb:'طيور آخر الأسبوع',mort:'نفوق',mortpct:'نسبة النفوق',mortstd:'نسبة النفوق (ستاندرد)',cummort:'النفوق التراكمي',cummortstd:'النفوق التراكمي (ستاندرد)',grampd:'جرام / طائر / يوم',feedstd:'جرام / طائر (ستاندرد)',perdaykg:'علف / عنبر / يوم',feedweek:'علف الأسبوع',cumfeed:'العلف التراكمي',tfph:'العلف / طائر',prot:'بروتين / طائر',kcal:'كيلو كالوري / طائر'};
 function lblOf(k){
   let m;
   if(k=='flock')return 'قطيع رقم';
@@ -483,7 +484,11 @@ function monForm(){
   const __mort=[],__pct=[];
   for(let i=0;i<4;i++){let d='';if(__op&&__cl&&__op[i]!==''&&__cl[i]!==''){const v=num(__op[i])-num(__cl[i]);if(v>0)d=String(v)}__mort.push(d)}
   for(let i=0;i<4;i++){const cv=__cl?num(__cl[i]):0;const sv=o['b3_'+i];const dv=(sv!==undefined&&sv!=='')?num(sv):num(__mort[i]);__pct.push((__cl&&__cl[i]!==''&&cv>0&&dv>0)?(dv/cv*100).toFixed(1):'')}
-  const autoOf=r=>r===0?__op:(r===3?__mort:(r===4?__pct:(r===9?__cl:null)));
+  const __sold=(function(){try{const ym=monYM(),L6=['A','B','C','D','E','F'],L2=['G','H'];let s1=0,s2=0,m1=0,m2=0;
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k.indexOf('day:')!==0||k.slice(4,11)!==ym)continue;const d=load(k.slice(4));
+      L6.forEach(l=>{s1+=num(d['r1_fs_'+l]);m1+=num(d['r1_fs_'+l+'_m'])});L2.forEach(l=>{s2+=num(d['r1_fs_'+l]);m2+=num(d['r1_fs_'+l+'_m'])})}
+    return [s1?String(s1):'',m1?String(m1):'',s2?String(s2):'',m2?String(m2):'']}catch(e){return null}})();
+  const autoOf=r=>r===0?__op:(r===3?__mort:(r===4?__pct:(r===8?__sold:(r===9?__cl:null))));
   const birdRows=MONROWS.map((n,r)=>'<tr><td class="bl">'+n+'</td>'+MONCOLS.map((c,i)=>{const ar=autoOf(r);const a=(ar&&ar[i]!==undefined)?ar[i]:'';return '<td>'+inp('b'+r+'_'+i,'',a,!!a)+'</td>'}).join('')+'</tr>').join('');
   const feedRows=MONFEEDS.map((n,r)=>'<tr><td class="bl">'+n+'</td><td>كيلو</td>'+[2,3,4,5].map(c=>'<td>'+inp('f'+r+'_'+c)+'</td>').join('')+'<td>'+inp('f'+r+'_6','blin')+'</td></tr>').join('');
   const totRow='<tr class="mtot"><td class="bl" colspan="2">الإجمالى</td>'+[2,3,4,5].map(c=>'<td id="monTot'+c+'">'+totOf(c)+'</td>').join('')+'<td></td></tr>';
@@ -847,7 +852,9 @@ function birdRoll(dk){
     const inf=__has(g['f_'+h])?num(g['f_'+h]):null, inm=__has(g['m_'+h])?num(g['m_'+h]):null;
     const curF=__has(d['r1_f_'+h])?num(d['r1_f_'+h]):null, curM=__has(d['r1_m_'+h])?num(d['r1_m_'+h]):null;
     let seedF=null,seedM=null;
-    if(cont){if((!__has(d['r1_f_'+h])||__has(d['s1_f_'+h]))&&pfv!==null)seedF=pfv;if((!__has(d['r1_m_'+h])||__has(d['s1_m_'+h]))&&pmv!==null)seedM=pmv}
+    const inV=__has(d['r1_in_'+h])?num(d['r1_in_'+h]):null;
+    if(!cont&&isFirst&&inV!==null){seedF=inV}
+    else if(cont){if(!isFirst){if((!__has(d['r1_f_'+h])||__has(d['s1_f_'+h]))&&pfv!==null)seedF=pfv;if((!__has(d['r1_m_'+h])||__has(d['s1_m_'+h]))&&pmv!==null)seedM=pmv}}
     else if(isFirst){if(curF===null)seedF=inf;if(curM===null)seedM=inm}
     else {seedF=pfv;seedM=pmv}
     if(seedF!==null){d['s1_f_'+h]='1';if(String(d['r1_f_'+h]||'')!==String(seedF)){d['r1_f_'+h]=String(seedF);ch=true}}
@@ -859,6 +866,18 @@ function birdRoll(dk){
     if(bm!==null){const v=bm-mm;if(String(d['r1_mr_'+h]||'')!==String(v)){d['r1_mr_'+h]=String(v);ch=true}}
     if(cont&&bf===null&&__has(d['r1_fr_'+h])){d['r1_fr_'+h]='';ch=true}
     if(cont&&bm===null&&__has(d['r1_mr_'+h])){d['r1_mr_'+h]='';ch=true}
+  });
+  ['A','G'].forEach(h=>{
+    if(!spkOn(d,h,dk))return;
+    let prevN=null,prevO=null;
+    for(let i=prevKeys.length-1;i>=0;i--){const pd=load(prevKeys[i]);
+      if(prevN===null&&__has(pd['r1_mrn_'+h]))prevN=num(pd['r1_mrn_'+h]);
+      if(prevO===null){if(__has(pd['r1_mro_'+h]))prevO=num(pd['r1_mro_'+h]);else if(__has(pd['r1_mr_'+h]))prevO=num(pd['r1_mr_'+h])}}
+    if(prevN!==null&&(!__has(d['r1_mn_'+h])||__has(d['s1_mn_'+h]))){if(String(d['r1_mn_'+h]||'')!==String(prevN)){d['r1_mn_'+h]=String(prevN);ch=true}d['s1_mn_'+h]='1'}
+    if(prevO!==null&&(!__has(d['r1_mo_'+h])||__has(d['s1_mo_'+h]))){if(String(d['r1_mo_'+h]||'')!==String(prevO)){d['r1_mo_'+h]=String(prevO);ch=true}d['s1_mo_'+h]='1'}
+    const mn=num(d['r1_mn_'+h]),mo=num(d['r1_mo_'+h]),mnd=num(d['r1_mdn_'+h]),mod=num(d['r1_mdo_'+h]),tot=mn+mo;
+    const setk=(k,v)=>{if(String(d[k]||'')!==String(v)){d[k]=String(v);ch=true}};
+    setk('r1_m_'+h,tot);setk('r1_mr_'+h,tot-mnd-mod);setk('r1_mrn_'+h,mn-mnd);setk('r1_mro_'+h,mo-mod);
   });
   if(ch){try{localStorage.setItem('day:'+dk,JSON.stringify(d))}catch(e){}}
   return d;
@@ -895,8 +914,29 @@ function rrAsk(dk){
    +'</div></div>';
   document.body.appendChild(m);
 }
+function spkOn(d,h,dk){try{if(d&&__has(d['r1_spk_'+h]))return String(d['r1_spk_'+h])==='1';const ks=Object.keys(BK()).map(k=>k.replace(/^day:/,'')).filter(x=>x<dk).sort();for(let i=ks.length-1;i>=0;i--){const pd=load(ks[i]);if(__has(pd['r1_spk_'+h]))return String(pd['r1_spk_'+h])==='1'}return false}catch(e){return false}}
+function isFirstDay(dk){try{const fl=curFl();const arr=(fl&&fl.date)?fl.date:'';if(arr)return dk===arr;const ks=Object.keys(BK()).map(k=>k.replace(/^day:/,'')).sort();return ks.length?ks[0]===dk:true}catch(e){return false}}
+function feedRoll(dk){
+  const d=load(dk);let ch=false;
+  const prevKeys=Object.keys(BK()).map(k=>k.replace(/^day:/,'')).filter(x=>x<dk).sort();
+  const names=H8.concat(['t1','t2','tm']);
+  const seed={};let need=names.slice();
+  for(let i=prevKeys.length-1;i>=0&&need.length;i--){const pd=load(prevKeys[i]);
+    for(let j=need.length-1;j>=0;j--){const n=need[j];if(__has(pd['r1_frb_'+n])){seed[n]=num(pd['r1_frb_'+n]);need.splice(j,1)}}}
+  const ftv=feedTotals(d);
+  const calc=(n,cons)=>{
+    const st='r1_frg_'+n,rb='r1_frb_'+n,mk='s1_frg_'+n;
+    if(!__has(d[st])||__has(d[mk])){const v=(seed[n]!==undefined)?seed[n]:0;if(String(d[st]||'')!==String(v)){d[st]=String(v);ch=true}d[mk]='1'}
+    const v=num(d[st])+num(d['r1_fdk_'+n])-cons;
+    if(String(d[rb]||'')!==String(v)){d[rb]=String(v);ch=true}
+  };
+  H8.forEach(h=>calc(h,num(d['r1_fco_'+h+'_f'])+num(d['r1_fco_'+h+'_m'])));
+  calc('t1',ftv.f1);calc('t2',ftv.f2);calc('tm',ftv.m);
+  if(ch){try{localStorage.setItem('day:'+dk,JSON.stringify(d))}catch(e){}}
+  return d;
+}
 function refreshBirds(){
-  try{const dk=$('date').value;const d=birdRoll(dk);rollForward(dk);
+  try{const dk=$('date').value;birdRoll(dk);const d=feedRoll(dk);rollForward(dk);
     document.querySelectorAll('[data-b]').forEach(el=>{el.textContent=d['r1_'+el.dataset.b]||''});
     document.querySelectorAll('[data-s]').forEach(el=>{const p=String(el.dataset.s).split('_'),sec=p[0],w=p[1];
       let s=0;for(let i=(w==='D'?0:6);i<=(w==='D'?5:7);i++)s+=num(d['r1_'+sec+'_'+H8[i]]);
@@ -927,6 +967,7 @@ function initTab(){
     +`<div class="card"><small>الأرقام دي بتحطها مرة واحدة أول ما القطيع يوصل. المرحل بيكمّل منها لوحده بعد كده، وإنت مش هتكتبها تاني. ونوع الطيور بيتكتب لوحده في الجداول.</small></div>`;
 }
 function rep1(d,pr){
+  try{d=feedRoll($('date').value)||d}catch(e){}
   const sumPart=(sec,a,b)=>{let s=0;for(let i=a;i<=b;i++)s+=num(d['r1_'+sec+'_'+H8[i]]);return s};
   const dw=(sec)=>`<td class="totc" data-s="${sec}_D">${sumPart(sec,0,5)}</td><td class="totc" data-s="${sec}_W">${sumPart(sec,6,7)}</td>`;
   const rowS=(sec,t,calc)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>cellIn('r1_'+sec+'_'+h,d,pr)).join('')}${calc===false?'<td class="totc"></td><td class="totc"></td>':dw(sec)}</tr>`;
@@ -941,14 +982,24 @@ function rep1(d,pr){
   const gi=loadInit();
   const rowCalc=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>`<td class="t" data-b="${sec}_${h}">${safe(d['r1_'+sec+'_'+h])}</td>`).join('')}${dw(sec)}</tr>`;
   const __contMode=(flockMode()==='cont');
-  const rowStage=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>__contMode?`<td class="t"><input data-k="r1_${sec}_${h}" value="${safe(d['r1_'+sec+'_'+h])}" inputmode="decimal"></td>`:`<td class="t" data-b="${sec}_${h}">${safe(d['r1_'+sec+'_'+h])}</td>`).join('')}${dw(sec)}</tr>`;
+  const __firstDay=isFirstDay($('date').value);
+  const __inEditable=(!__contMode&&__firstDay);
+  const __stageEditable=(__contMode&&__firstDay);
+  const rowStage=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>(__stageEditable&&sec==='f')?`<td class="t"><input data-k="r1_${sec}_${h}" value="${safe(d['r1_'+sec+'_'+h])}" inputmode="decimal"></td>`:`<td class="t" data-b="${sec}_${h}">${safe(d['r1_'+sec+'_'+h])}</td>`).join('')}${dw(sec)}</tr>`;
   const rowInit=`<tr><th class="lblc">عدد الطيور عند الاستلام</th>${H8.map(h=>pr?`<td>${safe(gi['f_'+h]||'')} / ${safe(gi['m_'+h]||'')}</td>`:`<td class="split"><span class="sp"><input data-init="f_${h}" value="${safe(gi['f_'+h]||'')}" inputmode="decimal" placeholder="إ"><input data-init="m_${h}" value="${safe(gi['m_'+h]||'')}" inputmode="decimal" placeholder="ذ"></span></td>`).join('')}</tr>`;
   const ty=loadTypes();
   const tF=[ty.ff,ty.fm].filter(Boolean).join(' / '), tM=[ty.mf,ty.mm].filter(Boolean).join(' / ');
   const rowType=`<tr><th class="lblc">نوع الطيور</th>${H8.map((h,i)=>`<td>${safe(i<6?tF:tM)}</td>`).join('')}<td class="totc"></td><td class="totc"></td></tr>`;
   h+=T(headS+rowS('age','رقم العمر',false)+rowType+rowS('days','العمر باليوم',false));
-  h+=T(headS+rowStage('f','مرحل')+rowS('fd','نفوق')+rowS('fs','فرزة')+rowCalc('fr','رصيد'));
-  h+=T(headS+rowStage('m','مرحل')+rowS('md','نفوق')+rowCalc('mr','رصيد'));
+  const rowIn=`<tr><th class="lblc">داخل</th>${H8.map(h=>__inEditable?cellIn('r1_in_'+h,d,pr):`<td data-b="in_${h}">${safe(d['r1_in_'+h])}</td>`).join('')}${dw('in')}</tr>`;
+  h+=T(headS+rowIn+rowStage('f','مرحل')+rowS('fd','نفوق')+rowS('fs','مباع')+rowCalc('fr','رصيد'));
+  const spk=h=>spkOn(d,h,$('date').value);
+  const spkBar=pr?'':`<div class="feedbar"><span>استلام سبايكينج:</span>${['A','G'].map(h=>`<button data-spk="${h}" class="${spk(h)?'on':''}">عنبر ${h}</button>`).join('')}<small style="font-size:9px;color:var(--mute)">ج = جديدة · ق = قديمة</small></div>`;
+  const mCell=(sec,h,editable)=>spk(h)
+    ? `<td class="spkc"><div class="spkrow"><i>ج</i>${(editable||(sec==='m'&&!__has(d['r1_mn_'+h])))?`<input data-k="r1_${sec}n_${h}" value="${safe(d['r1_'+sec+'n_'+h])}" inputmode="decimal">`:`<b>${safe(d['r1_'+sec+'n_'+h])}</b>`}</div><div class="spkrow"><i>ق</i>${(editable||(sec==='m'&&!__has(d['r1_mo_'+h])))?`<input data-k="r1_${sec}o_${h}" value="${safe(d['r1_'+sec+'o_'+h])}" inputmode="decimal">`:`<b>${safe(d['r1_'+sec+'o_'+h])}</b>`}</div></td>`
+    : (editable?cellIn('r1_'+sec+'_'+h,d,pr):`<td class="t" data-b="${sec}_${h}">${safe(d['r1_'+sec+'_'+h])}</td>`);
+  const rowM2=(sec,t,editable)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>mCell(sec,h,editable)).join('')}${dw('m')}</tr>`;
+  h+=spkBar+T(headS+rowM2('m','مرحل',false)+rowM2('md','نفوق',true)+rowM2('mr','رصيد',false));
   const ftv=feedTotals(d);
   const ftBar=pr?'':`<div class="feedbar"><span>نوع العلف:</span>${[['1','إنتاجي ١'],['2','إنتاجي ٢'],['12','إنتاجي ١ و٢']].map(([k,n])=>`<button data-feed="${k}" class="${ftv.ft==k?'on':''}">${n}</button>`).join('')}</div>`;
   const totF=ftv.ft==='12'?`١: ${ftv.f1} — ٢: ${ftv.f2}`:(ftv.ft==='1'?ftv.f1:ftv.f2);
@@ -957,8 +1008,8 @@ function rep1(d,pr){
   const rowSplitT=(sec,t,three)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>pr?`<td>${safe(d['r1_'+sec+'_'+h+'_f'])} / ${safe(d['r1_'+sec+'_'+h+'_m'])}</td>`:`<td class="split"><span class="sp"><input data-k="r1_${sec}_${h}_f" value="${safe(d['r1_'+sec+'_'+h+'_f'])}" inputmode="decimal" placeholder="إ"><input data-k="r1_${sec}_${h}_m" value="${safe(d['r1_'+sec+'_'+h+'_m'])}" inputmode="decimal" placeholder="ذ"></span></td>`).join('')}${three||empT}</tr>`;
   const totCells=`<td class="totc" data-tot="f1">${ftv.ft==='2'?'—':ftv.f1}</td><td class="totc" data-tot="f2">${ftv.ft==='1'?'—':ftv.f2}</td><td class="totc" data-tot="m">${ftv.m}</td>`;
   h+=ftBar+T(`<tr><th rowspan="2" class="lblc">البيان</th><th colspan="8">العنابر</th><th colspan="3">الإجمالي</th></tr><tr>${H8.map(x=>`<th>${x}</th>`).join('')}<th>إنتاجي ١</th><th>إنتاجي ٢</th><th>ذكور</th></tr>`
-    +rowHT('ft','نوع')+rowHT('frg','مرحل')+rowHT('fdk','داخل')
-    +rowSplitT('fco','إستهلاك',totCells)+rowHT('frb','رصيد')+rowSplitT('fgm','جرام / طائر'));
+    +rowHT('ft','نوع')+`<tr><th class="lblc">مرحل</th>${H8.map(h=>`<td class="t" data-b="frg_${h}">${safe(d['r1_frg_'+h])}</td>`).join('')}${['t1','t2','tm'].map(k=>`<td class="totc" data-b="frg_${k}">${safe(d['r1_frg_'+k])}</td>`).join('')}</tr>`+`<tr><th class="lblc">داخل</th>${H8.map(h=>cellIn('r1_fdk_'+h,d,pr)).join('')}${['t1','t2','tm'].map(k=>cellIn('r1_fdk_'+k,d,pr)).join('')}</tr>`
+    +rowSplitT('fco','إستهلاك',totCells)+`<tr><th class="lblc">رصيد</th>${H8.map(h=>`<td class="t" data-b="frb_${h}">${safe(d['r1_frb_'+h])}</td>`).join('')}${['t1','t2','tm'].map(k=>`<td class="totc" data-b="frb_${k}">${safe(d['r1_frb_'+k])}</td>`).join('')}</tr>`+rowSplitT('fgm','جرام / طائر'));
   h+=T(headH+rowH('w','لتر للعبر')+rowH('wb','ملىء / طائر'));
   h+=T(headH+rowH('t','قصوى')+rowH('t2','دنيا'));
   h+=T(`<tr><th class="lblc">رطوبة العبنر</th><th>صباحا</th><th>ظهرا</th><th>مساء</th></tr><tr><th class="lblc"></th>${cellIn('r1_rh_1',d,pr)}${cellIn('r1_rh_2',d,pr)}${cellIn('r1_rh_3',d,pr)}</tr>`);
@@ -991,7 +1042,7 @@ function rep2(d,pr){
   return h+'</div>';
 }
 
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-dtab],[data-wtab],[data-fm],[data-feed],[data-flsave],[data-flnew],[data-flcancel],[data-flm],[data-line],[data-day],[data-print],[data-save],#prev,#next,#menuBtn,[data-bk],[data-bk2],[data-bk3],[data-upd]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-dtab],[data-wtab],[data-fm],[data-spk],[data-feed],[data-flsave],[data-flnew],[data-flcancel],[data-flm],[data-line],[data-day],[data-print],[data-save],#prev,#next,#menuBtn,[data-bk],[data-bk2],[data-bk3],[data-upd]');if(!t)return;
   const __navBefore=navSnap();
   const mn=$('menu');if(t.id=='menuBtn'){mn.hidden=!mn.hidden;return}if(mn)mn.hidden=true;
   if(t.id=='prev'||t.id=='next'){const dd=new Date($('date').value+'T12:00');dd.setDate(dd.getDate()+(t.id=='next'?1:-1));$('date').value=iso(dd);render();navPushed(__navBefore);return}
@@ -1001,6 +1052,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
     toast('تم حفظ '+new Date(k+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})+' '+k+' ✓ — إدخل بيانات '+new Date($('date').value+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'}));
     return}
   if(t.dataset.flm){setFlockMode(t.dataset.flm);render();return}
+  if(t.dataset.spk){const dk=$('date').value,dd=load(dk),h=t.dataset.spk;const on=spkOn(dd,h,dk);dd['r1_spk_'+h]=on?'0':'1';if(!on){dd['s1_mn_'+h]='1';dd['s1_mo_'+h]='1'}try{localStorage.setItem('day:'+dk,JSON.stringify(dd))}catch(e){}birdRoll(dk);render();return}
   if(t.dataset.fm){setFeedMode(t.dataset.fm);render();return}
   if(t.dataset.flnew!==undefined){editFl=true;render();return}
   if(t.dataset.flcancel!==undefined){editFl=false;editNo=null;render();return}
