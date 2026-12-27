@@ -314,7 +314,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.160000';
+const BUILD='2026-12-27.170000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -841,7 +841,7 @@ function birdRoll(dk){
     const inf=__has(g['f_'+h])?num(g['f_'+h]):null, inm=__has(g['m_'+h])?num(g['m_'+h]):null;
     const curF=__has(d['r1_f_'+h])?num(d['r1_f_'+h]):null, curM=__has(d['r1_m_'+h])?num(d['r1_m_'+h]):null;
     let seedF=null,seedM=null;
-    if(cont){seedF=pfv;seedM=pmv}
+    if(cont){if(!(('r1_f_'+h) in d))seedF=pfv;if(!(('r1_m_'+h) in d))seedM=pmv}
     else if(isFirst){if(curF===null)seedF=inf;if(curM===null)seedM=inm}
     else {seedF=pfv;seedM=pmv}
     if(seedF!==null&&String(d['r1_f_'+h]||'')!==String(seedF)){d['r1_f_'+h]=String(seedF);ch=true}
@@ -851,6 +851,8 @@ function birdRoll(dk){
     const bm=__has(d['r1_m_'+h])?num(d['r1_m_'+h]):null;
     if(bf!==null){const v=bf-mort-cull;if(String(d['r1_fr_'+h]||'')!==String(v)){d['r1_fr_'+h]=String(v);ch=true}}
     if(bm!==null){const v=bm-mm;if(String(d['r1_mr_'+h]||'')!==String(v)){d['r1_mr_'+h]=String(v);ch=true}}
+    if(cont&&bf===null&&__has(d['r1_fr_'+h])){d['r1_fr_'+h]='';ch=true}
+    if(cont&&bm===null&&__has(d['r1_mr_'+h])){d['r1_mr_'+h]='';ch=true}
   });
   if(ch){try{localStorage.setItem('day:'+dk,JSON.stringify(d))}catch(e){}}
   return d;
