@@ -160,6 +160,12 @@ table.rep.r1w{min-width:1150px}table.rep.r1w td{min-width:88px}table.rep.r2w inp
 table.rep input.cellin[readonly]{border-style:dashed;background:transparent;color:var(--ink);font-weight:700}
 .sp2{display:inline-flex;gap:5px;width:100%;padding:1px}table.rep td .sp2 input{width:50%;min-width:0;border:1px solid var(--mute);border-radius:7px;background:var(--bg);padding:3px 0;text-align:center}
 table.rep tr.tot td{font-weight:700}
+table.cumt th,table.cumt td{min-width:0}
+table.cumt th.lblc{min-width:70px;white-space:normal;font-size:11px;line-height:1.25}
+table.cumt td{min-width:58px;padding:0}
+table.cumt input{min-width:0;width:100%;padding:8px 2px}
+table.cumt th{white-space:normal;font-size:11px;line-height:1.25;padding:4px 2px}
+table.cumt td.totc{min-width:58px;padding:4px 2px}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -470,7 +476,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.660000';
+const BUILD='2026-12-27.670000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -813,7 +819,10 @@ function render(){
       const feedDaysM=w.filter(x=>ls.some(l=>num(x.data['r1_fco_'+l+'_m']))).length;
       let cumFF=cumSex('_f'), cumFM=cumSex('_m');
       const __co=cumOpenV();
-      if(__co.any&&i===6){cum.t+=__co.eggs;cum.ok+=__co.hatch;cumFF+=__co.feed;cumFeed+=__co.feed}
+      if(__co.any){const __s=k=>ls.reduce((a,h)=>a+__co.get(k,h),0);
+        cum.t+=__s('eggs');cum.ok+=__s('hatch');
+        const __fF=__s('feedf'),__fM=__s('feedm');
+        cumFF+=__fF;cumFM+=__fM;cumFeed+=__fF+__fM}
       return{n,ls,g,st,eggs,hatch,start,end,days,cum,init,feedWeek,gram,cumFeed,
         startF,startM,endF,endM,initF,initM,feedF,feedM,gramF,gramM,cumFF,cumFM,
         mortF:startF-endF,mortM:startM-endM,
@@ -923,7 +932,8 @@ function render(){
     const fw=w.reduce((a,x)=>{const t=feedTotals(x.data);a.f1+=t.f1;a.f2+=t.f2;a.m+=t.m;return a},{f1:0,f2:0,m:0});
     const __coc=cumOpenV();
     const NCO=v=>(v||0).toLocaleString('en-US');
-    const cumNote=__coc.any?`<div class="card"><small>التراكمي بدأ من: علف <b>${NCO(__coc.feed)}</b> كجم · بيض كلي <b>${NCO(__coc.eggs)}</b> · بيض تفريخ <b>${NCO(__coc.hatch)}</b> — الأرقام دي من «الإدخالات أول مرة».</small></div>`:'';
+    const __tot=k=>H8.reduce((a,h)=>a+__coc.get(k,h),0);
+    const cumNote=__coc.any?`<div class="card"><small>التراكمي بدأ من: علف <b>${NCO(__tot('feedf')+__tot('feedm'))}</b> كجم · بيض كلي <b>${NCO(__tot('eggs'))}</b> · بيض تفريخ <b>${NCO(__tot('hatch'))}</b> — أرقام كل عنبر من «الإدخالات أول مرة».</small></div>`:'';
     const feedCard=`<div class="card"><b>إجمالي العلف في الأسبوع</b><div class="grid" style="margin-top:8px">${tile('إنتاجي ١ (إناث)',fw.f1)}${tile('إنتاجي ٢ (إناث)',fw.f2)}${tile('الذكور',fw.m)}</div></div>`;
     return wchips+head+`<div class="card scroll"><table class="rep ${wtab=='r2'?'r2w':'r1w'}" dir="ltr"><thead>${hdr}</thead><tbody>${rows}</tbody></table></div>`+`<div class="wkhint">اسحب الجدول لآخر جهة — عمود <b>البيان</b> ثابت، والصفوف الغامقة هي <b>الإجماليات</b></div>`+cumNote+feedCard;
   }
@@ -1029,12 +1039,15 @@ const saveTypes=o=>{const all=__allTypes(),k=__initKey();all[k]=o;try{localStora
 const CUMKEY='cumOpen';
 const __allCum=()=>{try{return JSON.parse(localStorage.getItem(CUMKEY))||{}}catch(e){return{}}};
 const loadCumOpen=()=>{const a=__allCum(),k=__initKey();return a[k]||{}};
-const saveCumOpen=o=>{const a=__allCum(),k=__initKey(),clean={};
+const saveCumOpen=o=>{const a=__allCum(),k=__initKey(),clean={},keep={};
   Object.keys(a).forEach(x=>{if(String(x).charAt(0)==='k')clean[x]=a[x]});
-  clean[k]=o;try{localStorage.setItem(CUMKEY,JSON.stringify(clean))}catch(e){}};
-const cumOpenV=()=>{const o=loadCumOpen(),on=(flockMode()==='cont');
-  return{feed:on?(num(o.feed)||0):0,eggs:on?(num(o.eggs)||0):0,hatch:on?(num(o.hatch)||0):0,
-    any:on&&(__has(o.feed)||__has(o.eggs)||__has(o.hatch))}};
+  Object.keys(o||{}).forEach(x=>{if(/^(feedf|feedm|eggs|hatch)_[A-H]$/.test(x))keep[x]=o[x]});
+  clean[k]=keep;try{localStorage.setItem(CUMKEY,JSON.stringify(clean))}catch(e){}};
+const cumOpenV=()=>{const o=loadCumOpen(),on=(flockMode()==='cont'),v={};
+  if(on)['feedf','feedm','eggs','hatch'].forEach(k=>H8.forEach(h=>{if(__has(o[k+'_'+h]))v[k+'_'+h]=num(o[k+'_'+h])}));
+  v.any=on&&Object.keys(v).length>0;
+  v.get=(k,h)=>v[k+'_'+h]||0;
+  return v};
 const __has=v=>v!==undefined&&v!==null&&String(v)!=='';
 function birdRoll(dk){
   const d=load(dk),g=loadInit(),fl=curFl();
@@ -1171,7 +1184,11 @@ document.addEventListener('input',function(e){
   const t=e.target;if(!t||!t.dataset)return;
   if(t.dataset.init){const g=loadInit();g[t.dataset.init]=t.value;g._date=$('date').value;saveInit(g);setTimeout(refreshBirds,0);return}
   if(t.dataset.type){const o=loadTypes();o[t.dataset.type]=t.value;saveTypes(o);return}
-  if(t.dataset.cum){const o=loadCumOpen();o[t.dataset.cum]=t.value;saveCumOpen(o);return}
+  if(t.dataset.cum){const o=loadCumOpen();o[t.dataset.cum]=t.value;saveCumOpen(o);
+    [['F',F],['M',M]].forEach(p=>{['feedf','feedm','eggs','hatch'].forEach(k=>{
+      const el=document.getElementById('cumtot_'+p[0]+'_'+k);if(!el)return;
+      const any=p[1].some(h=>__has(o[k+'_'+h]));
+      el.textContent=any?String(p[1].reduce((a,h)=>a+num(o[k+'_'+h]),0)):''})});return}
   if(/^r1_/.test(t.dataset.k||'')){try{const _k=t.dataset.k,_d=load($('date').value),_m=_k.replace(/^r1_/,'s1_');if(_d[_m]){delete _d[_m];localStorage.setItem('day:'+$('date').value,JSON.stringify(_d))}
       if(feedStable()&&/^r1_(fco_|fgm_|fsp_)/.test(_k)&&satOf($('date').value)===$('date').value){week().slice(1).forEach(x=>{const dd=load(x.k);dd[_k]=t.value;try{localStorage.setItem('day:'+x.k,JSON.stringify(dd))}catch(e){}})}}catch(e){}setTimeout(refreshBirds,0)}
 });
@@ -1182,11 +1199,14 @@ function initTab(){
   const sumOf=(key,ls)=>ls.reduce((acc,h)=>acc+num(gi[key+'_'+h]),0);
   const row=(key,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>`<td><input data-init="${key}_${h}" value="${safe(gi[key+'_'+h]||'')}" inputmode="decimal"></td>`).join('')}<td class="totc">${sumOf(key,['A','B','C','D','E','F'])||''}</td><td class="totc">${sumOf(key,['G','H'])||''}</td></tr>`;
   const fm=feedMode(),fmd=flockMode(),co=loadCumOpen();
-  const cumCard=`<div class="card"><b>التراكمي قبل التطبيق</b><small style="display:block;margin-top:6px">اكتب اللي عندك من الأسابيع اللي فاتت مرة واحدة للقطيع ده.</small>`
-    +`<div class="frow"><label>إجمالي العلف التراكمي (كجم)</label><input data-cum="feed" inputmode="decimal" value="${safe(co.feed||'')}" placeholder="0"></div>`
-    +`<div class="frow"><label>إجمالي البيض الكلي</label><input data-cum="eggs" inputmode="decimal" value="${safe(co.eggs||'')}" placeholder="0"></div>`
-    +`<div class="frow"><label>إجمالي بيض التفريخ</label><input data-cum="hatch" inputmode="decimal" value="${safe(co.hatch||'')}" placeholder="0"></div>`
-    +`<small style="display:block;margin-top:10px">التطبيق بيزوّد على الأرقام دي اللي بيتسجل من أول الأسبوع، والتراكمي بيكمّل لوحده بعد كده في التقارير. اللي تسيبه فاضي بيتحسب <b>صفر</b>.</small></div>`;
+  const cumCell=(k,h)=>`<td><input data-cum="${k}_${h}" inputmode="decimal" value="${safe(co[k+'_'+h]||'')}" placeholder="0"></td>`;
+  const cumRow=h=>`<tr><th class="lblc">${h}</th>${cumCell('feedf',h)}${cumCell('feedm',h)}${cumCell('eggs',h)}${cumCell('hatch',h)}</tr>`;
+  const cumTot=(g,ls,label)=>{const has=k=>ls.some(h=>__has(co[k+'_'+h]));
+    const cell=k=>`<td class="totc" id="cumtot_${g}_${k}">${has(k)?String(ls.reduce((a,h)=>a+num(co[k+'_'+h]),0)):''}</td>`;
+    return `<tr><th class="lblc">${label}</th>${cell('feedf')}${cell('feedm')}${cell('eggs')}${cell('hatch')}</tr>`};
+  const cumCard=`<div class="card"><b>التراكمي قبل التطبيق</b><small style="display:block;margin-top:6px;line-height:1.7">اكتب اللي عندك من الأسابيع اللي فاتت لكل عنبر لوحده — مرة واحدة للقطيع ده.</small></div>`
+    +`<div class="card scroll"><table class="drep cumt"><tr><th class="lblc">العنبر</th><th>علف<br>إناث</th><th>علف<br>ذكور</th><th>بيض<br>كلي</th><th>بيض<br>تفريخ</th></tr>${H8.map(cumRow).join('')}${cumTot('F',F,'A.V إجمالي A–F')}${cumTot('M',M,'A.V إجمالي G–H')}</table></div>`
+    +`<div class="card"><small style="line-height:1.8">العلف بالكيلو، والبيض بالعدد. التطبيق بيزوّد على الأرقام دي اللي بيتسجل من أول الأسبوع، والتراكمي بيكمّل لوحده بعد كده في التقارير. اللي تسيبه فاضي بيتحسب <b>صفر</b>.</small></div>`;
   return `<div class="card"><div class="dhead">الإدخالات أول مرة<br><small>${__stName()||''} — ${new Date(dk+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})} ${dk}</small></div></div>`
     +`<div class="card"><b>نوع القطيع</b><div style="margin-top:10px"><button data-flm="new" style="display:block;width:100%;margin-bottom:8px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:${fmd=='new'?'var(--yolk)':'var(--card)'};color:${fmd=='new'?'#0d3b30':'var(--ink)'}">قطيع جديد</button><button data-flm="cont" style="display:block;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:${fmd=='cont'?'var(--yolk)':'var(--card)'};color:${fmd=='cont'?'#0d3b30':'var(--ink)'}">استكمال على القطيع الحالي</button></div><small style="display:block;margin-top:10px">${fmd=='cont'?'استكمال: أرقام الاستلام بتظهر في التقرير الأسبوعي بس، والمرحل في التقرير اليومي بتكتبه إنت والايام اللي بعدها بتكمل منه.':'قطيع جديد: أرقام الاستلام بتبدأ منها المرحل في التقرير اليومي أول يوم.'}</small></div>`
     +`${fmd=='cont'?cumCard:''}<div class="card"><b>مرحلة العلف</b><div style="margin-top:10px"><button data-fm="batch" style="display:block;width:100%;margin-bottom:8px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:${fm=='batch'?'var(--yolk)':'var(--card)'};color:${fm=='batch'?'#0d3b30':'var(--ink)'}">مرحلة الدفعات العلفية</button><button data-fm="stable" style="display:block;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:${fm=='stable'?'var(--yolk)':'var(--card)'};color:${fm=='stable'?'#0d3b30':'var(--ink)'}">مرحلة ثبات العلف</button></div>`
