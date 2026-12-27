@@ -166,6 +166,10 @@ table.cumt td{min-width:58px;padding:0}
 table.cumt input{min-width:0;width:100%;padding:8px 2px}
 table.cumt th{white-space:normal;font-size:11px;line-height:1.25;padding:4px 2px}
 table.cumt td.totc{min-width:58px;padding:4px 2px}
+body.locked input:not(#date),body.locked textarea{pointer-events:none!important;opacity:.92}
+.lockbar{background:#0f3a2f;color:#e8a83a;border-radius:12px;padding:9px 12px;font-size:11.5px;font-weight:800;line-height:1.6;margin:0 0 10px;text-align:center;box-shadow:0 2px 8px rgba(15,58,47,.18)}
+table.cumt input.cumro{pointer-events:none;caret-color:transparent}
+table.cumt input.cumro,body.wkmode table.cumt input.cumro{background:#eef4ee!important;color:#0f3a2f!important}
 .scroll table.rep th.lbl,.scroll table.rep th.bandc,.scroll table.cumt th.lblc{box-shadow:none!important}
 .scroll table.rep th.lbl,.scroll table.cumt th.lblc{border-inline-end:2px solid #0f3a2f!important;box-shadow:none!important;background:var(--card)!important}
 body.wkmode .scroll table.rep thead tr:nth-child(2) th.lbl{background:#0f3a2f!important;border-inline-end:2px solid #0f3a2f!important}
@@ -481,7 +485,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.700000';
+const BUILD='2026-12-27.730000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -675,8 +679,8 @@ function monForm(){
 }
 
 const weekChips=()=>`<div class="chips wchips">${[['sum','الملخص'],['r1','تقرير ١'],['r2','تقرير ٢'],['cum','التراكمي قبل التطبيق']].map(([k,n])=>`<button data-wtab="${k}" class="${k==wtab?'on':''}">${n}</button>`).join('')}</div>`;
-const cumCells=()=>{const co=loadCumOpen();
-  const cell=(k,h)=>`<td><input data-cum="${k}_${h}" inputmode="decimal" value="${safe(co[k+'_'+h]||'')}" placeholder="0"></td>`;
+const cumCells=()=>{const co=loadCumOpen(),lk=cumLocked();
+  const cell=(k,h)=>`<td><input data-cum="${k}_${h}" inputmode="decimal" value="${safe(co[k+'_'+h]||'')}" placeholder="0"${lk?' readonly tabindex="-1" class="cumro"':''}></td>`;
   const row=h=>`<tr><th class="lblc">${h}</th>${cell('feedf',h)}${cell('feedm',h)}${cell('eggs',h)}${cell('hatch',h)}</tr>`;
   const tot=(g,ls,label)=>{const has=k=>ls.some(h=>__has(co[k+'_'+h]));
     const c=k=>`<td class="cumav" id="cumtot_${g}_${k}">${has(k)?String(ls.reduce((a,h)=>a+num(co[k+'_'+h]),0)):''}</td>`;
@@ -687,11 +691,136 @@ function cumTab(){
   if(flockMode()!=='cont'){
     return ch+`<div class="card"><b>التراكمي قبل التطبيق</b><small style="display:block;margin-top:8px;line-height:1.8">القطيع ده جديد، فتراكميه بيبدأ من صفر — مفيش أرقام قديمة تتكتب. لو حوّلت القطيع لـ«استكمال على القطيع الحالي» من الإدخالات أول مرة، الجدول هيظهر هنا.</small></div>`;
   }
-  const co=loadCumOpen();
+  const co=loadCumOpen(),lk=cumLocked();
   return ch+`<div class="card"><b>التراكمي قبل التطبيق</b><small style="display:block;margin-top:6px;line-height:1.7">اكتب اللي عندك من الأسابيع اللي فاتت لكل عنبر لوحده — مرة واحدة للقطيع ده.</small>${co._a?`<small style="display:block;margin-top:4px">التراكمي بيتحسب من ${co._a} — الأيام اللي قبله داخلة في أرقامك ومش بتتضاف تاني.</small>`:''}</div>`
+    +`<div class="card"><button class="print" data-cumlock="${lk?'unlock':'lock'}" style="margin-top:0;background:#0f3a2f;color:#e8a83a">${lk?'فتح البيانات':'قفل البيانات'}</button>${lk?'<small style="display:block;margin-top:8px;text-align:center;color:#7f9c93">الأرقام مقفولة — للقراية بس</small>':''}</div>`
     +cumCells()
     +`<div class="wkhint">العلف بالكيلو، والبيض بالعدد · التطبيق بيزوّد اللي بيتسجل من أول الأسبوع · اللي تسيبه فاضي بيتحسب <b>صفر</b></div>`;
 }
+/* ===== قفل بيانات التراكمي (باسورد محفوظ كهاش بس) ===== */
+const LOCKKEY='cumLock';
+let __cumUnlockedFor='';
+function __sha256(str){
+  function rr(v,n){return (v>>>n)|(v<<(32-n))}
+  var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var b=[],i,c;
+  for(i=0;i<str.length;i++){c=str.charCodeAt(i);
+    if(c<128)b.push(c);
+    else if(c<2048)b.push(192|(c>>6),128|(c&63));
+    else b.push(224|(c>>12),128|((c>>6)&63),128|(c&63))}
+  var l=b.length*8;b.push(0x80);while(b.length%64!==56)b.push(0);
+  b.push(0,0,0,0,(l>>>24)&255,(l>>>16)&255,(l>>>8)&255,l&255);
+  var w=new Array(64);
+  for(var off=0;off<b.length;off+=64){
+    for(i=0;i<16;i++)w[i]=(b[off+i*4]<<24)|(b[off+i*4+1]<<16)|(b[off+i*4+2]<<8)|b[off+i*4+3];
+    for(i=16;i<64;i++){var s0=rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3);var s1=rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+    var a=H[0],bb=H[1],cc=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(i=0;i<64;i++){
+      var S1=rr(e,6)^rr(e,11)^rr(e,25);var ch=(e&f)^((~e)&g);var t1=(h+S1+ch+K[i]+w[i])|0;
+      var S0=rr(a,2)^rr(a,13)^rr(a,22);var mj=(a&bb)^(a&cc)^(bb&cc);var t2=(S0+mj)|0;
+      h=g;g=f;f=e;e=(d+t1)|0;d=cc;cc=bb;bb=a;a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+bb)|0;H[2]=(H[2]+cc)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+  }
+  return H.map(function(x){return ('00000000'+(x>>>0).toString(16)).slice(-8)}).join('');
+}
+const __allLock=()=>{try{return JSON.parse(localStorage.getItem(LOCKKEY))||{}}catch(e){return{}}};
+const loadLock=()=>{const a=__allLock(),k=__initKey();return a[k]||{}};
+const saveLock=o=>{const a=__allLock(),k=__initKey(),clean={};
+  Object.keys(a).forEach(x=>{if(String(x).charAt(0)==='k')clean[x]=a[x]});
+  if(o&&o.h)clean[k]=o;else delete clean[k];
+  try{localStorage.setItem(LOCKKEY,JSON.stringify(clean))}catch(e){}};
+const cumLocked=()=>{const l=loadLock();return !!(l&&l.h)&&__cumUnlockedFor!==__initKey()};
+const appLocked=cumLocked;
+const __genCode=()=>String(Math.floor(100000+Math.random()*900000));
+function __cumMsg(t){const el=document.getElementById('cumMsg');if(el)el.textContent=t||''}
+function __cumClose(){const m=document.getElementById('cumDlg');if(m)m.remove()}
+function __cumCodeCard(code){
+  __cumClose();
+  const m=document.createElement('div');m.id='cumDlg';m.dataset.mode='code';
+  m.style.cssText='position:fixed;inset:0;background:rgba(6,35,28,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:18px';
+  m.innerHTML='<div style="background:var(--card);border-radius:16px;max-width:340px;width:100%;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:center">'
+    +'<b style="display:block;margin-bottom:6px;font-size:15px">كود الاسترجاع</b>'
+    +'<div style="font-size:12.5px;line-height:1.8;color:var(--mute)">اكتب الكود ده على ورقة أو في نوتة على تليفونك — مش هيظهر تاني.</div>'
+    +'<div style="background:#0f3a2f;color:#e8a83a;border-radius:14px;padding:14px;margin:12px 0;font-size:30px;font-weight:800;letter-spacing:6px;direction:ltr">'+code+'</div>'
+    +'<div style="font-size:12px;line-height:1.8;color:var(--mute)">لو نسيت الباسورد، هتكتب الكود ده في «نسيت الباسورد» وتحط باسورد جديد.</div>'
+    +'<button data-cumno style="width:100%;margin-top:14px;padding:12px;border-radius:12px;border:0;background:var(--yolk);color:#2a1d03;font-weight:800;font-size:14px">تمام، كتبته</button></div>';
+  document.body.appendChild(m);
+}
+function __cumDlg(mode,msg){
+  __cumClose();
+  const m=document.createElement('div');m.id='cumDlg';m.dataset.mode=mode;
+  m.style.cssText='position:fixed;inset:0;background:rgba(6,35,28,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:18px';
+  const fld='width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#f7f2e7;font:inherit;margin-top:8px;text-align:center';
+  const pw=(id,ph)=>`<input id="${id}" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="${ph}" style="${fld}">`;
+  const codeIn=id=>`<input id="${id}" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="الكود" style="${fld};font-size:22px;font-weight:800;letter-spacing:4px;direction:ltr">`;
+  const title=mode==='set'?'قفل البيانات':mode==='unlock'?'فتح البيانات':mode==='recover'?'نسيت الباسورد':'باسورد جديد';
+  let body='';
+  if(mode==='set')body=`<div style="font-size:12.5px;line-height:1.8;color:var(--mute)">اكتب الباسورد اللي هيقفل بيانات التطبيق، واكتبه تاني للتأكيد. مش بيتحفظ زي ما هو — بصمته بس، وهتاخد كود استرجاع بعد الحفظ.</div>${pw('cumP1','الباسورد')}${pw('cumP2','الباسورد تاني')}`;
+  else if(mode==='unlock')body=`<div style="font-size:12.5px;line-height:1.8;color:var(--mute)">اكتب الباسورد اللي حطيته عشان تفتح البيانات من تاني.</div>${pw('cumP1','الباسورد')}<button data-cumforgot style="margin-top:10px;background:none;border:0;color:#c62828;font:inherit;font-size:12.5px;font-weight:800;text-decoration:underline;padding:2px">نسيت الباسورد</button>`;
+  else if(mode==='recover')body=`<div style="font-size:12.5px;line-height:1.8;color:var(--mute)">اكتب كود الاسترجاع اللي أخدته وقت ما قفلت البيانات (٦ أرقام). لو الكود صح هتقدر تحط باسورد جديد، وهتاخد كود جديد.</div>${codeIn('cumC1')}`;
+  else body=`<div style="font-size:12.5px;line-height:1.8;color:var(--mute)">الكود صح. اكتب الباسورد الجديد واكتبه تاني للتأكيد.</div>${pw('cumP1','الباسورد الجديد')}${pw('cumP2','الباسورد تاني')}`;
+  const okTxt=mode==='set'?'حفظ':mode==='unlock'?'فتح':mode==='recover'?'تحقق':'حفظ الباسورد';
+  m.innerHTML='<div style="background:var(--card);border-radius:16px;max-width:340px;width:100%;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:start">'
+    +`<b style="display:block;margin-bottom:6px;font-size:15px">${title}</b>`+body
+    +`<div id="cumMsg" style="color:#c62828;font-size:12.5px;font-weight:700;margin-top:8px;min-height:16px">${msg||''}</div>`
+    +'<div style="display:flex;gap:10px;margin-top:14px">'
+    +`<button data-cumok style="flex:1;padding:12px;border-radius:12px;border:0;background:var(--yolk);color:#2a1d03;font-weight:800;font-size:14px">${okTxt}</button>`
+    +'<button data-cumno style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px">إلغاء</button>'
+    +'</div></div>';
+  document.body.appendChild(m);
+  const f=m.querySelector('input');if(f)setTimeout(function(){try{f.focus()}catch(e){}},60);
+}
+document.addEventListener('click',function(e){
+  const t=e.target&&e.target.closest?e.target.closest('[data-cumlock],[data-cumok],[data-cumno],[data-cumforgot]'):null;
+  if(!t)return;
+  if(t.dataset.cumlock!==undefined&&t.dataset.cumlock!==''){
+    if(cumLocked())__cumDlg('unlock');else __cumDlg('set');
+    return;
+  }
+  if(t.dataset.cumforgot!==undefined){__cumDlg('recover');return}
+  if(t.dataset.cumno!==undefined){__cumClose();return}
+  if(t.dataset.cumok!==undefined){
+    const m=document.getElementById('cumDlg');if(!m)return;
+    const mode=m.dataset.mode;
+    const val=id=>{const el=document.getElementById(id);return el?String(el.value||'').trim():''};
+    const setPw=function(p1){
+      const s=Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+      const code=__genCode();
+      saveLock({h:__sha256(s+':'+p1),s:s,rh:__sha256(s+':'+code)});
+      __cumUnlockedFor='';
+      __cumCodeCard(code);
+      render();
+    };
+    if(mode==='set'){
+      const p1=val('cumP1'),p2=val('cumP2');
+      if(!p1)return __cumMsg('اكتب باسورد');
+      if(p1.length<4)return __cumMsg('الباسورد ٤ حروف على الأقل');
+      if(p1!==p2)return __cumMsg('الباسورد مش زي بعضه');
+      setPw(p1);return;
+    }
+    if(mode==='unlock'){
+      const l=loadLock();
+      if(!l||!l.h){__cumClose();render();return}
+      if(__sha256(String(l.s||'')+':'+val('cumP1'))!==l.h)return __cumMsg('الباسورد غلط');
+      __cumUnlockedFor=__initKey();
+      __cumClose();render();try{toast('البيانات اتفتحت')}catch(x){}
+      return;
+    }
+    if(mode==='recover'){
+      const l=loadLock();
+      if(!l||!l.rh)return __cumMsg('مفيش كود استرجاع محفوظ للقطيع ده');
+      if(__sha256(String(l.s||'')+':'+val('cumC1'))!==l.rh)return __cumMsg('الكود غلط');
+      __cumDlg('newpw');return;
+    }
+    const p1=val('cumP1'),p2=val('cumP2');
+    if(!p1)return __cumMsg('اكتب باسورد');
+    if(p1.length<4)return __cumMsg('الباسورد ٤ حروف على الأقل');
+    if(p1!==p2)return __cumMsg('الباسورد مش زي بعضه');
+    setPw(p1);return;
+  }
+});
 function render(){
   const date=$('date').value,d=load(date);
   $('day').textContent=new Date(date+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'});
@@ -960,6 +1089,12 @@ function render(){
     const feedCard=`<div class="card"><b>إجمالي العلف في الأسبوع</b><div class="grid" style="margin-top:8px">${tile('إنتاجي ١ (إناث)',fw.f1)}${tile('إنتاجي ٢ (إناث)',fw.f2)}${tile('الذكور',fw.m)}</div></div>`;
     return wchips+head+`<div class="card scroll"><table class="rep ${wtab=='r2'?'r2w':'r1w'}" dir="ltr"><thead>${hdr}</thead><tbody>${rows}</tbody></table></div>`+`<div class="wkhint">اسحب الجدول لآخر جهة — عمود <b>البيان</b> ثابت، والصفوف الغامقة هي <b>الإجماليات</b></div>`+cumNote+feedCard;
   }
+  try{const __lk=appLocked();document.body.classList.toggle('locked',__lk);
+    const v=$('view');
+    if(__lk&&v&&!((tab=='week'||tab=='wk')&&wtab=='cum')){
+      if(!document.getElementById('__lockbar'))v.insertAdjacentHTML('afterbegin','<div class="lockbar" id="__lockbar">البيانات مقفولة — للقراية بس · عشان تفتحها: الأسبوع › التراكمي قبل التطبيق › فتح البيانات</div>');
+    }else{const b=document.getElementById('__lockbar');if(b)b.remove()}
+  }catch(e){}
   sheet();
 }
 const COLS=[...F.map(l=>[l,[l]]),['إجمالي الإناث',F],...M.map(l=>[l,[l]]),['إجمالي الذكور',M],['الإجمالي',L]];
@@ -1144,7 +1279,7 @@ function reRollDay(dk){
 }
 document.addEventListener('click',function(e){
   const _t=e.target;if(_t&&_t.closest){if(_t.closest('[data-rr-no]')){rrClose();return}if(_t.closest('[data-rr-ok]')){rrClose();reRollDay($('date').value);render();return}}
-  const b=e.target&&e.target.closest?e.target.closest('[data-reroll]'):null;if(!b)return;
+  const b=e.target&&e.target.closest?e.target.closest('[data-reroll]'):null;if(!b)return;if(appLocked()){try{toast('البيانات مقفولة')}catch(x){}return}
   const dk=$('date').value;
   const msg='تأكيد إعادة الترحيل\nهيتم ترحيل مرحل ورصيد العنابر A–H ليوم '+dk+' من اليوم اللي قبله.\nكل الأرقام المكتوبة في اليوم ده هتتغير.\n\nتكمل؟';
   rrAsk(dk);
@@ -1211,9 +1346,10 @@ function refreshBirds(){
 }
 document.addEventListener('input',function(e){
   const t=e.target;if(!t||!t.dataset)return;
+  if(appLocked())return;
   if(t.dataset.init){const g=loadInit();g[t.dataset.init]=t.value;g._date=$('date').value;saveInit(g);setTimeout(refreshBirds,0);return}
   if(t.dataset.type){const o=loadTypes();o[t.dataset.type]=t.value;saveTypes(o);return}
-  if(t.dataset.cum){const o=loadCumOpen();o[t.dataset.cum]=t.value;saveCumOpen(o);
+  if(t.dataset.cum){if(cumLocked())return;const o=loadCumOpen();o[t.dataset.cum]=t.value;saveCumOpen(o);
     [['F',F],['M',M]].forEach(p=>{['feedf','feedm','eggs','hatch'].forEach(k=>{
       const el=document.getElementById('cumtot_'+p[0]+'_'+k);if(!el)return;
       const any=p[1].some(h=>__has(o[k+'_'+h]));
@@ -1334,6 +1470,7 @@ function rep2(d,pr){
 }
 
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-dtab],[data-wtab],[data-fm],[data-spk],[data-feed],[data-flsave],[data-flnew],[data-flcancel],[data-flm],[data-line],[data-day],[data-print],[data-save],#prev,#next,#menuBtn,[data-bk],[data-bk2],[data-bk3],[data-upd]');if(!t)return;
+  if(appLocked()&&t.dataset&&(t.dataset.save!==undefined||t.dataset.flsave!==undefined||t.dataset.flnew!==undefined||t.dataset.spk!==undefined||t.dataset.fm!==undefined||t.dataset.flm!==undefined||t.dataset.bk2!==undefined)){try{toast('البيانات مقفولة — افتحها من «الأسبوع › التراكمي قبل التطبيق»')}catch(x){}return}
   const __navBefore=navSnap();
   const mn=$('menu');if(t.id=='menuBtn'){mn.hidden=!mn.hidden;return}if(mn)mn.hidden=true;
   if(t.id=='prev'||t.id=='next'){const dd=new Date($('date').value+'T12:00');dd.setDate(dd.getDate()+(t.id=='next'?1:-1));$('date').value=iso(dd);render();navPushed(__navBefore);return}
@@ -1433,7 +1570,7 @@ document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.mon!
   live();sheet()});
 $('date').value=iso(new Date());render();
 /* نسخة احتياطية */
-const BKSET=['flocks','curFlock','birdsInit','birdTypes','flockMode','cumOpen','__st'];
+const BKSET=['flocks','curFlock','birdsInit','birdTypes','flockMode','cumOpen','cumLock','__st'];
 const BKNEXT=k=>/^(day|age|mon):/.test(k)||BKSET.indexOf(k)>=0;
 const BK=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(BKNEXT(k))o[k]=localStorage.getItem(k)}return o};
 function bkOut(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,data:BK()})],{type:'application/json'}));a.download='station-'+iso(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
@@ -1507,7 +1644,7 @@ async function checkUpd(){
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-nextday]')){const dk=$('date').value;try{localStorage.setItem('day:'+dk,JSON.stringify(load(dk)))}catch(x){}const dt=new Date(dk+'T12:00');dt.setDate(dt.getDate()+1);$('date').value=iso(dt);try{birdRoll($('date').value);feedRoll($('date').value)}catch(x){}render();window.scrollTo(0,0);return}
   if(e.target.closest('[data-bk]'))bkOut();else if(e.target.closest('[data-bk2]'))$('bkfile').click();else if(e.target.closest('[data-bk3]'))bkCsv();else if(e.target.closest('[data-upd]')){checkUpd()}});
-document.addEventListener('change',e=>{if(e.target.id=='flSel'){try{localStorage.setItem('curFlock',e.target.value)}catch(x){}render();return}
+document.addEventListener('change',e=>{if(appLocked()&&e.target&&e.target.tagName==='INPUT')return;if(e.target.id=='flSel'){try{localStorage.setItem('curFlock',e.target.value)}catch(x){}render();return}
   if(e.target.id=='bkfile'&&e.target.files[0]){bkIn(e.target.files[0]);e.target.value=''}});
 render();
 function sigOf(){return ['index.html','manifest.webmanifest','sw.js']}
