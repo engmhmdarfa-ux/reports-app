@@ -268,7 +268,7 @@ table.mon tr.mtot td{background:#f2eee2;height:25px}
 }
 </style>
 <style id="pgsize"></style>
-</head><body>
+<style>@media (max-width:520px){.slip .scroll{padding:0;overflow-x:auto}.slip table{width:100%;max-width:100%;table-layout:fixed;font-size:9px}.slip col{width:auto!important}.slip th,.slip td{padding:2px 0;font-size:9px;line-height:1.2}.slip th{white-space:normal;word-break:normal;overflow-wrap:break-word;font-size:7.5px;line-height:1.1}.slip th.lblc{width:44px}.slip td input{padding:1px 0;font-size:9px;text-align:center}}</style></head><body>
 <div id="splash"><div class="s1">made by</div><div class="s2">المهندس محمد السعيد عرفة</div><div class="s5"></div><div class="s3">اللهم اجعل هذا العمل خالصًا لوجهك</div><div class="s4">دعوة من القلب</div></div>
 <script>setTimeout(function(){var el=document.getElementById('splash');if(!el)return;el.classList.add('hide');setTimeout(function(){try{el.remove()}catch(e){}},700)},2500);</script>
 
@@ -314,7 +314,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.170000';
+const BUILD='2026-12-27.180000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -324,9 +324,12 @@ const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const load=d=>{try{return JSON.parse(localStorage.getItem('day:'+d))||{}}catch(e){return{}}};
 let tab='home',line='A',dtab='slip',wtab='sum',editFl=false,editNo=null,fq={type:'',age:''};
 const sum=(data,k,ls)=>ls.reduce((s,l)=>s+num(data[k+l]),0);
-function stats(d,ls){const ok=sum(d,'ok',ls),total=EGG.reduce((s,[k])=>s+sum(d,k,ls),0),birds=sum(d,'birds',ls);
-  const full=ls.every(l=>!EGG.some(([k])=>num(d[k+l]))||num(d['birds'+l])>0);
-  return{ok,total,bad:total-ok,prod:full&&birds?(total/birds*100).toFixed(1)+'%':'—',hatch:total?(ok/total*100).toFixed(1)+'%':'—'}}
+function prodDen(d,ls){let den=0,full=true;ls.forEach(l=>{const has=EGG.some(([k])=>num(d[k+l]));const r=d['r1_fr_'+l];const rv=(r!==undefined&&r!==null&&String(r)!=='')?num(r):null;const b=num(d['birds'+l]);
+    if(rv!==null){den+=rv}else{den+=b;if(has&&!(b>0))full=false}});
+  return{den,full}}
+function stats(d,ls){const ok=sum(d,'ok',ls),total=EGG.reduce((s,[k])=>s+sum(d,k,ls),0);
+  const P=prodDen(d,ls);
+  return{ok,total,bad:total-ok,prod:P.full&&P.den?(total/P.den*100).toFixed(1)+'%':'—',hatch:total?(ok/total*100).toFixed(1)+'%':'—'}}
 function week(){const d=new Date($('date').value+'T12:00');d.setDate(d.getDate()-(d.getDay()+1)%7);
   return[...Array(7)].map(()=>{const k=iso(d),n=d.toLocaleDateString('ar-EG',{weekday:'long'});d.setDate(d.getDate()+1);return{k,n,data:load(k)}})}
 const satOf=k=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()-(d.getDay()+1)%7);return iso(d)};
@@ -337,8 +340,8 @@ function ageOf(sat){try{const k=Object.keys(localStorage).filter(k=>k.startsWith
   return k?num(localStorage[k])+Math.round((new Date(sat)-new Date(k.slice(4)))/6048e5):''}catch(e){return''}}
 function weekLines(w,endLabel){const cols=[...L.map(l=>[l,[l]]),['إناث',F],['ذكور',M]];
   const one=l=>{const days=w.filter(x=>EGG.some(([k])=>num(x.data[k+l]))).length,b=w.map(x=>num(x.data['birds'+l])).filter(Boolean),g=w.map(x=>num(x.data['gram'+l])).filter(Boolean);
-    return{total:w.reduce((a,x)=>a+stats(x.data,[l]).total,0),ok:w.reduce((a,x)=>a+num(x.data['ok'+l]),0),days,start:b[0]||0,end:b[b.length-1]||0,kg:w.reduce((a,x)=>a+num(x.data['kg'+l]),0),gram:g.length?g.reduce((a,c)=>a+c,0)/g.length:0}};
-  const c=cols.map(([n,ls])=>{const a=ls.map(one),t=k=>a.reduce((s,o)=>s+o[k],0),full=a.every(o=>!o.total||o.end),den=a.reduce((s,o)=>s+o.end*o.days,0);
+    return{total:w.reduce((a,x)=>a+stats(x.data,[l]).total,0),ok:w.reduce((a,x)=>a+num(x.data['ok'+l]),0),days,start:b[0]||0,end:b[b.length-1]||0,kg:w.reduce((a,x)=>a+num(x.data['kg'+l]),0),gram:g.length?g.reduce((a,c)=>a+c,0)/g.length:0,res:w.reduce((a,x)=>{const r=x.data['r1_fr_'+l];return a+((r!==undefined&&r!==null&&String(r)!=='')?num(r):0)},0),hasRes:w.some(x=>{const r=x.data['r1_fr_'+l];return r!==undefined&&r!==null&&String(r)!==''})}};
+  const c=cols.map(([n,ls])=>{const a=ls.map(one),t=k=>a.reduce((s,o)=>s+o[k],0),full=a.every(o=>!o.total||o.hasRes||o.end),den=a.reduce((s,o)=>s+(o.hasRes?o.res:o.end*o.days),0);
     return{n,total:t('total'),ok:t('ok'),prod:full&&den?(t('total')/den*100).toFixed(1)+'%':'—',hatch:t('total')?(t('ok')/t('total')*100).toFixed(1)+'%':'—',end:t('end')||'',dead:a.every(o=>o.end)?t('start')-t('end'):'—',kg:t('kg')||'',gram:ls.length==1&&a[0].gram?a[0].gram.toFixed(0):''}});
   const rows=[['total','إجمالي البيض'],['ok','صالح للتفريخ'],['prod','نسبة الإنتاج'],['hatch','نسبة التفريخ'],['end','الطيور آخر '+(endLabel||'الأسبوع')],['dead','نافق'],['kg','العلف (كجم)'],['gram','متوسط جم/طائر']];
   return`<div class="card scroll"><table style="min-width:640px"><tr><th class="lblc">البيان</th>${c.map(o=>`<th>${o.n}</th>`).join('')}</tr>${rows.map(([k,n])=>`<tr><th class="lblc">${n}</th>${c.map(o=>`<td>${o[k]}</td>`).join('')}</tr>`).join('')}</table></div>`}
@@ -415,11 +418,11 @@ function findTab(){
   const perLine={};L.forEach(l=>{perLine[l]={tot:0,ok:0,kg:0,birds:0}});
   days.forEach(o=>{const dd=o.dd,s=stats(dd,L);
     tot+=s.total;ok+=s.ok;kg+=sum(dd,'kg',L);
-    if(s.prod!=='—'){pSum+=Number(String(s.prod).replace('%',''));pN++}
+    pSum+=s.total;pN+=prodDen(dd,L).den;
     const b=sum(dd,'birds',L);if(b){if(!bFirst)bFirst=b;bLast=b}
     L.forEach(l=>{perLine[l].tot+=stats(dd,[l]).total;perLine[l].ok+=num(dd['ok'+l]);perLine[l].kg+=num(dd['kg'+l]);
       const bl=num(dd['birds'+l]);if(bl)perLine[l].birds=bl})});
-  const hatch=tot?(ok/tot*100).toFixed(1)+'%':'—',prod=pN?(pSum/pN).toFixed(1)+'%':'—',mort=(bFirst&&bLast)?bFirst-bLast:0;
+  const hatch=tot?(ok/tot*100).toFixed(1)+'%':'—',prod=pN?(pSum/pN*100).toFixed(1)+'%':'—',mort=(bFirst&&bLast)?bFirst-bLast:0;
   h+=`<div class="card"><small>إجمالي البيض في العمر ${N} أسبوع${fl?' — قطيع '+safe(fl.no):''}</small><br><b style="font-size:44px;line-height:1.2">${tot}</b><br><small>${days.length} يوم فيه بيانات — من ${days[0].k} إلى ${days[days.length-1].k}</small></div>`;
   h+=`<div class="grid">${tile('صالح للتفريخ',ok)}${tile('غير صالح',tot-ok)}${tile('نسبة الإنتاج',prod)}${tile('نسبة التفريخ',hatch)}</div>`;
   h+=`<div class="grid">${tile('عدد الأيام',days.length)}${tile('العلف كجم',f1(kg))}${tile('الطيور آخر يوم',bLast||'—')}${tile('النافق في العمر ده',mort)}</div>`;
