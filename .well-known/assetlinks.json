@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.engmhmdarfa.reports",
+      "sha256_cert_fingerprints": [
+        "83:D8:9E:45:C2:60:0F:CF:C0:5C:3E:E7:C4:D9:11:89:0C:3B:54:D5:6F:02:36:AE:13:78:6D:93:7D:08:AE:E1"
+      ]
+    }
+  }
+]
