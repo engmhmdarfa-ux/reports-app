@@ -466,7 +466,35 @@ body.wkmode table.rep tbody tr.stdrow>th.lbl{color:#c62828!important}
 body.wkmode table.rep tbody tr.stdrow>td{background:#fdf2f1!important}
 body.wkmode table.rep tbody tr.stdrow>td input.cellin{background:#fdf2f1!important}
 body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important}
-</style></head><body>
+</style></head><body dir="rtl">
+<script>
+/* ES5 فقط — لازم يشتغل حتى لو باقي الصفحة ما اشتغلتش */
+(function(){
+  var shown=false;
+  function say(msg){
+    if(shown)return;shown=true;
+    try{
+      var v=document.getElementById('view');
+      if(!v)return;
+      v.innerHTML='<div style="margin:18px 12px;padding:16px;border-radius:14px;background:#fff;border:1px solid #d8cfae;'
+        +'font-family:Tahoma,Arial,sans-serif;direction:rtl;text-align:right;line-height:2;color:#0f3a2f">'
+        +'<b style="font-size:16px">المتصفح اللي بتفتح بيه التطبيق قديم</b><br>'
+        +'<span style="font-size:14px">التطبيق محتاج متصفح حديث. افتح الرابط من تطبيق <b>كروم</b> على الأندرويد، '
+        +'ولو نزّلت المتصفح من متجر بلاي هيتحدّث لوحده.</span><br>'
+        +'<span style="font-size:12px;color:#7f9c93">'+msg+'</span></div>';
+    }catch(e){}
+  }
+  window.addEventListener('error',function(){setTimeout(function(){
+    var v=document.getElementById('view');
+    if(v&&!v.firstChild)say('خطأ في التشغيل');
+  },300)});
+  setTimeout(function(){
+    var v=document.getElementById('view');
+    if(!v||!v.firstChild)say('الصفحة مفتحتش');
+  },6000);
+})();
+</script>
+
 <div id="splash"><div class="s1">made by</div><div class="s2">المهندس محمد السعيد عرفة</div><div class="s5"></div><div class="s3">اللهم اجعل هذا العمل خالصًا لوجهك</div><div class="s4">دعوة من القلب</div></div>
 <script>setTimeout(function(){var el=document.getElementById('splash');if(!el)return;el.classList.add('hide');setTimeout(function(){try{el.remove()}catch(e){}},700)},2500);</script>
 
@@ -522,12 +550,12 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.870000';
+const BUILD='2026-12-27.900000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
 const $=id=>document.getElementById(id);
-const num=v=>Number(String(v??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫','.'))||0;
+const num=v=>Number(String(v===null||v===undefined?'':v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫','.'))||0;
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const load=d=>{try{return JSON.parse(localStorage.getItem('day:'+d))||{}}catch(e){return{}}};
 let tab='home',line='A',dtab='slip',wtab='r1',editFl=false,editNo=null,fq={type:'',age:''};
@@ -977,9 +1005,11 @@ function wkSum(){
   h+=trt(A,'المعاملات البيطرية — هذا الأسبوع');
   h+=trt(B,'المعاملات البيطرية — الأسبوع اللي فات');
   const nx=wkAgg(iso(new Date(new Date(curSat+'T12:00').getTime()+7*864e5)));
-  h+=`<div class="card"><b>المعاملات البيطرية — الأسبوع الجاي</b><small style="display:block;margin-top:6px;line-height:1.9">`
-    +(nx.trt.length?nx.trt.map(x=>`${x.day} · ${x.lab}: ${safe(x.v)}`).join('<br>'):'— (مش متسجل)')
-    +`</small><small style="display:block;margin-top:8px;color:#7f9c93">اللي بيتكتب في تقرير يومي ٢ بيتجمّع هنا لوحده.</small></div>`;
+  const nxKey='nxTrt:'+nx.sat;let nxTxt='';try{nxTxt=wtsRead(nxKey)||''}catch(e){}
+  h+=`<div class="card"><b>المعاملات البيطرية — الأسبوع الجاي</b>`
+    +`<small style="display:block;margin-top:6px;line-height:1.9">${nx.trt.length?nx.trt.map(x=>`${x.day} · ${x.lab}: ${safe(x.v)}`).join('<br>'):(nxTxt.trim()?safe(nxTxt):'— (مش متسجل)')}</small>`
+    +`<input data-nxtrt="1" value="${safe(nxTxt)}" placeholder="اكتب التحصين أو العلاج المستحق الأسبوع الجاي" style="width:100%;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff">`
+    +`<small style="display:block;margin-top:8px;color:#7f9c93">اللي تكتبه هنا بيظهر في نفس المكان ده. واللي بيتكتب في تقرير يومي ٢ بيتجمّع لوحده.</small></div>`;
   h+=`<div class="card"><small style="line-height:1.9;color:#7f9c93">الأرقام كلها من اللي إنت مسجّله. الأسبوع اللي فيه أيام ناقصة مكتوب فوقه عدد الأيام المسجّلة، وأي رقم مينفعش يتحسب بيتكتب «—».</small></div>`;
   h+=`<div class="card"><button class="print" data-dbhome style="margin-top:0;background:var(--ink);color:#fff">رجوع</button></div>`;
   return h;
@@ -1097,6 +1127,9 @@ function dbCancel(){
 function dbCloseModal(){const m=document.getElementById('dbModal');if(m)m.remove()}
 document.addEventListener('click',function(e){
   if(e.target&&e.target.closest&&e.target.closest('[data-brk]')){brkPanel();return}
+  const g=e.target&&e.target.closest?e.target.closest('[data-wtsgo]'):null;
+  if(g){const d=Number(g.dataset.wtsgo)||0;const base=WTSSAT||satOf($('date').value);
+    WTSSAT=iso(new Date(new Date(base+'T12:00').getTime()+d*7*864e5));render();try{window.scrollTo(0,0)}catch(x){}return}
   const t=e.target&&e.target.closest?e.target.closest('[data-dblist],[data-wksum],[data-dbhome],[data-dbopen],[data-dbreview],[data-dbcancel],[data-dbcommit],[data-dbclose]'):null;
   if(!t)return;
   const d=t.dataset;
@@ -1142,6 +1175,7 @@ function render(){
   }
   if(tab=='find')$('view').innerHTML=findTab();
   if(tab=='db')$('view').innerHTML=dbView();
+  if(tab=='wts')$('view').innerHTML=wtsTab();
   if(tab=='about'){
     const stn=__stName();
     $('view').innerHTML=`<div class="card"><b>تقارير المحطة</b>
@@ -1195,6 +1229,7 @@ function render(){
       +`<button class="rtile" data-tab="day"><span class="ric"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="15" height="12" rx="2" fill="#dcefe8" stroke="#bfe0d5" stroke-width="1.2"/><rect x="6" y="4" width="15" height="12" rx="2" fill="#e8b84b" stroke="#c1942f" stroke-width="1.2"/><rect x="9" y="7.5" width="9" height="1.6" rx=".8" fill="#fff" opacity=".75"/><rect x="7" y="13" width="9" height="1.6" rx=".8" fill="#fff" opacity=".55"/></svg></span><span class="rlab">التقارير<br>اليومية</span></button>`
       +`<button class="rtile" data-tab="week"><span class="ric"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="17.5" cy="16" rx="3.6" ry="4.6" fill="#fbfdf9" stroke="#7f9c93" stroke-width="1.1"/><circle cx="9" cy="14.5" r="6" fill="#fbfdf9" stroke="#7f9c93" stroke-width="1.1"/><circle cx="7" cy="7.5" r="3.4" fill="#fbfdf9" stroke="#7f9c93" stroke-width="1.1"/><path d="M5.2 3.2l1.1 2.2-2.4 0z" fill="#d61f2b"/><path d="M3.7 7.6l-2.1 1.1 2.1 1.1z" fill="#e8b84b"/><circle cx="7.9" cy="6.9" r=".75" fill="#0d3b30"/></svg></span><span class="rlab">التقارير<br>الأسبوعية</span></button>`
       +`<button class="rtile" data-tab="month"><span class="ric"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="14.5" rx="3" fill="#dcefe8" stroke="#bfe0d5" stroke-width="1.2"/><path d="M3.5 9.2h17v-0.4a2.8 2.8 0 0 0-2.8-2.8H6.3A2.8 2.8 0 0 0 3.5 8.8z" fill="#e8b84b" stroke="#c1942f" stroke-width="1.2"/><rect x="6.8" y="12.4" width="3.4" height="3.2" rx="1" fill="#0f3a2f" opacity=".33"/><rect x="12" y="12.4" width="3.4" height="3.2" rx="1" fill="#0f3a2f" opacity=".18"/><path d="M7.6 3.4v3.4M16.4 3.4v3.4" stroke="#0f3a2f" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="rlab">التقارير<br>الشهرية</span></button>`
+      +`<button class="rtile" data-tab="wts"><span class="ric"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="3" fill="#dcefe8" stroke="#bfe0d5" stroke-width="1.2"/><path d="M7.2 8.6h9.6M7.2 12h6.4M7.2 15.4h4.2" stroke="#0f3a2f" stroke-width="1.6" stroke-linecap="round" opacity=".55"/><circle cx="16.6" cy="15.4" r="3" fill="#e8b84b" stroke="#c1942f" stroke-width="1.2"/><path d="M16.6 13.9v3" stroke="#0f3a2f" stroke-width="1.4" stroke-linecap="round"/></svg></span><span class="rlab">الأوزان<br>الأسبوعية</span></button>`
       +`</div></div>`}
   if(tab=='day'){
     const dtabs=[['init','الإدخالات أول مرة'],['slip','القسيمة'],['d1','تقرير يومي ١'],['d2','تقرير يومي ٢']];
@@ -1205,7 +1240,7 @@ function render(){
     else if(dtab=='d2')body=rep2(d,false);
     $('view').innerHTML=`<div class="chips">${dtabs.map(([k,n])=>`<button data-dtab="${k}" class="${k==dtab?'on':''}">${n}</button>`).join('')}</div>`+body;}
   document.body.classList.toggle('wide',tab!='home');
-  document.body.classList.toggle('daymode',tab=='day'||tab=='week'||tab=='wk');
+  document.body.classList.toggle('daymode',tab=='day'||tab=='week'||tab=='wk'||tab=='wts');
   document.body.classList.toggle('wkmode',tab=='week'||tab=='wk');
   if((tab=='week'||tab=='wk')&&wtab=='cum'){$('view').innerHTML=cumTab();}
   else if(tab=='week'||tab=='wk'){$('view').innerHTML=wkReport();}
@@ -1247,7 +1282,11 @@ function render(){
       let cumFeed=cumKg(w[6].k,ls,__co.anchor);
       const d0=w[0].data,d6=w[6].data;
       const sumL=(day,pre)=>ls.reduce((acc,l)=>acc+num(day[pre+l]),0);
-      const scan=(pre,rev)=>{const arr=rev?w.slice().reverse():w;for(let i=0;i<arr.length;i++){const v=ls.reduce((acc,l)=>acc+num(arr[i].data[pre+l]),0);if(v)return v}return 0};
+      /* الديوك الجديدة بتتحسب في الشهري بس — الأسبوعي بيدي الديوك القديمة */
+      const scan=(pre,rev)=>{const arr=rev?w.slice().reverse():w;const male=/^r1_m/.test(pre);
+        for(let i=0;i<arr.length;i++){const raw=ls.reduce((a,l)=>a+num(arr[i].data[pre+l]),0);if(raw){
+          return ls.reduce((a,l)=>{const b=num(arr[i].data[pre+l]);const nn=male?Math.min(b,num(arr[i].data['r1_mn_'+l])):0;return a+Math.max(0,b-nn)},0)}}
+        return 0};
       let startF=scan('r1_f_'),startM=scan('r1_m_');
       let endF=scan('r1_fr_',1),endM=scan('r1_mr_',1);
       if(!startF&&!startM){startF=start;startM=0}
@@ -1407,12 +1446,63 @@ const std=(g,a)=>STD[g].find(r=>r[0]==a);
 function cumKg(upto,ls,from){let t=0;try{Object.keys(localStorage).filter(k=>k.startsWith('day:')&&k.slice(4)<=upto&&(!from||k.slice(4)>=from)).forEach(k=>{t+=sum(load(k.slice(4)),'kg',ls)})}catch(e){}return t}
 function cumEggs(upto,ls,from){let t=0,ok=0;try{Object.keys(localStorage).filter(k=>k.startsWith('day:')&&k.slice(4)<=upto&&(!from||k.slice(4)>=from)).forEach(k=>{const s=stats(load(k.slice(4)),ls);t+=s.total;ok+=s.ok})}catch(e){}return{t,ok}}
 const CALC=[['bad_','مجموع البيض غير الصالح',(d,ls)=>stats(d,ls).bad||''],['total_','إجمالي البيض الكلي',(d,ls)=>stats(d,ls).total||''],['prod_','نسبة الإنتاج %',(d,ls)=>stats(d,ls).prod.replace(/[%—]/,'')],['hatch_','نسبة بيض التفريخ %',(d,ls)=>stats(d,ls).hatch.replace(/[%—]/,'')]];
-const safe=v=>String(v??'').replace(/[<>"&]/g,'');
+const safe=v=>String(v===null||v===undefined?'':v).replace(/[<>"&]/g,'');
 const group=(d,k,ls)=>k=='gram'?'':sum(d,k,ls)||'';
 function slip(d){
   const inputRow=([k,n])=>`<tr><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>ls.length==1?`<td><input data-k="${k+c}" aria-label="${n} ${c}" inputmode="decimal" value="${safe(d[k+c])}"></td>`:`<td class="t" data-g="${k}|${i}">${group(d,k,ls)}</td>`).join('')}</tr>`;
   const calcRow=([k,n,f])=>`<tr class="${k=='prod_'||k=='hatch_'?'red':'t'}"><th class="lblc">${n}</th>${COLS.map(([,ls],i)=>`<td data-c="${k}|${i}">${((k=='prod_'||k=='hatch_')&&i===10)?'':f(d,ls)}</td>`).join('')}</tr>`;
   return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:56px">${`<col style="width:46px">`.repeat(10)}<col style="width:54px"></colgroup><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}</table></div></div>`+`<div style="margin:12px 0 0"><button class="print" data-brk="1" style="margin-top:0;background:var(--ink);color:#fff;width:100%">عرض نسبة الكسر والتالف</button></div>`+`<div id="brkPanel" hidden></div>`+`<div style="margin:12px 0 22px"><button class="print" data-nextday style="background:var(--yolk);color:#2a1d03;width:100%">حفظ وترحيل لليوم التالي</button></div>`}
+/* ===== الأوزان الأسبوعية: الأرقام اللي بيكتبها هو بس ===== */
+let WTSSAT=null;
+const wtsKey=s=>'wts:'+s;
+const wtsRead=k=>{let v=null;try{v=localStorage.getItem(k)}catch(e){}
+  if(v===null||v===undefined){try{v=window.localStorage.getItem(k)}catch(e){}}return v};
+const wtsWrite=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}
+  try{window.localStorage.setItem(k,v)}catch(e){}};
+const wtsLoad=s=>{try{return JSON.parse(wtsRead(wtsKey(s)))||{}}catch(e){return{}}};
+const wtsSave=(s,o)=>{wtsWrite(wtsKey(s),JSON.stringify(o))};
+const wtsList=v=>String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).split(/[^0-9.]+/).map(x=>parseFloat(x)).filter(x=>x>0);
+function wtsStats(v){const a=wtsList(v);if(!a.length)return null;
+  const s=a.slice().sort((x,y)=>x-y);
+  return{n:a.length,avg:a.reduce((p,c)=>p+c,0)/a.length,min:s[0],max:s[s.length-1]}}
+function wtsTab(){
+  const sat=WTSSAT||satOf($('date').value),pv=iso(new Date(new Date(sat+'T12:00').getTime()-7*864e5));
+  const cur=wtsLoad(sat),old=wtsLoad(pv);
+  const N=(v,d)=>v===null||v===undefined?'—':(d?v.toFixed(d):String(Math.round(v)));
+  const all=[],allOld=[];
+  const rows=L.map(h=>{const c=wtsStats(cur[h]),o=wtsStats(old[h]);
+    if(c)all.push(...wtsList(cur[h]));if(o)allOld.push(...wtsList(old[h]));
+    const diff=(c&&o)?(c.avg-o.avg):null;
+    return `<tr><th class="lblc">${h}</th><td>${c?c.n:'—'}</td><td>${N(c&&c.avg,0)}</td><td>${N(c&&c.min,0)}</td><td>${N(c&&c.max,0)}</td>`
+      +`<td>${N(o&&o.avg,0)}</td><td>${diff===null?'—':(diff>0?'+':'')+diff.toFixed(0)}</td></tr>`}).join('');
+  const ta=wtsStats(all.join(' ')),to=wtsStats(allOld.join(' '));
+  const totRow=`<tr class="band"><th class="lblc" colspan="7">الإجمالي</th></tr>`
+    +`<tr><th class="lblc">الكل</th><td>${ta?ta.n:'—'}</td><td>${N(ta&&ta.avg,0)}</td><td>${N(ta&&ta.min,0)}</td><td>${N(ta&&ta.max,0)}</td><td>${N(to&&to.avg,0)}</td>`
+    +`<td>${(ta&&to)?((ta.avg-to.avg)>0?'+':'')+(ta.avg-to.avg).toFixed(0):'—'}</td></tr>`;
+  const ent=`<div class="card"><b>الأوزان الأسبوعية</b>`
+    +`<div style="display:flex;gap:8px;align-items:center;margin-top:10px">`
+    +`<button class="print" data-wtsgo="1" style="margin:0;flex:1;padding:8px;background:var(--bg);color:var(--ink)">الأسبوع الجاي ◀</button>`
+    +`<div style="flex:2;text-align:center;font-size:12.5px;line-height:1.6"><b>${sat} → ${iso(new Date(new Date(sat+'T12:00').getTime()+6*864e5))}</b><br><small style="color:#7f9c93">أسبوع ${wkNo(sat)||'—'}</small></div>`
+    +`<button class="print" data-wtsgo="-1" style="margin:0;flex:1;padding:8px;background:var(--bg);color:var(--ink)">▶ الأسبوع اللي فات</button>`
+    +`</div></div>`;
+  const entry=`<div class="card scroll"><table class="drep"><tr><th class="lblc">العنبر</th><th>الأوزان (جم) — اكتبهم مفصولين بمسافة</th></tr>`
+    +L.map(h=>`<tr><th class="lblc">${h}</th><td><input data-wts="${h}" dir="ltr" style="text-align:left" inputmode="decimal" value="${safe(cur[h]||'')}" placeholder="1450 1470 1490"></td></tr>`).join('')
+    +`</table></div>`;
+  const res=`<div class="card scroll"><table class="drep"><tr><th class="lblc">العنبر</th><th>عدد</th><th>المتوسط</th><th>أقل</th><th>أعلى</th><th>اللي فات</th><th>الفرق</th></tr>`
+    +rows+totRow+`</table></div>`;
+  let bins='';
+  if(all.length){
+    const m=new Map();
+    all.forEach(w=>{const b=Math.floor(w/20)*20;m.set(b,(m.get(b)||0)+1)});
+    const ks=[...m.keys()].sort((a,b)=>a-b);
+    bins=`<div class="card scroll"><table class="drep"><tr><th class="lblc">فئة الوزن</th><th>عدد الطيور</th></tr>`
+      +ks.map(b=>`<tr><th class="lblc">${b}–${b+19}</th><td>${m.get(b)}</td></tr>`).join('')
+      +`</table><div class="wkhint">كل فئة 20 جرام، من الأرقام اللي إنت كتبتها بس.</div></div>`;
+  } else {
+    bins=`<div class="card"><small style="line-height:1.9;color:#7f9c93">مفيش أوزان مسجّلة في الأسبوع ده — جدول الفئات هيظهر أول ما تكتب أي وزن.</small></div>`;
+  }
+  return ent+entry+`<div class="card"><b>حساب الأسبوع</b><small style="display:block;margin-top:4px;color:#7f9c93">${ta?ta.n+' طائر موزون':'مفيش أوزان لسه'}</small></div>`+res+bins;
+}
 function brkPanel(){
   const el=document.getElementById('brkPanel');if(!el)return;
   const d=load($('date').value);
@@ -1710,6 +1800,8 @@ function refreshBirds(){
 document.addEventListener('input',function(e){
   const t=e.target;if(!t||!t.dataset)return;
   if(appLocked())return;
+  if(t.dataset.wts){const sat=WTSSAT||satOf($('date').value);const o=wtsLoad(sat);o[t.dataset.wts]=t.value;wtsSave(sat,o);window.__pending=true;return}
+  if(t.dataset.nxtrt){const sat=satOf($('date').value);const nx=iso(new Date(new Date(sat+'T12:00').getTime()+7*864e5));try{wtsWrite('nxTrt:'+nx,t.value)}catch(e){}return}
   if(t.dataset.init){const g=loadInit();g[t.dataset.init]=t.value;g._date=$('date').value;saveInit(g);setTimeout(refreshBirds,0);return}
   if(t.dataset.type){const o=loadTypes();o[t.dataset.type]=t.value;saveTypes(o);return}
   if(t.dataset.cum){if(cumLocked())return;const o=loadCumOpen();o[t.dataset.cum]=t.value;saveCumOpen(o);
@@ -2013,7 +2105,9 @@ async function checkUpd(){
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-nextday]')){const dk=$('date').value;try{localStorage.setItem('day:'+dk,JSON.stringify(load(dk)))}catch(x){}const dt=new Date(dk+'T12:00');dt.setDate(dt.getDate()+1);$('date').value=iso(dt);try{birdRoll($('date').value);feedRoll($('date').value)}catch(x){}render();window.scrollTo(0,0);return}
   if(e.target.closest('[data-bk]'))bkOut();else if(e.target.closest('[data-bk2]'))$('bkfile').click();else if(e.target.closest('[data-bk3]'))bkCsv();else if(e.target.closest('[data-upd]')){checkUpd()}});
-document.addEventListener('change',e=>{if(appLocked()&&e.target&&e.target.tagName==='INPUT')return;if(e.target.id=='flSel'){try{localStorage.setItem('curFlock',e.target.value)}catch(x){}render();return}
+document.addEventListener('change',e=>{if(appLocked()&&e.target&&e.target.tagName==='INPUT')return;
+  if(e.target&&e.target.dataset&&e.target.dataset.wts){const sat=WTSSAT||satOf($('date').value);const o=wtsLoad(sat);o[e.target.dataset.wts]=e.target.value;wtsSave(sat,o);render();return}
+  if(e.target&&e.target.dataset&&e.target.dataset.nxtrt){const sat=satOf($('date').value);const nx=iso(new Date(new Date(sat+'T12:00').getTime()+7*864e5));try{wtsWrite('nxTrt:'+nx,e.target.value)}catch(e){};render();return}if(e.target.id=='flSel'){try{localStorage.setItem('curFlock',e.target.value)}catch(x){}render();return}
   if(e.target.id=='bkfile'&&e.target.files[0]){bkIn(e.target.files[0]);e.target.value=''}});
 render();
 function sigOf(){return ['index.html','manifest.webmanifest','sw.js']}
