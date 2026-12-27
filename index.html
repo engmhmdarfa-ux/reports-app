@@ -314,7 +314,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.140000';
+const BUILD='2026-12-27.160000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -594,7 +594,8 @@ function render(){
       const days=w.filter(x=>EGG.some(([k])=>num(x.data[k+ls[0]]))).length;
       const cum=cumEggs(w[6].k,ls);
       const gi0=loadInit();
-      const init=num(mval(w[0].k,'init',n))||((num(gi0['f_'+n])+num(gi0['m_'+n]))||start);
+      const __g0=(num(gi0['f_'+n])+num(gi0['m_'+n]));
+      const init=(flockMode()==='cont')?(__g0||num(mval(w[0].k,'init',n))||start):(num(mval(w[0].k,'init',n))||(__g0||start));
       const st=std(g,ageN)||[];
       const feedWeek=w.reduce((a,x)=>a+sum(x.data,'kg',ls),0);
       const gs=w.map(x=>num(x.data['gram'+ls[0]])).filter(Boolean);
@@ -816,6 +817,10 @@ function setFeedMode(m){try{localStorage.setItem(FMKEY(),m)}catch(e){}
   if(m==='stable'){const wk=week().map(x=>x.k),src=load(wk[0]);
     wk.slice(1).forEach(dk=>{const dd=load(dk);Object.keys(src).filter(k=>FEEDRE.test(k)).forEach(k=>dd[k]=src[k]);
       try{localStorage.setItem('day:'+dk,JSON.stringify(dd))}catch(e){}})}}
+const FMKEY2='flockMode';
+const __allModes=()=>{try{return JSON.parse(localStorage.getItem(FMKEY2))||{}}catch(e){return{}}};
+const flockMode=()=>{const m=__allModes()[__initKey()];return m==='cont'?'cont':'new'};
+const setFlockMode=m=>{const a=__allModes();a[__initKey()]=(m==='cont'?'cont':'new');try{localStorage.setItem(FMKEY2,JSON.stringify(a))}catch(e){}};
 const TYPEKEY='birdTypes';
 const __allTypes=()=>{try{return JSON.parse(localStorage.getItem(TYPEKEY))||{}}catch(e){return{}}};
 const loadTypes=()=>{const all=__allTypes(),k=__initKey();return all[k]||{}};
@@ -828,18 +833,24 @@ function birdRoll(dk){
   for(let i=prevKeys.length-1;i>=0;i--){const pd=load(prevKeys[i]);if(H8.some(h=>__has(pd['r1_fr_'+h])||__has(pd['r1_mr_'+h]))){prev=pd;break}}
   const arrDate=(fl&&fl.date)?fl.date:(g._date||'');
   const isFirst=arrDate?dk===arrDate:!prev;
+  const cont=flockMode()==='cont';
   let ch=false;
   H8.forEach(h=>{
     const pfv=(prev&&__has(prev['r1_fr_'+h]))?num(prev['r1_fr_'+h]):null;
     const pmv=(prev&&__has(prev['r1_mr_'+h]))?num(prev['r1_mr_'+h]):null;
     const inf=__has(g['f_'+h])?num(g['f_'+h]):null, inm=__has(g['m_'+h])?num(g['m_'+h]):null;
-    const cf=isFirst?inf:(pfv!==null?pfv:inf);
-    const cm=isFirst?inm:(pmv!==null?pmv:inm);
-    if(cf!==null&&String(d['r1_f_'+h]||'')!==String(cf)){d['r1_f_'+h]=String(cf);ch=true}
-    if(cm!==null&&String(d['r1_m_'+h]||'')!==String(cm)){d['r1_m_'+h]=String(cm);ch=true}
+    const curF=__has(d['r1_f_'+h])?num(d['r1_f_'+h]):null, curM=__has(d['r1_m_'+h])?num(d['r1_m_'+h]):null;
+    let seedF=null,seedM=null;
+    if(cont){seedF=pfv;seedM=pmv}
+    else if(isFirst){if(curF===null)seedF=inf;if(curM===null)seedM=inm}
+    else {seedF=pfv;seedM=pmv}
+    if(seedF!==null&&String(d['r1_f_'+h]||'')!==String(seedF)){d['r1_f_'+h]=String(seedF);ch=true}
+    if(seedM!==null&&String(d['r1_m_'+h]||'')!==String(seedM)){d['r1_m_'+h]=String(seedM);ch=true}
     const mort=num(d['r1_fd_'+h]),cull=num(d['r1_fs_'+h]),mm=num(d['r1_md_'+h]);
-    if(cf!==null){const v=cf-mort-cull;if(String(d['r1_fr_'+h]||'')!==String(v)){d['r1_fr_'+h]=String(v);ch=true}}
-    if(cm!==null){const v=cm-mm;if(String(d['r1_mr_'+h]||'')!==String(v)){d['r1_mr_'+h]=String(v);ch=true}}
+    const bf=__has(d['r1_f_'+h])?num(d['r1_f_'+h]):null;
+    const bm=__has(d['r1_m_'+h])?num(d['r1_m_'+h]):null;
+    if(bf!==null){const v=bf-mort-cull;if(String(d['r1_fr_'+h]||'')!==String(v)){d['r1_fr_'+h]=String(v);ch=true}}
+    if(bm!==null){const v=bm-mm;if(String(d['r1_mr_'+h]||'')!==String(v)){d['r1_mr_'+h]=String(v);ch=true}}
   });
   if(ch){try{localStorage.setItem('day:'+dk,JSON.stringify(d))}catch(e){}}
   return d;
@@ -869,8 +880,9 @@ function initTab(){
   const head=`<tr><th class="lblc">البيان</th>${H8.map(h=>`<th>${h}</th>`).join('')}<th>مج.إناث</th><th>مج.ذكور</th></tr>`;
   const sumOf=(key,ls)=>ls.reduce((acc,h)=>acc+num(gi[key+'_'+h]),0);
   const row=(key,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>`<td><input data-init="${key}_${h}" value="${safe(gi[key+'_'+h]||'')}" inputmode="decimal"></td>`).join('')}<td class="totc">${sumOf(key,['A','B','C','D','E','F'])||''}</td><td class="totc">${sumOf(key,['G','H'])||''}</td></tr>`;
-  const fm=feedMode();
+  const fm=feedMode(),fmd=flockMode();
   return `<div class="card"><div class="dhead">الإدخالات أول مرة<br><small>${__stName()||''} — ${new Date(dk+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})} ${dk}</small></div></div>`
+    +`<div class="card"><b>نوع القطيع</b><div style="margin-top:10px"><button data-flm="new" style="display:block;width:100%;margin-bottom:8px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:${fmd=='new'?'var(--yolk)':'var(--card)'};color:${fmd=='new'?'#0d3b30':'var(--ink)'}">قطيع جديد</button><button data-flm="cont" style="display:block;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:${fmd=='cont'?'var(--yolk)':'var(--card)'};color:${fmd=='cont'?'#0d3b30':'var(--ink)'}">استكمال على القطيع الحالي</button></div><small style="display:block;margin-top:10px">${fmd=='cont'?'استكمال: أرقام الاستلام بتظهر في التقرير الأسبوعي بس، والمرحل في التقرير اليومي بتكتبه إنت والايام اللي بعدها بتكمل منه.':'قطيع جديد: أرقام الاستلام بتبدأ منها المرحل في التقرير اليومي أول يوم.'}</small></div>`
     +`<div class="card"><b>مرحلة العلف</b><div style="margin-top:10px"><button data-fm="batch" style="display:block;width:100%;margin-bottom:8px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:${fm=='batch'?'var(--yolk)':'var(--card)'};color:${fm=='batch'?'#0d3b30':'var(--ink)'}">مرحلة الدفعات العلفية</button><button data-fm="stable" style="display:block;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:${fm=='stable'?'var(--yolk)':'var(--card)'};color:${fm=='stable'?'#0d3b30':'var(--ink)'}">مرحلة ثبات العلف</button></div>`
     +`<small style="display:block;margin-top:10px">${fm=='stable'?'العلف بيتكتب مرة واحدة يوم السبت وبيتنسخ على كل أيام الأسبوع.':'بتدخل علف كل يوم في تقرير يومي ١.'}</small></div>`
     +`<div class="card scroll"><table class="drep">${head}${row('f','عدد الطيور عند الاستلام — إناث')}${row('m','عدد الطيور عند الاستلام — ذكور')}</table></div>`
@@ -892,13 +904,15 @@ function rep1(d,pr){
   let h=repHead(d,pr,'التقرير اليومى لمحطة','');
   const gi=loadInit();
   const rowCalc=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>`<td class="t" data-b="${sec}_${h}">${safe(d['r1_'+sec+'_'+h])}</td>`).join('')}${dw(sec)}</tr>`;
+  const __contMode=(flockMode()==='cont');
+  const rowStage=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>__contMode?`<td class="t"><input data-k="r1_${sec}_${h}" value="${safe(d['r1_'+sec+'_'+h])}" inputmode="decimal"></td>`:`<td class="t" data-b="${sec}_${h}">${safe(d['r1_'+sec+'_'+h])}</td>`).join('')}${dw(sec)}</tr>`;
   const rowInit=`<tr><th class="lblc">عدد الطيور عند الاستلام</th>${H8.map(h=>pr?`<td>${safe(gi['f_'+h]||'')} / ${safe(gi['m_'+h]||'')}</td>`:`<td class="split"><span class="sp"><input data-init="f_${h}" value="${safe(gi['f_'+h]||'')}" inputmode="decimal" placeholder="إ"><input data-init="m_${h}" value="${safe(gi['m_'+h]||'')}" inputmode="decimal" placeholder="ذ"></span></td>`).join('')}</tr>`;
   const ty=loadTypes();
   const tF=[ty.ff,ty.fm].filter(Boolean).join(' / '), tM=[ty.mf,ty.mm].filter(Boolean).join(' / ');
   const rowType=`<tr><th class="lblc">نوع الطيور</th>${H8.map((h,i)=>`<td>${safe(i<6?tF:tM)}</td>`).join('')}<td class="totc"></td><td class="totc"></td></tr>`;
   h+=T(headS+rowS('age','رقم العمر',false)+rowType+rowS('days','العمر باليوم',false));
-  h+=T(headS+rowCalc('f','مرحل')+rowS('fd','نفوق')+rowS('fs','فرزة')+rowCalc('fr','رصيد'));
-  h+=T(headS+rowCalc('m','مرحل')+rowS('md','نفوق')+rowCalc('mr','رصيد'));
+  h+=T(headS+rowStage('f','مرحل')+rowS('fd','نفوق')+rowS('fs','فرزة')+rowCalc('fr','رصيد'));
+  h+=T(headS+rowStage('m','مرحل')+rowS('md','نفوق')+rowCalc('mr','رصيد'));
   const ftv=feedTotals(d);
   const ftBar=pr?'':`<div class="feedbar"><span>نوع العلف:</span>${[['1','إنتاجي ١'],['2','إنتاجي ٢'],['12','إنتاجي ١ و٢']].map(([k,n])=>`<button data-feed="${k}" class="${ftv.ft==k?'on':''}">${n}</button>`).join('')}</div>`;
   const totF=ftv.ft==='12'?`١: ${ftv.f1} — ٢: ${ftv.f2}`:(ftv.ft==='1'?ftv.f1:ftv.f2);
@@ -941,7 +955,7 @@ function rep2(d,pr){
   return h+'</div>';
 }
 
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-dtab],[data-wtab],[data-fm],[data-feed],[data-flsave],[data-flnew],[data-flcancel],[data-line],[data-day],[data-print],[data-save],#prev,#next,#menuBtn,[data-bk],[data-bk2],[data-bk3],[data-upd]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-dtab],[data-wtab],[data-fm],[data-feed],[data-flsave],[data-flnew],[data-flcancel],[data-flm],[data-line],[data-day],[data-print],[data-save],#prev,#next,#menuBtn,[data-bk],[data-bk2],[data-bk3],[data-upd]');if(!t)return;
   const __navBefore=navSnap();
   const mn=$('menu');if(t.id=='menuBtn'){mn.hidden=!mn.hidden;return}if(mn)mn.hidden=true;
   if(t.id=='prev'||t.id=='next'){const dd=new Date($('date').value+'T12:00');dd.setDate(dd.getDate()+(t.id=='next'?1:-1));$('date').value=iso(dd);render();navPushed(__navBefore);return}
@@ -950,6 +964,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
     const nd=new Date(k+'T12:00');nd.setDate(nd.getDate()+1);$('date').value=iso(nd);render();
     toast('تم حفظ '+new Date(k+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})+' '+k+' ✓ — إدخل بيانات '+new Date($('date').value+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'}));
     return}
+  if(t.dataset.flm){setFlockMode(t.dataset.flm);render();return}
   if(t.dataset.fm){setFeedMode(t.dataset.fm);render();return}
   if(t.dataset.flnew!==undefined){editFl=true;render();return}
   if(t.dataset.flcancel!==undefined){editFl=false;editNo=null;render();return}
@@ -1039,7 +1054,7 @@ document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.mon!
   live();sheet()});
 $('date').value=iso(new Date());render();
 /* نسخة احتياطية */
-const BKSET=['flocks','curFlock','birdsInit','birdTypes','__st'];
+const BKSET=['flocks','curFlock','birdsInit','birdTypes','flockMode','__st'];
 const BKNEXT=k=>/^(day|age|mon):/.test(k)||BKSET.indexOf(k)>=0;
 const BK=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(BKNEXT(k))o[k]=localStorage.getItem(k)}return o};
 function bkOut(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,data:BK()})],{type:'application/json'}));a.download='station-'+iso(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
