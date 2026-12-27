@@ -576,7 +576,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.950000';
+const BUILD='2026-12-27.960000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1196,10 +1196,11 @@ document.addEventListener('click',function(e){
   const g=e.target&&e.target.closest?e.target.closest('[data-wtsgo]'):null;
   if(g){const d=Number(g.dataset.wtsgo)||0;const base=WTSSAT||satOf($('date').value);
     WTSSAT=iso(new Date(new Date(base+'T12:00').getTime()+d*7*864e5));render();try{window.scrollTo(0,0)}catch(x){}return}
-  const xs=e.target&&e.target.closest?e.target.closest('[data-wtxsex],[data-wtxgen],[data-wtxadd],[data-wtxundo]'):null;
+  const xs=e.target&&e.target.closest?e.target.closest('[data-wtxsex],[data-wtxgen],[data-wtxadd],[data-wtxundo],[data-genclose]'):null;
   if(xs){
     if(xs.dataset.wtxsex!==undefined){wtxSexSet(xs.dataset.wtxsex);render();return}
-    if(xs.dataset.wtxgen!==undefined){wtxGen();return}
+    if(xs.dataset.wtxgen!==undefined){wtxGenDlg();return}
+    if(xs.dataset.genclose!==undefined){WTXGEN=null;render();return}
     if(xs.dataset.wtxadd!==undefined){const h=xs.dataset.wtxadd;const el=document.querySelector('[data-wtxi="'+h+'"]');
       if(el&&wtxInd(h,el.value)){render()}else{try{toast('اكتب وزن الأول')}catch(x){}}return}
     if(xs.dataset.wtxundo!==undefined){wtxIndUndo(xs.dataset.wtxundo);render();return}
@@ -1565,20 +1566,78 @@ function wtxInd(h,v){const x=parseFloat(String(v||'').replace(/[^0-9.]/g,''));
     o[h]=p});return true}
 function wtxIndUndo(h){wtxEdit(function(o){const p=wtxPen(o[h]);p.i.pop();o[h]=p})}
 function wtxTally(p,w){const x=+w;let n=0;(p.i||[]).forEach(function(v){if(+v===x)n++});return n}
-function wtxGen(){
-  const sat=WTSSAT||satOf($('date').value),sex=wtxSexNow(),o=wtxLoad(sat,sex);
-  let any=false;
-  L.forEach(function(h){
-    const p=wtxPen(o[h]);
-    let last=null;
-    for(let i=p.r.length-1;i>=0;i--){if(+p.r[i][0]>0){last=+p.r[i][0];break}}
-    p.i.forEach(function(v){if(+v>0&&(last===null||+v>last))last=+v});
-    if(last===null)return;
-    for(let k=1;k<=8;k++)p.r.push([last+20*k,'']);
-    o[h]=p;any=true;
-  });
-  if(any){wtxSave(sat,sex,o);render();try{toast('اتولّدت خانات الوزن — الأعداد ليك')}catch(e){}}
-  else{try{toast('اكتب أول وزن في أي عنبر الأول')}catch(e){}}
+let WTXGEN=null;
+function wtxSample(W,N,U){
+  N=Math.max(1,Math.min(500,Math.round(N)||1));
+  U=Math.max(0,Math.min(100,U||0));
+  const inside=Math.max(0,Math.min(N,Math.round(N*U/100)));
+  const out=[];
+  const put=v=>out.push(Math.max(50,Math.round(v/20)*20));
+  const ic=inside,oc=N-inside;
+  for(let i=0;i<ic;i++){const k=ic<=1?0:i/(ic-1);const off=W*(0.02+0.07*k);put(i%2?W+off:W-off)}
+  for(let i=0;i<oc;i++){const k=oc<=1?0:i/(oc-1);const off=W*(0.115+0.06*k);put(i%2?W+off:W-off)}
+  return out.sort(function(a,b){return a-b});
+}
+function wtxGenDlg(){
+  const old=document.getElementById('genDlg');if(old)old.remove();
+  const d=document.createElement('div');d.id='genDlg';
+  d.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(6,35,28,.45);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+  const fld='width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:#fbf6ea;font:inherit;font-weight:700;text-align:center;color:var(--ink)';
+  d.innerHTML='<div style="background:var(--card);border-radius:16px;max-width:360px;width:100%;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)">'
+    +'<b style="display:block;font-size:15px;margin-bottom:4px">توليد معاينة</b>'
+    +'<div style="font-size:12px;line-height:1.7;color:#7f9c93;margin-bottom:10px">أرقام مولّدة للمقارنة بس — مش بتتحفظ ومش داخلة في أي تقرير.</div>'
+    +'<div style="font-size:12px;font-weight:800;margin-bottom:6px">العنابر</div>'
+    +'<div id="genBarns" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">'
+    +L.map(function(h){return '<label style="display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:12.5px;font-weight:700"><input type="checkbox" data-genb="'+h+'" checked>'+h+'</label>'}).join('')
+    +'</div>'
+    +'<div style="display:flex;gap:8px;margin-bottom:8px">'
+    +'<label style="flex:1;font-size:11.5px;font-weight:700">الوزن (جم)<input id="genW" inputmode="numeric" style="'+fld+'" value="3800"></label>'
+    +'<label style="flex:1;font-size:11.5px;font-weight:700">عدد العينات<input id="genN" inputmode="numeric" style="'+fld+'" value="30"></label>'
+    +'<label style="flex:1;font-size:11.5px;font-weight:700">التجانس %<input id="genU" inputmode="numeric" style="'+fld+'" value="80"></label>'
+    +'</div>'
+    +'<div id="genMsg" style="color:#c62828;font-size:12px;font-weight:700;min-height:16px;text-align:center"></div>'
+    +'<div style="display:flex;gap:8px;margin-top:8px">'
+    +'<button id="genOk" type="button" style="flex:1;padding:12px;border-radius:12px;border:0;background:var(--yolk);color:#2a1d03;font:inherit;font-weight:800;font-size:14px">ولّد المعاينة</button>'
+    +'<button id="genNo" type="button" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px">إلغاء</button>'
+    +'</div></div>';
+  document.body.appendChild(d);
+  document.getElementById('genNo').onclick=function(){d.remove()};
+  document.getElementById('genOk').onclick=function(){
+    const W=parseFloat(String((document.getElementById('genW')||{}).value||'').replace(/[^0-9.]/g,''));
+    const N=parseFloat(String((document.getElementById('genN')||{}).value||'').replace(/[^0-9.]/g,''));
+    const U=parseFloat(String((document.getElementById('genU')||{}).value||'').replace(/[^0-9.]/g,''));
+    const m=document.getElementById('genMsg');
+    const barns=[].slice.call(document.querySelectorAll('[data-genb]')).filter(function(c){return c.checked}).map(function(c){return c.dataset.genb});
+    if(!barns.length){if(m)m.textContent='اختار عنبر واحد على الأقل';return}
+    if(!(W>0)){if(m)m.textContent='اكتب الوزن';return}
+    if(!(N>0)){if(m)m.textContent='اكتب عدد العينات';return}
+    if(!(U>=0)){if(m)m.textContent='اكتب التجانس';return}
+    const data={};
+    barns.forEach(function(h){data[h]=wtxSample(W,N,U)});
+    WTXGEN={barns:barns,w:W,n:Math.round(N),u:U,data:data};
+    d.remove();render();
+    try{window.scrollTo(0,document.body.scrollHeight)}catch(x){}
+  };
+}
+function wtxPrevHTML(){
+  if(!WTXGEN)return '';
+  const G=WTXGEN;
+  const cards=G.barns.map(function(h){
+    const ws=G.data[h]||[];
+    const st=wtxStats(ws.map(function(w){return [w,1]}));
+    const m=new Map();ws.forEach(function(w){m.set(w,(m.get(w)||0)+1)});
+    const ks=[...m.keys()].sort(function(a,b){return a-b});
+    const stat=(k,v)=>`<div class="pst"><span>${k}</span><b>${v}</b></div>`;
+    return '<div class="pencard gen"><div class="penh">PEN '+h+'<span class="pcmp one">معاينة</span></div>'
+      +stat('AV',st?st.av:'—')+stat('HG',st?Math.round(st.hg):'—')+stat('CV',st&&st.cv!==null?st.cv.toFixed(1):'—')
+      +stat('N',st?st.n:'—')+stat('NN',st?st.nn:'—')+stat('AV+10',st?st.avp:'—')+stat('AV-10',st?st.avm:'—')
+      +'<div class="pfl">'+ks.map(function(w){return '<div class="pfr"><input class="pwt" value="'+w+'" readonly tabindex="-1"><input class="pcn" value="'+m.get(w)+'" readonly tabindex="-1"><i class="ptl"></i></div>'}).join('')+'</div></div>';
+  }).join('');
+  return '<div class="card" style="border:2px dashed #d9b969;background:#fdf8e8">'
+    +'<div class="wtxhead" style="margin:0 0 8px"><b>معاينة مولّدة — مش أوزان اتوزنت</b>'
+    +'<button class="wtxgen" data-genclose="1">مسح المعاينة</button></div>'
+    +'<div class="wkhint" style="margin:0 0 8px">وزن '+G.w+' جم · '+G.n+' عينة · تجانس '+G.u+'% · العنابر '+G.barns.join(' ')+' — دي أرقام معمولة للمقارنة بس، مش بتتحفظ ومش داخلة في الأسبوع ولا الشهر ولا أي تقرير.</div>'
+    +'<div class="penwrap">'+cards+'</div></div>';
 }
 function wtsTab(){
   const sat=WTSSAT||satOf($('date').value);
@@ -1638,7 +1697,7 @@ function wtsTab(){
   const head=`<div class="wtxhead"><b>أوزان ${sex==='f'?'الإناث':'الديوك'} | أسبوع ${wk||'—'}</b>`
     +`<button class="wtxgen" data-wtxgen="1">✨ توليد</button></div>`;
   const note=`<div class="wkhint">الطريقتين شغالين مع بعض: خانة العدد اللي بتكتبها هي طريقة، والوزن الفردي اللي بتضيفه بيتحسب في صفه لوحده · سطر «فردي» تحت كل رقم بيوريك نتيجة الطريقة التانية والفرق · العنبر اللي مفيش فيه أرقام «—»</div>`;
-  return ent+seg+head+`<div class="penwrap">`+L.map(card).join('')+`</div>`+note;
+  return ent+seg+head+`<div class="penwrap">`+L.map(card).join('')+`</div>`+wtxPrevHTML()+note;
 }
 /* ===== الأوزان الأسبوعية: الأرقام اللي بيكتبها هو بس ===== */
 let WTSSAT=null;
