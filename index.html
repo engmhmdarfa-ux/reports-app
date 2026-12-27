@@ -268,7 +268,7 @@ table.mon tr.mtot td{background:#f2eee2;height:25px}
 }
 </style>
 <style id="pgsize"></style>
-<style>@media (max-width:520px){.slip .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.slip table{min-width:660px;table-layout:auto}.slip th,.slip td{height:42px;padding:2px 5px;font-size:13px;white-space:nowrap}.slip th{font-size:11px;line-height:1.2;white-space:normal;padding:4px 5px}.slip tr th:first-child{position:sticky;right:0;z-index:3;background:var(--card);width:52px;min-width:52px;font-size:10.5px;line-height:1.15;white-space:normal;padding:0 3px;box-shadow:inset -1px 0 0 var(--line)}.slip tr.t th:first-child,.slip tr.red th:first-child{background:var(--bg)}.slip thead th:first-child,.slip tr:first-child th:first-child{z-index:5}.slip td input{font-size:13px;min-width:52px;padding:0 3px;height:100%}.slip .t,.slip .red{font-weight:800}}</style></head><body>
+<style>@media (max-width:520px){.slip .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.slip table{min-width:660px;table-layout:auto}.slip th,.slip td{height:42px;padding:2px 5px;font-size:13px;white-space:nowrap}.slip th{font-size:11px;line-height:1.2;white-space:normal;padding:4px 5px}.slip th.lblc{position:sticky;right:0;z-index:3;background:var(--card);min-width:52px;font-size:10.5px;line-height:1.15;white-space:normal;padding:0 3px;box-shadow:inset -1px 0 0 var(--line)}.slip tr.t th.lblc,.slip tr.red th.lblc{background:var(--bg)}.slip tr:first-child th.lblc{z-index:5}.slip td input{font-size:13px;min-width:52px;padding:0 3px;height:100%}.slip .t,.slip .red{font-weight:800}}</style></head><body>
 <div id="splash"><div class="s1">made by</div><div class="s2">المهندس محمد السعيد عرفة</div><div class="s5"></div><div class="s3">اللهم اجعل هذا العمل خالصًا لوجهك</div><div class="s4">دعوة من القلب</div></div>
 <script>setTimeout(function(){var el=document.getElementById('splash');if(!el)return;el.classList.add('hide');setTimeout(function(){try{el.remove()}catch(e){}},700)},2500);</script>
 
@@ -314,7 +314,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.200000';
+const BUILD='2026-12-27.220000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -329,7 +329,7 @@ function prodDen(d,ls){let den=0,full=true;ls.forEach(l=>{const has=EGG.some(([k
   return{den,full}}
 function stats(d,ls){const ok=sum(d,'ok',ls),total=EGG.reduce((s,[k])=>s+sum(d,k,ls),0);
   const P=prodDen(d,ls);
-  return{ok,total,bad:total-ok,prod:P.full&&P.den?(total/P.den*100).toFixed(1)+'%':'—',hatch:total?(ok/total*100).toFixed(1)+'%':'—'}}
+  return{ok,total,bad:total-ok,prod:P.full&&P.den&&total?(total/P.den*100).toFixed(1)+'%':'—',hatch:total?(ok/total*100).toFixed(1)+'%':'—'}}
 function week(){const d=new Date($('date').value+'T12:00');d.setDate(d.getDate()-(d.getDay()+1)%7);
   return[...Array(7)].map(()=>{const k=iso(d),n=d.toLocaleDateString('ar-EG',{weekday:'long'});d.setDate(d.getDate()+1);return{k,n,data:load(k)}})}
 const satOf=k=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()-(d.getDay()+1)%7);return iso(d)};
@@ -834,13 +834,16 @@ function birdRoll(dk){
   const prevKeys=Object.keys(BK()).map(k=>k.replace(/^day:/,'')).filter(x=>x<dk).sort();
   let prev=null;
   for(let i=prevKeys.length-1;i>=0;i--){const pd=load(prevKeys[i]);if(H8.some(h=>__has(pd['r1_fr_'+h])||__has(pd['r1_mr_'+h]))){prev=pd;break}}
+  const seedMap={};let need=H8.slice();
+  for(let i=prevKeys.length-1;i>=0&&need.length;i--){const pd=load(prevKeys[i]);
+    for(let j=need.length-1;j>=0;j--){const h=need[j];if(__has(pd['r1_fr_'+h])||__has(pd['r1_mr_'+h])){seedMap[h]={f:__has(pd['r1_fr_'+h])?num(pd['r1_fr_'+h]):null,m:__has(pd['r1_mr_'+h])?num(pd['r1_mr_'+h]):null};need.splice(j,1)}}}
   const arrDate=(fl&&fl.date)?fl.date:(g._date||'');
   const isFirst=arrDate?dk===arrDate:!prev;
   const cont=flockMode()==='cont';
   let ch=false;
   H8.forEach(h=>{
-    const pfv=(prev&&__has(prev['r1_fr_'+h]))?num(prev['r1_fr_'+h]):null;
-    const pmv=(prev&&__has(prev['r1_mr_'+h]))?num(prev['r1_mr_'+h]):null;
+    const pfv=seedMap[h]?seedMap[h].f:null;
+    const pmv=seedMap[h]?seedMap[h].m:null;
     const inf=__has(g['f_'+h])?num(g['f_'+h]):null, inm=__has(g['m_'+h])?num(g['m_'+h]):null;
     const curF=__has(d['r1_f_'+h])?num(d['r1_f_'+h]):null, curM=__has(d['r1_m_'+h])?num(d['r1_m_'+h]):null;
     let seedF=null,seedM=null;
