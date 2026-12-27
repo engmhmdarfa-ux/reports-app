@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>تقارير المحطة</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#dcefe8">
+<meta name="theme-color" content="#f7f2e7">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -100,11 +100,94 @@ table.rep tr.tot td{font-weight:700}
 #splash .s3{font-size:17px;color:#1d3f35;line-height:2}
 #splash .s4{font-size:13px;color:#5a716a;margin-top:8px}
 </style>
+<style>
+/* ===== تصميم ٣: كبير وواضح من بعيد ===== */
+:root{--bg:#f7f2e7;--card:#ffffff;--ink:#0f3a2f;--mute:#6b7f78;--brand:#f7f2e7;--brandDark:#dcefe8;--yolk:#e0a83a;--yolkDark:#c1942f;--line:#efe6d4}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);padding-bottom:30px}
+/* ---- الشريط العلوي ---- */
+.top{background:var(--bg);padding:12px 18px 8px;border-radius:0}
+.top h1{font-size:24px;font-weight:800;letter-spacing:-.3px}
+#menuBtn{width:44px;height:44px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:21px}
+#menu{border-radius:18px;border:1px solid var(--line);box-shadow:0 12px 30px #0f3a2f26;padding:9px;gap:7px}
+#menu button{border-radius:12px;padding:12px;font-size:15px;background:#f7f2e7}
+#menu button.on{background:var(--ink);color:#fff}
+.top input[type=date],#date{background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px 10px;font-size:13px;font-weight:800;color:var(--ink);margin-top:8px}
+#prev,#next{background:#fff;border:1px solid var(--line);border-radius:11px;padding:7px 11px;font-size:10px;color:var(--ink);vertical-align:middle}
+#day{font-weight:800;font-size:13.5px}
+.top label{font-size:13px;font-weight:800;color:var(--ink)}
+#age{background:var(--ink);color:#fff;border-radius:12px;width:58px;padding:5px 6px;font-size:16px;font-weight:800;text-align:center;margin-top:0}
+#wk{font-size:11.5px;font-weight:700;color:var(--mute);margin-top:6px}
+/* ---- التخطيط والبطاقات ---- */
+main{padding:0 16px}
+.hero{margin-top:0}
+.chips{margin-top:0;border-radius:20px;padding:8px;flex-wrap:wrap;overflow:visible;align-items:stretch}
+.slip{margin-top:0;padding-left:6px;padding-right:6px}
+.card{background:var(--card);border:0;border-radius:26px;padding:15px;margin-bottom:12px;box-shadow:0 3px 12px #0f3a2f12}
+.card>b{font-size:19px}
+.hero b{font-size:48px;font-weight:800;line-height:1.15;letter-spacing:-1px}
+small,label{font-size:13px}
+/* ---- الرئيسية ---- */
+.homebtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.homebtns button{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;min-height:88px;padding:14px;margin-bottom:0;border-radius:22px;background:#fff;border:0;box-shadow:0 3px 12px #0f3a2f12;font-size:15.5px;font-weight:800;color:var(--ink);text-align:start}
+.homebtns button:last-child{grid-column:1 / -1;flex-direction:row;align-items:center;min-height:66px}
+.homebtns button b{color:var(--yolk);font-size:24px;font-weight:800}
+.bars{height:118px;gap:8px;overflow-x:auto;overflow-y:hidden;padding-bottom:2px}
+.bars div{font-size:11px}
+.bars i{border-radius:9px 9px 3px 3px}
+/* ---- خانات الأرقام ---- */
+.grid{gap:10px;margin-bottom:12px}
+.grid .card{border-radius:20px;padding:12px;margin-bottom:0;box-shadow:0 3px 12px #0f3a2f12}
+.grid .card small{font-size:12px}
+.grid .card b{font-size:25px;line-height:1.3}
+/* ---- الأزرار ---- */
+.print{border-radius:18px;padding:14px;font-size:17px;font-weight:800;box-shadow:none}
+/* ---- الحقول ---- */
+.frow{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px 0;font-size:14px}
+.frow label{font-size:11.5px;font-weight:800;color:var(--mute);line-height:1.35}
+.frow input{width:100%;padding:10px 14px;border-radius:14px;background:#f7f2e7;border:1px solid var(--line);font-size:16px;font-weight:800;color:var(--ink);text-align:start}
+.frow b{font-size:16px;line-height:1.4}
+#flSel{margin-top:2px;padding:9px 10px;border-radius:12px;font-size:15px;font-weight:700}
+.card label+br{display:none}
+.row{padding:8px 0}
+.row label{font-size:15px;font-weight:800}
+.row input{width:104px;border-radius:12px;background:#f7f2e7;font-size:17px}
+.row input:focus{border-color:var(--yolk)}
+/* ---- الشرائط ---- */
+.chips button{flex:1 1 44%;height:auto;min-height:52px;border-radius:16px;background:#f7f2e7;font-size:15px;font-weight:800;line-height:1.25;white-space:normal;padding:8px 10px}
+.chips .on{background:var(--ink);color:#fff}
+/* ---- الجداول ---- */
+table{font-size:13.5px}
+th,td{border-color:var(--line);padding:7px 4px}
+th{background:#f7f2e7;font-size:12px}
+.slip th,.slip td{border-color:var(--line);padding:1px}
+.slip th{font-size:15px;padding:3px}
+.slip tr th:first-child{font-size:10px}
+.slip .t{background:#f7f2e7}
+table.rep{font-size:11.5px}
+table.rep th,table.rep td{border-color:var(--line)}
+table.rep th.bandc,table.rep tr.band td,table.rep th.lbl{background:#f7f2e7}
+table.drep{font-size:12px}
+table.drep th,table.drep td{border-color:var(--line)}
+table.drep th,table.drep td.m,table.drep td.totc{background:#f7f2e7}
+table.drep input{font-size:13px;color:var(--ink)}
+.feedbar button{background:#f7f2e7;border-radius:11px;padding:8px 12px}
+.feedbar button.on{background:var(--ink);color:#fff}
+.dhead input{border-bottom-color:var(--line)}
+/* ---- عناصر ثابتة ---- */
+#toast{background:var(--ink);color:#fff;border-radius:16px;font-size:14px}
+#updbar{background:var(--ink);color:#fff}
+#updbar .ic{color:var(--yolk)}
+#exitbar{background:#0f3a2f;border-radius:18px}
+#exitbar .go{color:#0f3a2f}
+#load{background:#0f3a2f}
+#splash{background:#f7f2e7;color:#0f3a2f}
+</style>
 </head><body>
 <div id="splash"><div class="s1">made by</div><div class="s2">المهندس محمد السعيد عرفة</div><div class="s5"></div><div class="s3">اللهم اجعل هذا العمل خالصًا لوجهك</div><div class="s4">دعوة من القلب</div></div>
 <script>setTimeout(function(){var el=document.getElementById('splash');if(!el)return;el.classList.add('hide');setTimeout(function(){try{el.remove()}catch(e){}},700)},2500);</script>
 
-<header class="top"><div><button id="menuBtn" aria-label="المزيد">⋮</button><div id="menu" hidden><button id="mSave" data-save hidden>حفظ وترحيل</button><button id="mPrint" data-print hidden>طباعة</button><button data-bk>تصدير نسخة احتياطية</button><button data-bk2>استرجاع نسخة</button><button data-bk3>تصدير CSV</button><button id="mHome" data-tab="home">الرئيسية</button><button id="mData" data-tab="data">البيانات</button><button id="mDay" data-tab="day"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="4" y="8" width="15" height="12" rx="2" fill="#dcefe8" stroke="#bfe0d5" stroke-width="1.2"/><rect x="6" y="4" width="15" height="12" rx="2" fill="#e8b84b" stroke="#c1942f" stroke-width="1.2"/><rect x="9" y="7.5" width="9" height="1.6" rx=".8" fill="#fff" opacity=".75"/><rect x="7" y="13" width="9" height="1.6" rx=".8" fill="#fff" opacity=".55"/></svg>التقارير اليومية</button><button id="mFind" data-tab="find"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.6" fill="none" stroke="#0d3b30" stroke-width="1.9"/><path d="M14.8 14.8L19.6 19.6" stroke="#0d3b30" stroke-width="1.9" stroke-linecap="round"/><circle cx="10.5" cy="10.5" r="2" fill="#e8b84b"/></svg>البحث بالعمر</button><button id="mWk" data-tab="wk"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><ellipse cx="17.5" cy="16" rx="3.6" ry="4.6" fill="#fff" stroke="#9fb3ac" stroke-width="1.1"/><circle cx="9" cy="14.5" r="6" fill="#fff" stroke="#9fb3ac" stroke-width="1.1"/><circle cx="7" cy="7.5" r="3.4" fill="#fff" stroke="#9fb3ac" stroke-width="1.1"/><path d="M5.2 3.2l1.1 2.2-2.4 0z" fill="#d61f2b"/><path d="M3.7 7.6l-2.1 1.1 2.1 1.1z" fill="#e8b84b"/><circle cx="7.9" cy="6.9" r=".75" fill="#0d3b30"/></svg>الأسبوعي</button><button data-upd>البحث عن تحديث</button><input type="file" id="bkfile" accept=".json" hidden></div><h1 id="title"></h1><input type="date" id="date" aria-label="التاريخ"> <button id="prev" aria-label="اليوم السابق">▶</button> <button id="next" aria-label="اليوم التالي">◀</button> <span id="day"></span><br><label style="color:var(--ink)">عمر القطيع بالأسبوع <input id="age" inputmode="numeric" style="width:80px;font:inherit;border:0;border-radius:12px;padding:4px;background:#00000012;color:var(--ink);text-align:center"></label><div id="wk" style="margin-top:6px;font-size:13px;font-weight:600"></div></div></header>
+<header class="top"><div><button id="menuBtn" aria-label="المزيد">⋮</button><div id="menu" hidden><button id="mSave" data-save hidden>حفظ وترحيل</button><button id="mPrint" data-print hidden>طباعة</button><button data-bk>تصدير نسخة احتياطية</button><button data-bk2>استرجاع نسخة</button><button data-bk3>تصدير CSV</button><button id="mHome" data-tab="home">الرئيسية</button><button id="mData" data-tab="data">البيانات</button><button id="mDay" data-tab="day"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="4" y="8" width="15" height="12" rx="2" fill="#dcefe8" stroke="#bfe0d5" stroke-width="1.2"/><rect x="6" y="4" width="15" height="12" rx="2" fill="#e8b84b" stroke="#c1942f" stroke-width="1.2"/><rect x="9" y="7.5" width="9" height="1.6" rx=".8" fill="#fff" opacity=".75"/><rect x="7" y="13" width="9" height="1.6" rx=".8" fill="#fff" opacity=".55"/></svg>التقارير اليومية</button><button id="mFind" data-tab="find"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.6" fill="none" stroke="#0d3b30" stroke-width="1.9"/><path d="M14.8 14.8L19.6 19.6" stroke="#0d3b30" stroke-width="1.9" stroke-linecap="round"/><circle cx="10.5" cy="10.5" r="2" fill="#e8b84b"/></svg>البحث بالعمر</button><button id="mWk" data-tab="wk"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><ellipse cx="17.5" cy="16" rx="3.6" ry="4.6" fill="#fff" stroke="#9fb3ac" stroke-width="1.1"/><circle cx="9" cy="14.5" r="6" fill="#fff" stroke="#9fb3ac" stroke-width="1.1"/><circle cx="7" cy="7.5" r="3.4" fill="#fff" stroke="#9fb3ac" stroke-width="1.1"/><path d="M5.2 3.2l1.1 2.2-2.4 0z" fill="#d61f2b"/><path d="M3.7 7.6l-2.1 1.1 2.1 1.1z" fill="#e8b84b"/><circle cx="7.9" cy="6.9" r=".75" fill="#0d3b30"/></svg>الأسبوعي</button><button data-upd>البحث عن تحديث</button><input type="file" id="bkfile" accept=".json" hidden></div><h1 id="title"></h1><input type="date" id="date" aria-label="التاريخ"> <button id="prev" aria-label="اليوم السابق">▶</button> <button id="next" aria-label="اليوم التالي">◀</button> <span id="day"></span><br><label style="color:var(--ink)">عمر القطيع بالأسبوع <input id="age" inputmode="numeric" style="width:64px;font:inherit;border:0;border-radius:12px;padding:5px 4px;background:var(--ink);color:#fff;text-align:center;font-weight:800"></label><div id="wk" style="margin-top:6px;font-size:13px;font-weight:600"></div></div></header>
 <div id="login" style="display:none;position:fixed;inset:0;z-index:999;background:var(--bg);align-items:center;justify-content:center;padding:18px">
 <div class="card" style="width:100%;max-width:360px">
 <h2 style="font-size:20px;margin-bottom:4px">تسجيل الدخول</h2>
@@ -146,7 +229,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.090000';
+const BUILD='2026-12-27.091713';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -221,7 +304,7 @@ function findTab(){
     <div class="frow"><label>نوع القطيع</label><input id="qType" data-q list="qTypes" value="${safe(fq.type)}" placeholder="مثال: لوهمان"></div>
     <datalist id="qTypes">${types.map(t=>`<option value="${safe(t)}"></option>`).join('')}</datalist>
     <div class="frow"><label>العمر بالأسبوع</label><input id="qAge" data-q inputmode="numeric" value="${safe(fq.age)}" placeholder="مثال: ٣٠"></div>
-    <button class="print" data-fsearch style="background:var(--yolk);color:#0d3b30">بحث</button></div>`;
+    <button class="print" data-fsearch style="background:var(--ink);color:#fff">بحث</button></div>`;
   const ages=[];ageWeeks().forEach(x=>{if(ages.indexOf(x.age)<0)ages.push(x.age)});
   if(ages.length)h+=`<div class="card"><small>الأعمار المسجلة — دوس على العمر</small><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">`
     +ages.slice(0,80).map(a=>`<button data-fage="${a}" style="background:${(ageStr&&String(a)===String(N))?'var(--ink)':'var(--bg)'};color:${(ageStr&&String(a)===String(N))?'#fff':'var(--ink)'};border-radius:10px;padding:7px 12px;font-weight:800;font-size:14px">${a}</button>`).join('')+`</div></div>`;
@@ -252,7 +335,7 @@ function findTab(){
     L.forEach(l=>{perLine[l].tot+=stats(dd,[l]).total;perLine[l].ok+=num(dd['ok'+l]);perLine[l].kg+=num(dd['kg'+l]);
       const bl=num(dd['birds'+l]);if(bl)perLine[l].birds=bl})});
   const hatch=tot?(ok/tot*100).toFixed(1)+'%':'—',prod=pN?(pSum/pN).toFixed(1)+'%':'—',mort=(bFirst&&bLast)?bFirst-bLast:0;
-  h+=`<div class="card"><small>إجمالي البيض في العمر ${N} أسبوع${fl?' — قطيع '+safe(fl.no):''}</small><br><b style="font-size:38px;line-height:1.35">${tot}</b><br><small>${days.length} يوم فيه بيانات — من ${days[0].k} إلى ${days[days.length-1].k}</small></div>`;
+  h+=`<div class="card"><small>إجمالي البيض في العمر ${N} أسبوع${fl?' — قطيع '+safe(fl.no):''}</small><br><b style="font-size:44px;line-height:1.2">${tot}</b><br><small>${days.length} يوم فيه بيانات — من ${days[0].k} إلى ${days[days.length-1].k}</small></div>`;
   h+=`<div class="grid">${tile('صالح للتفريخ',ok)}${tile('غير صالح',tot-ok)}${tile('نسبة الإنتاج',prod)}${tile('نسبة التفريخ',hatch)}</div>`;
   h+=`<div class="grid">${tile('عدد الأيام',days.length)}${tile('العلف كجم',f1(kg))}${tile('الطيور آخر يوم',bLast||'—')}${tile('النافق في العمر ده',mort)}</div>`;
   h+=`<div class="card scroll"><table><tr><th class="lblc">الخط</th><th>إجمالي البيض</th><th>صالح</th><th>الطيور آخر يوم</th><th>العلف كجم</th></tr>${L.map(l=>`<tr><th class="lblc">${l}</th><td>${perLine[l].tot||''}</td><td>${perLine[l].ok||''}</td><td>${perLine[l].birds||''}</td><td>${f1(perLine[l].kg)}</td></tr>`).join('')}</table></div>`;
@@ -292,8 +375,8 @@ function render(){
       const sel=a.length>1?`<div class="card"><label>اختار القطيع</label><br><select id="flSel" style="width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--card);color:var(--ink)">${a.map(f=>`<option value="${safe(f.no)}" ${String(f.no)===String(cf.no)?'selected':''}>قطيع ${safe(f.no)} — ${safe(f.station||'')}</option>`).join('')}</select></div>`:'';
       $('view').innerHTML=`<div class="card"><b>بيانات القطيع الحالي</b>
         ${row('اسم المحطة',cf.station)}${row('قطيع رقم',cf.no)}${row('عمر القطيع',cf.age)}${row('تاريخ الاستلام',cf.date)}${row('مدير المحطة',cf.mgr)}${row('نائب مدير المحطة',cf.dep)}${row('المهندس الثالث',cf.eng)}</div>`
-        +sel+`<button class="print" data-fledit style="background:var(--brandDark);color:var(--ink)">تعديل البيانات</button>`
-        +`<button class="print" data-flnew style="background:var(--yolk);color:#0d3b30">قطيع جديد</button>`;
+        +sel+`<button class="print" data-fledit style="background:var(--ink);color:#fff">تعديل البيانات</button>`
+        +`<button class="print" data-flnew style="background:var(--yolk);color:#2a1d03">قطيع جديد</button>`;
     }
   }
   if(tab=='find')$('view').innerHTML=findTab();
@@ -499,7 +582,7 @@ const group=(d,k,ls)=>k=='gram'?'':sum(d,k,ls)||'';
 function slip(d){
   const inputRow=([k,n])=>`<tr><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>ls.length==1?`<td><input data-k="${k+c}" aria-label="${n} ${c}" inputmode="decimal" value="${safe(d[k+c])}"></td>`:`<td class="t" data-g="${k}|${i}">${group(d,k,ls)}</td>`).join('')}</tr>`;
   const calcRow=([k,n,f])=>`<tr class="${k=='prod_'||k=='hatch_'?'red':'t'}"><th class="lblc">${n}</th>${COLS.map(([,ls],i)=>`<td data-c="${k}|${i}">${f(d,ls)}</td>`).join('')}</tr>`;
-  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:56px">${`<col style="width:46px">`.repeat(10)}<col style="width:54px"></colgroup><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}</table></div></div>`+`<div style="margin:12px 0 22px"><button class="print" data-nextday style="background:var(--yolk);color:#0d3b30;width:100%">حفظ وترحيل لليوم التالي</button></div>`}
+  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:56px">${`<col style="width:46px">`.repeat(10)}<col style="width:54px"></colgroup><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}</table></div></div>`+`<div style="margin:12px 0 22px"><button class="print" data-nextday style="background:var(--yolk);color:#2a1d03;width:100%">حفظ وترحيل لليوم التالي</button></div>`}
 function refreshFeedTotals(){
   const v=$('view');if(!v)return;
   const t=feedTotals(load($('date').value));
@@ -666,7 +749,7 @@ function rep1(d,pr){
   h+=T(`<tr><th class="lblc">رطوبة العبنر</th><th>صباحا</th><th>ظهرا</th><th>مساء</th></tr><tr><th class="lblc"></th>${cellIn('r1_rh_1',d,pr)}${cellIn('r1_rh_2',d,pr)}${cellIn('r1_rh_3',d,pr)}</tr>`);
   h+=T(`<tr><th class="lblc">نلاجة البيض</th><th>حرارة قصوى</th>${pr?`<td>${safe(d.r1_nl_1)}</td>`:`<td><input data-k="r1_nl_1" value="${safe(d.r1_nl_1)}"></td>`}<th>حرارة دنيا</th>${pr?`<td>${safe(d.r1_nl_2)}</td>`:`<td><input data-k="r1_nl_2" value="${safe(d.r1_nl_2)}"></td>`}</tr><tr><th class="lblc"></th><th>رطوبة صباحا</th>${pr?`<td>${safe(d.r1_nl_3)}</td>`:`<td><input data-k="r1_nl_3" value="${safe(d.r1_nl_3)}"></td>`}<th>رطوبة مساء</th>${pr?`<td>${safe(d.r1_nl_4)}</td>`:`<td><input data-k="r1_nl_4" value="${safe(d.r1_nl_4)}"></td>`}</tr>`);
   h+=T(`<tr><th class="lblc">ساعات الإثارة</th>${wide('r1_lit')}</tr><tr><th class="lblc">تطهير سير البيض</th>${wide('r1_cln')}</tr><tr><th class="lblc">فحص سيارات نقل البيض</th>${wide('r1_car')}</tr><tr><th class="lblc">ملاحظات</th>${wide('r1_note')}</tr>`);
-  if(!pr)h+=`<div style="margin:12px 0 22px"><button class="print" data-nextday style="background:var(--yolk);color:#0d3b30;width:100%">حفظ وترحيل لليوم التالي</button></div>`;
+  if(!pr)h+=`<div style="margin:12px 0 22px"><button class="print" data-nextday style="background:var(--yolk);color:#2a1d03;width:100%">حفظ وترحيل لليوم التالي</button></div>`;
   return h+'</div>';
 }
 function rep2(d,pr){
