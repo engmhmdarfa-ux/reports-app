@@ -576,7 +576,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.990000';
+const BUILD='2026-12-27.995000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1572,6 +1572,13 @@ function wtxInd(h,v){const x=parseFloat(String(v||'').replace(/[^0-9.]/g,''));
 function wtxIndUndo(h){wtxEdit(function(o){const p=wtxPen(o[h]);p.i.pop();o[h]=p})}
 function wtxTally(p,w){const x=+w;let n=0;(p.i||[]).forEach(function(v){if(+v===x)n++});return n}
 let WTXGEN=null;
+function genSetCount(h,i,v){
+  try{
+    if(!WTXGEN||!WTXGEN.data||!WTXGEN.data[h]||!WTXGEN.data[h][i])return;
+    const n=Math.max(0,Math.round(parseFloat(String(v||'').replace(/[^0-9.]/g,''))||0));
+    WTXGEN.data[h][i][1]=n;
+  }catch(e){}
+}
 function wtxSample(W,N,U){
   N=Math.max(1,Math.min(500,Math.round(N)||1));
   U=Math.max(0,Math.min(100,U||0));
@@ -1657,12 +1664,12 @@ function wtxPrevHTML(){
     return '<div class="pencard gen"><div class="penh">PEN '+h+'<span class="pcmp one">معاينة</span></div>'
       +stat('AV',st?st.av:'—')+stat('HG',st?Math.round(st.hg):'—')+stat('CV',st&&st.cv!==null?st.cv.toFixed(1):'—')
       +stat('N',st?st.n:'—')+stat('NN',st?st.nn:'—')+stat('AV+10',st?st.avp:'—')+stat('AV-10',st?st.avm:'—')
-      +'<div class="pfl">'+pairs.map(function(q){return '<div class="pfr"><input class="pwt" value="'+q[0]+'" readonly tabindex="-1"><input class="pcn" value="'+q[1]+'" readonly tabindex="-1"><i class="ptl"></i></div>'}).join('')+'</div></div>';
+      +'<div class="pfl">'+pairs.map(function(q,i){return '<div class="pfr"><input class="pwt" value="'+q[0]+'" readonly tabindex="-1"><input class="pcn" data-genc="'+h+'" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+q[1]+'"><i class="ptl"></i></div>'}).join('')+'</div></div>';
   }).join('');
   return '<div class="card" style="border:2px dashed #d9b969;background:#fdf8e8">'
     +'<div class="wtxhead" style="margin:0 0 8px"><b>معاينة مولّدة — مش أوزان اتوزنت</b>'
     +'<button class="wtxgen" data-genclose="1">مسح المعاينة</button></div>'
-    +'<div class="wkhint" style="margin:0 0 8px">وزن '+G.w+' جم · '+G.n+' عينة · تجانس '+G.u+'% · العنابر '+G.barns.join(' ')+' — دي أرقام معمولة للمقارنة بس، مش بتتحفظ ومش داخلة في الأسبوع ولا الشهر ولا أي تقرير.</div>'
+    +'<div class="wkhint" style="margin:0 0 8px">وزن '+G.w+' جم · '+G.n+' عينة · تجانس '+G.u+'% · العنابر '+G.barns.join(' ')+' — دي أرقام معمولة للمقارنة بس، مش بتتحفظ ومش داخلة في الأسبوع ولا الشهر ولا أي تقرير.<br><b>الأعداد دي تقدر تعدلها</b> — غيّر أي عدد والأرقام اللي فوق بتتحسب على اللي في الشاشة.</div>'
     +'<div class="penwrap">'+cards+'</div></div>';
 }
 function wtsTab(){
@@ -2076,6 +2083,7 @@ document.addEventListener('input',function(e){
   const t=e.target;if(!t||!t.dataset)return;
   if(appLocked())return;
   if(t.dataset.wts){const sat=WTSSAT||satOf($('date').value);const o=wtsLoad(sat);o[t.dataset.wts]=t.value;wtsSave(sat,o);window.__pending=true;return}
+  if(t.dataset.genc!==undefined&&t.dataset.genc!==''){genSetCount(t.dataset.genc,+t.dataset.i,t.value);window.__pending=true;return}
   if(t.dataset.wtxw!==undefined&&t.dataset.wtxw!==''){wtxSet(t.dataset.wtxw,+t.dataset.i,'w',t.value);window.__pending=true;return}
   if(t.dataset.wtxc!==undefined&&t.dataset.wtxc!==''){wtxSet(t.dataset.wtxc,+t.dataset.i,'c',t.value);window.__pending=true;return}
   if(t.dataset.nxtrt){const sat=satOf($('date').value);const nx=iso(new Date(new Date(sat+'T12:00').getTime()+7*864e5));try{wtsWrite('nxTrt:'+nx,t.value)}catch(e){}return}
@@ -2502,6 +2510,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-bk]'))bkOut();else if(e.target.closest('[data-bk2]'))$('bkfile').click();else if(e.target.closest('[data-bk3]'))bkCsv();else if(e.target.closest('[data-upd]')){checkUpd()}});
 document.addEventListener('change',e=>{if(appLocked()&&e.target&&e.target.tagName==='INPUT')return;
   if(e.target&&e.target.dataset&&e.target.dataset.wts){const sat=WTSSAT||satOf($('date').value);const o=wtsLoad(sat);o[e.target.dataset.wts]=e.target.value;wtsSave(sat,o);render();return}
+  if(e.target&&e.target.dataset&&e.target.dataset.genc){render();return}
   if(e.target&&e.target.dataset&&(e.target.dataset.wtxw||e.target.dataset.wtxc)){render();return}
   if(e.target&&e.target.dataset&&e.target.dataset.nxtrt){const sat=satOf($('date').value);const nx=iso(new Date(new Date(sat+'T12:00').getTime()+7*864e5));try{wtsWrite('nxTrt:'+nx,e.target.value)}catch(e){};render();return}if(e.target.id=='flSel'){try{localStorage.setItem('curFlock',e.target.value)}catch(x){}render();return}
   if(e.target.id=='bkfile'&&e.target.files[0]){bkIn(e.target.files[0]);e.target.value=''}});
