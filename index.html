@@ -268,7 +268,7 @@ table.mon tr.mtot td{background:#f2eee2;height:25px}
 }
 </style>
 <style id="pgsize"></style>
-<style>@media (max-width:520px){.slip .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.slip table{min-width:660px;table-layout:auto}.slip th,.slip td{height:42px;padding:2px 5px;font-size:13px;white-space:nowrap}.slip th{font-size:11px;line-height:1.2;white-space:normal;padding:4px 5px}.spkc{padding:0!important}.spkc .spkrow{display:flex;align-items:center;gap:2px;padding:1px 2px;line-height:1.1}.spkc .spkrow+.spkrow{border-top:1px dashed var(--line)}.spkc .spkrow i{font-size:8px;font-style:normal;color:var(--mute);width:10px;text-align:center}.spkc .spkrow input,.spkc .spkrow b{width:100%;min-width:0;border:0;background:none;font:inherit;font-size:13px;text-align:center;font-weight:700}
+<style>@media (max-width:520px){.slip .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.slip table{min-width:660px;table-layout:auto}.slip th,.slip td{height:42px;padding:2px 5px;font-size:13px;white-space:nowrap}.slip th{font-size:11px;line-height:1.2;white-space:normal;padding:4px 5px}.spkc{padding:0!important}.spkc .spkrow{display:flex;align-items:center;gap:3px;padding:4px 3px;line-height:1.25;min-height:24px}.spkc .spkrow+.spkrow{border-top:1px dashed var(--line)}.spkc .spkrow i{font-size:9px;font-style:normal;color:var(--mute);width:12px;text-align:center;font-weight:700}.spkc .spkrow input,.spkc .spkrow b{width:100%;min-width:0;border:0;background:none;font:inherit;font-size:13px;text-align:center;font-weight:700}
 .slip th.lblc{position:sticky;right:0;z-index:3;background:var(--card);min-width:52px;font-size:10.5px;line-height:1.15;white-space:normal;padding:0 3px;box-shadow:inset -1px 0 0 var(--line)}.slip tr.t th.lblc,.slip tr.red th.lblc{background:var(--bg)}.slip tr:first-child th.lblc{z-index:5}.slip td input{font-size:13px;min-width:52px;padding:0 3px;height:100%}.slip .t,.slip .red{font-weight:800}}</style></head><body>
 <div id="splash"><div class="s1">made by</div><div class="s2">المهندس محمد السعيد عرفة</div><div class="s5"></div><div class="s3">اللهم اجعل هذا العمل خالصًا لوجهك</div><div class="s4">دعوة من القلب</div></div>
 <script>setTimeout(function(){var el=document.getElementById('splash');if(!el)return;el.classList.add('hide');setTimeout(function(){try{el.remove()}catch(e){}},700)},2500);</script>
@@ -315,7 +315,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.350000';
+const BUILD='2026-12-27.370000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -549,7 +549,7 @@ function render(){
   if($('mSave'))$('mSave').hidden=!(tab=='day');
   if($('mPrint'))$('mPrint').hidden=!(tab=='day'||tab=='wk'||tab=='week'||tab=='month');
   const w=week(),age=ageOf(w[0].k);
-  $('wk').textContent='الأسبوع: السبت '+w[0].k+' ← الجمعة '+w[6].k;
+  $('wk').textContent='الأسبوع: السبت '+w[0].k+' ← الجمعة '+w[6].k+' — رقم الأسبوع '+(wkNo($('date').value)||'—')+' · اليوم رقم '+dyNo($('date').value);
   if(document.activeElement!=$('age'))$('age').value=age;
   if(tab=='home'){const s=stats(d,L),t=w.map(x=>stats(x.data,L).total),max=Math.max(...t,1);
     $('view').innerHTML=`<div class="card hero"><small>إجمالي بيض اليوم</small><br><b>${s.total}</b></div>`
@@ -793,17 +793,23 @@ function sheet(){const d=load($('date').value),cols=[...F.map(l=>[l,[l]]),['إن
 
 const H8=['A','B','C','D','E','F','G','H'];
 const cellIn=(k,d,pr,cls)=>pr?`<td class="${cls||''}">${safe(d[k])}</td>`:`<td class="${cls||''}"><input data-k="${k}" value="${safe(d[k])}" inputmode="decimal"></td>`;
+function wkNo(dk){try{return ageOf(dk)||''}catch(e){return ''}}
+function dyNo(dk){try{return ((new Date(dk+'T12:00').getDay()+1)%7)+1}catch(e){return ''}}
 function repHead(d,pr,title,sub){
   const cf0=curFl();
   const st=(k,lb)=>{if(cf0)return k==='flock'?`قطيع رقم ${safe(cf0.no)}`:`${safe(cf0.station)||"—"}`;const def=(k==='station'&&__stName())?__stName():(d[k]||'');return pr?`${lb} ${safe(def)||'…'}`:`${lb} <input data-k="${k}" value="${safe(def)}">`};
-  return `<div class="card"><div class="dhead">${title}<br><small>${st('station','محطة رقم')} &nbsp; ${st('flock','قطيع رقم')}</small><br><small>اليوم: ${new Date($('date').value+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})} الموافق ${$('date').value}</small></div>`;
+  return `<div class="card"><div class="dhead">${title}<br><small>${st('station','محطة رقم')} &nbsp; ${st('flock','قطيع رقم')}</small><br><small>اليوم: ${new Date($('date').value+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})} الموافق ${$('date').value}</small><br><small>الأسبوع ${wkNo($('date').value)||'—'} &nbsp;·&nbsp; اليوم رقم ${dyNo($('date').value)}</small></div>`;
 }
 function feedTotals(d){
   const ft=d.r1_feed||'1';let f1=0,f2=0,m=0;
   H8.forEach((h,i)=>{
     const f=num(d['r1_fco_'+h+'_f'])||0,mm=num(d['r1_fco_'+h+'_m'])||0;
     m+=mm;
-    if(ft==='1')f1+=f;else if(ft==='2')f2+=f;else{if(i<6)f2+=f;else f1+=f}
+    let t='';try{t=String(d['r1_ft_'+h]||'').replace(/[\u0660-\u0669]/g,c=>String(c.charCodeAt(0)-1632)).trim()}catch(e){}
+    let side=null;
+    if(/1/.test(t)&&/2/.test(t))side=null;else if(/1/.test(t))side='1';else if(/2/.test(t))side='2';
+    if(side===null)side=(ft==='1'?'1':ft==='2'?'2':(i<6?'2':'1'));
+    if(side==='1')f1+=f;else f2+=f;
   });
   return{ft,f1,f2,m};
 }
@@ -875,6 +881,8 @@ function birdRoll(dk){
       if(prevO===null){if(__has(pd['r1_mro_'+h]))prevO=num(pd['r1_mro_'+h]);else if(__has(pd['r1_mr_'+h]))prevO=num(pd['r1_mr_'+h])}}
     if(prevN!==null&&(!__has(d['r1_mn_'+h])||__has(d['s1_mn_'+h]))){if(String(d['r1_mn_'+h]||'')!==String(prevN)){d['r1_mn_'+h]=String(prevN);ch=true}d['s1_mn_'+h]='1'}
     if(prevO!==null&&(!__has(d['r1_mo_'+h])||__has(d['s1_mo_'+h]))){if(String(d['r1_mo_'+h]||'')!==String(prevO)){d['r1_mo_'+h]=String(prevO);ch=true}d['s1_mo_'+h]='1'}
+    if(!__has(d['r1_mdn_'+h])||__has(d['s1_mdn_'+h])){if(String(d['r1_mdn_'+h]||'')!=='0'){d['r1_mdn_'+h]='0';ch=true}d['s1_mdn_'+h]='1'}
+    if(!__has(d['r1_mdo_'+h])||__has(d['s1_mdo_'+h])){const dv=num(d['r1_md_'+h]);if(String(d['r1_mdo_'+h]||'')!==String(dv)){d['r1_mdo_'+h]=String(dv);ch=true}d['s1_mdo_'+h]='1'}
     const mn=num(d['r1_mn_'+h]),mo=num(d['r1_mo_'+h]),mnd=num(d['r1_mdn_'+h]),mod=num(d['r1_mdo_'+h]),tot=mn+mo;
     const setk=(k,v)=>{if(String(d[k]||'')!==String(v)){d[k]=String(v);ch=true}};
     setk('r1_m_'+h,tot);setk('r1_mr_'+h,tot-mnd-mod);setk('r1_mrn_'+h,mn-mnd);setk('r1_mro_'+h,mo-mod);
@@ -932,6 +940,14 @@ function feedRoll(dk){
   };
   H8.forEach(h=>calc(h,num(d['r1_fco_'+h+'_f'])+num(d['r1_fco_'+h+'_m'])));
   calc('t1',ftv.f1);calc('t2',ftv.f2);calc('tm',ftv.m);
+  [['t1',ftv.f1],['t2',ftv.f2],['tm',ftv.m]].forEach(([k,v])=>{const kk='r1_fcn_'+k;if(String(d[kk]||'')!==String(v)){d[kk]=String(v);ch=true}});
+  ['m','md','mr'].forEach(sec=>{
+    const grp=(a,b)=>{let nn=0,oo=0;for(let i=a;i<=b;i++){const h=H8[i];if(spkOn(d,h,dk)){nn+=num(d['r1_'+sec+'n_'+h]);oo+=num(d['r1_'+sec+'o_'+h])}else oo+=num(d['r1_'+sec+'_'+h])}return [nn,oo]};
+    const D=grp(0,5),W=grp(6,7);
+    const setk2=(k,v)=>{if(String(d[k]||'')!==String(v)){d[k]=String(v);ch=true}};
+    setk2('r1_'+sec+'nD',D[0]);setk2('r1_'+sec+'oD',D[1]);setk2('r1_'+sec+'nW',W[0]);setk2('r1_'+sec+'oW',W[1]);
+    const TT=grp(0,7);setk2('r1_'+sec+'Tn',TT[0]);setk2('r1_'+sec+'To',TT[1]);
+  });
   if(ch){try{localStorage.setItem('day:'+dk,JSON.stringify(d))}catch(e){}}
   return d;
 }
@@ -939,7 +955,7 @@ function refreshBirds(){
   try{const dk=$('date').value;birdRoll(dk);const d=feedRoll(dk);rollForward(dk);
     document.querySelectorAll('[data-b]').forEach(el=>{el.textContent=d['r1_'+el.dataset.b]||''});
     document.querySelectorAll('[data-s]').forEach(el=>{const p=String(el.dataset.s).split('_'),sec=p[0],w=p[1];
-      let s=0;for(let i=(w==='D'?0:6);i<=(w==='D'?5:7);i++)s+=num(d['r1_'+sec+'_'+H8[i]]);
+      const i0=(w==='T'||w==='D')?0:6,i1=(w==='T')?7:(w==='D'?5:7);let s=0;for(let i=i0;i<=i1;i++)s+=num(d['r1_'+sec+'_'+H8[i]]);
       el.textContent=s});
   }catch(e){}
 }
@@ -969,11 +985,11 @@ function initTab(){
 function rep1(d,pr){
   try{d=feedRoll($('date').value)||d}catch(e){}
   const sumPart=(sec,a,b)=>{let s=0;for(let i=a;i<=b;i++)s+=num(d['r1_'+sec+'_'+H8[i]]);return s};
-  const dw=(sec)=>`<td class="totc" data-s="${sec}_D">${sumPart(sec,0,5)}</td><td class="totc" data-s="${sec}_W">${sumPart(sec,6,7)}</td>`;
-  const rowS=(sec,t,calc)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>cellIn('r1_'+sec+'_'+h,d,pr)).join('')}${calc===false?'<td class="totc"></td><td class="totc"></td>':dw(sec)}</tr>`;
+  const dw=(sec)=>`<td class="totc" data-s="${sec}_T">${sumPart(sec,0,7)}</td>`;
+  const rowS=(sec,t,calc)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>cellIn('r1_'+sec+'_'+h,d,pr)).join('')}${calc===false?'<td class="totc"></td>':dw(sec)}</tr>`;
   const rowH=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>cellIn('r1_'+sec+'_'+h,d,pr)).join('')}</tr>`;
   const rowSplit=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>pr?`<td>${safe(d['r1_'+sec+'_'+h+'_f'])} / ${safe(d['r1_'+sec+'_'+h+'_m'])}</td>`:`<td class="split"><span class="sp"><input data-k="r1_${sec}_${h}_f" value="${safe(d['r1_'+sec+'_'+h+'_f'])}" inputmode="decimal" placeholder="إ"><input data-k="r1_${sec}_${h}_m" value="${safe(d['r1_'+sec+'_'+h+'_m'])}" inputmode="decimal" placeholder="ذ"></span></td>`).join('')}</tr>`;
-  const headS=`<tr><th rowspan="2" class="lblc">البيان</th><th colspan="8">العنابر</th><th colspan="2">المجموع</th></tr><tr>${H8.map(h=>`<th>${h}</th>`).join('')}<th>D</th><th>W</th></tr>`;
+  const headS=`<tr><th rowspan="2" class="lblc">البيان</th><th colspan="8">العنابر</th><th rowspan="2">الإجمالي</th></tr><tr>${H8.map(h=>`<th>${h}</th>`).join('')}</tr>`;
   const headH=`<tr><th class="lblc">البيان</th>${H8.map(h=>`<th>${h}</th>`).join('')}</tr>`;
   const T=(inner)=>`<div class="scroll" style="margin-bottom:10px"><table class="drep">${inner}</table></div>`;
   const wide=(k)=>pr?`<td colspan="10">${safe(d[k])}</td>`:`<td colspan="10"><input data-k="${k}" value="${safe(d[k])}"></td>`;
@@ -989,27 +1005,37 @@ function rep1(d,pr){
   const rowInit=`<tr><th class="lblc">عدد الطيور عند الاستلام</th>${H8.map(h=>pr?`<td>${safe(gi['f_'+h]||'')} / ${safe(gi['m_'+h]||'')}</td>`:`<td class="split"><span class="sp"><input data-init="f_${h}" value="${safe(gi['f_'+h]||'')}" inputmode="decimal" placeholder="إ"><input data-init="m_${h}" value="${safe(gi['m_'+h]||'')}" inputmode="decimal" placeholder="ذ"></span></td>`).join('')}</tr>`;
   const ty=loadTypes();
   const tF=[ty.ff,ty.fm].filter(Boolean).join(' / '), tM=[ty.mf,ty.mm].filter(Boolean).join(' / ');
-  const rowType=`<tr><th class="lblc">نوع الطيور</th>${H8.map((h,i)=>`<td>${safe(i<6?tF:tM)}</td>`).join('')}<td class="totc"></td><td class="totc"></td></tr>`;
+  const rowType=`<tr><th class="lblc">نوع الطيور</th>${H8.map((h,i)=>`<td>${safe(i<6?tF:tM)}</td>`).join('')}<td class="totc"></td></tr>`;
   h+=T(headS+rowS('age','رقم العمر',false)+rowType+rowS('days','العمر باليوم',false));
   const rowIn=`<tr><th class="lblc">داخل</th>${H8.map(h=>__inEditable?cellIn('r1_in_'+h,d,pr):`<td data-b="in_${h}">${safe(d['r1_in_'+h])}</td>`).join('')}${dw('in')}</tr>`;
   h+=T(headS+rowIn+rowStage('f','مرحل')+rowS('fd','نفوق')+rowS('fs','مباع')+rowCalc('fr','رصيد'));
   const spk=h=>spkOn(d,h,$('date').value);
   const spkBar=pr?'':`<div class="feedbar"><span>استلام سبايكينج:</span>${['A','G'].map(h=>`<button data-spk="${h}" class="${spk(h)?'on':''}">عنبر ${h}</button>`).join('')}<small style="font-size:9px;color:var(--mute)">ج = جديدة · ق = قديمة</small></div>`;
   const mCell=(sec,h,editable)=>spk(h)
-    ? `<td class="spkc"><div class="spkrow"><i>ج</i>${(editable||(sec==='m'&&!__has(d['r1_mn_'+h])))?`<input data-k="r1_${sec}n_${h}" value="${safe(d['r1_'+sec+'n_'+h])}" inputmode="decimal">`:`<b>${safe(d['r1_'+sec+'n_'+h])}</b>`}</div><div class="spkrow"><i>ق</i>${(editable||(sec==='m'&&!__has(d['r1_mo_'+h])))?`<input data-k="r1_${sec}o_${h}" value="${safe(d['r1_'+sec+'o_'+h])}" inputmode="decimal">`:`<b>${safe(d['r1_'+sec+'o_'+h])}</b>`}</div></td>`
+    ? `<td class="spkc"><div class="spkrow"><i>ج</i>${(editable||(sec==='m'&&!__has(d['r1_mn_'+h])))?`<input data-k="r1_${sec}n_${h}" value="${safe(d['r1_'+sec+'n_'+h])}" inputmode="decimal">`:`<b data-b="${sec}n_${h}">${safe(d['r1_'+sec+'n_'+h])}</b>`}</div><div class="spkrow"><i>ق</i>${(editable||(sec==='m'&&!__has(d['r1_mo_'+h])))?`<input data-k="r1_${sec}o_${h}" value="${safe(d['r1_'+sec+'o_'+h])}" inputmode="decimal">`:`<b data-b="${sec}o_${h}">${safe(d['r1_'+sec+'o_'+h])}</b>`}</div></td>`
     : (editable?cellIn('r1_'+sec+'_'+h,d,pr):`<td class="t" data-b="${sec}_${h}">${safe(d['r1_'+sec+'_'+h])}</td>`);
-  const rowM2=(sec,t,editable)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>mCell(sec,h,editable)).join('')}${dw('m')}</tr>`;
+  const anySpk=spk('A')||spk('G');
+  const boxOf=(sec,h)=>spk(h)?[num(d['r1_'+sec+'n_'+h]),num(d['r1_'+sec+'o_'+h])]:[0,num(d['r1_'+sec+'_'+h])];
+  const dwM=(sec)=>{if(!anySpk)return `<td class="totc" data-s="${sec}_T">${sumPart(sec,0,7)}</td>`;
+    let nn=0,oo=0;H8.forEach(h=>{const v=boxOf(sec,h);nn+=v[0];oo+=v[1]});
+    return `<td class="spkc"><div class="spkrow"><i>ج</i><b data-b="${sec}Tn">${nn}</b></div><div class="spkrow"><i>ق</i><b data-b="${sec}To">${oo}</b></div></td>`};
+  const rowM2=(sec,t,editable)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>mCell(sec,h,editable)).join('')}${dwM(sec)}</tr>`;
   h+=spkBar+T(headS+rowM2('m','مرحل',false)+rowM2('md','نفوق',true)+rowM2('mr','رصيد',false));
   const ftv=feedTotals(d);
   const ftBar=pr?'':`<div class="feedbar"><span>نوع العلف:</span>${[['1','إنتاجي ١'],['2','إنتاجي ٢'],['12','إنتاجي ١ و٢']].map(([k,n])=>`<button data-feed="${k}" class="${ftv.ft==k?'on':''}">${n}</button>`).join('')}</div>`;
-  const totF=ftv.ft==='12'?`١: ${ftv.f1} — ٢: ${ftv.f2}`:(ftv.ft==='1'?ftv.f1:ftv.f2);
   const empT='<td class="totc"></td><td class="totc"></td><td class="totc"></td>';
   const rowHT=(sec,t,three)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>cellIn('r1_'+sec+'_'+h,d,pr)).join('')}${three||empT}</tr>`;
-  const rowSplitT=(sec,t,three)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>pr?`<td>${safe(d['r1_'+sec+'_'+h+'_f'])} / ${safe(d['r1_'+sec+'_'+h+'_m'])}</td>`:`<td class="split"><span class="sp"><input data-k="r1_${sec}_${h}_f" value="${safe(d['r1_'+sec+'_'+h+'_f'])}" inputmode="decimal" placeholder="إ"><input data-k="r1_${sec}_${h}_m" value="${safe(d['r1_'+sec+'_'+h+'_m'])}" inputmode="decimal" placeholder="ذ"></span></td>`).join('')}${three||empT}</tr>`;
-  const totCells=`<td class="totc" data-tot="f1">${ftv.ft==='2'?'—':ftv.f1}</td><td class="totc" data-tot="f2">${ftv.ft==='1'?'—':ftv.f2}</td><td class="totc" data-tot="m">${ftv.m}</td>`;
+  const splitCells=(sec)=>H8.map(h=>pr?`<td>${safe(d['r1_'+sec+'_'+h+'_f'])} / ${safe(d['r1_'+sec+'_'+h+'_m'])}</td>`:`<td class="split"><span class="sp"><input data-k="r1_${sec}_${h}_f" value="${safe(d['r1_'+sec+'_'+h+'_f'])}" inputmode="decimal" placeholder="إ"><input data-k="r1_${sec}_${h}_m" value="${safe(d['r1_'+sec+'_'+h+'_m'])}" inputmode="decimal" placeholder="ذ"></span></td>`).join('');
+  const blank8=H8.map(()=>`<td class="t"></td>`).join('');
+  const T3=['t1','t2','tm'];
+  const rowStock=(t,k,editable)=>`<tr><th class="lblc">${t}</th>${blank8}${T3.map(x=>editable?cellIn('r1_'+k+'_'+x,d,pr):`<td class="totc" data-b="${k}_${x}">${safe(d['r1_'+k+'_'+x])}</td>`).join('')}</tr>`;
   h+=ftBar+T(`<tr><th rowspan="2" class="lblc">البيان</th><th colspan="8">العنابر</th><th colspan="3">الإجمالي</th></tr><tr>${H8.map(x=>`<th>${x}</th>`).join('')}<th>إنتاجي ١</th><th>إنتاجي ٢</th><th>ذكور</th></tr>`
-    +rowHT('ft','نوع')+`<tr><th class="lblc">مرحل</th>${H8.map(h=>`<td class="t" data-b="frg_${h}">${safe(d['r1_frg_'+h])}</td>`).join('')}${['t1','t2','tm'].map(k=>`<td class="totc" data-b="frg_${k}">${safe(d['r1_frg_'+k])}</td>`).join('')}</tr>`+`<tr><th class="lblc">داخل</th>${H8.map(h=>cellIn('r1_fdk_'+h,d,pr)).join('')}${['t1','t2','tm'].map(k=>cellIn('r1_fdk_'+k,d,pr)).join('')}</tr>`
-    +rowSplitT('fco','إستهلاك',totCells)+`<tr><th class="lblc">رصيد</th>${H8.map(h=>`<td class="t" data-b="frb_${h}">${safe(d['r1_frb_'+h])}</td>`).join('')}${['t1','t2','tm'].map(k=>`<td class="totc" data-b="frb_${k}">${safe(d['r1_frb_'+k])}</td>`).join('')}</tr>`+rowSplitT('fgm','جرام / طائر'));
+    +rowHT('ft','نوع')
+    +rowStock('مرحل','frg',false)
+    +rowStock('داخل','fdk',true)
+    +`<tr><th class="lblc">إستهلاك</th>${splitCells('fco')}${T3.map(x=>`<td class="totc" data-b="fcn_${x}">${safe(d['r1_fcn_'+x])}</td>`).join('')}</tr>`
+    +rowStock('رصيد','frb',false)
+    +`<tr><th class="lblc">جرام / طائر</th>${splitCells('fgm')}${empT}</tr>`);
   h+=T(headH+rowH('w','لتر للعبر')+rowH('wb','ملىء / طائر'));
   h+=T(headH+rowH('t','قصوى')+rowH('t2','دنيا'));
   h+=T(`<tr><th class="lblc">رطوبة العبنر</th><th>صباحا</th><th>ظهرا</th><th>مساء</th></tr><tr><th class="lblc"></th>${cellIn('r1_rh_1',d,pr)}${cellIn('r1_rh_2',d,pr)}${cellIn('r1_rh_3',d,pr)}</tr>`);
@@ -1052,7 +1078,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
     toast('تم حفظ '+new Date(k+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})+' '+k+' ✓ — إدخل بيانات '+new Date($('date').value+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'}));
     return}
   if(t.dataset.flm){setFlockMode(t.dataset.flm);render();return}
-  if(t.dataset.spk){const dk=$('date').value,dd=load(dk),h=t.dataset.spk;const on=spkOn(dd,h,dk);dd['r1_spk_'+h]=on?'0':'1';if(!on){dd['s1_mn_'+h]='1';dd['s1_mo_'+h]='1'}try{localStorage.setItem('day:'+dk,JSON.stringify(dd))}catch(e){}birdRoll(dk);render();return}
+  if(t.dataset.spk){const dk=$('date').value,dd=load(dk),h=t.dataset.spk;const on=spkOn(dd,h,dk);dd['r1_spk_'+h]=on?'0':'1';if(!on){dd['s1_mn_'+h]='1';dd['s1_mo_'+h]='1';dd['s1_mdn_'+h]='1';dd['s1_mdo_'+h]='1'}try{localStorage.setItem('day:'+dk,JSON.stringify(dd))}catch(e){}birdRoll(dk);render();return}
   if(t.dataset.fm){setFeedMode(t.dataset.fm);render();return}
   if(t.dataset.flnew!==undefined){editFl=true;render();return}
   if(t.dataset.flcancel!==undefined){editFl=false;editNo=null;render();return}
