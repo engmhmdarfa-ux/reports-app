@@ -314,7 +314,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.220000';
+const BUILD='2026-12-27.260000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -750,7 +750,7 @@ const safe=v=>String(v??'').replace(/[<>"&]/g,'');
 const group=(d,k,ls)=>k=='gram'?'':sum(d,k,ls)||'';
 function slip(d){
   const inputRow=([k,n])=>`<tr><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>ls.length==1?`<td><input data-k="${k+c}" aria-label="${n} ${c}" inputmode="decimal" value="${safe(d[k+c])}"></td>`:`<td class="t" data-g="${k}|${i}">${group(d,k,ls)}</td>`).join('')}</tr>`;
-  const calcRow=([k,n,f])=>`<tr class="${k=='prod_'||k=='hatch_'?'red':'t'}"><th class="lblc">${n}</th>${COLS.map(([,ls],i)=>`<td data-c="${k}|${i}">${(k=='prod_'&&ls.length>1)?'':f(d,ls)}</td>`).join('')}</tr>`;
+  const calcRow=([k,n,f])=>`<tr class="${k=='prod_'||k=='hatch_'?'red':'t'}"><th class="lblc">${n}</th>${COLS.map(([,ls],i)=>`<td data-c="${k}|${i}">${(k=='prod_'&&i===10)?'':f(d,ls)}</td>`).join('')}</tr>`;
   return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:56px">${`<col style="width:46px">`.repeat(10)}<col style="width:54px"></colgroup><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}</table></div></div>`+`<div style="margin:12px 0 22px"><button class="print" data-nextday style="background:var(--yolk);color:#2a1d03;width:100%">حفظ وترحيل لليوم التالي</button></div>`}
 function refreshFeedTotals(){
   const v=$('view');if(!v)return;
@@ -780,7 +780,7 @@ function migrateFlockKeys(a,b){if(String(a)===String(b))return;try{
 }catch(e){}}
 function toast(t){const el=$('toast');if(!el)return;el.textContent=t;el.hidden=false;clearTimeout(window.__tt);window.__tt=setTimeout(()=>{el.hidden=true},4000)}
 function live(){const d=load($('date').value);
-  document.querySelectorAll('[data-c]').forEach(e=>{const[k,i]=e.dataset.c.split('|');const ls=COLS[i][1];e.textContent=(k=='prod_'&&ls.length>1)?'':CALC.find(c=>c[0]==k)[2](d,ls)});
+  document.querySelectorAll('[data-c]').forEach(e=>{const[k,i]=e.dataset.c.split('|');const ls=COLS[i][1];e.textContent=(k==='prod_'&&Number(i)===10)?'':CALC.find(c=>c[0]==k)[2](d,ls)});
   document.querySelectorAll('[data-g]').forEach(e=>{const[k,i]=e.dataset.g.split('|');e.textContent=group(d,k,COLS[i][1])})}
 function sheet(){const d=load($('date').value),cols=[...F.map(l=>[l,[l]]),['إناث',F],...M.map(l=>[l,[l]]),['ذكور',M],['الإجمالي',L]];
   const tr=(n,f)=>`<tr><th class="lblc">${n}</th>${cols.map(([,ls])=>`<td>${f(ls)}</td>`).join('')}</tr>`,raw=([k,n])=>tr(n,ls=>k=='gram'?(ls.length==1?num(d[k+ls[0]])||'':''):sum(d,k,ls)||'');
@@ -847,11 +847,11 @@ function birdRoll(dk){
     const inf=__has(g['f_'+h])?num(g['f_'+h]):null, inm=__has(g['m_'+h])?num(g['m_'+h]):null;
     const curF=__has(d['r1_f_'+h])?num(d['r1_f_'+h]):null, curM=__has(d['r1_m_'+h])?num(d['r1_m_'+h]):null;
     let seedF=null,seedM=null;
-    if(cont){if(!(('r1_f_'+h) in d))seedF=pfv;if(!(('r1_m_'+h) in d))seedM=pmv}
+    if(cont){if((!__has(d['r1_f_'+h])||__has(d['s1_f_'+h]))&&pfv!==null)seedF=pfv;if((!__has(d['r1_m_'+h])||__has(d['s1_m_'+h]))&&pmv!==null)seedM=pmv}
     else if(isFirst){if(curF===null)seedF=inf;if(curM===null)seedM=inm}
     else {seedF=pfv;seedM=pmv}
-    if(seedF!==null&&String(d['r1_f_'+h]||'')!==String(seedF)){d['r1_f_'+h]=String(seedF);ch=true}
-    if(seedM!==null&&String(d['r1_m_'+h]||'')!==String(seedM)){d['r1_m_'+h]=String(seedM);ch=true}
+    if(seedF!==null){d['s1_f_'+h]='1';if(String(d['r1_f_'+h]||'')!==String(seedF)){d['r1_f_'+h]=String(seedF);ch=true}}
+    if(seedM!==null){d['s1_m_'+h]='1';if(String(d['r1_m_'+h]||'')!==String(seedM)){d['r1_m_'+h]=String(seedM);ch=true}}
     const mort=num(d['r1_fd_'+h]),cull=num(d['r1_fs_'+h]),mm=num(d['r1_md_'+h]);
     const bf=__has(d['r1_f_'+h])?num(d['r1_f_'+h]):null;
     const bm=__has(d['r1_m_'+h])?num(d['r1_m_'+h]):null;
@@ -868,6 +868,33 @@ function rollForward(from){
     Object.keys(BK()).map(k=>k.replace(/^day:/,'')).filter(x=>x>from&&x<=t).sort().forEach(x=>birdRoll(x));
   }catch(e){}
 }
+function reRollDay(dk){
+  const d=load(dk);
+  H8.forEach(h=>{['r1_f_','r1_m_','r1_fr_','r1_mr_','s1_f_','s1_m_'].forEach(p=>{try{delete d[p+h]}catch(e){}})});
+  try{localStorage.setItem('day:'+dk,JSON.stringify(d))}catch(e){}
+  birdRoll(dk);
+}
+document.addEventListener('click',function(e){
+  const _t=e.target;if(_t&&_t.closest){if(_t.closest('[data-rr-no]')){rrClose();return}if(_t.closest('[data-rr-ok]')){rrClose();reRollDay($('date').value);render();return}}
+  const b=e.target&&e.target.closest?e.target.closest('[data-reroll]'):null;if(!b)return;
+  const dk=$('date').value;
+  const msg='تأكيد إعادة الترحيل\nهيتم ترحيل مرحل ورصيد العنابر A–H ليوم '+dk+' من اليوم اللي قبله.\nكل الأرقام المكتوبة في اليوم ده هتتغير.\n\nتكمل؟';
+  rrAsk(dk);
+});
+function rrClose(){const m=document.getElementById('rrModal');if(m)m.remove()}
+function rrAsk(dk){
+  rrClose();
+  const m=document.createElement('div');m.id='rrModal';
+  m.style.cssText='position:fixed;inset:0;background:rgba(6,35,28,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:18px';
+  m.innerHTML='<div style="background:var(--card);border-radius:16px;max-width:340px;width:100%;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:start">'
+   +'<b style="display:block;margin-bottom:8px;font-size:15px">إعادة ترحيل مرحل اليوم</b>'
+   +'<div style="font-size:13px;line-height:1.8;color:var(--mute)">هيتم ترحيل مرحل ورصيد العنابر A–H ليوم '+dk+' من اليوم اللي قبله. أي أرقام كتبتها في اليوم ده هتتغير.</div>'
+   +'<div style="display:flex;gap:10px;margin-top:16px">'
+   +'<button data-rr-ok style="flex:1;padding:12px;border-radius:12px;border:0;background:var(--yolk);color:#2a1d03;font-weight:800;font-size:14px">تأكيد</button>'
+   +'<button data-rr-no style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px">إلغاء</button>'
+   +'</div></div>';
+  document.body.appendChild(m);
+}
 function refreshBirds(){
   try{const dk=$('date').value;const d=birdRoll(dk);rollForward(dk);
     document.querySelectorAll('[data-b]').forEach(el=>{el.textContent=d['r1_'+el.dataset.b]||''});
@@ -880,7 +907,7 @@ document.addEventListener('input',function(e){
   const t=e.target;if(!t||!t.dataset)return;
   if(t.dataset.init){const g=loadInit();g[t.dataset.init]=t.value;g._date=$('date').value;saveInit(g);setTimeout(refreshBirds,0);return}
   if(t.dataset.type){const o=loadTypes();o[t.dataset.type]=t.value;saveTypes(o);return}
-  if(/^r1_/.test(t.dataset.k||''))setTimeout(refreshBirds,0);
+  if(/^r1_/.test(t.dataset.k||'')){try{const _k=t.dataset.k,_d=load($('date').value),_m=_k.replace(/^r1_/,'s1_');if(_d[_m]){delete _d[_m];localStorage.setItem('day:'+$('date').value,JSON.stringify(_d))}}catch(e){}setTimeout(refreshBirds,0)}
 });
 
 function initTab(){
@@ -910,6 +937,7 @@ function rep1(d,pr){
   const T=(inner)=>`<div class="scroll" style="margin-bottom:10px"><table class="drep">${inner}</table></div>`;
   const wide=(k)=>pr?`<td colspan="10">${safe(d[k])}</td>`:`<td colspan="10"><input data-k="${k}" value="${safe(d[k])}"></td>`;
   let h=repHead(d,pr,'التقرير اليومى لمحطة','');
+  h+=`<div style="text-align:center;margin:0 0 10px"><button data-reroll style="font-size:12px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--mute)">إعادة ترحيل</button></div>`;
   const gi=loadInit();
   const rowCalc=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>`<td class="t" data-b="${sec}_${h}">${safe(d['r1_'+sec+'_'+h])}</td>`).join('')}${dw(sec)}</tr>`;
   const __contMode=(flockMode()==='cont');
