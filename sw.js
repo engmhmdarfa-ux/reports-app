@@ -1,7 +1,39 @@
-const C='reports-app-v1';
-self.addEventListener('install',()=>self.skipWaiting());
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+const V='reports-app-shell-v1';
+const SHELL=['./','index.html','manifest.webmanifest','icon-192.png'];
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
+});
+self.addEventListener('activate',e=>{
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+});
+const DATA=/firestore\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|firebaseio\.com|firebaseinstallations/;
 self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET')return;
-  e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('./'))));
+  const req=e.request;
+  if(req.method!=='GET')return;
+  const u=new URL(req.url);
+  if(DATA.test(u.hostname+u.pathname))return;
+  if(u.origin===self.location.origin){
+    const nav=req.mode==='navigate'||/\/$|index\.html$/.test(u.pathname);
+    if(nav){
+      e.respondWith(fetch(req,{cache:'no-store'}).then(r=>{
+        const c=r.clone();caches.open(V).then(x=>x.put('index.html',c));return r;
+      }).catch(()=>caches.match('index.html').then(r=>r||caches.match('./'))));
+      return;
+    }
+    e.respondWith(caches.match(req).then(r=>r||fetch(req).then(r2=>{
+      const c=r2.clone();caches.open(V).then(x=>x.put(req,c));return r2;
+    })));
+    return;
+  }
+  if(/gstatic\.com$/.test(u.hostname)&&(/firebasejs/.test(u.pathname)||/fonts/.test(u.pathname))){
+    e.respondWith(caches.match(req).then(r=>r||fetch(req).then(r2=>{
+      const c=r2.clone();caches.open(V).then(x=>x.put(req,c));return r2;
+    }).catch(()=>r)));
+    return;
+  }
+  if(/fonts\.googleapis\.com$/.test(u.hostname)){
+    e.respondWith(caches.match(req).then(r=>r||fetch(req).then(r2=>{
+      const c=r2.clone();caches.open(V).then(x=>x.put(req,c));return r2;
+    }).catch(()=>r)));
+  }
 });
