@@ -576,7 +576,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.970000';
+const BUILD='2026-12-27.990000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1575,13 +1575,36 @@ let WTXGEN=null;
 function wtxSample(W,N,U){
   N=Math.max(1,Math.min(500,Math.round(N)||1));
   U=Math.max(0,Math.min(100,U||0));
-  const inside=Math.max(0,Math.min(N,Math.round(N*U/100)));
-  const out=[];
-  const put=v=>out.push(Math.max(50,Math.round(v/20)*20));
-  const ic=inside,oc=N-inside;
-  for(let i=0;i<ic;i++){const k=ic<=1?0:i/(ic-1);const off=W*(0.02+0.07*k);put(i%2?W+off:W-off)}
-  for(let i=0;i<oc;i++){const k=oc<=1?0:i/(oc-1);const off=W*(0.115+0.06*k);put(i%2?W+off:W-off)}
-  return out.sort(function(a,b){return a-b});
+  const step=20;
+  const inTotal=Math.max(0,Math.min(N,Math.round(N*U/100)));
+  const outTotal=N-inTotal;
+  const snap=function(v){return Math.round(v/step)*step};
+  const band=W*0.10,outer=W*0.24;
+  const offsIn=[0],offsOut=[];
+  for(let d=step;d<=band+0.001;d+=step){offsIn.push(d);offsIn.push(-d)}
+  for(let d=snap(band)+step;d<=outer;d+=step){offsOut.push(d);offsOut.push(-d)}
+  const alloc=function(offs,total,sigma){
+    const ws=offs.map(function(d){return Math.exp(-Math.pow(d/sigma,2))});
+    const sum=ws.reduce(function(a,b){return a+b},0)||1;
+    const raw=ws.map(function(x){return total*x/sum});
+    const base=raw.map(function(x){return Math.floor(x)});
+    let used=base.reduce(function(a,b){return a+b},0);
+    const rem=raw.map(function(x,i){return x-base[i]});
+    const order=rem.map(function(r,i){return i}).sort(function(a,b){return rem[b]-rem[a]});
+    let k=0;
+    while(used<total&&order.length){base[order[k%order.length]]++;used++;k++}
+    return base;
+  };
+  const m=new Map();
+  const put=function(w,c){if(c>0)m.set(w,(m.get(w)||0)+c)};
+  const ci=alloc(offsIn,inTotal,Math.max(step*1.5,W*0.035));
+  offsIn.forEach(function(d,i){put(snap(W+d),ci[i])});
+  if(outTotal>0&&offsOut.length){
+    const co=alloc(offsOut,outTotal,Math.max(step*1.5,W*0.05));
+    offsOut.forEach(function(d,i){put(snap(W+d),co[i])});
+  }
+  const ks=[...m.keys()].sort(function(a,b){return a-b});
+  return ks.map(function(w){return [w,m.get(w)]});
 }
 function wtxGenDlg(){
   const old=document.getElementById('genDlg');if(old)old.remove();
@@ -1628,15 +1651,13 @@ function wtxPrevHTML(){
   if(!WTXGEN)return '';
   const G=WTXGEN;
   const cards=G.barns.map(function(h){
-    const ws=G.data[h]||[];
-    const st=wtxStats(ws.map(function(w){return [w,1]}));
-    const m=new Map();ws.forEach(function(w){m.set(w,(m.get(w)||0)+1)});
-    const ks=[...m.keys()].sort(function(a,b){return a-b});
+    const pairs=(G.data[h]||[]).slice().sort(function(a,b){return a[0]-b[0]});
+    const st=wtxStats(pairs);
     const stat=(k,v)=>`<div class="pst"><span>${k}</span><b>${v}</b></div>`;
     return '<div class="pencard gen"><div class="penh">PEN '+h+'<span class="pcmp one">معاينة</span></div>'
       +stat('AV',st?st.av:'—')+stat('HG',st?Math.round(st.hg):'—')+stat('CV',st&&st.cv!==null?st.cv.toFixed(1):'—')
       +stat('N',st?st.n:'—')+stat('NN',st?st.nn:'—')+stat('AV+10',st?st.avp:'—')+stat('AV-10',st?st.avm:'—')
-      +'<div class="pfl">'+ks.map(function(w){return '<div class="pfr"><input class="pwt" value="'+w+'" readonly tabindex="-1"><input class="pcn" value="'+m.get(w)+'" readonly tabindex="-1"><i class="ptl"></i></div>'}).join('')+'</div></div>';
+      +'<div class="pfl">'+pairs.map(function(q){return '<div class="pfr"><input class="pwt" value="'+q[0]+'" readonly tabindex="-1"><input class="pcn" value="'+q[1]+'" readonly tabindex="-1"><i class="ptl"></i></div>'}).join('')+'</div></div>';
   }).join('');
   return '<div class="card" style="border:2px dashed #d9b969;background:#fdf8e8">'
     +'<div class="wtxhead" style="margin:0 0 8px"><b>معاينة مولّدة — مش أوزان اتوزنت</b>'
@@ -1702,7 +1723,9 @@ function wtsTab(){
   const head=`<div class="wtxhead"><b>أوزان ${sex==='f'?'الإناث':'الديوك'} | أسبوع ${wk||'—'}</b>`
     +`<button class="wtxgen" data-wtxgen="1">✨ توليد</button></div>`;
   const note=`<div class="wkhint">الطريقتين شغالين مع بعض: خانة العدد اللي بتكتبها هي طريقة، والوزن الفردي اللي بتضيفه بيتحسب في صفه لوحده · سطر «فردي» تحت كل رقم بيوريك نتيجة الطريقة التانية والفرق · العنبر اللي مفيش فيه أرقام «—»</div>`;
-  return ent+seg+head+`<div class="penwrap">`+L.map(card).join('')+`</div>`+wtxPrevHTML()+note;
+  return ent+seg+head+wtxPrevHTML()
+    +`<div class="wtxhead" style="margin-top:4px"><b>أوزانك — اللي بتكتبها</b></div>`
+    +`<div class="penwrap">`+L.map(card).join('')+`</div>`+note;
 }
 /* ===== الأوزان الأسبوعية: الأرقام اللي بيكتبها هو بس ===== */
 let WTSSAT=null;
