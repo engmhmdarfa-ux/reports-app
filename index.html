@@ -536,7 +536,7 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 <button id="lgBtn" style="width:100%;margin-top:12px;padding:13px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:16px">دخول</button>
 <div id="lgMsg" style="color:#d61f2b;font-size:13px;margin-top:10px;min-height:18px;text-align:center"></div>
 </div></div>
-<main id="view"></main><div id="sheet"></div><div id="load" hidden><div class="spin"></div><div id="loadtxt">بيحدّث…</div><div id="loadbar" hidden style="width:220px;max-width:80vw;height:10px;border-radius:99px;background:#ffffff33;margin:12px auto 0;overflow:hidden"><i id="loadfill" style="display:block;height:100%;width:0%;background:var(--yolk);border-radius:99px;transition:width .18s"></i></div><div id="loadpct" style="font-weight:800;margin-top:6px"></div></div><div id="toast" hidden></div><div id="updbar" hidden data-upd role="button"><span class="ic">&#8635;</span><span id="updmsg">تحديث متاح</span></div><div id="exitbar" hidden><span>تخرج من التطبيق؟</span><button class="no" type="button">كمّل</button><button class="go" type="button">خروج</button></div>
+<main id="view"></main><div id="sheet"></div><div id="load" hidden><div class="spin"></div><div id="loadtxt">بيحدّث…</div><div id="loadbar" hidden style="width:220px;max-width:80vw;height:10px;border-radius:99px;background:#ffffff33;margin:12px auto 0;overflow:hidden"><i id="loadfill" style="display:block;height:100%;width:0%;background:var(--yolk);border-radius:99px;transition:width .18s"></i></div><div id="loadpct" style="font-weight:800;margin-top:6px"></div></div><div id="toast" hidden></div><div id="updbar" hidden data-upd role="button"><span class="ic">&#8635;</span><span id="updmsg">في تحديث جديد — دوس التحديث</span></div><div id="exitbar" hidden><span>تخرج من التطبيق؟</span><button class="no" type="button">كمّل</button><button class="go" type="button">خروج</button></div>
 
 <script>
 
@@ -576,7 +576,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.930000';
+const BUILD='2026-12-27.950000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -2247,14 +2247,53 @@ function bkCsv(){const BOM=String.fromCharCode(65279);
   if(mrows.length){rows.push([]);rows.push(['التقرير الشهري']);rows.push(['الشهر','القسم','البيان','الخانة','القيمة']);mrows.forEach(r=>rows.push(r))}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([BOM+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='station-'+iso(new Date())+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 
+/* ===== إشعار التحديث على التليفون ===== */
+const notifFlag=()=>{try{return window.localStorage.getItem('notifAsk')||''}catch(e){return ''}};
+const notifSet=f=>{try{window.localStorage.setItem('notifAsk',f)}catch(e){}};
+const notifSupported=()=>{try{return typeof Notification!=='undefined'}catch(e){return false}};
+const notifPerm=()=>{try{return Notification.permission}catch(e){return 'denied'}};
+function notifCardShow(force){
+  if(!notifSupported())return;
+  if(document.getElementById('notifCard'))return;
+  if(!force&&(notifPerm()!=='default'||notifFlag()))return;
+  if(document.getElementById('login')&&document.getElementById('login').style.display==='flex')return;
+  if(document.getElementById('lockScr'))return;
+  const d=document.createElement('div');d.id='notifCard';
+  d.style.cssText='position:fixed;left:12px;right:12px;bottom:96px;z-index:220;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 10px 26px #0002;display:flex;gap:8px;flex-wrap:wrap';
+  d.innerHTML='<div style="flex:1 0 100%;font-size:12.5px;line-height:1.7;font-weight:700;color:var(--ink)">تحب يوصلك إشعار على التليفون لما ينزل تحديث للتطبيق؟</div>'
+    +'<button id="notifYes" type="button" style="flex:1;padding:10px;border-radius:12px;border:0;background:var(--yolk);color:#2a1d03;font:inherit;font-weight:800;font-size:13px">فعّل الإشعار</button>'
+    +'<button id="notifNo" type="button" style="flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px">مش دلوقتي</button>';
+  document.body.appendChild(d);
+  const yes=document.getElementById('notifYes'),no=document.getElementById('notifNo');
+  if(yes)yes.onclick=function(){d.remove();
+    try{Notification.requestPermission().then(function(p){notifSet(p==='granted'?'yes':'no')}).catch(function(){notifSet('no')})}
+    catch(e){notifSet('no')}};
+  if(no)no.onclick=function(){d.remove();notifSet('no')};
+}
+function notifFire(build){
+  try{
+    if(!build||!notifSupported()||notifPerm()!=='granted')return;
+    if(!('serviceWorker' in navigator))return;
+    let done='';try{done=window.localStorage.getItem('notifDone')||''}catch(e){}
+    if(done===build)return;
+    navigator.serviceWorker.ready.then(function(r){
+      if(!r||!r.showNotification)return;
+      r.showNotification('تحديث جديد لتقارير المحطة',{body:'فيه نسخة جديدة جاهزة — افتح التطبيق ودوس «تحديث»',tag:'upd-'+build,icon:'icon-192.png',badge:'icon-192.png',data:{url:'./'}});
+      try{window.localStorage.setItem('notifDone',build)}catch(e){}
+    }).catch(function(){});
+  }catch(e){}
+}
+setTimeout(function(){try{notifCardShow()}catch(e){}},9000);
 function selfScriptLen(){return [...document.querySelectorAll('script')].map(x=>x.textContent).join('').length}
 async function fetchRemote(){
   try{
-    const r=await fetch('index.html?t='+Date.now(),{cache:'no-store'});
-    if(!r.ok)return null;
+    const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});
+    if(!r||!r.ok)return null;
     const t=await r.text();
-    const mb=t.match(/const BUILD='([^']+)'/),ms=t.match(/<script>([\s\S]*?)<\/script>/);
-    return{build:mb?mb[1]:null,len:ms?ms[1].length:0};
+    let j=null;
+    try{j=JSON.parse(t)}catch(x){return null}
+    const b=(j&&typeof j.build==='string')?j.build.trim():'';
+    return b?{build:b}:null;
   }catch(x){return null}
 }
 function isNewer(rm){return !!rm&&!!rm.build&&rm.build>BUILD}
@@ -2320,11 +2359,7 @@ async function silentCheck(){
   if(exp&&exp>BUILD){if(msg)msg.textContent='التحديث مفتحش — دوس تاني';if(bar)bar.hidden=false;return}
   if(exp){try{sessionStorage.removeItem('expB')}catch(x){}}
   const rm=await fetchRemote();
-  const cur=await fileSig();
-  const saved=getSig();
-  if(isNewer(rm)){if(msg)msg.textContent='تحديث متاح';if(bar)bar.hidden=false;return}
-  if(cur&&saved&&saved!==cur){if(msg)msg.textContent='فيه تحديث جديد — دوس';if(bar)bar.hidden=false;return}
-  if(!saved){try{localStorage.setItem('filesSig',cur)}catch(x){}}
+  if(isNewer(rm)){if(msg)msg.textContent='في تحديث جديد — دوس التحديث';if(bar)bar.hidden=false;notifFire(rm.build);return}
   if(bar)bar.hidden=true
 }
 setTimeout(silentCheck,2500);
