@@ -69,6 +69,47 @@ table.drep tr.sep td{background:var(--bg);height:10px}
 .scroll table.drep th,.scroll table.drep td{min-width:52px}
 .scroll table.drep td.totc,.scroll table.drep td.spkc{min-width:66px}
 .scroll table.drep td.split{min-width:56px}
+/* ===== day screen: colour blocks ===== */
+body.daymode .top{background:#0f3a2f;color:#fff;padding:16px 14px 20px;border-radius:0 0 24px 24px}
+body.daymode .top h1{color:#fff;font-size:20px;font-weight:800}
+body.daymode #menuBtn{background:#ffffff1f;color:#fff}
+body.daymode #date{background:#ffffff1f;color:#fff;border:0;border-radius:10px;padding:6px 8px;font:inherit;font-weight:700;font-size:12.5px;color-scheme:dark;width:46%;max-width:170px}
+body.daymode #prev,body.daymode #next{width:34px;height:34px;border-radius:10px;background:#ffffff1f;color:#fff;font-size:12px;font-weight:800;vertical-align:middle;margin:0 2px}
+body.daymode #day{color:#bfe0d5;font-size:11.5px;font-weight:700;margin-inline-start:4px}
+body.daymode .top label{display:inline-flex;align-items:center;gap:6px;background:#e0a83a;color:#2a1d03;border-radius:10px;padding:5px 10px;margin-top:10px;font-size:11px;font-weight:800}
+body.daymode #age{background:#2a1d03!important;color:#fff!important;border-radius:6px!important;width:52px!important;padding:2px 6px!important;font-size:14px!important;font-weight:800!important}
+body.daymode #wk{background:#ffffff14;border-right:3px solid #e0a83a;border-radius:8px;padding:7px 9px;font-size:10.5px!important;color:#eaf5ef!important;font-weight:600!important;margin-top:10px!important}
+body.daymode .chips{background:transparent;padding:0;margin-top:12px;gap:5px;overflow:visible;flex-wrap:nowrap}
+body.daymode .chips button{flex:1 1 0;min-width:0;height:auto;min-height:46px;border-radius:12px;background:#fff;border:1.5px solid #0f3a2f;color:#0f3a2f;font-weight:800;font-size:10.5px;line-height:1.12;padding:3px 3px}
+body.daymode .chips button.on{background:#0f3a2f;color:#fff}
+body.daymode .card{border-color:#dcebe3}
+body.daymode .card>b:first-child,body.daymode .dhead{display:block;margin:-16px -16px 12px;background:#0f3a2f;color:#fff;padding:11px 14px;border-radius:20px 20px 0 0;font-size:13px;font-weight:800;text-align:right}
+body.daymode .dhead:last-child{margin-bottom:-16px;border-radius:20px}
+body.daymode .dhead br{display:none}
+body.daymode .dhead small{display:block;color:#bfe0d5;font-size:10.5px;font-weight:700;margin-top:3px}
+body.daymode .dhead small:nth-of-type(2){margin:8px -14px 0;background:#e0a83a;color:#2a1d03;padding:5px 14px;font-weight:800}
+body.daymode .dhead small:nth-of-type(3){margin-top:6px}
+body.daymode .dhead input{border-bottom-color:#7fae9d;color:#fff}
+body.daymode table.drep th,body.daymode table.drep td{border:1px solid #cfe0d6}
+body.daymode table.drep th{background:#0f3a2f;color:#fff;font-weight:800}
+body.daymode table.drep th.lblc{background:#eef4ee;color:#0f3a2f}
+body.daymode table.drep td{background:#fff}
+body.daymode table.drep td input{background:#fff;border:1.5px solid #0f3a2f;border-radius:6px;padding:1px 0}
+body.daymode table.drep td.totc{background:#0f3a2f;color:#fff;font-weight:800}
+body.daymode table.drep td.totc:empty{background:#eef4ee}
+body.daymode table.drep td.spkc{background:#fbf0d6}
+body.daymode .feedbar button{background:#fff;border:1.5px solid #0f3a2f;color:#0f3a2f;border-radius:10px}
+body.daymode .card button[data-flm],body.daymode .card button[data-fm]{border:1.5px solid #0f3a2f!important;border-radius:12px}
+body.daymode .feedbar button.on{background:#0f3a2f;color:#fff}
+body.daymode .slip{margin-top:0;padding:0;border:1.5px solid #0f3a2f;border-radius:18px;overflow:hidden}
+body.daymode .slip>div:first-child{background:#0f3a2f;color:#bfe0d5;padding:10px 14px 0;font-size:11px;font-weight:700;text-align:right}
+body.daymode .slip h3{background:#0f3a2f;color:#fff;margin:0;padding:4px 14px 10px;font-size:15px}
+body.daymode .slip p{background:#e0a83a;color:#2a1d03;margin:0;padding:6px 14px;font-size:11px;font-weight:800}
+body.daymode .slip .scroll{padding:8px}
+body.daymode .slip table th{background:#0f3a2f;color:#fff}
+body.daymode .slip table th.lblc{background:#eef4ee;color:#0f3a2f}
+body.daymode .slip table td{border-color:#cfe0d6}
+body.daymode .slip table td input{background:#fff;border:1.5px solid #0f3a2f;border-radius:6px}
 .split .sp{width:100%}
 .split .sp input{min-width:0!important;width:50%!important;padding:2px 0!important;font-size:11px!important}
 td .spfi{min-width:0!important;width:100%!important;max-width:100%;display:block}
@@ -360,7 +401,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.580000';
+const BUILD='2026-12-27.590000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -611,7 +652,7 @@ function render(){
       +`<button class="rtile" data-tab="month"><span class="ric"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="14.5" rx="3" fill="#dcefe8" stroke="#bfe0d5" stroke-width="1.2"/><path d="M3.5 9.2h17v-0.4a2.8 2.8 0 0 0-2.8-2.8H6.3A2.8 2.8 0 0 0 3.5 8.8z" fill="#e8b84b" stroke="#c1942f" stroke-width="1.2"/><rect x="6.8" y="12.4" width="3.4" height="3.2" rx="1" fill="#0f3a2f" opacity=".33"/><rect x="12" y="12.4" width="3.4" height="3.2" rx="1" fill="#0f3a2f" opacity=".18"/><path d="M7.6 3.4v3.4M16.4 3.4v3.4" stroke="#0f3a2f" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="rlab">التقارير<br>الشهرية</span></button>`
       +`</div></div>`}
   if(tab=='day'){
-    const dtabs=[['slip','القسيمة'],['init','الإدخالات أول مرة'],['d1','تقرير يومي ١'],['d2','تقرير يومي ٢']];
+    const dtabs=[['init','الإدخالات أول مرة'],['slip','القسيمة'],['d1','تقرير يومي ١'],['d2','تقرير يومي ٢']];
     let body='';
     if(dtab=='slip')body=slip(d);
     else if(dtab=='init')body=initTab();
@@ -619,6 +660,7 @@ function render(){
     else if(dtab=='d2')body=rep2(d,false);
     $('view').innerHTML=`<div class="chips">${dtabs.map(([k,n])=>`<button data-dtab="${k}" class="${k==dtab?'on':''}">${n}</button>`).join('')}</div>`+body;}
   document.body.classList.toggle('wide',tab!='home');
+  document.body.classList.toggle('daymode',tab=='day');
   if((tab=='week'||tab=='wk')&&wtab!='sum'){$('view').innerHTML=wkReport();}
   if((tab=='week'||tab=='wk')&&wtab=='sum'){const all={};const t=w.map(x=>stats(x.data,L));
     $('view').innerHTML=weekChips()+`<div class="card hero"><small>الأسبوع ${age||'—'} من العمر، من السبت ${w[0].k} إلى الجمعة ${w[6].k}</small><br><small>إجمالي البيض</small><br><b>${t.reduce((a,s)=>a+s.total,0)}</b></div><div class="card scroll"><table><tr><th>اليوم</th><th>الكلي</th><th>صالح</th><th>إنتاج</th><th>تفريخ</th></tr>${w.map((x,i)=>`<tr><th class="lblc">${x.n}</th><td>${t[i].total}</td><td>${t[i].ok}</td><td>${t[i].prod}</td><td>${t[i].hatch}</td></tr>`).join('')}</table></div>`+weekLines(w)}
