@@ -550,7 +550,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.900000';
+const BUILD='2026-12-27.910000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1146,6 +1146,7 @@ document.addEventListener('click',function(e){
 });
 
 function render(){
+  try{if($('date')&&!$('date').value)$('date').value=iso(new Date())}catch(e){}
   const date=$('date').value,d=load(date);
   $('day').textContent=new Date(date+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'});
   $('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',about:'معلومات عن التطبيق'}[tab];
@@ -2177,7 +2178,9 @@ try{__auth=firebase.auth()}catch(e){}
 function __showLogin(msg){const el=document.getElementById('login');if(!el)return;el.style.display='flex';const m=document.getElementById('lgMsg');if(m)m.textContent=msg||''}
 function __hideLogin(){const el=document.getElementById('login');if(el)el.style.display='none'}
 async function __enter(){ if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)} }
-if(!__auth){ __enter(); }
+if(!__auth){ (function(){try{const hasData=Object.keys(BK()).some(k=>k.indexOf('day:')===0)||!!window.localStorage.getItem('flocks');
+  if(!hasData){const v=document.getElementById('view');if(v)v.innerHTML='<div class="card"><b>محتاج نت أول مرة</b><small style="display:block;margin-top:8px;line-height:1.9">التطبيق محتاج يتصل بالنت مرة واحدة عشان ينزّل بيانات المحطة. وصّل النت وافتح التطبيق تاني.</small></div>';window.__needNet=1}}catch(e){}})();
+  if(!window.__needNet)__enter(); }
 else{
   const lb=document.getElementById('lgBtn');
   if(lb)lb.addEventListener('click',async function(){
