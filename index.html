@@ -762,7 +762,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.920000';
+const BUILD='2026-12-28.930000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -2782,6 +2782,8 @@ document.addEventListener('click',function(e){
   if(t.closest('[data-egsave]')){e.preventDefault();egSave();return}
   if(t.closest('[data-egfind]')){e.preventDefault();const q=$('egq');egOpen(q?q.value:'');return}
   if(t.closest('[data-egrestore]')){e.preventDefault();egRestoreDay();return}
+  if(t.closest('[data-egwa]')){e.preventDefault();egSendDay();return}
+  if(t.closest('[data-egwatext]')){e.preventDefault();egMsgSheet(egSummary());return}
   const op=t.closest('[data-egopen]');
   if(op){e.preventDefault();egOpen(op.getAttribute('data-egopen'));return}
   if(t.closest('[data-egclose]')){e.preventDefault();EGRO=null;render();return}
@@ -2842,6 +2844,67 @@ function egSumCard(d,dp){
     +line('ديوك',M0,MP.s+MP.f,'M')
     +line('إجمالي المحطة',{s:F0.s+M0.s,f:F0.f+M0.f},FP.s+FP.f+MP.s+MP.f,'T')
     +'</table></div>';
+}
+
+/* ===== ملخص اليوم على واتساب ===== */
+function egSummary(){
+  const date=$('date').value,d=load(date);
+  const pd=iso(new Date(new Date(date+'T12:00').getTime()-864e5)),dp=load(pd);
+  const sm=function(dd,ls,tr){return ls.reduce(function(a,h){return a+egcTot(dd,h,tr)},0)};
+  const n=function(x){return x.toLocaleString('en-US')};
+  const sAll=sm(d,L,'s'),fAll=sm(d,L,'f');
+  const fem=sm(d,F,'s')+sm(d,F,'f'),male=sm(d,M,'s')+sm(d,M,'f');
+  const tot=sAll+fAll;
+  const ptot=sm(dp,L,'s')+sm(dp,L,'f');
+  const df=tot-ptot,dir=egcDir(tot?df:null);
+  let day='';try{day=new Date(date+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})}catch(e){}
+  let st='';try{st=__stName()}catch(e){}
+  const L2=[];
+  L2.push('تقارير المحطة'+(st?' — '+st:''));
+  L2.push('جمعات البيض — '+date+(day?' ('+day+')':''));
+  L2.push('');
+  L2.push('السير: '+n(sAll));
+  L2.push('الأرضي: '+n(fAll));
+  L2.push('إجمالي الجمعات: '+n(tot));
+  L2.push('إناث: '+n(fem));
+  L2.push('ديوك: '+n(male));
+  if(ptot)L2.push('مقابل أمس: '+(df===0?'ثابت':((df>0?'+':'−')+n(Math.abs(df))+' ('+dir.n+')')));
+  return L2.join('\n');
+}
+function egCopy(t){
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t);toast('اتنسخ');return true}}catch(e){}
+  try{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();toast('اتنسخ');return true}catch(e){}
+  toast('مقدرتش أنسخ — علّم على النص وانسخه بإيدك');return false;
+}
+function egOpenWa(t){
+  const enc=encodeURIComponent(t);
+  try{if(window.AndroidApp&&AndroidApp.shareText){AndroidApp.shareText(t);return true}}catch(e){}
+  try{if(window.AndroidApp&&AndroidApp.openUrl){AndroidApp.openUrl('https://wa.me/?text='+enc);return true}}catch(e){}
+  try{window.open('https://wa.me/?text='+enc,'_blank');return true}catch(e){}
+  try{location.href='whatsapp://send?text='+enc;return true}catch(e){}
+  return false;
+}
+function egMsgSheet(t){
+  const old=document.getElementById('egMsg');if(old)old.remove();
+  const m=document.createElement('div');m.id='egMsg';
+  m.innerHTML='<div class="egmsgb"><b>ملخص اليوم</b><pre id="egMsgT"></pre>'
+    +'<div class="egmsgr"><button class="vseg on" data-egwago>افتح واتساب</button>'
+    +'<button class="vseg" data-egwacopy>انسخ النص</button></div>'
+    +'<button class="vseg egmsgx" data-egwaclose>قفل</button></div>';
+  document.body.appendChild(m);
+  const pre=document.getElementById('egMsgT');if(pre)pre.textContent=t;
+  m.addEventListener('click',function(e){
+    if(e.target.closest('[data-egwago]')){egOpenWa(t);return}
+    if(e.target.closest('[data-egwacopy]')){egCopy(t);return}
+    if(e.target.closest('[data-egwaclose]')||e.target===m){m.remove()}
+  });
+}
+function egSendDay(){
+  const t=egSummary();
+  if(!t)return;
+  const ok=egOpenWa(t);
+  toast(ok?'اختار المحادثة وابعت':'مقدرتش أفتح واتساب — انسخ النص');
+  if(!ok)egMsgSheet(t);
 }
 
 /* ===== شريط الحفظ والبحث ===== */
@@ -2952,7 +3015,9 @@ function eggsTab(){
     +egTable(d,dp,false)+'</div>'
     +'<div class="card"><div class="wtxhead" style="margin:0 0 6px"><b>الإجمالي والمقارنة</b>'
     +'<span style="font-size:11px;color:#6E857A">مقابل أمس '+pd+'</span></div>'
-    +egSumCard(d,dp)+'</div>'
+    +egSumCard(d,dp)
+    +'<button class="vseg egwa" data-egwa>إرسال ملخص اليوم على واتساب</button>'
+    +'<button class="egwalink" data-egwatext>شوف النص</button></div>'
     +egBar(date);
 }
 
@@ -4113,6 +4178,15 @@ table.egct td.egrov{padding:5px 0;font-weight:700;background:#f6fbf9;text-align:
 .egroc{display:flex;align-items:center;gap:8px;background:#FDF6E4;border:1px solid #E9D9B4}
 .egroc b{font-size:12.5px}
 .egroc span{font-size:11px;color:#8A6A1F;font-weight:800}
+.egwa{width:100%;margin-top:8px;padding:8px 10px;background:#1F8A5B;color:#fff;border-color:#1F8A5B}
+.egwalink{width:100%;margin-top:6px;background:none;border:0;color:#6E857A;font:inherit;font-size:11px;font-weight:800;text-decoration:underline}
+#egMsg{position:fixed;inset:0;z-index:900;background:#0c1a17a8;display:flex;align-items:center;justify-content:center;padding:16px}
+#egMsg .egmsgb{background:#fff;border-radius:16px;padding:14px;width:100%;max-width:380px;box-shadow:0 12px 30px #0f3a2f33}
+#egMsg .egmsgb b{font-size:14px;display:block;margin-bottom:8px;color:#214332}
+#egMsg pre{white-space:pre-wrap;word-break:break-word;font:inherit;font-size:12.5px;line-height:1.6;background:#f6fbf9;border:1px solid #E4ECE9;border-radius:10px;padding:10px;margin:0 0 10px;color:#0c1a17;max-height:46vh;overflow:auto}
+#egMsg .egmsgr{display:flex;gap:8px}
+#egMsg .egmsgr .vseg{flex:1;padding:9px 8px}
+#egMsg .egmsgx{width:100%;margin-top:8px;padding:8px;background:#fff;border:1px solid #E4ECE9}
 .egmiss{margin:0 0 8px;font-size:11.5px;font-weight:800;color:#8A6A1F;background:#FDF6E4;border:1px solid #E9D9B4;border-radius:9px;padding:5px 8px;line-height:1.4}
 .egrest{width:100%;margin-top:8px;padding:7px 10px;background:#fff;border:1px solid #E4ECE9}
 .egroc button{margin-inline-start:auto;background:#214332;color:#fff;border:0;border-radius:9px;padding:6px 12px;font:inherit;font-size:12px;font-weight:800}
