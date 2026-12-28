@@ -1035,7 +1035,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.002100';
+const BUILD='2026-12-29.002200';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -8782,6 +8782,16 @@ function __memMerge(list){
   }catch(e){}
   return n;
 }
+function __memFlat(f){
+  try{
+    if(!f||!f.h)return null;
+    var g=function(x){return f[x]&&(f[x].stringValue!==undefined?f[x].stringValue:'')};
+    var b=function(x){return f[x]&&f[x].booleanValue!==undefined?!!f[x].booleanValue:true};
+    var i=function(x){return Number((f[x]&&f[x].integerValue)||0)||0};
+    if(!g('h'))return null;
+    return JSON.stringify({n:String(g('n')||''),h:String(g('h')),s:String(g('s')||''),on:b('on'),t:i('t'),by:String(g('by')||''),pv:i('pv')});
+  }catch(e){return null}
+}
 function __memRows(rows){
   var list=[];
   try{
@@ -8793,6 +8803,7 @@ function __memRows(rows){
       id=id.slice(0,7)+id.slice(pre.length);
       var v=null;
       try{v=d.fields&&d.fields.v&&d.fields.v.stringValue}catch(e){v=null}
+      if(!v)v=__memFlat(d.fields);
       list.push({id:id.slice(7),v:v});
     });
   }catch(e){}
@@ -8845,6 +8856,7 @@ function __memSdk(ms){
               var pre2=__memPrefix();if(id.indexOf(pre2)!==0)return;id=id.slice(0,7)+id.slice(pre2.length);
               var v=null;
               try{v=d.data()&&d.data().v}catch(e){v=null}
+              if(!v){try{var dd=d.data()||{};if(dd&&dd.h)v=JSON.stringify({n:String(dd.n||''),h:String(dd.h),s:String(dd.s||''),on:dd.on!==false,t:Number(dd.t)||0,by:String(dd.by||''),pv:Number(dd.pv)||0})}catch(e){}}
               list.push({id:id.slice(7),v:v});
             });
             fin({ok:true,count:list.length,merged:__memMerge(list),src:'sdk'});
