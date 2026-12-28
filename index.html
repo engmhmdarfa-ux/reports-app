@@ -771,7 +771,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.999400';
+const BUILD='2026-12-28.999500';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -7991,7 +7991,7 @@ let __started=false,__auth=null;
 try{__auth=firebase.auth()}catch(e){}
 function __showLogin(msg){const el=document.getElementById('login');if(!el)return;el.style.display='flex';const m=document.getElementById('lgMsg');if(m)m.textContent=msg||''}
 function __hideLogin(){const el=document.getElementById('login');if(el)el.style.display='none'}
-async function __enter(){ if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)} }
+async function __enter(){ try{localStorage.removeItem('__loggedOut')}catch(e){}; if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)} }
 const __lm=document.getElementById('lgMode');
 if(__lm)__lm.addEventListener('click',function(){
   window.__lgMember=!window.__lgMember;
@@ -8006,11 +8006,13 @@ if(__lm)__lm.addEventListener('click',function(){
 if(!__auth){ (function(){try{const hasData=Object.keys(BK()).some(k=>k.indexOf('day:')===0)||!!localStorage.getItem('flocks');
   if(!hasData){const v=document.getElementById('view');if(v)v.innerHTML='<div class="card"><b>محتاج نت أول مرة</b><small style="display:block;margin-top:8px;line-height:1.9">التطبيق محتاج يتصل بالنت مرة واحدة عشان ينزّل بيانات المحطة. وصّل النت وافتح التطبيق تاني.</small></div>';window.__needNet=1}}catch(e){}})();
   if(!window.__needNet){
-    if(localStorage.getItem('__loggedOut')==='1'){
-      __showLogin('سجّلت خروج. اضغط دخول تاني لما تكون جاهز.');
-      const lb0=document.getElementById('lgBtn');
-      if(lb0)lb0.onclick=function(){location.reload()};
-    } else __enter();
+    const lo=localStorage.getItem('__loggedOut')==='1';
+    const lb0=document.getElementById('lgBtn');
+    if(lb0)lb0.onclick=function(){try{localStorage.removeItem('__loggedOut')}catch(e){};
+      try{if(typeof __enter==='function'){__enter();return}}catch(e){}
+      location.reload()};
+    if(lo)__showLogin('مفيش اتصال بالسحابة — دوس دخول تكمّل بالبيانات المحفوظة');
+    else __enter();
   } }
 else{
   const lb=document.getElementById('lgBtn');
@@ -8028,17 +8030,19 @@ else{
       try{localStorage.removeItem('__loggedOut')}catch(e){}
       let u0=null;try{u0=__auth.currentUser}catch(e){}
       if(u0){await __enter();lb.disabled=false;return}
+      if(navigator.onLine===false){await __enter();lb.disabled=false;return}
       const spEl=document.getElementById('lgStPw');const sp=spEl?String(spEl.value||''):'';
       if(!sp){if(spEl){spEl.style.display='block';try{spEl.focus()}catch(e){}};if(msg0)msg0.textContent='اكتب كلمة سر المحطة مرة واحدة على الجهاز ده';lb.disabled=false;return}
       try{await __auth.signInWithEmailAndPassword(__EMAILS[st],sp);await __enter()}
-      catch(e){const c0=(e&&e.code)||'';if(msg0)msg0.textContent=(c0==='auth/network-request-failed')?'مفيش نت — جرب تاني':'كلمة سر المحطة غلط';try{localStorage.removeItem('__memId')}catch(x){};lb.disabled=false}
+      catch(e){const c0=(e&&e.code)||'';if(c0==='auth/network-request-failed'){await __enter();lb.disabled=false;return}if(msg0)msg0.textContent='كلمة سر المحطة غلط';try{localStorage.removeItem('__memId')}catch(x){};lb.disabled=false}
       return;
     }
     try{localStorage.setItem('__st',st)}catch(e){}
     try{localStorage.removeItem('__memId')}catch(e){}
     const msg=document.getElementById('lgMsg');
     lb.disabled=true; if(msg)msg.textContent='';
-    try{ await __auth.signInWithEmailAndPassword(__EMAILS[st],pw); try{localStorage.removeItem('__loggedOut')}catch(e){} }
+    try{localStorage.removeItem('__loggedOut')}catch(e){}
+    try{ await __auth.signInWithEmailAndPassword(__EMAILS[st],pw); }
     catch(e){
       const c=(e&&e.code)||'';
       if(c==='auth/network-request-failed'){ if(msg)msg.textContent='مفيش نت — بندخل بالبيانات المحفوظة'; await __enter(); }
