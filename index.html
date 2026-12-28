@@ -642,6 +642,75 @@ window.__tipQueue=[];window.__tipOpen=function(id){(window.__tipQueue=window.__t
 const __FBCFG={apiKey:"AIzaSyArp57tmhgpiSNYSX_qZz9Nj2GNriR03kI",authDomain:"reports-app-bebea.firebaseapp.com",projectId:"reports-app-bebea",storageBucket:"reports-app-bebea.firebasestorage.app",messagingSenderId:"143395257017",appId:"1:143395257017:web:3a8be53cc91264cc4f7968"};
 const __cache=new Map();
 /* ---- local first: fill the in-memory copy from the device before anything paints ---- */
+/* ===== 2026-12-29.001200: كل محطة ليها بياناتها لوحدها ===== */
+var __OWNER_ST='5';
+function __curSt(){try{var v=window.localStorage.getItem('__st');return /^[1-8]$/.test(v||'')?v:'1'}catch(e){return '1'}}
+function __isDataKey(k){
+  k=String(k||'');if(!k)return false;
+  if(/^st[1-8]:/.test(k))return false;
+  if(k.indexOf('__')===0)return false;
+  if(k.indexOf('spw')===0)return false;
+  if(k.indexOf('dev')===0)return false;
+  if(k==='pend'||k==='syncAt'||k==='filesSig'||k==='bkAutoAt'||k==='autobk:last')return false;
+  if(k.indexOf('notif')===0)return false;
+  if(k==='ayatCache'||k==='qlast'||k==='qseen'||k==='duaIdx'||k==='ayaIdx')return false;
+  if(k==='learnDay'||k==='learnSeen'||k==='learnTime')return false;
+  return (k.indexOf('day:')===0||k.indexOf('wkv:')===0||k.indexOf('mon:')===0||k.indexOf('age:')===0||
+          k.indexOf('co:')===0||k.indexOf('eglast:')===0||k.indexOf('feedmode:')===0||
+          k.indexOf('member_')===0||
+          k==='curFlock'||k==='flocks'||k==='birdTypes'||k==='wtxSex'||k==='vaxsched'||
+          k==='priceEgg'||k==='priceFeed'||k==='mortMax'||k==='egsaved');
+}
+function __sk(k){k=String(k);if(!__isDataKey(k))return k;return 'st'+__curSt()+':'+k}
+function __unsk(p){
+  p=String(p);var m=/^st([1-8]):(.+)$/.exec(p);
+  if(m){if(m[1]!==__curSt())return null;return m[2]}
+  if(__isDataKey(p))return (__curSt()===__OWNER_ST)?p:null;
+  return p;
+}
+var __RAWSTORE=(function(){try{return window.localStorage}catch(e){return null}})();
+function __migrate(){
+  try{
+    if(!__RAWSTORE)return;
+    if(__RAWSTORE.getItem('__mig1')===__OWNER_ST)return;
+    var pre='st'+__OWNER_ST+':';
+    var keys=[];
+    for(var i=0;i<__RAWSTORE.length;i++){var k=__RAWSTORE.key(i);if(k)keys.push(k)}
+    for(var j=0;j<keys.length;j++){
+      var kk=keys[j];
+      if(/^st[1-8]:/.test(kk)||kk.indexOf('__')===0)continue;
+      if(!__isDataKey(kk))continue;
+      if(__RAWSTORE.getItem(pre+kk)===null){try{__RAWSTORE.setItem(pre+kk,__RAWSTORE.getItem(kk))}catch(e){}}
+    }
+    __RAWSTORE.setItem('__mig1',__OWNER_ST);
+  }catch(e){}
+}
+__migrate();
+(function(){
+  if(!__RAWSTORE)return;
+  var shim={
+    getItem:function(k){k=String(k);var v=__RAWSTORE.getItem(__sk(k));
+      if(v===null&&__isDataKey(k)&&__curSt()===__OWNER_ST){try{v=__RAWSTORE.getItem(k)}catch(e){}}
+      return v},
+    setItem:function(k,v){__RAWSTORE.setItem(__sk(k),String(v))},
+    removeItem:function(k){__RAWSTORE.removeItem(__sk(k))},
+    key:function(i){var ks=shim.__keys();return (i>=0&&i<ks.length)?ks[i]:null},
+    clear:function(){var ks=shim.__keys();for(var i=0;i<ks.length;i++)shim.removeItem(ks[i])},
+    __keys:function(){
+      var out=[],seen={},cur=__curSt();
+      for(var i=0;i<__RAWSTORE.length;i++){
+        var p=__RAWSTORE.key(i);if(!p)continue;
+        var m=/^st([1-8]):(.+)$/.exec(p);
+        if(m){if(m[1]===cur&&!seen[m[2]]){seen[m[2]]=1;out.push(m[2])}continue}
+        if(__isDataKey(p)){if(cur===__OWNER_ST&&!seen[p]){seen[p]=1;out.push(p)}continue}
+        out.push(p);
+      }
+      return out}
+  };
+  try{Object.defineProperty(shim,'length',{get:function(){return shim.__keys().length}})}catch(e){}
+  try{Object.defineProperty(window,'localStorage',{get:function(){return shim},configurable:true})}catch(e){}
+})();
+
 function __hydrate(){try{for(let i=0;i<window.localStorage.length;i++){const k=window.localStorage.key(i);if(k&&!__cache.has(k))__cache.set(k,window.localStorage.getItem(k))}}catch(e){}}
 function __hasData(){try{const ks=[...__cache.keys()];for(let i=0;i<ks.length;i++){const k=ks[i];if(k.indexOf('day:')===0||k.indexOf('age:')===0||k==='flocks')return true}}catch(e){}return false}
 __hydrate();
@@ -749,7 +818,7 @@ function __flush(){if(!__col||!__q.size)return;const items=[...__q];__q.clear();
   try{const p=JSON.parse(window.localStorage.getItem('pend')||'[]').filter(function(k){return items.every(function(it){return it[0]!==k})});window.localStorage.setItem('pend',JSON.stringify(p))}catch(e){};try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){}})
   .catch(e=>{console.warn('write',e);window.__cloudState='fail';try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){};again()})}catch(e){console.warn('write2',e);window.__cloudState='fail';try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){};again()}}
 function __resend(){try{const p=JSON.parse(window.localStorage.getItem('pend')||'[]');if(!p.length||!__col||!__cache)return;
-  p.forEach(function(k){if(String(k).indexOf('__')===0)return;if(__cache.has(k))__q.set(k,__cache.get(k))});
+  p.forEach(function(k){if(String(k).indexOf('__')===0)return;if(__cache.has(k))__q.set(__sk(k),__cache.get(k))});
   if(__q.size){clearTimeout(__qt);__qt=setTimeout(__flush,600)}}catch(e){}}
 function __put(k,v){try{window.localStorage.setItem(k,v)}catch(e){}
   if(String(k).indexOf('dev:')!==0){try{if(window.__devBeat)window.__devBeat(false)}catch(e){}}
@@ -758,13 +827,13 @@ function __put(k,v){try{window.localStorage.setItem(k,v)}catch(e){}
   if(String(k).indexOf('__')===0)return;
   __wtsSet(k,Date.now());
   try{const p=JSON.parse(window.localStorage.getItem('pend')||'[]');if(p.indexOf(k)<0){p.push(k);window.localStorage.setItem('pend',JSON.stringify(p))}}catch(e){}
-  if(!__col)return;__q.set(k,v);clearTimeout(__qt);__qt=setTimeout(__flush,700)}
+  if(!__col)return;__q.set(__sk(k),v);clearTimeout(__qt);__qt=setTimeout(__flush,700)}
 const __LS=new Proxy({},{
   get:function(t,p){
     if(p==='getItem')return function(k){k=String(k);return __cache.has(k)?__cache.get(k):null};
     if(p==='setItem')return function(k,v){k=String(k);v=String(v);try{if(window.__devOld)window.__devOld(k,__cache.has(k)?__cache.get(k):null)}catch(e){};__cache.set(k,v);__put(k,v)};
     if(p==='removeItem')return function(k){k=String(k);__cache.delete(k);try{window.localStorage.removeItem(k)}catch(e){}
-      if(__col)__col.doc(k).delete().catch(function(){})};
+      if(__col)__col.doc(__sk(k)).delete().catch(function(){})};
     if(p==='key')return function(i){const a=[...__cache.keys()];return i<a.length?a[i]:null};
     if(p==='length')return __cache.size;
     return __cache.has(p)?__cache.get(p):undefined},
@@ -774,7 +843,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.001100';
+const BUILD='2026-12-29.001200';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -3147,6 +3216,7 @@ function egImgCanvas(){
   let day='';try{day=new Date(date+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})}catch(e){}
   let st='',mg='';
   try{const cf=curFl();if(cf){st=cf.station||'';mg=cf.mgr||''}}catch(e){}
+  if(/^0+$/.test(String(st).trim()))st='';
   if(!st){try{st=__stName()}catch(e){}}
   if(/^[0-9]+$/.test(String(st)))st='محطة '+String(st).split('').map(function(ch){return '٠١٢٣٤٥٦٧٨٩'[+ch]}).join('');
   if(!mg)mg='المهندس محمد السعيد عرفه';
@@ -6049,7 +6119,7 @@ function devAll(){
       const k=localStorage.key(i);if(!k||k.indexOf('dev:')!==0)continue;
       const id=k.slice(4),o=devRead(id);if(!o||!id)continue;
       const cc=devCtlGet(id)||{};
-      out.push({id:id,label:String(cc.n||o.label||id),last:num(o.last)||0,plat:String(o.plat||''),off:!!cc.off,pend:!(cc&&cc.a),appr:!!(cc&&cc.a),kick:!!cc.kick,model:String(o.model||''),os:String(o.os||''),bat:(o.bat===0||o.bat)?o.bat:'',me:id===me.id});
+      out.push({id:id,label:String(cc.n||o.label||id),st:num(o.st)||0,last:num(o.last)||0,plat:String(o.plat||''),off:!!cc.off,pend:!(cc&&cc.a),appr:!!(cc&&cc.a),kick:!!cc.kick,model:String(o.model||''),os:String(o.os||''),bat:(o.bat===0||o.bat)?o.bat:'',me:id===me.id});
       seen[id]=1;
     }
   }catch(e){}
@@ -6154,7 +6224,7 @@ function devBeat(force){
     __devT=now;
     const md=devMeta();
     try{devOpenTick()}catch(e){}
-    const o={label:me.label,last:now,plat:me.plat||'',v:BUILD,model:md.model,os:md.os,bat:__devBat};
+    const o={label:me.label,last:now,plat:me.plat||'',v:BUILD,model:md.model,os:md.os,bat:__devBat,st:(devStation()||'1')};
     localStorage.setItem('dev:'+me.id,JSON.stringify(o));
   }catch(e){}
 }
@@ -6421,7 +6491,9 @@ function devMemberLogin(name,pw){
   return {ok:true,m:m};
 }
 function devTab(){
-  const list=devAll(),now=Date.now();
+  const __all=devAll(),now=Date.now();
+  const __cur=devStation()||'1';
+  const list=__all.filter(function(d){var __s=String(d.st||'');if(__s)return __s===__cur;return __cur===__OWNER_ST});
   const owner=devIsOwner();
   const on=list.filter(d=>!d.off&&!d.pend&&now-d.last<DEV_ON);
   const cntW=n=>n===1?'جهاز واحد':n===2?'جهازين':(n<=10?n+' أجهزة':n+' جهاز');
@@ -6444,6 +6516,10 @@ function devTab(){
         +(d.pend?'<button class="devappb" data-devappr="'+safe(d.id)+'">موافقة</button>':'')
         +'<button class="devkick'+(__devKickId===d.id?' on':'')+'" data-devkick="'+safe(d.id)+'">'+(__devKickId===d.id?'متأكد؟':'اطرد')+'</button></div>':'')
       +'</div></div>'}).join('')
+    +'</div>';
+  h+='<div class="card"><b>كل المحطات</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">كل جهاز سجّل على أي محطة، والرقم اللي جنبه هو محطته.</small>'
+    +__all.map(function(d){return '<div class="devrow"><div class="devl"><span class="devname" style="font-weight:700">'+safe(d.label)+'</span><i class="devmeta">محطة '+safe(String(d.st||'؟'))+'</i></div>'
+      +'<div class="devm"><span class="devlast">'+devAgo(d.last)+'</span></div></div>'}).join('')
     +'</div>';
   const pends=list.filter(d=>d.pend);
   const mx=devMaxInfo(),stn=devStation()||'1';
@@ -8316,10 +8392,10 @@ async function __go(){
       }
     }
     try{__col.onSnapshot(s=>{try{__dataArrived()}catch(e){}let ch=false;
-      s.docChanges().forEach(c=>{const k=c.doc.id;if(String(k).indexOf('__')===0)return;
+      s.docChanges().forEach(c=>{const __phys=c.doc.id;if(String(__phys).indexOf('__')===0)return;const k=__unsk(__phys);if(k===null)return;
         if(c.type==='removed'){if(__cache.delete(k))ch=true;if(String(k).indexOf('member_')===0){try{__pvCheck(String(k).slice(7),null,true)}catch(e){}}}
         else{const dd=c.doc.data()||{},v=dd.v;try{if(String(k).indexOf('member_')===0)__pvCheck(String(k).slice(7),v)}catch(e){}
-          if(__wtsNewer(k,dd.ts)||(__blank(v)&&__keepLocal(k))){if(__cache.get(k)!==v){__q.set(k,__cache.get(k));clearTimeout(__qt);__qt=setTimeout(__flush,900)}}
+          if(__wtsNewer(k,dd.ts)||(__blank(v)&&__keepLocal(k))){if(__cache.get(k)!==v){__q.set(__sk(k),__cache.get(k));clearTimeout(__qt);__qt=setTimeout(__flush,900)}}
           else if(__cache.get(k)!==v){__cache.set(k,v);try{localStorage.setItem(k,v)}catch(e){};ch=true}}});
       try{if(ch&&window.__devBeat)window.__devBeat(true)}catch(e){}
       if(ch&&window.__rerender)window.__rerender()})}catch(e){console.warn('snap',e)}
