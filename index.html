@@ -648,7 +648,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.490000';
+const BUILD='2026-12-28.510000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1312,6 +1312,71 @@ document.addEventListener('click',function(e){
   if(d.dbclose!==undefined){dbCloseModal();return}
 });
 
+/* ---- بطاقات الرئيسية: مقارنة الأسبوع + آخر قسيمة + تنبيهات (كلها من بيانات التطبيق نفسه) ---- */
+function hcWeek(off){
+  const base=new Date(week()[0].k+'T12:00');base.setDate(base.getDate()+off*7);
+  return [...Array(7)].map(()=>{const k=iso(base),n=base.toLocaleDateString('ar-EG',{weekday:'long'});base.setDate(base.getDate()+1);return{k,n,data:load(k)}});
+}
+function hcEggs(w){return w.reduce((a,x)=>a+stats(x.data,L).total,0)}
+function hcBirds(w){return w.reduce((a,x)=>a+sum(x.data,'birds',F)+sum(x.data,'birds',M),0)}
+function hcProd(w){const b=hcBirds(w),e=hcEggs(w);return b?(e/b*100):0}
+function hcMort(w){return w.reduce((a,x)=>a+sum(x.data,'r1_fd',L)+sum(x.data,'r1_md',L),0)}
+function hcMortStd(sat){try{const a=[];['#f','#m'].forEach(sx=>['A','B','C','D','E','F','G','H'].forEach(c=>{
+  const v=window.localStorage.getItem('wkv:'+sat+':mortstd'+sx+':'+c);if(v!==null&&v!==''&&num(v)>0)a.push(num(v))}));
+  return a.length?a.reduce((x,y)=>x+y,0)/a.length:null}catch(e){return null}}
+function hcLastSlip(){
+  const d0=new Date(iso(new Date())+'T12:00');
+  for(let i=0;i<60;i++){const k=iso(d0),dd=load(k);
+    if(dd&&Object.keys(dd).some(x=>/^(ok|birds|fridge)/.test(x))){
+      const st=stats(dd,L);return{k,n:d0.toLocaleDateString('ar-EG',{weekday:'long'}),eggs:st.total,prod:st.prod}}
+    d0.setDate(d0.getDate()-1)}
+  return null;
+}
+function hcNum(v){return v?v.toLocaleString('en-US'):'0'}
+function hcArrow(d,unit){
+  if(!d)return '<i class="hcflat">= نفس الأسبوع اللي فات</i>';
+  const up=d>0,mk=up?'▲':'▼',cls=up?'hcup':'hcdn';
+  return '<i class="'+cls+'">'+mk+' '+hcNum(Math.abs(Math.round(d*10)/10))+(unit||'')+'</i>';
+}
+function homeCards(w,age){
+  const lw=hcWeek(-1);
+  const te=hcEggs(w),le=hcEggs(lw),tm=hcMort(w),lm=hcMort(lw),tp=hcProd(w),lp=hcProd(lw);
+  const fmtP=v=>v?v.toFixed(1)+'%':'—';
+  let h='<div class="card hc"><small class="hct">مقارنة الأسبوع</small>';
+  h+='<div class="hcrow"><span>إجمالي البيض</span><b>'+hcNum(te)+'</b>'+hcArrow(te-le)+'</div>';
+  h+='<div class="hcrow"><span>النفوق</span><b>'+hcNum(tm)+'</b>'+hcArrow(tm-lm)+'</div>';
+  h+='<div class="hcrow"><span>نسبة الإنتاج</span><b>'+fmtP(tp)+'</b>'+hcArrow(tp&&lp?tp-lp:0,' نقطة')+'</div>';
+  h+='<div class="hcnote">الأسبوع ده مقابل الأسبوع اللي فات</div></div>';
+  const ls=hcLastSlip();
+  if(ls){
+    h+='<div class="card hc hclast" data-day="'+ls.k+'" data-dtab="slip" role="button" tabindex="0">'
+      +'<small class="hct">آخر قسيمة</small>'
+      +'<div class="hcrow"><span>'+ls.n+' '+ls.k.split('-').reverse().join('-')+'</span><b>'+hcNum(ls.eggs)+' بيضة · '+ls.prod+'</b><i class="hch">›</i></div>'
+      +'</div>';
+  }
+  // تنبيهات: من قيم التطبيق نفسه فقط
+  const al=[];
+  const ageN=num(age)||0, stF=std('f',ageN)||[], stM=std('m',ageN)||[];
+  const lastB=w.slice().reverse().find(x=>sum(x.data,'birds',F)+sum(x.data,'birds',M));
+  if(lastB&&ageN){
+    const eF=sum(lastB.data,'birds',F),eM=sum(lastB.data,'birds',M);
+    const stdDay=Math.round(eF*(stF[1]||0)/100+eM*(stM[1]||0)/100);
+    const today=stats(load(iso(new Date())),L).total;
+    if(stdDay>0&&today<stdDay*0.95){
+      al.push('الإنتاج النهاردة أقل من القياسي بـ '+hcNum(stdDay-today)+' بيضة ('+hcNum(today)+' مقابل '+hcNum(stdDay)+')');
+    }
+  }
+  const satW=w[0].k, ms=hcMortStd(satW), bw=(w[0].data?sum(w[0].data,'birds',F)+sum(w[0].data,'birds',M):0);
+  if(ms!==null&&bw>0){
+    const mp=tm/bw*100;
+    if(mp>ms) al.push('النفوق أعلى من القياسي: '+mp.toFixed(2)+'% مقابل '+ms.toFixed(2)+'%');
+  }
+  h+='<div class="card hc"><small class="hct">تنبيهات</small>';
+  h+=al.length?al.map(t=>'<div class="hcl">'+t+'</div>').join('')
+             :'<div class="hcl hcok">مفيش تنبيهات الأسبوع ده — كله زي القياسي</div>';
+  h+='</div>';
+  return h;
+}
 function pendView(){
   try{$('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',about:'معلومات عن التطبيق'}[tab]||'تقارير المحطة'}catch(e){}
   try{if($('age')&&document.activeElement!=$('age'))$('age').value=''}catch(e){}
@@ -1403,13 +1468,8 @@ function render(){
           <div class="w1lg"><span><i class="ln f"></i>الإنتاج الفعلي</span><span><i class="ln s"></i>القياسي <b>${stdDay?N(stdDay)+'/يوم':'—'}</b></span></div>
           <div class="w1ch"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="إنتاج الأسبوع الفعلي مقابل القياسي"><defs><linearGradient id="w1g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#214332" stop-opacity=".20"/><stop offset="1" stop-color="#214332" stop-opacity="0"/></linearGradient></defs>${area?`<path d="${area}" fill="url(#w1g)"/>`:''}${sline}${av.length>1?`<path d="${line}" fill="none" stroke="#214332" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`:''}${dots}${vals}</svg></div>
           <div class="w1lb">${lbl}</div>
-          <div class="w1cap">${stdDay?'النسبة = نصيب الإناث من إنتاج اليوم · الفرق = الفعلي − القياسي':'مفيش عدد طيور مسجّل للأسبوع ده، فالقياسي مش بيتحسب'}</div>`})()}</div>`
-      +`<div class="card reports"><small class="rtitle">التقارير</small><div class="rtiles">`
-      +`<button class="rtile" data-tab="day"><span class="ric"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="15" height="12" rx="2" fill="#E7EEEC" stroke="#CBD9D4" stroke-width="1.2"/><rect x="6" y="4" width="15" height="12" rx="2" fill="#D0A858" stroke="#B08F42" stroke-width="1.2"/><rect x="9" y="7.5" width="9" height="1.6" rx=".8" fill="#fff" opacity=".75"/><rect x="7" y="13" width="9" height="1.6" rx=".8" fill="#fff" opacity=".55"/></svg></span><span class="rlab">التقارير<br>اليومية</span></button>`
-      +`<button class="rtile" data-tab="week"><span class="ric"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="17.5" cy="16" rx="3.6" ry="4.6" fill="#fbfdf9" stroke="#6E857A" stroke-width="1.1"/><circle cx="9" cy="14.5" r="6" fill="#fbfdf9" stroke="#6E857A" stroke-width="1.1"/><circle cx="7" cy="7.5" r="3.4" fill="#fbfdf9" stroke="#6E857A" stroke-width="1.1"/><path d="M5.2 3.2l1.1 2.2-2.4 0z" fill="#d61f2b"/><path d="M3.7 7.6l-2.1 1.1 2.1 1.1z" fill="#D0A858"/><circle cx="7.9" cy="6.9" r=".75" fill="#214332"/></svg></span><span class="rlab">التقارير<br>الأسبوعية</span></button>`
-      +`<button class="rtile" data-tab="month"><span class="ric"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="14.5" rx="3" fill="#E7EEEC" stroke="#CBD9D4" stroke-width="1.2"/><path d="M3.5 9.2h17v-0.4a2.8 2.8 0 0 0-2.8-2.8H6.3A2.8 2.8 0 0 0 3.5 8.8z" fill="#D0A858" stroke="#B08F42" stroke-width="1.2"/><rect x="6.8" y="12.4" width="3.4" height="3.2" rx="1" fill="#214332" opacity=".33"/><rect x="12" y="12.4" width="3.4" height="3.2" rx="1" fill="#214332" opacity=".18"/><path d="M7.6 3.4v3.4M16.4 3.4v3.4" stroke="#214332" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="rlab">التقارير<br>الشهرية</span></button>`
-      +`<button class="rtile" data-tab="wts"><span class="ric"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="3" fill="#E7EEEC" stroke="#CBD9D4" stroke-width="1.2"/><path d="M7.2 8.6h9.6M7.2 12h6.4M7.2 15.4h4.2" stroke="#214332" stroke-width="1.6" stroke-linecap="round" opacity=".55"/><circle cx="16.6" cy="15.4" r="3" fill="#D0A858" stroke="#B08F42" stroke-width="1.2"/><path d="M16.6 13.9v3" stroke="#214332" stroke-width="1.4" stroke-linecap="round"/></svg></span><span class="rlab">الأوزان<br>الأسبوعية</span></button>`
-      +`</div></div>`}
+          <div class="w1cap">${stdDay?'النسبة = نصيب الإناث من إنتاج اليوم · الفرق = الفعلي − القياسي':'مفيش عدد طيور مسجّل للأسبوع ده، فالقياسي مش بيتحسب'}</div>`})()}</div>`+homeCards(w,age)
+      }
   if(tab=='day'){
     const dtabs=[['init','الإدخالات أول مرة'],['slip','القسيمة'],['d1','تقرير يومي ١'],['d2','تقرير يومي ٢']];
     let body='';
@@ -3201,6 +3261,21 @@ try{if('serviceWorker' in navigator&&location.hostname!=='raw.githubusercontent.
 .uchip{display:inline-flex;align-items:center;gap:5px;background:#1565c0;color:#ffffff;border:0;font-family:inherit;border-radius:10px;padding:6px 11px;font-size:11.5px;font-weight:800;margin-inline-start:8px;vertical-align:middle;box-shadow:0 2px 8px #00000026;line-height:1.1;cursor:pointer}
 .uchip .ic{font-size:12px;line-height:1}
 .uchip[hidden]{display:none}
+/* بطاقات الرئيسية: مقارنة الأسبوع · آخر قسيمة · تنبيهات */
+.hc{padding:11px 14px 10px}
+.hct{display:block;font-size:11.5px;font-weight:800;color:var(--mute);margin-bottom:7px;letter-spacing:.2px}
+.hcrow{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13px;font-weight:700;color:var(--ink)}
+.hcrow span{flex:1;color:var(--mute);font-weight:600;font-size:12.5px}
+.hcrow b{font-weight:800;font-size:14px}
+.hcrow i{font-style:normal;font-size:11.5px;font-weight:800;min-width:52px;text-align:end}
+.hcup{color:#2E7D5B}.hcdn{color:#B4543C}.hcflat{color:var(--mute);font-weight:600;font-size:11px}
+.hcnote{font-size:10px;color:#9aa7a1;font-weight:600;margin-top:5px}
+.hclast{cursor:pointer}
+.hclast .hch{color:var(--yolk);font-size:18px;font-weight:800;min-width:0}
+.hcl{font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.75;padding:2px 0}
+.hcl:before{content:"•";color:var(--yolk);margin-inline-end:6px;font-weight:900}
+.hcok{color:var(--mute);font-weight:600}
+.hcok:before{content:""}
 /* شريط التنقل الثابت: صغير ومضغوط، ظاهر تحت كل الشاشات */
 #tabbar{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:none;box-sizing:border-box;z-index:150;display:flex;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 10px #21433214;padding:3px 4px calc(3px + env(safe-area-inset-bottom,0px))}
 #tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;background:none;font:inherit;font-size:10px;font-weight:800;color:var(--mute);padding:4px 2px;border-radius:9px;line-height:1.05;min-height:40px}
