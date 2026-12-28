@@ -68,7 +68,7 @@ table.drep tr.sep td{background:var(--bg);height:10px}
 #exitbar button{border:0;font:inherit;font-weight:800;font-size:13px;padding:9px 12px;border-radius:11px;white-space:nowrap}
 #exitbar .no{background:#ffffff22;color:#fff}
 #exitbar .go{background:#fff;color:#1E4130}
-.spin{width:48px;height:48px;border:4px solid #ffffff40;border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
+.spin{width:48px;height:48px;border:4px solid #CBD9D4;border-top-color:#214332;border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 #sheet{display:none}
 .scroll table.drep th,.scroll table.drep td{min-width:52px}
@@ -316,7 +316,7 @@ table.drep input{font-size:13px;color:var(--ink)}
 #updbar .ic{color:var(--yolk)}
 #exitbar{background:#214332;border-radius:18px}
 #exitbar .go{color:#214332}
-#load{background:#214332}
+#load{background:#F5F7F6;color:#214332}
 #splash{background:#F5F7F6;color:#214332;transition:opacity .32s ease}
 #splash .spbar{position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#214332,#3A7A6A 45%,#D0A858)}
 #splash .spmid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:0 44px}
@@ -580,7 +580,7 @@ setTimeout(hide,2500);
   <button id="mWk" type="button" data-tab="week"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h3M13.5 14h3M7.5 17.2h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>أسبوعي</span></button>
   <button id="mMon" type="button" data-tab="month"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4.5" width="16" height="16" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 8.5h8M8 12h8M8 15.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>شهري</span></button>
   <button id="mWts" type="button" data-tab="wts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M7.5 7.5h6.2a2.6 2.6 0 0 1 0 5.2H9.8a2.6 2.6 0 0 0 0 5.2h6.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>الوزن</span></button>
-</nav><div id="sheet"></div><div id="load" hidden><div class="spin"></div><div id="loadtxt">بيحدّث…</div><div id="loadbar" hidden style="width:220px;max-width:80vw;height:10px;border-radius:99px;background:#ffffff33;margin:12px auto 0;overflow:hidden"><i id="loadfill" style="display:block;height:100%;width:0%;background:var(--yolk);border-radius:99px;transition:width .18s"></i></div><div id="loadpct" style="font-weight:800;margin-top:6px"></div><div id="loaddua"></div></div><div id="toast" hidden></div><div id="updbar" hidden data-upd role="button"><span class="ic">&#8635;</span><span id="updmsg">في تحديث جديد — دوس التحديث</span></div><div id="exitbar" hidden><span>تخرج من التطبيق؟</span><button class="no" type="button">كمّل</button><button class="go" type="button">خروج</button></div>
+</nav><div id="sheet"></div><div id="load" hidden><div class="spin"></div><div id="loadtxt">بيحدّث…</div><div id="loadbar" hidden style="width:220px;max-width:80vw;height:10px;border-radius:99px;background:#DCE5E1;margin:12px auto 0;overflow:hidden"><i id="loadfill" style="display:block;height:100%;width:0%;background:var(--yolk);border-radius:99px;transition:width .18s"></i></div><div id="loadpct" style="font-weight:800;margin-top:6px"></div><div id="loaddua"></div></div><div id="toast" hidden></div><div id="updbar" hidden data-upd role="button"><span class="ic">&#8635;</span><span id="updmsg">في تحديث جديد — دوس التحديث</span></div><div id="exitbar" hidden><span>تخرج من التطبيق؟</span><button class="no" type="button">كمّل</button><button class="go" type="button">خروج</button></div>
 
 <script>
 
@@ -648,7 +648,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.520000';
+const BUILD='2026-12-28.530000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -3080,11 +3080,37 @@ async function fetchRemote(){
 }
 function isNewer(rm){return !!rm&&!!rm.build&&rm.build>BUILD}
 async function checkUpd(){
-  try{var __D=['اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا',
+  try{var __D=[
+    'اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا',
     'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا',
     'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
     'اللَّهُمَّ أَصْلِحْ لِي شَأْنِي كُلَّهُ',
-    'اللَّهُمَّ وَفِّقْنِي لِمَا تُحِبُّ وَتَرْضَى'];
+    'اللَّهُمَّ وَفِّقْنِي لِمَا تُحِبُّ وَتَرْضَى',
+    'رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي',
+    'رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ',
+    'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ',
+    'اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي',
+    'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى',
+    'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',
+    'لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ',
+    'اللَّهُمَّ أَجِرْنِي مِنَ النَّارِ',
+    'رَبِّ زِدْنِي عِلْمًا',
+    'اللَّهُمَّ بَارِكْ لَنَا فِيمَا رَزَقْتَنَا وَقِنَا عَذَابَ النَّارِ',
+    'اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ',
+    'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ',
+    'رَبِّ اغْفِرْ لِي وَلِوَالِدَيَّ',
+    'اللَّهُمَّ اغْفِرْ لِي ذَنْبِي كُلَّهُ، دِقَّهُ وَجِلَّهُ، وَأَوَّلَهُ وَآخِرَهُ، وَعَلَانِيَتَهُ وَسِرَّهُ',
+    'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ زَوَالِ نِعْمَتِكَ، وَتَحَوُّلِ عَافِيَتِكَ، وَفُجَاءَةِ نِقْمَتِكَ، وَجَمِيعِ سَخَطِكَ',
+    'اللَّهُمَّ لَا تُؤَاخِذْنِي بِمَا يَقُولُونَ، وَاغْفِرْ لِي مَا لَا يَعْلَمُونَ، وَاجْعَلْنِي خَيْرًا مِمَّا يَظُنُّونَ',
+    'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ',
+    'رَبَّنَا لَا تُؤَاخِذْنَا إِنْ نَسِينَا أَوْ أَخْطَأْنَا',
+    'اللَّهُمَّ ثَبِّتْ قَلْبِي عَلَى دِينِكَ',
+    'رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِنْ ذُرِّيَّتِي',
+    'اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ وَرَحْمَتِكَ، فَإِنَّهُ لَا يَمْلِكُهَا إِلَّا أَنْتَ',
+    'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ',
+    'اللَّهُمَّ رَحْمَتَكَ أَرْجُو، فَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ، وَأَصْلِحْ لِي شَأْنِي كُلَّهُ',
+    'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عِلْمٍ لَا يَنْفَعُ، وَمِنْ قَلْبٍ لَا يَخْشَعُ، وَمِنْ نَفْسٍ لَا تَشْبَعُ',
+    'اللَّهُمَّ يَسِّرْ وَلَا تُعَسِّرْ، وَتَمِّمْ بِالْخَيْرِ'];
     var __s=window.localStorage.getItem('duaIdx');
     var __i=((__s===null?Math.floor(Date.now()/6e4):(parseInt(__s,10)||0))+1)%__D.length;
     window.localStorage.setItem('duaIdx',String(__i));
@@ -3272,7 +3298,8 @@ try{if('serviceWorker' in navigator&&location.hostname!=='raw.githubusercontent.
 .uchip .ic{font-size:12px;line-height:1}
 .uchip[hidden]{display:none}
 /* دعاء شاشة التحديث: هادي، من غير أي حركة */
-#loaddua{margin:14px auto 0;max-width:250px;font-size:12.5px;font-weight:700;line-height:1.85;color:#E7EEEC;opacity:.9;text-align:center;letter-spacing:.2px}
+#loaddua{margin:16px auto 0;max-width:300px;font-size:16.5px;font-weight:700;line-height:1.95;color:#214332;text-align:center;letter-spacing:.1px}
+#loadtxt,#loadpct{color:#214332}
 /* بطاقات الرئيسية: مقارنة الأسبوع · آخر قسيمة · تنبيهات */
 .hc{padding:11px 14px 10px}
 .hct{display:block;font-size:11.5px;font-weight:800;color:var(--mute);margin-bottom:7px;letter-spacing:.2px}
