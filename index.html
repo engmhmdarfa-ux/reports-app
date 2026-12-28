@@ -622,16 +622,48 @@ const AYAT_INLINE=[  'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا'
   'وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ ۖ فَلْيَسْتَجِيبُوا لِي وَلْيُؤْمِنُوا بِي لَعَلَّهُمْ يَرْشُدُونَ',
   'الَّذِينَ قَالَ لَهُمُ النَّاسُ إِنَّ النَّاسَ قَدْ جَمَعُوا لَكُمْ فَاخْشَوْهُمْ فَزَادَهُمْ إِيمَانًا وَقَالُوا حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',
   'كُتِبَ عَلَيْكُمُ الْقِتَالُ وَهُوَ كُرْهٌ لَكُمْ ۖ وَعَسَىٰ أَنْ تَكْرَهُوا شَيْئًا وَهُوَ خَيْرٌ لَكُمْ ۖ وَعَسَىٰ أَنْ تُحِبُّوا شَيْئًا وَهُوَ شَرٌّ لَكُمْ ۗ وَاللَّهُ يَعْلَمُ وَأَنْتُمْ لَا تَعْلَمُونَ'];
-let __AYAT=null;
-try{const __c=window.localStorage.getItem('ayatCache');if(__c){const __a=JSON.parse(__c);if(__a&&__a.length)__AYAT=__a}}catch(e){}
-function __ayatSet(){return (__AYAT&&__AYAT.length)?__AYAT:AYAT_INLINE}
-function __ayatNext(){try{const A=__ayatSet();const s=window.localStorage.getItem('ayaIdx');
-  const i=((s===null?Math.floor(Date.now()/6e4):(parseInt(s,10)||0))+1)%A.length;
-  window.localStorage.setItem('ayaIdx',String(i));return A[i]}catch(e){return AYAT_INLINE[0]}}
-function __loadAyat(){if(__AYAT&&__AYAT.length>100)return;
-  try{fetch('ayat.json',{cache:'force-cache'}).then(function(r){return r.ok?r.json():null}).then(function(a){
-    if(a&&a.length){__AYAT=a;try{window.localStorage.setItem('ayatCache',JSON.stringify(a))}catch(e){}}}).catch(function(){})}catch(e){}}
-window.addEventListener('load',function(){setTimeout(__loadAyat,1500)});
+const JUZMAP=[[1,148],[149,259],[260,385],[386,516],[517,640],[641,750],[751,899],[900,1041],[1042,1200],[1201,1327],[1328,1478],[1479,1648],[1649,1802],[1803,2029],[2030,2214],[2215,2483],[2484,2673],[2674,2875],[2876,3214],[3215,3385],[3386,3563],[3564,3732],[3733,4089],[4090,4264],[4265,4510],[4511,4705],[4706,5104],[5105,5241],[5242,5672],[5673,6236]];
+const QSIZE=6236;
+const __QJ={};const __qRecent=[];
+let __QV='',__QN=0;
+function __qSeen(){try{const a=JSON.parse(localStorage.getItem('qseen')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function __qSeenSave(a){try{localStorage.setItem('qseen',JSON.stringify(a))}catch(e){}}
+function __qPick(){
+  let seen=__qSeen();
+  if(seen.length>=QSIZE-1){seen=[];__qSeenSave(seen)}
+  const set={};seen.forEach(n=>{set[n]=1});
+  let n=0,g=0;
+  do{n=1+Math.floor(Math.random()*QSIZE);g++}while(set[n]&&g<300);
+  if(set[n]){for(n=1;n<=QSIZE;n++){if(!set[n])break}}
+  seen.push(n);__qSeenSave(seen);
+  return n;
+}
+function __qJuzIdx(n){for(let i=0;i<JUZMAP.length;i++){if(n>=JUZMAP[i][0]&&n<=JUZMAP[i][1])return i}return 0}
+function __qLoad(j,cb){
+  if(__QJ[j]){cb&&cb(__QJ[j]);return}
+  try{fetch('quran/j'+('0'+(j+1)).slice(-2)+'.json',{cache:'force-cache'}).then(r=>r.ok?r.json():null).then(o=>{
+    if(o&&o.v&&o.v.length){__QJ[j]=o;cb&&cb(o)}}).catch(function(){})}catch(e){}
+}
+function __qShow(t){
+  if(!t)return;__QV=t;
+  try{localStorage.setItem('qlast',t)}catch(e){}
+  const el=document.getElementById('hayaLine');if(!el)return;
+  try{el.style.opacity='0';setTimeout(function(){try{el.textContent=t;el.style.opacity=''}catch(e){}},300)}catch(e){try{el.textContent=t}catch(x){}}
+}
+function __qOpen(){
+  const n=__qPick();__QN=n;
+  __qLoad(__qJuzIdx(n),function(o){const t=o.v[n-o.first];if(t)__qShow(t)});
+  return n;
+}
+function __qRotate(){
+  const ks=Object.keys(__QJ);
+  if(ks.length){
+    const pool=__QJ[ks[Math.floor(Math.random()*ks.length)]].v;
+    for(let k=0;k<8;k++){const t=pool[Math.floor(Math.random()*pool.length)];if(t&&t!==__QV&&__qRecent.indexOf(t)<0){__qRecent.push(t);if(__qRecent.length>25)__qRecent.shift();return t}}
+  }
+  return AYAT_INLINE[Math.floor(Math.random()*AYAT_INLINE.length)];
+}
+try{localStorage.removeItem('ayatCache');localStorage.removeItem('ayaIdx')}catch(e){}
 /* if firebase never loads there is no cloud answer coming: stop waiting right after load */
 window.addEventListener('load',function(){setTimeout(function(){if(!window.firebase)try{__dataArrived()}catch(e){}},300)});
 /* a sync that hangs must not leave the screen waiting forever */
@@ -678,7 +710,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.690000';
+const BUILD='2026-12-28.720000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1406,17 +1438,22 @@ function homeCards(w,age){
   h+=al.length?al.map(t=>'<div class="hcl">'+t+'</div>').join('')
              :'<div class="hcl hcok">مفيش تنبيهات الأسبوع ده — كله زي القياسي</div>';
   h+='</div>';
+  h+='<div class="card hc" data-hist="1" role="button" tabindex="0"><small class="hct">يوم من السجل</small><div class="hcrow"><span>افتح أي يوم — بالتاريخ أو بالأسبوع واليوم</span><b>سجل</b><i class="hch">›</i></div></div>';
   return h;
 }
 function homeAya(){
-  if(!window.__homeAya)window.__homeAya=__ayatNext();
+  if(!window.__homeAya){
+    let last='';try{last=localStorage.getItem('qlast')||''}catch(e){}
+    window.__homeAya=last||AYAT_INLINE[Math.floor(Math.random()*AYAT_INLINE.length)];
+    setTimeout(function(){try{__qOpen()}catch(e){}},250);
+  }
   return '<div class="haya" id="hayaLine">'+window.__homeAya+'</div>';
 }
 /* آية الرئيسية بتتغيّر لوحدها كل ١٠ ثواني، وبتقف أول ما الشاشة الرئيسية تتقفل */
 let __ayaT=null;
 function __ayaStop(){if(__ayaT){clearInterval(__ayaT);__ayaT=null}}
 function __ayaTick(){const el=document.getElementById('hayaLine');if(!el){__ayaStop();return}
-  try{el.style.opacity='0';setTimeout(function(){try{el.textContent=__ayatNext();el.style.opacity=''}catch(e){}},430)}catch(e){}}
+  __qShow(__qRotate())}
 function __ayaRun(){__ayaStop();if(tab!='home'||document.hidden)return;
   if(!document.getElementById('hayaLine'))return;
   __ayaT=setInterval(__ayaTick,10000)}
@@ -1427,13 +1464,57 @@ function pendView(){
   try{$('view').innerHTML='<div class="card" style="text-align:center;padding:28px 18px"><div class="spin pspin"></div><b style="display:block;margin-top:14px;font-size:16px">بيفتح بيانات المحطة…</b><small style="display:block;margin-top:6px">لحظة واحدة وكل الأرقام تظهر</small></div>'}catch(e){}
   try{if($('mSave'))$('mSave').hidden=true;if($('mPrint'))$('mPrint').hidden=true}catch(e){}
 }
+let HIST='';
+function histDate(){return HIST||iso(new Date())}
+function histAvg(k){
+  const d=load(histDate());
+  const vs=L.map(h=>d[k+h]).filter(v=>v!==undefined&&String(v).trim()!=='');
+  if(!vs.length)return '';
+  return String(Math.round(vs.reduce((x,v)=>x+num(v),0)/vs.length*10)/10);
+}
+function histTab(){
+  const dk=histDate(),d=load(dk);
+  const wk=wkNo(dk)||'—',dy=dyNo(dk)||'—';
+  const dn=new Date(dk+'T12:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const fl=curFl(),st=stats(d,L);
+  const has=st.total>0||['r2_v6','r2_v7','r2_v8','r2_v9','r2_note'].some(k=>d[k]&&String(d[k]).trim()!=='');
+  const line=(t,v)=>`<div class="frow"><label>${t}</label><b>${v||'—'}</b></div>`;
+  const treat=(t,v)=>`<div class="frow"><label>${t}</label><b style="${v?'':'color:#6E857A;font-weight:600'}">${v?safe(v):'لا شيء'}</b></div>`;
+  const wEgg=histAvg('r2_w_'),wAr=histAvg('r2_ar_'),wHs=histAvg('r2_hs_');
+  let wtx='';
+  try{const sat=satOf(dk),o=wtxLoad(sat,wtxSexNow()),rows=[];
+    L.forEach(h=>{const p=wtxPen(o[h]);(p.r||[]).forEach(r=>{if(r&&+r[0]>0&&+r[1]>0)rows.push(r)})});
+    const w=wtxStats(rows);if(w)wtx=String(w.av)+' جم';}catch(e){}
+  const inp='width:100%;margin-top:6px;padding:8px;border:1.5px solid #214332;border-radius:10px;font:inherit;font-size:12px;background:#fff;color:#214332';
+  return `<div class="card"><b>افتح يوم</b>
+    <div style="display:flex;gap:8px;align-items:flex-end;margin-top:10px">
+      <label style="flex:1"><span style="font-size:11px;font-weight:800;color:#214332">بالتاريخ</span><input id="histD" type="date" value="${dk}" style="${inp}"></label>
+      <button data-histdate style="display:inline-block;background:#214332;color:#fff;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-size:12px;font-weight:800">افتح</button>
+    </div>
+    <div style="display:flex;gap:8px;align-items:flex-end;margin-top:10px">
+      <label style="flex:1"><span style="font-size:11px;font-weight:800;color:#214332">رقم الأسبوع</span><input id="histW" inputmode="numeric" value="${wk}" style="${inp}"></label>
+      <label style="flex:1"><span style="font-size:11px;font-weight:800;color:#214332">رقم اليوم</span><input id="histN" inputmode="numeric" value="${dy}" style="${inp}"></label>
+      <button data-histwd style="display:inline-block;background:#214332;color:#fff;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-size:12px;font-weight:800">افتح</button>
+    </div>
+    <small class="brkhint">أي طريقة تفتح نفس اليوم — رقم الأسبوع ${wk} واليوم رقم ${dy} = ${dk}.</small>
+  </div>
+  <div class="card"><b>${dn}</b>
+    ${line('رقم الأسبوع',wk)}${line('رقم اليوم',dy)}${line('قطيع رقم',fl?safe(fl.no):'')}
+    <div class="frow"><label>حالة اليوم</label><b style="color:${has?'#3A7A6A':'#6E857A'}">${has?'اليوم متسجل':'مفيش بيانات متسجلة'}</b></div>
+  </div>
+  <div class="card"><b>أرقام اليوم</b>${line('إجمالي بيض اليوم',st.total?hcNum(st.total):'')}${line('نسبة بيض التفريخ %',st.hatch&&st.hatch!=='—'?st.hatch.replace(/[%—]/,''):'')}${line('نسبة الإنتاج %',st.prod&&st.prod!=='—'?st.prod.replace(/[%—]/,''):'')}</div>
+  <div class="card"><b>الأوزان</b>${line('متوسط وزن البيضة',wEgg?wEgg+' جم':'')}${line('نسبة البيض الارضى',wAr?wAr+'٪':'')}${line('نسبة الاحصاب للعينة',wHs?wHs+'٪':'')}${wtx?line('المتوسط',wtx):''}</div>
+  <div class="card"><b>المعاملات البيطرية</b>${treat('التحصينات',d.r2_v6)}${treat('الاضافات البطرية فى ماء الشرب',d.r2_v7)}${treat('الاضافات البطرية فى الاعلاف',d.r2_v8)}${treat('معاملات الديوك',d.r2_v9)}</div>
+  <div class="card"><b>ملاحظات</b><div style="margin-top:8px;line-height:1.9;color:${d.r2_note?'#214332':'#6E857A'};font-weight:${d.r2_note?'700':'600'}">${d.r2_note?safe(d.r2_note):'مفيش ملاحظات'}</div></div>
+  <div style="margin:12px 0 22px;text-align:center"><button data-histgo style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">افتح تقرير اليوم ده</button></div>`;
+}
 function render(){
   try{if($('date')&&!$('date').value)$('date').value=iso(new Date())}catch(e){}
   if(window.__dataPending&&!window.__hasData()){pendView();return}
   const date=$('date').value,d=load(date);
   $('day').textContent=new Date(date+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'});
   $('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',about:'معلومات عن التطبيق'}[tab];
-  ['mHome','mData','mDay','mWk','mFind','mMon','mWts'].forEach((id,i)=>{const el=$(id);if(!el)return;const k=['home','data','day','week','find','month','wts'][i];el.classList.toggle('on',k==tab||(k=='week'&&tab=='wk'))});
+  ['mHome','mData','mDay','mWk','mFind','mMon','mWts'].forEach((id,i)=>{const el=$(id);if(!el)return;const k=['home','data','day','week','find','month','wts'][i];el.classList.toggle('on',k==tab||(k=='week'&&tab=='wk')||(k=='home'&&tab=='hist'))});
   if(tab=='data'){
     const a=flocks(),cf=curFl(),ef=(editFl&&cf)?cf:null,vf=k=>safe(ef?(ef[k]||''):'');
     if(!cf||editFl){
@@ -1457,6 +1538,7 @@ function render(){
         +`<button class="print" data-flnew style="background:var(--yolk);color:#2a1d03">قطيع جديد</button>`;
     }
   }
+  if(tab=='hist')$('view').innerHTML=histTab();
   if(tab=='find')$('view').innerHTML=findTab();
   if(tab=='db')$('view').innerHTML=dbView();
   if(tab=='wts')$('view').innerHTML=wtsTab();
@@ -3258,7 +3340,7 @@ async function checkUpd(){
     var __i=((__s===null?Math.floor(Date.now()/6e4):(parseInt(__s,10)||0))+1)%__D.length;
     window.localStorage.setItem('duaIdx',String(__i));
     var __el=document.getElementById('loaddua');if(__el)__el.textContent=__D[__i];
-    var __e2=document.getElementById('loadaya');if(__e2)__e2.textContent=__ayatNext();
+    var __e2=document.getElementById('loadaya');if(__e2)__e2.textContent=__qRotate();
   }catch(e){}
   const L=$('load'),T=$('loadtxt'),F=$('loadfill'),P=$('loadpct'),B=$('loadbar');
   L.hidden=false;B.hidden=true;
@@ -3296,6 +3378,13 @@ async function checkUpd(){
   setTimeout(()=>{L.hidden=true;set(0)},2000);
 }
 document.addEventListener('click',e=>{
+  const ht=e.target&&e.target.closest;
+  if(ht&&e.target.closest('[data-hist]')){tab='hist';HIST=iso(new Date());render();try{window.scrollTo(0,0)}catch(x){}return}
+  if(ht&&e.target.closest('[data-histdate]')){const v=($('histD')||{}).value;if(v){HIST=v;render();try{window.scrollTo(0,0)}catch(x){}}return}
+  if(ht&&e.target.closest('[data-histwd]')){const w=Math.round(num(($('histW')||{}).value)),n=Math.max(1,Math.round(num(($('histN')||{}).value)));
+    const sat=satForWeek(w);if(!sat){try{toast('مش لاقي الأسبوع ده')}catch(x){}return}
+    const dt=new Date(sat+'T12:00');dt.setDate(dt.getDate()+(n-1));HIST=iso(dt);render();try{window.scrollTo(0,0)}catch(x){}return}
+  if(ht&&e.target.closest('[data-histgo]')){const dk=histDate();tab='day';dtab='d1';$('date').value=dk;render();try{window.scrollTo(0,0)}catch(x){}return}
   if(e.target.closest('[data-nextday]')){const dk=$('date').value;try{localStorage.setItem('day:'+dk,JSON.stringify(load(dk)))}catch(x){}const dt=new Date(dk+'T12:00');dt.setDate(dt.getDate()+1);$('date').value=iso(dt);try{birdRoll($('date').value);feedRoll($('date').value)}catch(x){}render();window.scrollTo(0,0);return}
   if(e.target.closest('[data-bk]'))bkOut();else if(e.target.closest('[data-bk2]'))$('bkfile').click();else if(e.target.closest('[data-bk3]'))bkCsv();else if(e.target.closest('[data-upd]')){checkUpd()}});
 document.addEventListener('change',e=>{if(appLocked()&&e.target&&e.target.tagName==='INPUT')return;
