@@ -1054,7 +1054,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.004000';
+const BUILD='2026-12-29.004100';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -9333,40 +9333,21 @@ function __pwErr(e,what){
   return 'مش عارف '+verb+' دلوقتي — جرب تاني'+(c?' ('+c+')':'');
 }
 async function __pwChange(){
-  const au=__authGet();
-  if(!au||navigator.onLine===false){alert('تغيير كلمة السر محتاج نت — جرّب تاني لما النت يرجع');return}
   let st='1';
   try{const v=String(localStorage.getItem('__st')||'');if(/^[1-8]$/.test(v))st=v}catch(e){}
   const np=prompt('اكتب كلمة السر الجديدة (٦ حروف على الأقل)');
   if(np===null)return;
   const nps=String(np);
   if(nps.length<6){alert('لازم ٦ حروف على الأقل');return}
-  const signIn=async function(pw){
-    await au.signInWithEmailAndPassword(__EMAILS[st],String(pw));
-    try{localStorage.removeItem('__loggedOut')}catch(e){}
-  };
-  const done=function(){
-    try{if(window.__MA&&window.__MA.spwSave)window.__MA.spwSave(st,nps)}catch(e){}
-    alert('اتغيرت كلمة السر ✅ — استخدم الجديدة في الدخول من دلوقتي');
-  };
-  const askCur=async function(why){
-    const cur=prompt(why);
-    if(cur===null)return false;
-    try{await signIn(cur);return true}catch(e){alert('كلمة السر الحالية غلط');return false}
-  };
-  if(!au.currentUser){
-    if(!await askCur('اكتب كلمة السر الحالية للمحطة الأول'))return;
-  }
-  try{await au.currentUser.updatePassword(nps);done();return}
-  catch(e){
-    const c=String((e&&e.code)||'');
-    if(c==='auth/requires-recent-login'){
-      if(!await askCur('للتأكيد، اكتب كلمة السر الحالية'))return;
-      try{await au.currentUser.updatePassword(nps);done();return}
-      catch(e2){alert(__pwErr(e2));return}
-    }
-    alert(__pwErr(e));
-  }
+  const cur=prompt('اكتب كلمة السر الحالية للمحطة');
+  if(cur===null)return;
+  let r='unknown';
+  try{r=await __spwVerify(st,String(cur))}catch(e){r='unknown'}
+  if(r==='bad'){alert('كلمة السر الحالية غلط');return}
+  if(r==='unknown'){alert('مش عارف أراجع كلمة السر دلوقتي — جرّب لما النت يرجع');return}
+  try{if(window.__MA&&window.__MA.spwSave)window.__MA.spwSave(st,nps)}catch(e){}
+  try{const au=__authGet();if(au&&au.currentUser)au.currentUser.updatePassword(nps).catch(function(){})}catch(e){}
+  alert('اتغيرت كلمة السر ✅ — استخدم الجديدة في الدخول من دلوقتي');
 }
 (function(){
   const cp=document.getElementById('mPass'),sb=document.getElementById('mOut');
