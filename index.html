@@ -678,7 +678,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.680000';
+const BUILD='2026-12-28.690000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -2952,6 +2952,7 @@ function rep2(d,pr){
     ${rowM(9,'معاملات الديوك','v9')}
     <tr><th class="lblc">ملاحظات</th>${pr?`<td colspan="10">${safe(d.r2_note)}</td>`:`<td colspan="10"><input data-k="r2_note" value="${safe(d.r2_note)}"></td>`}</tr>
   </table></div>`;
+  if(!pr)h+=`<div style="margin:12px 0 22px;text-align:center"><button data-nextday style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ وترحيل لليوم التالي</button></div>`;
   return h+'</div>';
 }
 
