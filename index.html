@@ -580,7 +580,7 @@ setTimeout(hide,2500);
   <button id="mWk" type="button" data-tab="week"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h3M13.5 14h3M7.5 17.2h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>أسبوعي</span></button>
   <button id="mMon" type="button" data-tab="month"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4.5" width="16" height="16" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 8.5h8M8 12h8M8 15.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>شهري</span></button>
   <button id="mWts" type="button" data-tab="wts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M7.5 7.5h6.2a2.6 2.6 0 0 1 0 5.2H9.8a2.6 2.6 0 0 0 0 5.2h6.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>الوزن</span></button>
-</nav><div id="sheet"></div><div id="load" hidden><div class="spin"></div><div id="loadtxt">بيحدّث…</div><div id="loadbar" hidden style="width:220px;max-width:80vw;height:10px;border-radius:99px;background:#ffffff33;margin:12px auto 0;overflow:hidden"><i id="loadfill" style="display:block;height:100%;width:0%;background:var(--yolk);border-radius:99px;transition:width .18s"></i></div><div id="loadpct" style="font-weight:800;margin-top:6px"></div></div><div id="toast" hidden></div><div id="updbar" hidden data-upd role="button"><span class="ic">&#8635;</span><span id="updmsg">في تحديث جديد — دوس التحديث</span></div><div id="exitbar" hidden><span>تخرج من التطبيق؟</span><button class="no" type="button">كمّل</button><button class="go" type="button">خروج</button></div>
+</nav><div id="sheet"></div><div id="load" hidden><div class="spin"></div><div id="loadtxt">بيحدّث…</div><div id="loadbar" hidden style="width:220px;max-width:80vw;height:10px;border-radius:99px;background:#ffffff33;margin:12px auto 0;overflow:hidden"><i id="loadfill" style="display:block;height:100%;width:0%;background:var(--yolk);border-radius:99px;transition:width .18s"></i></div><div id="loadpct" style="font-weight:800;margin-top:6px"></div><div id="loaddua"></div></div><div id="toast" hidden></div><div id="updbar" hidden data-upd role="button"><span class="ic">&#8635;</span><span id="updmsg">في تحديث جديد — دوس التحديث</span></div><div id="exitbar" hidden><span>تخرج من التطبيق؟</span><button class="no" type="button">كمّل</button><button class="go" type="button">خروج</button></div>
 
 <script>
 
@@ -648,7 +648,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.510000';
+const BUILD='2026-12-28.520000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -3080,6 +3080,16 @@ async function fetchRemote(){
 }
 function isNewer(rm){return !!rm&&!!rm.build&&rm.build>BUILD}
 async function checkUpd(){
+  try{var __D=['اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا',
+    'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا وَرِزْقًا طَيِّبًا وَعَمَلًا مُتَقَبَّلًا',
+    'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
+    'اللَّهُمَّ أَصْلِحْ لِي شَأْنِي كُلَّهُ',
+    'اللَّهُمَّ وَفِّقْنِي لِمَا تُحِبُّ وَتَرْضَى'];
+    var __s=window.localStorage.getItem('duaIdx');
+    var __i=((__s===null?Math.floor(Date.now()/6e4):(parseInt(__s,10)||0))+1)%__D.length;
+    window.localStorage.setItem('duaIdx',String(__i));
+    var __el=document.getElementById('loaddua');if(__el)__el.textContent=__D[__i];
+  }catch(e){}
   const L=$('load'),T=$('loadtxt'),F=$('loadfill'),P=$('loadpct'),B=$('loadbar');
   L.hidden=false;B.hidden=false;
   const set=p=>{p=Math.max(0,Math.min(100,p));F.style.width=p+'%';P.textContent=Math.round(p)+'%'};
@@ -3261,6 +3271,8 @@ try{if('serviceWorker' in navigator&&location.hostname!=='raw.githubusercontent.
 .uchip{display:inline-flex;align-items:center;gap:5px;background:#1565c0;color:#ffffff;border:0;font-family:inherit;border-radius:10px;padding:6px 11px;font-size:11.5px;font-weight:800;margin-inline-start:8px;vertical-align:middle;box-shadow:0 2px 8px #00000026;line-height:1.1;cursor:pointer}
 .uchip .ic{font-size:12px;line-height:1}
 .uchip[hidden]{display:none}
+/* دعاء شاشة التحديث: هادي، من غير أي حركة */
+#loaddua{margin:14px auto 0;max-width:250px;font-size:12.5px;font-weight:700;line-height:1.85;color:#E7EEEC;opacity:.9;text-align:center;letter-spacing:.2px}
 /* بطاقات الرئيسية: مقارنة الأسبوع · آخر قسيمة · تنبيهات */
 .hc{padding:11px 14px 10px}
 .hct{display:block;font-size:11.5px;font-weight:800;color:var(--mute);margin-bottom:7px;letter-spacing:.2px}
