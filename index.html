@@ -843,7 +843,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.001200';
+const BUILD='2026-12-29.001300';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1711,7 +1711,7 @@ function render(){
   $('wk').textContent='الأسبوع: السبت '+w[0].k+' ← الجمعة '+w[6].k+' — رقم الأسبوع '+(wkNo($('date').value)||'—')+' · اليوم رقم '+dyNo($('date').value);
   if(document.activeElement!=$('age'))$('age').value=age;
   if(tab=='home'){const s=stats(d,L),t=w.map(x=>stats(x.data,L).total),max=Math.max(...t,1);
-    $('view').innerHTML=hdCard()+bkTomorrow()+syncLine()+flHero(d)
+    $('view').innerHTML=homeAya()+bkTomorrow()+syncLine()+flHero(d)
       +flHome(age)+homeAdds()
       +`<div class="card w1card"><small>إنتاج الأسبوع</small>${(()=>{
         const N=v=>v?v.toLocaleString('en-US'):'0';
@@ -1741,7 +1741,7 @@ function render(){
           <div class="w1lg"><span><i class="ln f"></i>الإنتاج الفعلي</span><span><i class="ln s"></i>القياسي <b>${stdDay?N(stdDay)+'/يوم':'—'}</b></span></div>
           <div class="w1ch"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="إنتاج الأسبوع الفعلي مقابل القياسي"><defs><linearGradient id="w1g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#214332" stop-opacity=".20"/><stop offset="1" stop-color="#214332" stop-opacity="0"/></linearGradient></defs>${area?`<path d="${area}" fill="url(#w1g)"/>`:''}${sline}${av.length>1?`<path d="${line}" fill="none" stroke="#214332" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`:''}${dots}${vals}</svg></div>
           <div class="w1lb">${lbl}</div>
-          <div class="w1cap">${stdDay?'النسبة = نصيب الإناث من إنتاج اليوم · الفرق = الفعلي − القياسي':'مفيش عدد طيور مسجّل للأسبوع ده، فالقياسي مش بيتحسب'}</div>`})()}</div>`+homeCards(w,age)+lrnCard()+homeAya()
+          <div class="w1cap">${stdDay?'النسبة = نصيب الإناث من إنتاج اليوم · الفرق = الفعلي − القياسي':'مفيش عدد طيور مسجّل للأسبوع ده، فالقياسي مش بيتحسب'}</div>`})()}</div>`+homeCards(w,age)+lrnCard()+hdCard()
       }
   if(tab=='day'){
     const dtabs=[['init','الإدخالات أول مرة'],['slip','القسيمة'],['d1','تقرير يومي ١'],['d2','تقرير يومي ٢']];
