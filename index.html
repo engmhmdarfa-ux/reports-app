@@ -683,6 +683,7 @@ function __migrate(){
       var kk=keys[j];
       if(/^st[1-8]:/.test(kk)||kk.indexOf('__')===0)continue;
       if(!__isDataKey(kk))continue;
+      if(kk.indexOf('member_')===0)continue;
       if(__RAWSTORE.getItem(pre+kk)===null){try{__RAWSTORE.setItem(pre+kk,__RAWSTORE.getItem(kk))}catch(e){}}
     }
     __RAWSTORE.setItem('__mig1',__OWNER_ST);
@@ -693,7 +694,7 @@ __migrate();
   if(!__RAWSTORE)return;
   var shim={
     getItem:function(k){k=String(k);var v=__RAWSTORE.getItem(__sk(k));
-      if(v===null&&__isDataKey(k)&&__curSt()===__OWNER_ST){try{v=__RAWSTORE.getItem(k)}catch(e){}}
+      if(v===null&&__isDataKey(k)&&String(k).indexOf('member_')!==0&&__curSt()===__OWNER_ST){try{v=__RAWSTORE.getItem(k)}catch(e){}}
       return v},
     setItem:function(k,v){__RAWSTORE.setItem(__sk(k),String(v))},
     removeItem:function(k){__RAWSTORE.removeItem(__sk(k))},
@@ -705,7 +706,7 @@ __migrate();
         var p=__RAWSTORE.key(i);if(!p)continue;
         var m=/^st([1-8]):(.+)$/.exec(p);
         if(m){if(m[1]===cur&&!seen[m[2]]){seen[m[2]]=1;out.push(m[2])}continue}
-        if(__isDataKey(p)){if(cur===__OWNER_ST&&!seen[p]){seen[p]=1;out.push(p)}continue}
+        if(__isDataKey(p)){if(cur===__OWNER_ST&&String(p).indexOf('member_')!==0&&!seen[p]){seen[p]=1;out.push(p)}continue}
         out.push(p);
       }
       return out}
@@ -1034,7 +1035,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.002000';
+const BUILD='2026-12-29.002100';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -8726,7 +8727,7 @@ function __idFix(){
     }
   }catch(e){}
 }
-async function __enter(){ try{__idFix()}catch(e){}; try{__memRecover()}catch(e){}; try{localStorage.removeItem('__loggedOut')}catch(e){}; if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)}
+async function __enter(){ try{__idFix()}catch(e){}; try{localStorage.removeItem('__loggedOut')}catch(e){}; if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)}
   try{if(!__col&&typeof __fbInit==='function')__fbInit()}catch(e){}
   try{if(typeof __resend==='function')__resend()}catch(e){} }
 const __lm=document.getElementById('lgMode');
