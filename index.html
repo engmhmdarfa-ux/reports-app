@@ -561,7 +561,7 @@ setTimeout(hide,2500);
 ['pointerdown','touchstart','keydown','click'].forEach(function(ev){try{window.addEventListener(ev,hide,{passive:true,once:true})}catch(e){window.addEventListener(ev,hide,false)}});
 })();</script>
 
-<header class="top"><div><button id="menuBtn" aria-label="المزيد">⋮</button><div id="menu" class="m4" hidden><span class="m4caret"></span><button id="mSave" data-save hidden>حفظ وترحيل</button><button id="mPrint" data-print hidden>طباعة</button><button data-tab="db"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.4" rx="7" ry="2.8" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M5 6.4v11.2c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6.4" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" fill="none" stroke="#D0A858" stroke-width="1.7"/></svg></span>قاعدة البيانات</button><button data-tab="about"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="#214332" stroke-width="1.7"/><circle cx="12" cy="8.3" r="1.15" fill="#214332"/><path d="M12 11.2v5.1" stroke="#214332" stroke-width="1.9" stroke-linecap="round"/></svg></span>معلومات عن التطبيق</button><button data-upd><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round"/><path d="M19.6 4.4v4.2h-4.2" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.5" fill="#D0A858"/></svg></span>البحث عن تحديث</button><div class="m4sep"></div><button data-bk><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 8.4h14.8v9.6a2 2 0 0 1-2 2H6.6a2 2 0 0 1-2-2z" fill="#FDF6E4" stroke="#214332" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.2 8.4h17.6l-1.4-3.1a1.6 1.6 0 0 0-1.5-1H6.1a1.6 1.6 0 0 0-1.5 1z" fill="#D0A858" stroke="#214332" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 18.4v-5.6M9.9 14.9 12 12.8l2.1 2.1" fill="none" stroke="#214332" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>تصدير نسخة احتياطية</button><button data-bk2><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 8.4h14.8v9.6a2 2 0 0 1-2 2H6.6a2 2 0 0 1-2-2z" fill="#FDF6E4" stroke="#214332" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.2 8.4h17.6l-1.4-3.1a1.6 1.6 0 0 0-1.5-1H6.1a1.6 1.6 0 0 0-1.5 1z" fill="#D0A858" stroke="#214332" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 12.6v5.6M9.9 16.1 12 18.2l2.1-2.1" fill="none" stroke="#214332" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>استرجاع نسخة</button><button data-bk3><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.6h7.4l4.6 4.6v12.2H6z" fill="#FDF6E4" stroke="#214332" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.2 3.8v4.6h4.4" fill="none" stroke="#214332" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.6 12.6h6.8M8.6 15.4h6.8M8.6 18.2h4.2" stroke="#D0A858" stroke-width="1.7" stroke-linecap="round"/></svg></span>تصدير CSV</button><div class="m4sep"></div><button id="mPass" class="m4acc"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.6" cy="8.6" r="3.6" fill="none" stroke="#214332" stroke-width="1.8"/><path d="M11.2 11.2 19 19M16.4 16.4l1.9-1.9M14.1 14.1l1.9-1.9" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round"/><circle cx="8.6" cy="8.6" r="1.1" fill="#D0A858"/></svg></span>تغيير كلمة السر</button><button id="mOut" class="m4acc m4out"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 4.8H6.4a1.8 1.8 0 0 0-1.8 1.8v10.8a1.8 1.8 0 0 0 1.8 1.8h8" fill="none" stroke="#214332" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 12h7.2M16.8 8.8 20 12l-3.2 3.2" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>تسجيل الخروج</button><input type="file" id="bkfile" accept=".json" hidden></div><h1 id="title"></h1><div class="lkrow"><button id="lkBtn" type="button" data-cumlock="lock" aria-label="قفل البيانات"></button></div><input type="date" id="date" aria-label="التاريخ"> <button id="prev" aria-label="اليوم السابق">▶</button> <button id="next" aria-label="اليوم التالي">◀</button> <span id="day"></span><button id="updChip" class="uchip" data-upd hidden><span class="ic">&#8635;</span>تحديث</button><br><label style="color:var(--ink)">عمر القطيع بالأسبوع <input id="age" inputmode="numeric" style="width:64px;font:inherit;border:0;border-radius:12px;padding:5px 4px;background:var(--ink);color:#fff;text-align:center;font-weight:800"></label><div id="wk" style="margin-top:6px;font-size:13px;font-weight:600"></div></div></header>
+<header class="top"><div><button id="menuBtn" aria-label="المزيد">⋮</button><div id="menu" class="m4" hidden><span class="m4caret"></span><button id="mSave" data-save hidden>حفظ وترحيل</button><button id="mPrint" data-print hidden>طباعة</button><button data-tab="watch"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.4 9 11.4l3.4 3.4L20 7.4" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 7.4H20v4.2" fill="none" stroke="#D0A858" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>متابعة وتحليل</button><button data-tab="db"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.4" rx="7" ry="2.8" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M5 6.4v11.2c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6.4" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" fill="none" stroke="#D0A858" stroke-width="1.7"/></svg></span>قاعدة البيانات</button><button data-tab="about"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="#214332" stroke-width="1.7"/><circle cx="12" cy="8.3" r="1.15" fill="#214332"/><path d="M12 11.2v5.1" stroke="#214332" stroke-width="1.9" stroke-linecap="round"/></svg></span>معلومات عن التطبيق</button><button data-upd><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round"/><path d="M19.6 4.4v4.2h-4.2" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.5" fill="#D0A858"/></svg></span>البحث عن تحديث</button><div class="m4sep"></div><button data-bk><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 8.4h14.8v9.6a2 2 0 0 1-2 2H6.6a2 2 0 0 1-2-2z" fill="#FDF6E4" stroke="#214332" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.2 8.4h17.6l-1.4-3.1a1.6 1.6 0 0 0-1.5-1H6.1a1.6 1.6 0 0 0-1.5 1z" fill="#D0A858" stroke="#214332" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 18.4v-5.6M9.9 14.9 12 12.8l2.1 2.1" fill="none" stroke="#214332" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>تصدير نسخة احتياطية</button><button data-bk2><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 8.4h14.8v9.6a2 2 0 0 1-2 2H6.6a2 2 0 0 1-2-2z" fill="#FDF6E4" stroke="#214332" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.2 8.4h17.6l-1.4-3.1a1.6 1.6 0 0 0-1.5-1H6.1a1.6 1.6 0 0 0-1.5 1z" fill="#D0A858" stroke="#214332" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 12.6v5.6M9.9 16.1 12 18.2l2.1-2.1" fill="none" stroke="#214332" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>استرجاع نسخة</button><button data-bk3><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.6h7.4l4.6 4.6v12.2H6z" fill="#FDF6E4" stroke="#214332" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.2 3.8v4.6h4.4" fill="none" stroke="#214332" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.6 12.6h6.8M8.6 15.4h6.8M8.6 18.2h4.2" stroke="#D0A858" stroke-width="1.7" stroke-linecap="round"/></svg></span>تصدير CSV</button><div class="m4sep"></div><button id="mPass" class="m4acc"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.6" cy="8.6" r="3.6" fill="none" stroke="#214332" stroke-width="1.8"/><path d="M11.2 11.2 19 19M16.4 16.4l1.9-1.9M14.1 14.1l1.9-1.9" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round"/><circle cx="8.6" cy="8.6" r="1.1" fill="#D0A858"/></svg></span>تغيير كلمة السر</button><button id="mOut" class="m4acc m4out"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 4.8H6.4a1.8 1.8 0 0 0-1.8 1.8v10.8a1.8 1.8 0 0 0 1.8 1.8h8" fill="none" stroke="#214332" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 12h7.2M16.8 8.8 20 12l-3.2 3.2" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>تسجيل الخروج</button><input type="file" id="bkfile" accept=".json" hidden></div><h1 id="title"></h1><div class="lkrow"><button id="mWatchTop" type="button" data-tab="watch" aria-label="متابعة وتحليل" style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin-inline-end:6px;background:#00000012;color:var(--ink);border-radius:12px;vertical-align:top"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 19.2V10.6M12 19.2V5M19 19.2v-6.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button><button id="lkBtn" type="button" data-cumlock="lock" aria-label="قفل البيانات"></button></div><input type="date" id="date" aria-label="التاريخ"> <button id="prev" aria-label="اليوم السابق">▶</button> <button id="next" aria-label="اليوم التالي">◀</button> <span id="day"></span><button id="updChip" class="uchip" data-upd hidden><span class="ic">&#8635;</span>تحديث</button><br><label style="color:var(--ink)">عمر القطيع بالأسبوع <input id="age" inputmode="numeric" style="width:64px;font:inherit;border:0;border-radius:12px;padding:5px 4px;background:var(--ink);color:#fff;text-align:center;font-weight:800"></label><div id="wk" style="margin-top:6px;font-size:13px;font-weight:600"></div></div></header>
 <div id="login" style="display:none;position:fixed;inset:0;z-index:999;background:var(--bg);align-items:center;justify-content:center;padding:18px">
 <div class="card" style="width:100%;max-width:360px">
 <h2 style="font-size:20px;margin-bottom:4px">تسجيل الدخول</h2>
@@ -710,7 +710,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.750000';
+const BUILD='2026-12-28.770000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1459,7 +1459,7 @@ function __ayaRun(){__ayaStop();if(tab!='home'||document.hidden)return;
   __ayaT=setInterval(__ayaTick,10000)}
 document.addEventListener('visibilitychange',function(){try{if(document.hidden)__ayaStop();else if(tab=='home')__ayaRun()}catch(e){}});
 function pendView(){
-  try{$('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',about:'معلومات عن التطبيق'}[tab]||'تقارير المحطة'}catch(e){}
+  try{$('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',watch:'متابعة وتحليل',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',about:'معلومات عن التطبيق'}[tab]||'تقارير المحطة'}catch(e){}
   try{if($('age')&&document.activeElement!=$('age'))$('age').value=''}catch(e){}
   try{$('view').innerHTML='<div class="card" style="text-align:center;padding:28px 18px"><div class="spin pspin"></div><b style="display:block;margin-top:14px;font-size:16px">بيفتح بيانات المحطة…</b><small style="display:block;margin-top:6px">لحظة واحدة وكل الأرقام تظهر</small></div>'}catch(e){}
   try{if($('mSave'))$('mSave').hidden=true;if($('mPrint'))$('mPrint').hidden=true}catch(e){}
@@ -1513,7 +1513,7 @@ function render(){
   if(window.__dataPending&&!window.__hasData()){pendView();return}
   const date=$('date').value,d=load(date);
   $('day').textContent=new Date(date+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'});
-  $('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',about:'معلومات عن التطبيق'}[tab];
+  $('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',watch:'متابعة وتحليل',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',about:'معلومات عن التطبيق'}[tab];
   ['mHome','mData','mDay','mWk','mFind','mMon','mWts'].forEach((id,i)=>{const el=$(id);if(!el)return;const k=['home','data','day','week','find','month','wts'][i];el.classList.toggle('on',k==tab||(k=='week'&&tab=='wk')||(k=='home'&&tab=='hist'))});
   if(tab=='data'){
     const a=flocks(),cf=curFl(),ef=(editFl&&cf)?cf:null,vf=k=>safe(ef?(ef[k]||''):'');
@@ -1542,6 +1542,7 @@ function render(){
   if(tab=='find')$('view').innerHTML=findTab();
   if(tab=='db')$('view').innerHTML=dbView();
   if(tab=='wts')$('view').innerHTML=wtsTab();
+  if(tab=='watch')$('view').innerHTML=watchTab();
   if(tab=='about'){
     const stn=__stName();
     $('view').innerHTML=`<div class="card"><b>تقارير المحطة</b>
@@ -1610,7 +1611,7 @@ function render(){
   document.body.classList.toggle('wide',tab!='home');
   document.body.classList.toggle('daymode',tab=='day'||tab=='week'||tab=='wk'||tab=='wts');
   document.body.classList.toggle('wkmode',tab=='week'||tab=='wk');
-  document.body.classList.toggle('wtsmode',tab=='wts');
+  document.body.classList.toggle('wtsmode',tab=='wts'||tab=='watch');
   if((tab=='week'||tab=='wk')&&wtab=='cum'){$('view').innerHTML=cumTab();}
   else if(tab=='week'||tab=='wk'){$('view').innerHTML=wkReport();}
   if(tab=='month'){const md=monthDays(),t=md.map(x=>stats(x.data,L));
@@ -2504,6 +2505,149 @@ function wtxPrevHTML(){
     +(sex==='m'?'كل وزن سطر لوحده وتقدر تعدّل أي وزن':'تقدر تعدّل أي عدد والأرقام بتتحسب على اللي في الشاشة')+' · مش بتدخل التقرير الأسبوعي</div>'
     +'<div class="penwrap">'+cards+'</div></div>';
 }
+/* ===== منحنى الوزن: نقطة لكل أسبوع + خط المعيار ===== */
+function wtsWeekStat(sat,sex){
+  const o=wtxLoad(sat,sex),rows=[];
+  L.forEach(function(h){const p=wtxPen(o[h]);(p.r||[]).forEach(function(r){if(r&&+r[0]>0&&+r[1]>0)rows.push([+r[0],+r[1]])})});
+  return wtxStats(rows);
+}
+function wtsCurve(){
+  const sex=wtxSexNow(),cur=WTSSAT||satOf($('date').value);
+  const set={};
+  try{Object.keys(localStorage).forEach(function(k){const m=/^wtx:(\d{4}-\d{2}-\d{2}):([fm])$/.exec(k);
+    if(m&&m[2]===sex&&m[1]<=cur)set[m[1]]=1})}catch(e){}
+  set[cur]=1;
+  let sats=Object.keys(set).sort();
+  if(sats.length>9)sats=sats.slice(-9);
+  const pts=sats.map(function(s){
+    const st=wtsWeekStat(s,sex),ag=num(ageOf(s)),row=(ag?std(sex,ag):null)||[];
+    return{sat:s,age:ag,av:st?st.av:null,n:st?st.n:0,std:row[6]?Math.round(row[6]):null};
+  });
+  const withAv=pts.filter(function(p){return p.av});
+  const head='<div class="wtxhead" style="margin:0 0 6px"><b>منحنى الوزن</b><span style="font-size:11px;color:#6E857A">'+(sex==='f'?'إناث':'ديوك')+'</span></div>';
+  if(!withAv.length)return '<div class="card">'+head+'<div class="wkhint" style="margin:0">لسه مفيش أوزان مسجلة — الرسم هيظهر أول ما تسجّل وزن أسبوع.</div></div>';
+  const vals=[];
+  pts.forEach(function(p){if(p.av)vals.push(p.av);if(p.std)vals.push(p.std)});
+  let lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals);
+  const sp0=(hi-lo)||200;lo=Math.max(0,lo-sp0*0.22);hi=hi+sp0*0.22;
+  lo=Math.floor(lo/50)*50;hi=Math.ceil(hi/50)*50;
+  const W=336,H=176,pl=40,pr=10,pt=18,pb=32,iw=W-pl-pr,ih=H-pt-pb;
+  const X=function(i){return pts.length===1?pl+iw/2:pl+iw*i/(pts.length-1)};
+  const Y=function(v){return pt+ih-(v-lo)/(hi-lo)*ih};
+  let g='';
+  for(let k=0;k<3;k++){const v=lo+(hi-lo)*k/2,y=Y(v);
+    g+='<line x1="'+pl+'" y1="'+y.toFixed(1)+'" x2="'+(W-pr)+'" y2="'+y.toFixed(1)+'" stroke="#E4ECE9" stroke-width="1"/>'
+      +'<text x="'+(pl-5)+'" y="'+(y+3).toFixed(1)+'" font-size="9" fill="#6E857A" text-anchor="end">'+Math.round(v)+'</text>'}
+  const sp=pts.map(function(p,i){return p.std?[X(i),Y(p.std)]:null}).filter(Boolean);
+  let sd='';
+  if(sp.length>1)sd='<polyline points="'+sp.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1)}).join(' ')+'" fill="none" stroke="#D0A858" stroke-width="1.8" stroke-dasharray="5 4" stroke-linecap="round"/>';
+  else if(sp.length===1)sd='<circle cx="'+sp[0][0].toFixed(1)+'" cy="'+sp[0][1].toFixed(1)+'" r="2.6" fill="#D0A858"/>';
+  let ln='';
+  for(let i=1;i<pts.length;i++){
+    const a=pts[i-1],b=pts[i];if(!a.av||!b.av)continue;
+    const under=(b.std&&b.av<b.std)||(a.std&&a.av<a.std);
+    ln+='<line x1="'+X(i-1).toFixed(1)+'" y1="'+Y(a.av).toFixed(1)+'" x2="'+X(i).toFixed(1)+'" y2="'+Y(b.av).toFixed(1)+'" stroke="'+(under?'#E24137':'#214332')+'" stroke-width="2.6" stroke-linecap="round"/>';
+  }
+  let dt='',xl='';
+  pts.forEach(function(p,i){
+    const x=X(i);
+    xl+='<text x="'+x.toFixed(1)+'" y="'+(H-13)+'" font-size="9" fill="#6E857A" text-anchor="middle">'+(p.age?p.age:'—')+'</text>';
+    if(!p.av)return;
+    const under=p.std&&p.av<p.std,y=Y(p.av);
+    dt+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.6" fill="'+(under?'#E24137':'#214332')+'" stroke="#fff" stroke-width="1.4"/>'
+      +'<text x="'+x.toFixed(1)+'" y="'+(y-8).toFixed(1)+'" font-size="9.5" font-weight="800" fill="'+(under?'#E24137':'#214332')+'" text-anchor="middle">'+p.av+'</text>';
+  });
+  const leg='<div style="display:flex;gap:12px;font-size:11px;color:#4A5F55;font-weight:700;margin:0 0 2px;flex-wrap:wrap">'
+    +'<span><i style="display:inline-block;width:14px;border-top:3px solid #214332;vertical-align:middle;margin-inline-end:4px"></i>وزنك</span>'
+    +'<span><i style="display:inline-block;width:14px;border-top:2px dashed #D0A858;vertical-align:middle;margin-inline-end:4px"></i>المعيار</span>'
+    +'<span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#E24137;vertical-align:middle;margin-inline-end:4px"></i>تحت المعيار</span></div>';
+  const last=withAv[withAv.length-1];
+  const underN=withAv.filter(function(p){return p.std&&p.av<p.std}).length;
+  const df=last.std?(last.av-last.std):null;
+  const sum='<div style="margin-top:8px;font-size:12.5px;line-height:1.8;font-weight:800;color:'+(df!==null&&df<0?'#E24137':'#214332')+'">'
+    +'آخر أسبوع'+(last.age?' (عمر '+last.age+')':'')+': '+last.av+' جم'
+    +(df===null?' · مفيش معيار للعمر ده':(df<0?' · المعيار '+last.std+' — ناقص '+Math.abs(df)+' جم':(df>0?' · المعيار '+last.std+' — زيادة '+df+' جم':' · على المعيار بالظبط')))
+    +'</div>'
+    +(underN?'<div style="font-size:12px;font-weight:800;color:#E24137;margin-top:2px">'+underN+' من '+withAv.length+' أسابيع تحت المعيار</div>':'');
+  return '<div class="card">'+head+leg
+    +'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" style="display:block;width:100%;height:auto;direction:ltr" role="img" aria-label="منحنى الوزن مقابل المعيار">'
+    +g+sd+ln+dt+xl
+    +'<text x="'+((W-pl-pr)/2+pl).toFixed(1)+'" y="'+(H-1)+'" font-size="8.5" fill="#9AAFA6" text-anchor="middle">عمر القطيع بالأسبوع</text>'
+    +'</svg>'+sum
+    +'<div class="wkhint" style="margin:6px 0 0">كل نقطة = متوسط أوزان الأسبوع · الخط المتقطع = معيار العمر · الأحمر = وزنك تحت المعيار</div></div>';
+}
+
+/* ===== مقارنة الخطوط: إنتاج كل خط ===== */
+function lineCmp(rows){
+  rows=(rows||[]).filter(function(o){return o&&o.n});
+  if(!rows.length)return '';
+  let low=null;
+  rows.forEach(function(o){if(!(o.eggs>0))return;if(low===null||o.prod<low.prod)low=o});
+  const nf=v=>v?Math.round(v).toLocaleString('en-US'):'';
+  const pc=v=>(v||v===0)?(Math.round(v*10)/10).toFixed(1):'—';
+  const head=rows.map(function(o){return '<th'+(o.g==='m'?' style="background:#f7f4ea"':'')+'>'+o.n+'</th>'}).join('');
+  const r1=rows.map(function(o){const isLow=(low&&o===low);
+    return '<td style="padding:4px 1px;font-weight:800;color:'+(isLow?'#E24137':'#214332')+';'+(isLow?'background:#fdf2f1;':'')+'">'+(o.eggs>0?pc(o.prod):'—')+'</td>'}).join('');
+  const r2=rows.map(function(o){return '<td style="padding:4px 1px;font-weight:700;color:#4A5F55">'+(o.eggs>0?nf(o.eggs):'—')+'</td>'}).join('');
+  const note=low?'أقل خط: <b style="color:#E24137">'+low.n+' — '+pc(low.prod)+'%</b>':'';
+  return '<div class="card"><div class="wtxhead" style="margin:0 0 6px"><b>مقارنة الخطوط</b><span style="font-size:11px;color:#6E857A">الأسبوع الحالي</span></div>'
+    +'<div class="scroll"><table style="table-layout:fixed;font-size:11.5px"><tr><th class="lblc" style="width:54px">الخط</th>'+head+'</tr>'
+    +'<tr><th class="lblc">إنتاج %</th>'+r1+'</tr>'
+    +'<tr><th class="lblc">بيض</th>'+r2+'</tr></table></div>'
+    +(note?'<div style="margin-top:8px;font-size:12px;font-weight:700;line-height:1.7">'+note+'</div>':'')
+    +'<div class="wkhint" style="margin:6px 0 0">الخلية الحمرا = أقل خط · إنتاج % = البيض ÷ الطيور ÷ أيام الأسبوع</div></div>';
+}
+
+/* ===== شاشة «متابعة وتحليل»: منحنى الوزن + تنبيهات التحصينات + مقارنة الخطوط + تصدير الشهر ===== */
+function lineProd(){
+  const w=week(),out=[];
+  L.forEach(function(h){
+    let eggs=0,days=0,end=0;
+    w.forEach(function(x){
+      const st=stats(x.data,[h]);
+      if(st.total){days++;eggs+=st.total}
+      const b=num(x.data['birds'+h]);if(b)end=b;
+    });
+    out.push({n:h,g:(h==='G'||h==='H')?'m':'f',eggs:eggs,days:days,end:end,prod:(end&&days)?eggs/(end*days)*100:0});
+  });
+  return out;
+}
+function vaxSched(){try{const a=JSON.parse(localStorage.getItem('vaxsched')||'[]');
+  return Array.isArray(a)?a.filter(function(x){return x&&x.n&&num(x.w)>0}).map(function(x){return{n:String(x.n),w:num(x.w)}}):[]}catch(e){return[]}}
+function vaxCard(){
+  const sched=vaxSched(),sat=satOf($('date').value),cur=num(ageOf(sat));
+  const head='<div class="wtxhead" style="margin:0 0 6px"><b>تنبيهات التحصينات</b>'
+    +'<span style="font-size:11px;color:#6E857A">'+(cur?'عمر القطيع '+cur+' أسبوع':'')+'</span></div>';
+  if(!sched.length)return '<div class="card">'+head
+    +'<div style="font-size:12.5px;line-height:1.9;font-weight:700;color:#214332">محتاج جدول التحصينات مرة واحدة: اسم التحصين وعمر القطيع بالأسبوع.</div>'
+    +'<div class="wkhint" style="margin:6px 0 0">أول ما الجدول يتسجل، الكارت ده هيوريك التحصين الجاي وعدّ الأيام اللي فاضلة عليه.</div></div>';
+  const up=sched.filter(function(x){return !cur||x.w>=cur}).sort(function(a,b){return a.w-b.w});
+  if(!up.length)return '<div class="card">'+head+'<div class="wkhint" style="margin:0">كل تحصينات الجدول عدّت على العمر ده.</div></div>';
+  const nx=up[0],dw=nx.w-cur;
+  const dt=iso(new Date(new Date(sat+'T12:00').getTime()+dw*7*864e5));
+  const left=Math.round((new Date(dt+'T12:00')-new Date(iso(new Date())+'T12:00'))/864e5);
+  const col=left<=2?'#E24137':(left<=7?'#B08F42':'#214332');
+  const badge=left<0?'فات ميعاده':(left===0?'النهاردة':(left===1?'بكرة':'باقي '+left+' يوم'));
+  const rest=up.slice(1,3).map(function(x){
+    const d2=iso(new Date(new Date(sat+'T12:00').getTime()+(x.w-cur)*7*864e5));
+    return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:#4A5F55;padding:4px 0;border-top:1px solid #E4ECE9"><span>'+safe(x.n)+'</span><span style="white-space:nowrap">عمر '+x.w+' · '+d2+'</span></div>'}).join('');
+  return '<div class="card">'+head
+    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'
+    +'<div style="min-width:0"><b style="font-size:16px">'+safe(nx.n)+'</b>'
+    +'<div style="font-size:12px;color:#6E857A;font-weight:700;margin-top:2px">عمر '+nx.w+' أسبوع · '+dt+'</div></div>'
+    +'<span style="background:'+col+';color:#fff;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:800;white-space:nowrap">'+badge+'</span></div>'
+    +(rest?'<div style="margin-top:8px">'+rest+'</div>':'')
+    +'<div class="wkhint" style="margin:8px 0 0">التحصين الجاي بيتحسب من عمر القطيع — لو التحصين في أسبوع ٨ وإنت في أسبوع ٦، فاضل أسبوعين</div></div>';
+}
+function exportCard(){
+  return '<div class="card"><div class="wtxhead" style="margin:0 0 6px"><b>تصدير الشهر</b><span style="font-size:11px;color:#6E857A">PDF</span></div>'
+    +'<div style="font-size:12.5px;line-height:1.9;font-weight:700;color:#214332">زرار «تصدير» في التقرير الشهري هيطلّع ملف PDF جاهز تبعته للشركة.</div>'
+    +'<div class="wkhint" style="margin:6px 0 0">لسه بيتظبط — بعد ما نموذج التقرير الشهري يطابق فورم الشركة بالظبط، عشان الملف يطلع بنفس الشكل.</div></div>';
+}
+function watchTab(){
+  return wtsCurve()+vaxCard()+lineCmp(lineProd())+exportCard();
+}
+
 function wtsTab(){
   const sat=WTSSAT||satOf($('date').value);
   const sex=wtxSexNow();
@@ -3628,5 +3772,7 @@ body.wtsmode #genOk,body.wtsmode #pushOk{background:#1f8a5b!important;color:#fff
 body.wtsmode #pushNo{background:#e9f4f0!important;color:#0c1a17!important;border-color:#e4ece9!important}
 /* البيان column: light #eef4ee with dark green text on every daily report sheet, like the weekly one */
 body.daymode table.drep th.lblc,body.daymode .slip table th.lblc,body.daymode table th.lblc{background:#eef4ee!important;color:#0f3a2f!important;border-color:#d5e8e1!important}
+.vseg{font-size:11px;font-weight:800;padding:3px 9px;border-radius:8px;background:#eef5f2;color:#0c1a17;border:1px solid #e4ece9}
+.vseg.on{background:#1f8a5b;color:#fff;border-color:#1f8a5b}
 </style>
 </body></html>
