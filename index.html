@@ -634,6 +634,7 @@ setTimeout(hide,2500);
 <script>
 
 /* ===== shared data (Firestore) ===== */
+window.__tipQueue=[];window.__tipOpen=function(id){(window.__tipQueue=window.__tipQueue||[]).push(id);return true};
 const __FBCFG={apiKey:"AIzaSyArp57tmhgpiSNYSX_qZz9Nj2GNriR03kI",authDomain:"reports-app-bebea.firebaseapp.com",projectId:"reports-app-bebea",storageBucket:"reports-app-bebea.firebasestorage.app",messagingSenderId:"143395257017",appId:"1:143395257017:web:3a8be53cc91264cc4f7968"};
 const __cache=new Map();
 /* ---- local first: fill the in-memory copy from the device before anything paints ---- */
@@ -762,7 +763,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.970000';
+const BUILD='2026-12-28.990000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -3254,23 +3255,56 @@ function lrnStateGet(){try{const o=JSON.parse(localStorage.getItem('learnDay')||
 function lrnStateSet(o){try{localStorage.setItem('learnDay',JSON.stringify(o))}catch(e){}}
 function lrnSeenGet(){try{const a=JSON.parse(localStorage.getItem('learnSeen')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
 function lrnSeenSet(a){try{localStorage.setItem('learnSeen',JSON.stringify(a))}catch(e){}}
-function lrnPick(dt){
-  const st=lrnStateGet();
-  if(st[dt]&&LRN_IDX[st[dt]])return st[dt];
-  let seen=lrnSeenGet();
+function lrnEnsure(S,dt){
+  if(S.st[dt]&&LRN_IDX[S.st[dt]])return S.st[dt];
   const age=lrnAge();
-  let pool=LRN.tips.filter(function(e){return seen.indexOf(e.i)<0});
-  if(!pool.length){seen=[];pool=LRN.tips.slice()}
+  let pool=LRN.tips.filter(function(e){return S.seen.indexOf(e.i)<0});
+  if(!pool.length){S.seen=[];pool=LRN.tips.slice()}
   const inAge=age?pool.filter(function(e){return e.f!==undefined&&e.o!==undefined&&age>=e.f&&age<=e.o}):[];
   const from=inAge.length?inAge:pool;
   const e=from[Math.floor(Math.random()*from.length)];
-  st[dt]=e.i;
-  const ks=Object.keys(st).sort();
-  while(ks.length>120){delete st[ks.shift()]}
-  lrnStateSet(st);
-  seen.push(e.i);lrnSeenSet(seen);
+  S.st[dt]=e.i;S.seen.push(e.i);
   return e.i;
 }
+function lrnSave(S){
+  const ks=Object.keys(S.st).sort();
+  while(ks.length>160){delete S.st[ks.shift()]}
+  lrnStateSet(S.st);lrnSeenSet(S.seen);
+}
+function lrnPick(dt){
+  const S={st:lrnStateGet(),seen:lrnSeenGet()};
+  const had=!!(S.st[dt]&&LRN_IDX[S.st[dt]]);
+  const id=lrnEnsure(S,dt);
+  if(!had){lrnSave(S);lrnSyncSoon()}
+  return id;
+}
+function lrnPlan(n){
+  const S={st:lrnStateGet(),seen:lrnSeenGet()};
+  const out=[];
+  for(let i=0;i<n;i++){const dt=iso(new Date(Date.now()+i*864e5));out.push({dt:dt,id:lrnEnsure(S,dt)})}
+  lrnSave(S);
+  return out;
+}
+function lrnTitle(e){
+  let t=String(e&&e.t||'').replace(/\s+/g,' ').trim();
+  if(t.length>88)t=t.slice(0,87)+'…';
+  return t;
+}
+function lrnSync(){
+  try{
+    if(!(window.AndroidApp&&window.AndroidApp.syncTips))return false;
+    const tips=lrnPlan(60).map(function(x){const e=LRN_IDX[x.id];return e?{id:e.i,date:x.dt,title:lrnTitle(e)}:null}).filter(Boolean);
+    if(!tips.length)return false;
+    AndroidApp.syncTips(JSON.stringify({time:lrnTimeGet(),tips:tips}));
+    return true;
+  }catch(e){return false}
+}
+let __lrnSyncT=null;
+function lrnSyncSoon(){try{clearTimeout(__lrnSyncT);__lrnSyncT=setTimeout(lrnSync,1200)}catch(e){}}
+setTimeout(function(){lrnSync()},5000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)lrnSyncSoon()});
+function lrnTimeGet(){try{const v=localStorage.getItem('learnTime');return /^[0-2][0-9]:[0-5][0-9]$/.test(v||'')?v:'09:00'}catch(e){return '09:00'}}
+function lrnTimeSet(v){try{localStorage.setItem('learnTime',v)}catch(e){}}
 function lrnSafety(t){return t?'<div class="lsafe">تنبيه: '+safe(t)+'</div>':''}
 function lrnMeta(e){
   let h='';
@@ -3283,7 +3317,7 @@ function lrnBody(e){
     +lrnSafety(e.n)+lrnMeta(e)+'<div class="lsrc">المصدر: '+safe(lrnSrc(e))+'</div>';
 }
 function lrnCard(){
-  const dt=$('date')&&$('date').value?$('date').value:iso(new Date());
+  const dt=iso(new Date());
   const e=LRN_IDX[lrnPick(dt)];
   if(!e)return '';
   return '<div class="card">'
@@ -3295,12 +3329,14 @@ function lrnCard(){
     +'</div>';
 }
 function learnTab(){
-  const dt=$('date')&&$('date').value?$('date').value:iso(new Date());
+  const dt=iso(new Date());
   const e=LRN_IDX[lrnPick(dt)];
   let day='';try{day=new Date(dt+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})}catch(x){}
   let h='<div class="card"><div class="wtxhead" style="margin:0 0 6px"><b>نصيحة اليوم</b>'
     +'<span style="font-size:11px;color:#6E857A">'+safe(dt)+(day?' · '+day:'')+'</span></div>'
-    +lrnBody(e)+'</div>';
+    +lrnBody(e)
+    +'<div class="ltime"><span>وقت إشعار المعلومة</span><input type="time" id="lrnTime" value="'+lrnTimeGet()+'"></div>'
+    +'</div>';
   h+='<div class="card"><b>تصفح بالموضوع</b><div class="lchips">'
     +LRN.themes.map(function(t){return '<button class="lchipb'+(LTH===t.n?' on':'')+'" data-ltheme="'+safe(t.n)+'">'+safe(t.n)+'</button>'}).join('')
     +'</div>';
@@ -3316,7 +3352,7 @@ function learnTab(){
   }
   h+='</div>';
   const st=lrnStateGet();
-  const ks=Object.keys(st).sort().reverse().filter(function(k){return k!==dt&&LRN_IDX[st[k]]}).slice(0,40);
+  const ks=Object.keys(st).sort().reverse().filter(function(k){return k<dt&&LRN_IDX[st[k]]}).slice(0,40);
   h+='<div class="card"><b>أيام فاتت</b>';
   if(!ks.length)h+='<div class="lnote">لسه مفيش أيام فاتت — النصيحة بتتغير كل يوم.</div>';
   else h+='<div class="llist">'+ks.map(function(k){const x=LRN_IDX[st[k]];
@@ -3334,6 +3370,24 @@ function lrnSheet(id){
   document.body.appendChild(m);
   m.addEventListener('click',function(ev){if(ev.target.closest('[data-lclose]')||ev.target===m)m.remove()});
 }
+window.__tipOpen=function(id){
+  try{
+    const e=LRN_IDX[+id];if(!e)return false;
+    LTH=e.h;
+    try{tab='learn'}catch(x){}
+    try{render()}catch(x){}
+    lrnSheet(e.i);
+    return true;
+  }catch(e2){return false}
+};
+(function(){try{const q=window.__tipQueue||[];window.__tipQueue=[];q.forEach(function(x){try{window.__tipOpen(x)}catch(e){}})}catch(e){}})();
+document.addEventListener('change',function(e){
+  if(e.target&&e.target.id==='lrnTime'){
+    const v=e.target.value||'09:00';
+    lrnTimeSet(v);lrnSync();
+    try{toast('وقت الإشعار بقى '+v)}catch(x){}
+  }
+});
 document.addEventListener('click',function(e){
   const t=e.target;if(!t||!t.closest)return;
   const th=t.closest('[data-ltheme]');
@@ -4564,6 +4618,9 @@ table.egct td.egrov{padding:5px 0;font-weight:700;background:#f6fbf9;text-align:
 #lrnS{position:fixed;inset:0;z-index:900;background:#0c1a17a8;display:flex;align-items:center;justify-content:center;padding:16px}
 #lrnS .lrnb{background:#fff;border-radius:16px;padding:14px;width:100%;max-width:380px;max-height:88vh;overflow:auto;box-shadow:0 12px 30px #0f3a2f33}
 #lrnS .lrnb b{font-size:13px;color:#6E857A;display:block;margin-bottom:6px}
+.ltime{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px;padding-top:9px;border-top:1px solid #EEF5F2}
+.ltime span{font-size:12px;font-weight:800;color:#214332}
+.ltime input{font:inherit;font-size:13px;font-weight:800;border:1px solid #E4ECE9;border-radius:9px;padding:5px 8px;background:#F4FAF7;color:#214332}
 .egmiss{margin:0 0 8px;font-size:11.5px;font-weight:800;color:#8A6A1F;background:#FDF6E4;border:1px solid #E9D9B4;border-radius:9px;padding:5px 8px;line-height:1.4}
 .egrest{width:100%;margin-top:8px;padding:7px 10px;background:#fff;border:1px solid #E4ECE9}
 .egroc button{margin-inline-start:auto;background:#214332;color:#fff;border:0;border-radius:9px;padding:6px 12px;font:inherit;font-size:12px;font-weight:800}
