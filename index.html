@@ -764,7 +764,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.992600';
+const BUILD='2026-12-28.992700';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1293,7 +1293,8 @@ const dbToday=()=>iso(new Date());
 function dbView(){return DBSHOW==='list'?dbList():(DBSHOW==='wksum'?wkSum():dbHome())}
 function dbHome(){
   const n=dbDays().length;
-  return `<div class="card"><b>قاعدة البيانات</b><small style="display:block;margin-top:8px;line-height:1.8">من هنا تصلّح بيانات يوم اتسجلت غلط. التطبيق يعيد حساب رصيد اليوم ده، ويرحّل الأيام اللي بعده لوحده.</small></div>`
+  return `<div class="card"><b>حد تنبيه النافق</b><small style="display:block;margin-top:6px;color:#6E857A">لو نافق يوم عدّى النسبة دي، بيظهر تنبيه أحمر في الرئيسية.</small><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input data-mmax inputmode="decimal" dir="ltr" value="${mortMax()}" style="flex:1;font:inherit;border:1px solid #E4ECE9;border-radius:11px;padding:8px 10px;text-align:center;font-weight:800;color:#214332"><span style="font-weight:800;color:#6E857A">%</span></div></div>`
+   +`<div class="card"><b>قاعدة البيانات</b><small style="display:block;margin-top:8px;line-height:1.8">من هنا تصلّح بيانات يوم اتسجلت غلط. التطبيق يعيد حساب رصيد اليوم ده، ويرحّل الأيام اللي بعده لوحده.</small></div>`
    +`<div class="card"><button class="print" data-wksum style="margin-top:0;background:#214332;color:#D0A858">ملخص الأسبوع</button>`
    +`<button class="print" data-dblist style="margin-top:8px;background:#214332;color:#D0A858">تصحيح بيانات يوم</button>`
    +`<button class="print" data-tab="data" style="margin-top:8px;background:#F4FAF7;color:#214332;border:1px solid #E4ECE9">بيانات القطيع</button>`
@@ -1624,8 +1625,8 @@ function render(){
   $('wk').textContent='الأسبوع: السبت '+w[0].k+' ← الجمعة '+w[6].k+' — رقم الأسبوع '+(wkNo($('date').value)||'—')+' · اليوم رقم '+dyNo($('date').value);
   if(document.activeElement!=$('age'))$('age').value=age;
   if(tab=='home'){const s=stats(d,L),t=w.map(x=>stats(x.data,L).total),max=Math.max(...t,1);
-    $('view').innerHTML=flHero(d)
-      +flHome(age)+syncLine()+pastMissLine()
+    $('view').innerHTML=syncLine()+flHero(d)
+      +flHome(age)+homeAdds()
       +`<div class="card w1card"><small>إنتاج الأسبوع</small>${(()=>{
         const N=v=>v?v.toLocaleString('en-US'):'0';
         const fs_=w.map(x=>stats(x.data,F)),ms_=w.map(x=>stats(x.data,M));
@@ -2792,6 +2793,7 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('change',function(e){
   if(e.target&&e.target.id==='date'&&EGRO){EGRO=null;setTimeout(function(){try{render()}catch(x){}},0)}
+  if(e.target&&e.target.id==='date'){try{EGRO=null;render();window.scrollTo(0,0)}catch(x){}}
 });
 
 /* ===== الجدول ===== */
@@ -3566,6 +3568,76 @@ function pastMissLine(){
   }catch(e){}
   return '';
 }
+/* ===== .992700: تنبيه النافق + أفضل/أضعف عنبر + زرار واتساب + حفظ سطر السحابة فوق ===== */
+const hv2=v=>(v!==undefined&&v!==null&&String(v)!=='')?num(v):null;
+function mortMax(){let v=0.5;try{const s=localStorage.getItem('mortMax');if(s!==null&&s!==''){const n=num(s);if(n>0)v=n}}catch(e){}return v}
+function mortWarn(){
+  try{
+    const th=mortMax(),t=new Date($('date').value+'T12:00');
+    for(let i=0;i<7;i++){
+      const k=iso(new Date(t.getTime()-i*864e5)),d=load(k);
+      let worst=null;
+      L.forEach(function(h){
+        const fd=num(d['r1_fd_'+h]);
+        const md=(hv2(d['r1_mo_'+h])!==null)?num(d['r1_mdo_'+h]):num(d['r1_md_'+h]);
+        const deaths=fd+md;if(deaths<=0)return;
+        const fem=(hv2(d['r1_fr_'+h])!==null)?num(d['r1_fr_'+h]):num(d['r1_f_'+h]);
+        const mal=(hv2(d['r1_mo_'+h])!==null)?num(d['r1_mo_'+h]):num(d['r1_m_'+h]);
+        const base=fem+mal+deaths;
+        if(base<=0)return;
+        const rate=deaths/base*100;
+        if(rate>th&&(!worst||rate>worst.rate))worst={h:h,rate:rate};
+      });
+      if(worst)return '<div class="mortwarn">⚠ نافق يوم '+k.slice(8,10)+'-'+k.slice(5,7)+' عدّى الحد '+th+'%: عنبر '+worst.h+' '+worst.rate.toFixed(1)+'%</div>';
+    }
+  }catch(e){}
+  return '';
+}
+function weekBestLine(){
+  try{
+    const w=week(),res=[];
+    L.forEach(function(h){
+      let deaths=0,base=null;
+      w.forEach(function(x){
+        const d=x.data||{};
+        const fd=num(d['r1_fd_'+h]);
+        const md=(hv2(d['r1_mo_'+h])!==null)?num(d['r1_mdo_'+h]):num(d['r1_md_'+h]);
+        deaths+=fd+md;
+        if(base===null){const b=num(d['birds'+h]);if(b>0)base=b}
+      });
+      if(base===null&&!deaths)return;
+      if(base===null)base=deaths;
+      if(base<=0)return;
+      res.push({h:h,rate:deaths/base*100});
+    });
+    if(res.length<2)return '';
+    res.sort(function(a,b){return a.rate-b.rate});
+    const lo=res[0],hi=res[res.length-1];
+    const f=v=>v.toFixed(1)+'%';
+    return '<div class="flbest">أفضل عنبر في النافق: <b>'+lo.h+'</b> '+f(lo.rate)+' · أضعف: <b>'+hi.h+'</b> '+f(hi.rate)+'</div>';
+  }catch(e){return ''}
+}
+function waHomeBtn(){
+  return '<div class="card" style="margin-top:8px"><button class="print" data-homewa style="margin-top:0;background:#214332;color:#D0A858">ابعت صورة الملخص على واتساب</button></div>';
+}
+function homeAdds(){return mortWarn()+weekBestLine()+pastMissLine()+waHomeBtn()}
+document.addEventListener('click',function(e){
+  const t=e.target;if(!t||!t.closest)return;
+  if(t.closest('[data-homewa]')){
+    e.preventDefault();
+    try{
+      if(egShareImgNow()){toast('اختار المحادثة وابعت');return}
+      egWebShareImg(egImgCaption(),function(ok){if(!ok)egMsgSheet('img')});
+    }catch(x){try{egMsgSheet('img')}catch(y){}}
+  }
+});
+document.addEventListener('change',function(e){
+  const t=e.target;if(!t||!t.hasAttribute||!t.hasAttribute('data-mmax'))return;
+  const v=num(t.value);
+  if(v>0){try{localStorage.setItem('mortMax',String(v));toast('حد التنبيه بقى '+v+'%')}catch(x){}}
+  else{try{toast('اكتب نسبة أكبر من صفر')}catch(x){}}
+  try{render()}catch(x){}
+});
 
 function wtsTab(){
   const sat=WTSSAT||satOf($('date').value);
@@ -4813,7 +4885,10 @@ table.egct td.egrov{padding:5px 0;font-weight:700;background:#f6fbf9;text-align:
 .hdel.up{color:#1F8A5B}
 .hdel.dn{color:#B4453A}
 .hdel span{font-variant-numeric:tabular-nums}
-.syncrow{margin:7px 3px 0;font-size:10.5px;font-weight:700;color:#9BB0A7;text-align:start}
+.syncrow{margin:0 3px 8px;font-size:10.5px;font-weight:700;color:#9BB0A7;text-align:start}
+.mortwarn{margin:8px 0 0;font-size:11.5px;font-weight:800;color:#B4453A;background:#FDEDEA;border:1px solid #F3CFC7;border-radius:9px;padding:6px 8px;line-height:1.4}
+.flbest{margin:8px 3px 0;font-size:11px;font-weight:700;color:#6E857A;text-align:start}
+.flbest b{color:#214332}
 .hero2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:9px}
 .hero2 .flc{text-align:center;padding:9px 8px}
 .hero2 .flc span{margin-bottom:3px}
