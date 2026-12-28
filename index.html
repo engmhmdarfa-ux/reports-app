@@ -767,7 +767,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.994000';
+const BUILD='2026-12-28.995000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -6002,7 +6002,17 @@ function devMeta(){
 }
 let __devBat='';
 try{if(navigator.getBattery)navigator.getBattery().then(function(b){__devBat=Math.round(b.level*100);try{b.addEventListener('levelchange',function(){__devBat=Math.round(b.level*100)})}catch(e){}})}catch(e){}
-function devMaxN(){try{const s=localStorage.getItem('devmax');const n=num(s);return n>0?Math.round(n):3}catch(e){return 3}}
+function devMaxKey(){return 'devmax:s'+(devStation()||'1')}
+function devMaxInfo(){
+  try{
+    const raw=localStorage.getItem(devMaxKey());
+    if(!raw)return {n:3,by:'',t:0};
+    let o=null;try{o=JSON.parse(raw)}catch(e){o=null}
+    if(o&&typeof o==='object'){const n=num(o.n);return {n:n>0?Math.round(n):3,by:String(o.by||''),t:num(o.t)||0}}
+    const n2=num(raw);return {n:n2>0?Math.round(n2):3,by:'',t:0};
+  }catch(e){return {n:3,by:'',t:0}}
+}
+function devMaxN(){return devMaxInfo().n}
 function devWipe(){
   try{const raw=devRaw();if(raw){const ks=[];for(let i=0;i<raw.length;i++)ks.push(raw.key(i));ks.forEach(function(k){try{raw.removeItem(k)}catch(e){}})}}catch(e){}
   try{if(window.firebase&&firebase.auth)firebase.auth().signOut()}catch(e){}
@@ -6118,7 +6128,9 @@ function devBeat(force){
     if(c.off)o.off=true;
     if(c.appr)o.appr=true;
     if(c.pend)o.pend=true;
-    if(!c.appr&&!c.pend){
+    if(!c.appr&&!c.pend&&window.__dataPending&&(__devApprTries=(__devApprTries||0)+1)<6){
+      setTimeout(function(){try{devBeat(true)}catch(e){}},4000);
+    } else if(!c.appr&&!c.pend){
       const mx=devMaxN();
       let appr=0;try{const n=localStorage.length;for(let i=0;i<n;i++){const k=localStorage.key(i);if(!k||k.indexOf('dev:')!==0)continue;const dd=devRead(k.slice(4));if(dd&&dd.appr&&!dd.kick)appr++}}catch(e){}
       if(appr<mx)o.appr=true;else o.pend=true;
@@ -6225,8 +6237,12 @@ function devTab(){
       +'</div></div>'}).join('')
     +'</div>';
   const pends=list.filter(d=>d.pend);
-  h+='<div class="card"><b>حد الأجهزة</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">أكتر من كده، الجهاز الجديد يستنى موافقتك قبل ما يشتغل.</small>'
-    +'<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input data-devmax inputmode="numeric" dir="ltr" value="'+devMaxN()+'" style="flex:1;font:inherit;border:1px solid #E4ECE9;border-radius:11px;padding:8px 10px;text-align:center;font-weight:800;color:#214332"><span style="font-weight:800;color:#6E857A">جهاز</span></div>'
+  const mx=devMaxInfo(),stn=devStation()||'1';
+  let locked=false;try{locked=!!appLocked()}catch(e){}
+  h+='<div class="card"><b>حد الأجهزة — محطة '+stn+'</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">الحد ده لكل أجهزة المحطة، بيتحفظ في السحابة، وأي جهاز بيفتح التطبيق بيقراه. الافتراضي 3.</small>'
+    +'<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input data-devmax inputmode="numeric" dir="ltr" value="'+mx.n+'" '+(locked?'disabled ':'')+'style="flex:1;font:inherit;border:1px solid #E4ECE9;border-radius:11px;padding:8px 10px;text-align:center;font-weight:800;color:'+(locked?'#9BB0A7':'#214332')+';background:'+(locked?'#F4FAF7':'#fff')+'"><span style="font-weight:800;color:#6E857A">جهاز</span></div>'
+    +(locked?'<div class="lgnone">البيانات مقفولة — افتح القفل عشان تغيّر الحد.</div>':'')
+    +(mx.by?'<div class="lgnone">آخر تغيير: '+safe(mx.by)+' — '+devAgo(mx.t)+'</div>':'')
     +(pends.length?'<div class="devwarn" style="margin-top:10px">فيه '+pends.length+' جهاز مستني موافقتك فوق.</div>':'')
     +'</div>';
   const lg=devLog();
@@ -6299,7 +6315,11 @@ let __devKickId='',__devKickT=null,__devOpenLog=-1;
 document.addEventListener('change',function(e){
   const t=e.target;if(!t||!t.getAttribute||t.getAttribute('data-devmax')===null)return;
   const n=Math.max(1,Math.min(20,Math.round(num(t.value)||3)));
-  try{localStorage.setItem('devmax',String(n))}catch(x){}
+  try{
+    const me=devMe();
+    localStorage.setItem(devMaxKey(),JSON.stringify({n:n,by:me.label||'',t:Date.now()}));
+    devLogAdd('حد الأجهزة — محطة '+(devStation()||'1')+' بقى '+n,{});
+  }catch(x){}
   render();
 });
 document.addEventListener('click',function(e){
