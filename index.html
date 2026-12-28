@@ -774,7 +774,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.000600';
+const BUILD='2026-12-29.000700';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -6253,6 +6253,7 @@ function __doLogout(){
     try{localStorage.setItem('__loggedOut','1')}catch(e){}
     try{localStorage.removeItem('__st')}catch(e){}
     try{localStorage.removeItem('__memId')}catch(e){}
+    try{localStorage.removeItem('__ownerSt')}catch(e){}
   }catch(e){}
   var fin=false;
   function go(){if(fin)return;fin=true;
@@ -6326,6 +6327,7 @@ function devIsOwner(){
   try{
     if(devMeMember())return false;
     if(devEmail()==='s'+(devStation()||'1')+'@reports.app')return true;
+    try{const __os=localStorage.getItem('__ownerSt');if(__os&&String(__os)===String(devStation()||'1'))return true}catch(e){}
     const u=devUid();if(!u)return true;
     if(localStorage.getItem(devOwnerDoc(u))!==null)return true;
     return false;
@@ -7286,7 +7288,7 @@ function __hdRun(){
   __hdStop();
   if(tab!='home'||document.hidden)return;
   if(!document.getElementById('hdCard'))return;
-  __HDT=setInterval(__hdPaint,120000);
+  __HDT=setInterval(__hdPaint,3600000);
 }
 
 function wtsTab(){
@@ -8604,6 +8606,80 @@ try{
   window.addEventListener('load',function(){setTimeout(function(){try{__memWarm()}catch(e){}},700)});
 }catch(e){}
 
+/* ===== 2026-12-29.000700: باسورد المحطة في السحابة — أي جهاز يقدر يتأكد منه، وأول مرة بياخد باسورد ===== */
+var __spwBusy=null;
+function __spwCloudGet(st){
+  return new Promise(function(res){
+    var done=false,fin=function(v){if(done)return;done=true;res(v)};
+    var tm=setTimeout(function(){fin({state:'err'})},6000);
+    var viaSdk=function(){
+      try{
+        if(!__col&&typeof __fbInit==='function')__fbInit();
+        if(!__col){fin({state:'err'});return}
+        __col.doc('spw:s'+st).get().then(function(d){
+          clearTimeout(tm);
+          if(!d||!d.exists){fin({state:'none'});return}
+          var v=null;try{v=(d.data()||{}).v}catch(e){}
+          var o={};try{o=JSON.parse(v)||{}}catch(e){o={}}
+          if(!o.h||!o.s){fin({state:'none'});return}
+          fin({state:'ok',h:String(o.h),s:String(o.s)});
+        }).catch(function(){clearTimeout(tm);fin({state:'err'})});
+      }catch(e){clearTimeout(tm);fin({state:'err'})}
+    };
+    try{
+      var url='https://firestore.googleapis.com/v1/projects/'+__MEM_PROJ+'/databases/(default)/documents/kv/spw:s'+st+'?key='+__MEM_KEY;
+      fetch(url).then(function(r){
+        if(r.status===404){clearTimeout(tm);fin({state:'none'});return null}
+        if(!r.ok)throw new Error('http'+r.status);
+        return r.json();
+      }).then(function(j){
+        if(!j)return;
+        clearTimeout(tm);
+        var v=null;try{v=j.fields&&j.fields.v&&j.fields.v.stringValue}catch(e){}
+        var o={};try{o=JSON.parse(v)||{}}catch(e){o={}}
+        if(!o.h||!o.s){fin({state:'none'});return}
+        fin({state:'ok',h:String(o.h),s:String(o.s)});
+      }).catch(function(){viaSdk()});
+    }catch(e){viaSdk()}
+  });
+}
+function __spwStore(st,pw){
+  try{
+    var salt='';
+    for(var i=0;i<8;i++)salt+=('000'+Math.floor(Math.random()*65536).toString(16)).slice(-4);
+    var h=__MA.hash(String(pw),salt);
+    var v=JSON.stringify({h:h,s:salt,t:Date.now()});
+    try{__LS.setItem('spw:s'+st,v)}catch(e){try{window.localStorage.setItem('spw:s'+st,v)}catch(x){}}
+    return true;
+  }catch(e){return false}
+}
+function __spwVerify(st,pw){
+  var dev='none';
+  try{dev=__MA.spwCheck(st,pw)}catch(e){dev='none'}
+  return __spwCloudGet(st).then(function(c){
+    try{
+      if(c&&c.state==='ok'){
+        var ok=(__MA.hash(String(pw),String(c.s))===String(c.h));
+        return ok?'ok':'bad';
+      }
+      if(c&&c.state==='none'){
+        if(dev==='ok'){
+          try{
+            var o=JSON.parse(window.localStorage.getItem('spw_h:s'+st)||'null');
+            if(o&&o.h&&o.s)__LS.setItem('spw:s'+st,JSON.stringify({h:String(o.h),s:String(o.s),t:Date.now()}));
+          }catch(e){}
+          return 'ok';
+        }
+        if(dev==='bad')return 'bad';
+        return 'first';
+      }
+    }catch(e){}
+    if(dev==='ok')return 'ok';
+    if(dev==='bad')return 'bad';
+    return 'unknown';
+  });
+}
+
 async function __lgClick(){
   const au=__authGet();
   const st=document.getElementById('lgSt').value, pw=document.getElementById('lgPw').value;
@@ -8613,26 +8689,40 @@ async function __lgClick(){
     const nm=String((document.getElementById('lgName')||{}).value||'').trim();
     if(nm.length<2){if(msg0)msg0.textContent='اكتب اسمك';return}
     if(!String(pw||'').trim()){if(msg0)msg0.textContent='اكتب كلمة السر';return}
+    let __fr=null;
+    if(msg0){msg0.textContent='بدور على حسابك…';try{msg0.style.color='#6E857A'}catch(e){}}
+    try{ __fr=await __memFetch() }catch(e){ __fr={ok:false,err:'err'} }
+    if(msg0){try{msg0.style.color=''}catch(e){}}
     let r=(window.__MA&&window.__MA.login)?window.__MA.login(nm,pw):{ok:false,err:'nofn'};
-    if(!r.ok&&r.err==='nome'){
-      if(msg0){msg0.textContent='بجيب الحسابات…';try{msg0.style.color='#6E857A'}catch(e){}}
-      const __fr=await __memFetch();
-      if(msg0){try{msg0.style.color=''}catch(e){}}
-      r=(window.__MA&&window.__MA.login)?window.__MA.login(nm,pw):{ok:false,err:'nofn'};
-      if(!r.ok&&r.err==='nome'&&(!__fr||!__fr.ok)){
-        const __fe=String((__fr&&__fr.err)||'');
-        if(msg0){
-          if(__fe==='offline'||navigator.onLine===false)msg0.textContent='محتاج نت أول مرة عشان أشوف الحسابات';
-          else if(/denied|permission|403|unauthenticated/i.test(__fe))msg0.textContent='مش عارف أشوف الحسابات — كلم صاحب المحطة';
+    const __fresh=!!(__fr&&__fr.ok);
+    if(!r.ok){
+      const __fe=String((__fr&&__fr.err)||'');
+      if(msg0){
+        if(r.err==='nome'){
+          if(__fresh)msg0.textContent='مفيش حساب بالاسم ده — كلم صاحب المحطة';
+          else if(__fe==='offline'||navigator.onLine===false)msg0.textContent='محتاج نت أول مرة عشان أشوف الحسابات';
           else msg0.textContent='مش عارف أشوف الحسابات دلوقتي — دوس دخول تاني';
-        }
-        try{console.warn('member fetch failed:',__fe)}catch(e){}
+        }else if(r.err==='off'){ msg0.textContent='حسابك موقوف — كلم صاحب المحطة';
+        }else if(r.err==='weak'){ msg0.textContent='حسابك محتاج كلمة سر جديدة — كلم صاحب المحطة';
+        }else if(r.err==='nofn'){ msg0.textContent='مش عارف أفتح الحسابات دلوقتي — جرب تاني';
+        }else{ msg0.textContent=__fresh?'كلمة السر غلط':'كلمة السر غلط — ومش عارف أراجع السحابة دلوقتي، ولو صاحب المحطة غيّرها على جهاز تاني جرّب تاني لما النت يرجع'; }
+      }
+      if(!__fresh){try{console.warn('member fetch failed:',__fe)}catch(e){}}
+      lb.disabled=false;return;
+    }
+    if(!__fresh){
+      const __pk=nm+'|'+pw;
+      if(window.__offConfirm!==__pk){
+        window.__offConfirm=__pk;
+        if(msg0){msg0.textContent='مش عارف أراجع السحابة دلوقتي — لو صاحب المحطة غيّر كلمة السر على جهاز تاني مش هعرف. دوس «دخول» تاني عشان تكمّل';try{msg0.style.color='#B4791F'}catch(e){}}
         lb.disabled=false;return;
       }
     }
-    if(!r.ok){if(msg0)msg0.textContent=(r.err==='nome')?'مفيش حساب بالاسم ده — كلم صاحب المحطة':(r.err==='off')?'حسابك موقوف — كلم صاحب المحطة':(r.err==='weak')?'حسابك محتاج كلمة سر جديدة — كلم صاحب المحطة':(r.err==='nofn')?'مش عارف أفتح الحسابات دلوقتي — جرب تاني':'كلمة السر غلط';return}
+    window.__offConfirm='';
+
     lb.disabled=true;if(msg0)msg0.textContent='';
     try{localStorage.setItem('__st',st)}catch(e){}
+    try{localStorage.removeItem('__ownerSt')}catch(e){}
     try{localStorage.removeItem('__loggedOut')}catch(e){}
     try{if(au&&au.currentUser&&au.signOut)await au.signOut()}catch(e){}
     try{await __enter()}catch(e){}
@@ -8642,24 +8732,30 @@ async function __lgClick(){
   try{localStorage.setItem('__st',st)}catch(e){}
   try{localStorage.removeItem('__memId')}catch(e){}
   lb.disabled=true; if(msg0)msg0.textContent='';
-  if(!au){ if(await __spwOffline(st,pw,msg0))return; lb.disabled=false; return; }
-  try{ await au.signInWithEmailAndPassword(__EMAILS[st],pw); try{window.__MA.spwSave(st,pw)}catch(e){}; try{localStorage.removeItem('__loggedOut')}catch(e){}; await __enter() }
-  catch(e){
-    const c=(e&&e.code)||'';
-    if(c==='auth/network-request-failed'){ if(await __spwOffline(st,pw,msg0))return; }
-    else{
-      try{
-        await au.createUserWithEmailAndPassword(__EMAILS[st],pw);
-        if(msg0)msg0.textContent='أول مرة للمحطة دي — اتعمل الحساب ✅';
-      }catch(e2){
-        const c2=(e2&&e2.code)||'';
-        if(c2==='auth/email-already-in-use'){ if(msg0)msg0.textContent='كلمة السر غلط'; }
-        else if(c2==='auth/weak-password'){ if(msg0)msg0.textContent='كلمة السر ٦ حروف على الأقل'; }
-        else if(c2==='auth/network-request-failed'){ if(await __spwOffline(st,pw,msg0))return; }
-        else if(msg0)msg0.textContent=__pwErr(e2,'login');
+  try{localStorage.removeItem('__ownerSt')}catch(e){}
+  if(msg0){msg0.textContent='بتأكد من كلمة السر…';try{msg0.style.color='#6E857A'}catch(e){}}
+  const __oc=await __spwVerify(st,pw);
+  if(msg0){try{msg0.style.color=''}catch(e){}}
+  if(__oc==='bad'){ if(msg0)msg0.textContent='كلمة السر غلط'; lb.disabled=false; return; }
+  if(__oc==='unknown'){ if(msg0)msg0.textContent='محتاج نت أول مرة عشان أتأكد من كلمة السر — دوس دخول تاني'; lb.disabled=false; return; }
+  if(__oc==='first'){
+    __spwStore(st,pw);
+    if(msg0)msg0.textContent='أول مرة للمحطة دي — كلمة السر دي بقت باسورد المحطة';
+  }
+  try{localStorage.setItem('__ownerSt',String(st))}catch(e){}
+  try{localStorage.removeItem('__loggedOut')}catch(e){}
+  try{
+    if(au&&au.signInWithEmailAndPassword){
+      try{ await au.signInWithEmailAndPassword(__EMAILS[st],pw) }
+      catch(e){
+        const c=(e&&e.code)||'';
+        if(c!=='auth/network-request-failed'){ try{ await au.createUserWithEmailAndPassword(__EMAILS[st],pw) }catch(e2){} }
       }
     }
-  }
+  }catch(e){}
+  try{ if(window.__MA&&window.__MA.spwSave)window.__MA.spwSave(st,pw) }catch(e){}
+  await __enter();
+  lb.disabled=false;
   lb.disabled=false;
 }
 function __setupLogin(){
