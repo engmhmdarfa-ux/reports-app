@@ -580,7 +580,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.150000';
+const BUILD='2026-12-28.160000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1767,9 +1767,11 @@ function wtxGenDlg(){
 function wtxPushPlan(){
   const sat=WTSSAT||satOf($('date').value),sex=wtxSexNow(),o=wtxLoad(sat,sex);
   const rows=[];
+  const gen=wtxgAll(sat,sex);
   L.forEach(function(h){
-    const p=wtxPen(o[h]);
-    const a=(sex==='m')?wtxStats(p.r.filter(function(x){return x&&+x[0]>0}).map(function(x){return [+x[0],1]})):wtxStats(p.r);
+    const g=gen[h];
+    if(!g||(g.sex&&g.sex!==sex))return;
+    const a=(sex==='m')?wtxStats((g.ord||[]).map(function(w){return [+w,1]})):wtxStats(g.pairs||[]);
     if(!a)return;
     const key=mkey(sat,'bodywt#'+sex,h),uke=mkey(sat,'unif#'+sex,h);
     let old=null,oldu=null;
@@ -1868,9 +1870,11 @@ function genSetWeight(h,i,v){wtxgEdit(h,function(o){
 function wtxPushPlan(){
   const sat=WTSSAT||satOf($('date').value),sex=wtxSexNow(),o=wtxLoad(sat,sex);
   const rows=[];
+  const gen=wtxgAll(sat,sex);
   L.forEach(function(h){
-    const p=wtxPen(o[h]);
-    const a=(sex==='m')?wtxStats(p.r.filter(function(x){return x&&+x[0]>0}).map(function(x){return [+x[0],1]})):wtxStats(p.r);
+    const g=gen[h];
+    if(!g||(g.sex&&g.sex!==sex))return;
+    const a=(sex==='m')?wtxStats((g.ord||[]).map(function(w){return [+w,1]})):wtxStats(g.pairs||[]);
     if(!a)return;
     const key=mkey(sat,'bodywt#'+sex,h),uke=mkey(sat,'unif#'+sex,h);
     let old=null,oldu=null;
@@ -2023,9 +2027,9 @@ function wtsTab(){
     +`<span style="display:flex;gap:6px"><button class="wtxgen" data-wtxgen="1">✨ توليد</button>`
     +`<button class="wtxgen" data-wtxpush="1" style="background:#0f3a2f;color:#fff;border-color:#0f3a2f">للأسبوعي</button></span></div>`;
   const note=`<div class="wkhint">${sex==='m'?'في الديوك الأوزان بس — كل وزن بيتحسب مرة واحدة، مفيش تكرارات. · ':''}الطريقتين شغالين مع بعض: خانة العدد اللي بتكتبها هي طريقة، والوزن الفردي اللي بتضيفه بيتحسب في صفه لوحده · سطر «فردي» تحت كل رقم بيوريك نتيجة الطريقة التانية والفرق · العنبر اللي مفيش فيه أرقام «—»</div>`;
-  return ent+seg+head+wtxPrevHTML()
-    +`<div class="wtxhead" style="margin-top:4px"><b>أوزانك — اللي بتكتبها</b></div>`
-    +`<div class="penwrap">`+L.map(card).join('')+`</div>`+note;
+  const prev=wtxPrevHTML();
+  const empty=prev?'':'<div class="card"><small style="line-height:1.9;color:#7f9c93">لسه مفيش عينات في الأسبوع ده — دوس «توليد» واختار العنابر اللي عايزها، وبعدها تقدر تعدّل الأعداد بنفسك.</small></div>';
+  return ent+seg+head+prev+empty+note;
 }
 /* ===== الأوزان الأسبوعية: الأرقام اللي بيكتبها هو بس ===== */
 let WTSSAT=null;
