@@ -621,6 +621,7 @@ setTimeout(hide,2500);
 <input id="lgPw" type="password" inputmode="text" placeholder="كلمة السر" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center">
 <button id="lgMode" type="button" style="width:100%;margin-top:10px;padding:10px;border-radius:12px;background:#F4FAF7;color:#214332;border:1px solid var(--line);font:inherit;font-weight:800;font-size:13px">دخول بحساب شخصي</button>
 <input id="lgName" type="text" placeholder="اسمك" style="display:none;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center">
+<input id="lgStPw" type="password" placeholder="كلمة سر المحطة (مرة واحدة)" style="display:none;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center">
 <button id="lgBtn" style="width:100%;margin-top:12px;padding:13px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:16px">دخول</button>
 <div id="lgMsg" style="color:#d61f2b;font-size:13px;margin-top:10px;min-height:18px;text-align:center"></div>
 </div></div>
@@ -769,7 +770,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.996000';
+const BUILD='2026-12-28.999000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1306,6 +1307,8 @@ function dbHome(){
    +`<button class="print" data-tab="find" style="margin-top:8px;background:#F4FAF7;color:#214332;border:1px solid #E4ECE9">البحث بالعمر</button>`
    +`<button class="print" data-devs style="margin-top:8px;background:#F4FAF7;color:#214332;border:1px solid #E4ECE9">الأجهزة المتصلة</button>`
    +`<small style="display:block;margin-top:8px;text-align:center;color:#6E857A">${n} يوم فيه بيانات</small></div>`
+   +coCard()
+   +bk7Card()
    +`<div class="card"><small style="line-height:1.9">اللي بيتغير: المرحل والأرصدة في الأيام اللي بعد اليوم اللي تصلحه.<br>اللي كتبته بإيدك في الأيام دي — نفوق، مباع، بيض، علف، سبايكينج — بيفضل زي ما هو.</small></div>`;
 }
 function dbList(){
@@ -1671,7 +1674,7 @@ function render(){
     else if(dtab=='init')body=initTab();
     else if(dtab=='d1')body=rep1(birdRoll($('date').value),false,!!DBFIX.on);
     else if(dtab=='d2')body=rep2(d,false);
-    $('view').innerHTML=`<div class="chips">${dtabs.map(([k,n])=>`<button data-dtab="${k}" class="${k==dtab?'on':''}">${n}</button>`).join('')}</div>`+body;}
+    $('view').innerHTML=`<div class="chips">${dtabs.map(([k,n])=>`<button data-dtab="${k}" class="${k==dtab?'on':''}">${n}</button>`).join('')}</div>`+body+noteCard();}
   try{__ayaRun()}catch(e){}
   if(tab=='devs'){$('view').innerHTML=devTab();}
   document.body.classList.toggle('devsmode',tab=='devs');
@@ -1680,7 +1683,7 @@ function render(){
   document.body.classList.toggle('wkmode',tab=='week'||tab=='wk');
   document.body.classList.toggle('wtsmode',tab=='wts'||tab=='watch'||tab=='eggs');
   if((tab=='week'||tab=='wk')&&wtab=='cum'){$('view').innerHTML=cumTab();}
-  else if(tab=='week'||tab=='wk'){$('view').innerHTML=wkReport();}
+  else if(tab=='week'||tab=='wk'){$('view').innerHTML=wkReport()+noteWeekSection()+coCompare();}
   if(tab=='month'){const md=monthDays(),t=md.map(x=>stats(x.data,L));
     const tot=t.reduce((a,s)=>a+s.total,0),ok=t.reduce((a,s)=>a+s.ok,0),bad=tot-ok;
     const bs=md.reduce((a,x)=>a+sum(x.data,'birds',L),0),max=Math.max(...t.map(s=>s.total),1);
@@ -3660,7 +3663,7 @@ function weekBestLine(){
 function waHomeBtn(){
   return '<div class="card" style="margin-top:8px"><button class="print" data-homewa style="margin-top:0;background:#214332;color:#D0A858">ابعت صورة الملخص على واتساب</button></div>';
 }
-function homeAdds(){return devOffBanner()+mortWarn()+weekBestLine()+pastMissLine()+devHomeLine()+waHomeBtn()}
+function homeAdds(){return devOffBanner()+offLine()+mortWarn()+weekBestLine()+pastMissLine()+noteHomeLine()+devHomeLine()+waHomeBtn()}
 document.addEventListener('click',function(e){
   const t=e.target;if(!t||!t.closest)return;
   if(t.closest('[data-homewa]')){
@@ -6030,11 +6033,12 @@ function devAll(){
     for(let i=0;i<n;i++){
       const k=localStorage.key(i);if(!k||k.indexOf('dev:')!==0)continue;
       const id=k.slice(4),o=devRead(id);if(!o||!id)continue;
-      out.push({id:id,label:String(o.label||id),last:num(o.last)||0,plat:String(o.plat||''),off:!!o.off,pend:!!o.pend,appr:!!o.appr,kick:!!o.kick,model:String(o.model||''),os:String(o.os||''),bat:(o.bat===0||o.bat)?o.bat:'',me:id===me.id});
+      const cc=devCtlGet(id)||{};
+      out.push({id:id,label:String(cc.n||o.label||id),last:num(o.last)||0,plat:String(o.plat||''),off:!!cc.off,pend:!(cc&&cc.a),appr:!!(cc&&cc.a),kick:!!cc.kick,model:String(o.model||''),os:String(o.os||''),bat:(o.bat===0||o.bat)?o.bat:'',me:id===me.id});
       seen[id]=1;
     }
   }catch(e){}
-  if(me.id&&!seen[me.id]){const c=devRead(me.id)||{};out.push({id:me.id,label:me.label,last:num(c.last)||0,plat:me.plat||'',off:!!c.off,pend:!!c.pend,appr:!!c.appr,kick:!!c.kick,model:String(c.model||''),os:String(c.os||''),bat:(c.bat===0||c.bat)?c.bat:'',me:true})}
+  if(me.id&&!seen[me.id]){const c=devRead(me.id)||{};const c3=devCtlGet(me.id)||{};out.push({id:me.id,label:String(c3.n||me.label),last:num(c.last)||0,plat:me.plat||'',off:!!c3.off,pend:!(c3&&c3.a),appr:!!(c3&&c3.a),kick:!!c3.kick,model:String(c.model||''),os:String(c.os||''),bat:(c.bat===0||c.bat)?c.bat:'',me:true})}
   out.sort(function(a,b){return b.last-a.last});
   return out;
 }
@@ -6117,28 +6121,20 @@ window.__devTouch=devTouch;
 function devBeat(force){
   try{
     const me=devMe();if(!me.id)return;
-    const c=devRead(me.id)||{};
-    if(c.label&&String(c.label)!==me.label){me.label=String(c.label);devSaveMe(me)}
-    window.__devOffNow=!!c.off;
+    try{devClaimOwner()}catch(e){}
+    let ctl=devCtlGet(me.id);
+    if(!ctl&&devIsOwner())ctl=devCtlSet(me.id,{a:1,n:me.label});
+    if(ctl&&ctl.n&&String(ctl.n)!==me.label){me.label=String(ctl.n);devSaveMe(me)}
+    window.__devOffNow=!!(ctl&&ctl.off);
+    window.__devPendNow=!(ctl&&ctl.a);
+    window.__devKickNow=!!(ctl&&ctl.kick);
+    if(ctl&&ctl.kick){try{devWipe()}catch(e){};return}
     const now=Date.now();
     if(!force&&now-__devT<60000)return;
     __devT=now;
-    if(c.kick){try{devWipe()}catch(e){};return}
     const md=devMeta();
-    try{devClaimOwner()}catch(e){}
     try{devOpenTick()}catch(e){}
     const o={label:me.label,last:now,plat:me.plat||'',v:BUILD,model:md.model,os:md.os,bat:__devBat};
-    if(c.off)o.off=true;
-    if(c.appr)o.appr=true;
-    if(c.pend)o.pend=true;
-    if(!c.appr&&!c.pend&&window.__dataPending&&(__devApprTries=(__devApprTries||0)+1)<6){
-      setTimeout(function(){try{devBeat(true)}catch(e){}},4000);
-    } else if(!c.appr&&!c.pend){
-      const mx=devMaxN();
-      let appr=0;try{const n=localStorage.length;for(let i=0;i<n;i++){const k=localStorage.key(i);if(!k||k.indexOf('dev:')!==0)continue;const dd=devRead(k.slice(4));if(dd&&dd.appr&&!dd.kick)appr++}}catch(e){}
-      if(appr<mx)o.appr=true;else o.pend=true;
-    }
-    window.__devPendNow=!!o.pend;
     localStorage.setItem('dev:'+me.id,JSON.stringify(o));
   }catch(e){}
 }
@@ -6160,22 +6156,26 @@ function devRename(id,label){
   try{
     const l=String(label||'').trim().replace(/\s+/g,' ').slice(0,28);
     if(!l||!id)return;
-    const me=devMe(),c=devRead(id)||{},now=Date.now();
-    const o={label:l,last:num(c.last)||now,plat:c.plat||'',v:c.v||BUILD};
-    if(c.off)o.off=true;
-    localStorage.setItem('dev:'+id,JSON.stringify(o));
-    if(id===me.id){me.label=l;devSaveMe(me);__devT=now}
+    devCtlSet(id,{n:l});
+    const me=devMe();
+    if(id===me.id){me.label=l;devSaveMe(me);__devT=Date.now()}
   }catch(e){}
   render();
 }
 function devSetOff(id,off){
+  try{devCtlSet(id,{off:!!off});if(id===devMe().id)window.__devOffNow=!!off}catch(e){}
+  render();
+}
+function devApprove(id){
   try{
-    const c=devRead(id)||{},me=devMe();
-    const o={label:c.label||id,last:num(c.last)||Date.now(),plat:c.plat||'',v:c.v||BUILD};
-    if(off)o.off=true;
-    localStorage.setItem('dev:'+id,JSON.stringify(o));
-    if(id===me.id)window.__devOffNow=!!off;
+    const mx=devMaxN();
+    if(devApprovedCount()>=mx){try{toast('وصلت للحد — '+mx+' جهاز. زوّد الحد أو وقّف جهاز الأول')}catch(e){};return false}
+    devCtlSet(id,{a:1});
   }catch(e){}
+  render();return true;
+}
+function devKick(id){
+  try{devCtlSet(id,{kick:true});if(id===devMe().id)window.__devKickNow=true}catch(e){}
   render();
 }
 function devStation(){try{const v=localStorage.getItem('__st')||'';return /^[1-8]$/.test(v)?v:''}catch(e){return ''}}
@@ -6220,10 +6220,77 @@ function devUid(){try{return (firebase.auth().currentUser||{}).uid||''}catch(e){
 function devEmail(){try{return String((firebase.auth().currentUser||{}).email||'')}catch(e){return ''}}
 function devOwnerDoc(uid){return 'owner_'+uid}
 function devMemberDoc(uid){return 'member_'+uid}
+function devCtlKey(){return 'devctl:s'+(devStation()||'1')}
+function devCtlAll(){try{const o=JSON.parse(localStorage.getItem(devCtlKey())||'{}');return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}}catch(e){return {}}}
+function devCtlGet(id){const o=devCtlAll();return (id&&o[id])?o[id]:null}
+function devCtlSet(id,patch){
+  const o=devCtlAll();const cur=o[id]||{};
+  o[id]=Object.assign({},cur,patch||{});
+  try{localStorage.setItem(devCtlKey(),JSON.stringify(o))}catch(e){}
+  return o[id];
+}
+function devApprovedCount(){const o=devCtlAll();let n=0;Object.keys(o).forEach(function(k){if(o[k]&&o[k].a&&!o[k].off)n++});return n}
 function devNameSlug(n){let h=5381;const s=String(n||'').trim().replace(/\s+/g,' ');for(let i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0}return (h>>>0).toString(36)}
 function devMemberEmail(name){return 's'+(devStation()||'1')+'.u'+devNameSlug(name)+'@reports.app'}
+function devSha256(str){
+  var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var bytes=[];
+  for(var i=0;i<str.length;i++){
+    var c=str.charCodeAt(i);
+    if(c<128)bytes.push(c);
+    else if(c<2048){bytes.push(192|(c>>6),128|(c&63))}
+    else if(c<0xd800||c>=0xe000){bytes.push(224|(c>>12),128|((c>>6)&63),128|(c&63))}
+    else{var c2=str.charCodeAt(++i);var cp=0x10000+(((c&0x3ff)<<10)|(c2&0x3ff));
+      bytes.push(240|(cp>>18),128|((cp>>12)&63),128|((cp>>6)&63),128|(cp&63))}
+  }
+  var l=bytes.length*8;
+  bytes.push(128);
+  while(bytes.length%64!==56)bytes.push(0);
+  var hi=Math.floor(l/4294967296),lo=l>>>0;
+  bytes.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);
+  function rr(v,n){return (v>>>n)|(v<<(32-n))}
+  for(var off=0;off<bytes.length;off+=64){
+    var w=new Array(64);
+    for(var t=0;t<16;t++)w[t]=((bytes[off+t*4]<<24)|(bytes[off+t*4+1]<<16)|(bytes[off+t*4+2]<<8)|bytes[off+t*4+3])|0;
+    for(var t2=16;t2<64;t2++){
+      var s0=rr(w[t2-15],7)^rr(w[t2-15],18)^(w[t2-15]>>>3);
+      var s1=rr(w[t2-2],17)^rr(w[t2-2],19)^(w[t2-2]>>>10);
+      w[t2]=(w[t2-16]+s0+w[t2-7]+s1)|0;
+    }
+    var a=H[0],b=H[1],c3=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(var t3=0;t3<64;t3++){
+      var S1=rr(e,6)^rr(e,11)^rr(e,25);
+      var ch=(e&f)^((~e)&g);
+      var t1=(h+S1+ch+K[t3]+w[t3])|0;
+      var S0=rr(a,2)^rr(a,13)^rr(a,22);
+      var mj=(a&b)^(a&c3)^(b&c3);
+      var t22=(S0+mj)|0;
+      h=g;g=f;f=e;e=(d+t1)|0;d=c3;c3=b;b=a;a=(t1+t22)|0;
+    }
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c3)|0;H[3]=(H[3]+d)|0;
+    H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+  }
+  var out='';
+  for(var i2=0;i2<8;i2++){var v=H[i2]>>>0;out+=('00000000'+v.toString(16)).slice(-8)}
+  return out;
+}
+function devSalt(){var s='';for(var i=0;i<8;i++)s+=('000'+Math.floor(Math.random()*65536).toString(16)).slice(-4);return s}
+function devHash(pw,salt){
+  var h=devSha256(String(salt||'')+':'+String(pw||''));
+  for(var i=0;i<600;i++)h=devSha256(h+':'+String(pw||'')+':'+String(salt||''));
+  return h;
+}
 function devIsOwner(){
   try{
+    if(devMeMember())return false;
     const u=devUid();if(!u)return true;
     if(localStorage.getItem(devOwnerDoc(u))!==null)return true;
     if(devEmail()==='s'+(devStation()||'1')+'@reports.app')return true;
@@ -6243,7 +6310,8 @@ function devMembers(){
     for(let i=0;i<n;i++){
       const k=localStorage.key(i);if(!k||k.indexOf('member_')!==0)continue;
       const uid=k.slice(7);let o={};try{o=JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){o={}}
-      out.push({uid:uid,n:String(o.n||uid),e:String(o.e||''),on:o.on!==false,t:num(o.t)||0});
+      if(!o.h||!o.s)continue;
+      out.push({uid:uid,n:String(o.n||uid),e:String(o.e||''),h:String(o.h),s:String(o.s),on:o.on!==false,t:num(o.t)||0});
     }
   }catch(e){}
   out.sort(function(a,b){return String(a.n).localeCompare(String(b.n),'ar')});
@@ -6253,9 +6321,20 @@ function devSetMember(uid,on){
   try{const k=devMemberDoc(uid);const o=JSON.parse(localStorage.getItem(k)||'{}')||{};o.on=!!on;o.t=Date.now();localStorage.setItem(k,JSON.stringify(o))}catch(e){}
   render();
 }
-function devDelMember(uid){try{localStorage.removeItem(devMemberDoc(uid))}catch(e){}render()}
+function devDelMember(uid){
+  try{localStorage.removeItem(devMemberDoc(uid))}catch(e){}
+  try{if(localStorage.getItem('__memId')===uid)localStorage.removeItem('__memId')}catch(e){}
+  render();
+}
 function devMeMember(){
-  try{const u=devUid();if(!u)return null;const raw=localStorage.getItem(devMemberDoc(u));if(raw===null)return null;const o=JSON.parse(raw||'{}')||{};return {uid:u,n:String(o.n||''),on:o.on!==false}}catch(e){return null}
+  try{
+    let id='';try{id=localStorage.getItem('__memId')||''}catch(e){}
+    const a=devMembers();
+    if(id){for(let i=0;i<a.length;i++){if(a[i].uid===id)return a[i]}}
+    const u=devUid();if(!u)return null;
+    for(let i=0;i<a.length;i++){if(a[i].uid===u)return a[i]}
+  }catch(e){}
+  return null;
 }
 function devAddMember(name,pw,cb){
   const nm=String(name||'').trim().replace(/\s+/g,' ');
@@ -6263,23 +6342,22 @@ function devAddMember(name,pw,cb){
   if(String(pw||'').length<4){cb(false,'كلمة السر قصيرة');return}
   const list=devMembers();
   if(list.some(function(m){return m.n===nm})){cb(false,'الاسم ده موجود');return}
-  const email=devMemberEmail(nm);
-  let sec=null;
-  try{sec=firebase.initializeApp(__FBCFG,'mk'+Date.now())}catch(e){}
-  if(!sec){cb(false,'مش عارف أفتح اتصال');return}
-  let au=null;try{au=firebase.app(sec.name).auth()}catch(e){}
-  if(!au){cb(false,'مش عارف أفتح حساب');return}
-  au.createUserWithEmailAndPassword(email,pw).then(function(cred){
-    const uid=(cred&&cred.user)?cred.user.uid:'';
-    try{au.signOut()}catch(e){}
-    try{localStorage.setItem(devMemberDoc(uid),JSON.stringify({n:nm,e:email,on:true,t:Date.now(),by:(devMe().label||'')}))}catch(e){}
-    try{firebase.app(sec.name).delete()}catch(e){}
-    cb(true,'');
-  }).catch(function(e){cb(false,(e&&e.code)||'فشل')});
+  const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const salt=devSalt();
+  try{localStorage.setItem(devMemberDoc(id),JSON.stringify({n:nm,h:devHash(pw,salt),s:salt,on:true,t:Date.now(),by:(devMe().label||'')}))}
+  catch(e){cb(false,'مش عارف أحفظ الحساب');return}
+  cb(true,'');
 }
-function devMeMember(){
-  try{const u=devUid();if(!u)return null;const a=devMembers();for(let i=0;i<a.length;i++){if(a[i].uid===u)return a[i]}}catch(e){}
-  return null;
+function devMemberLogin(name,pw){
+  const nm=String(name||'').trim().replace(/\s+/g,' ');
+  const list=devMembers();
+  let m=null;
+  for(let i=0;i<list.length;i++){if(list[i].n===nm){m=list[i];break}}
+  if(!m)return {ok:false,err:'nome'};
+  if(m.on===false)return {ok:false,err:'off'};
+  if(devHash(pw,m.s)!==m.h)return {ok:false,err:'pw'};
+  try{localStorage.setItem('__memId',m.uid)}catch(e){}
+  return {ok:true,m:m};
 }
 function devTab(){
   const list=devAll(),now=Date.now();
@@ -6381,9 +6459,9 @@ function devOffBanner(){
   try{
     const mb=devMeMember();
     if(mb&&!mb.on)return '<div class="devstop">⛔ حسابك موقوف من صاحب المحطة — التعديلات بتتحفظ على الجهاز بس ومش بتطلع للسحابة.</div>';
-    const me=devMe();const c=devRead(me.id)||{};
-    if(c.pend)return '<div class="devstop">⏳ الجهاز ده مستني موافقة من جهاز تاني — التعديلات بتتحفظ على الجهاز بس لحد ما يتوافق عليه.</div>';
-    if(c.off)return '<div class="devstop">⚠ الجهاز ده متوقف من جهاز تاني — التعديلات بتتحفظ على الجهاز بس ومش بتطلع للسحابة.</div>';
+    const me=devMe();const c=devCtlGet(me.id)||{};
+    if(!c.a)return '<div class="devstop">⏳ الجهاز ده مستني موافقة صاحب المحطة — التعديلات بتتحفظ على الجهاز بس لحد ما يتوافق عليه.</div>';
+    if(c.off)return '<div class="devstop">⚠ الجهاز ده متوقف من صاحب المحطة — التعديلات بتتحفظ على الجهاز بس ومش بتطلع للسحابة.</div>';
     return '';
   }catch(e){return ''}
 }
@@ -6419,7 +6497,7 @@ document.addEventListener('click',function(e){
     devAddMember(nm,pw,function(ok,err){
       aa.disabled=false;
       if(ok){if(nEl)nEl.value='';if(pEl)pEl.value='';try{toast('الحساب اتعمل')}catch(x){};render()}
-      else{try{toast(err==='auth/email-already-in-use'?'الاسم ده مستخدم قبل كده':'مقدرتش أعمل الحساب — '+err)}catch(x){}}
+      else{try{toast(String(err||'مقدرتش أعمل الحساب'))}catch(x){}}
     });
     return;
   }
@@ -6433,18 +6511,16 @@ document.addEventListener('click',function(e){
   if(k){
     const id=k.getAttribute('data-devkick');
     if(__devKickId===id){clearTimeout(__devKickT);__devKickId='';
-      try{const c=devRead(id)||{};const o={label:c.label||id,last:num(c.last)||Date.now(),plat:c.plat||'',v:BUILD,model:c.model||'',os:c.os||'',bat:c.bat,kick:true};
-        localStorage.setItem('dev:'+id,JSON.stringify(o));if(id===devMe().id)window.__devKickNow=true}catch(x){}
-      render();try{toast('الجهاز هيتشال أول ما يفتح التطبيق')}catch(x){};return}
+      devKick(id);
+      try{toast('الجهاز هيتشال أول ما يفتح التطبيق')}catch(x){};return}
     __devKickId=id;clearTimeout(__devKickT);__devKickT=setTimeout(function(){__devKickId='';try{render()}catch(x){}},5000);
     render();try{toast('دوس تاني عشان تتأكد')}catch(x){};return;
   }
   const ap=e.target&&e.target.closest?e.target.closest('[data-devappr]'):null;
   if(ap){
     const id=ap.getAttribute('data-devappr');
-    try{const c=devRead(id)||{};const o={label:c.label||id,last:num(c.last)||Date.now(),plat:c.plat||'',v:BUILD,model:c.model||'',os:c.os||'',bat:c.bat,appr:true};
-      localStorage.setItem('dev:'+id,JSON.stringify(o))}catch(x){}
-    render();try{toast('الجهاز اتوافق عليه')}catch(x){};return;
+    if(devApprove(id)){try{toast('الجهاز اتوافق عليه')}catch(x){}}
+    return;
   }
   const t=e.target&&e.target.closest?e.target.closest('[data-devoff]'):null;
   if(!t)return;
@@ -6455,6 +6531,266 @@ document.addEventListener('click',function(e){
 });
 setTimeout(function(){try{devBeat(true)}catch(e){}},2500);
 setInterval(function(){try{if(document.visibilityState!=='hidden')devBeat(false)}catch(e){}},180000);
+
+
+/* ===== .997000: نسخة احتياطية يومية — آخر 7 ===== */
+const BK7P='__bk7:',BK7I='__bk7idx';
+function bk7Raw(){try{return window.localStorage}catch(e){return null}}
+function bk7Idx(){try{const a=JSON.parse((bk7Raw().getItem(BK7I))||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function bk7SetIdx(a){try{bk7Raw().setItem(BK7I,JSON.stringify(a.slice(-7)))}catch(e){}}
+function bk7Data(){
+  const o=BK(),d={};
+  Object.keys(o).forEach(function(k){
+    if(k.indexOf('day:')===0||k==='flocks'||k==='birdTypes'||k==='mortMax'||k==='devmax:s'+(devStation()||'1')||k.indexOf('age:')===0)d[k]=o[k];
+  });
+  return d;
+}
+function bk7Make(){const d=bk7Data();return {v:1,station:devStation()||'1',at:new Date().toISOString(),days:Object.keys(d).filter(function(k){return k.indexOf('day:')===0}).length,data:d}}
+function bk7Save(today,json){
+  try{
+    const raw=bk7Raw();raw.setItem(BK7P+today,json);
+    const a=bk7Idx().filter(function(x){return x!==today});a.push(today);a.sort();
+    while(a.length>7){const old=a.shift();try{raw.removeItem(BK7P+old)}catch(e){}}
+    let total=0;a.forEach(function(x){total+=((raw.getItem(BK7P+x))||'').length});
+    while(total>2400000&&a.length>1){const old=a.shift();try{raw.removeItem(BK7P+old)}catch(e){};total=0;a.forEach(function(x){total+=((raw.getItem(BK7P+x))||'').length})}
+    bk7SetIdx(a);return true;
+  }catch(e){return false}
+}
+function bk7Download(today,json){
+  try{
+    if(window.AndroidApp&&window.AndroidApp.saveBlob){
+      const b64=btoa(unescape(encodeURIComponent(json)));
+      window.AndroidApp.saveBlob('station-'+today+'.json',b64);
+      return 'apk';
+    }
+  }catch(e){}
+  try{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+    a.download='station-'+today+'.json';
+    a.click();
+    setTimeout(function(){try{URL.revokeObjectURL(a.href)}catch(e){}},2000);
+    return 'web';
+  }catch(e){return ''}
+}
+function bk7Run(force){
+  try{
+    const today=iso(new Date());
+    const a=bk7Idx();
+    if(!force&&a.indexOf(today)>=0)return '';
+    const snap=bk7Make();
+    if(!snap.days)return '';
+    const json=JSON.stringify(snap);
+    bk7Save(today,json);
+    return bk7Download(today,json)||'saved';
+  }catch(e){return ''}
+}
+function bk7Restore(day){
+  try{
+    const raw=bk7Raw();const json=raw.getItem(BK7P+day);
+    if(!json)return 0;
+    const o=JSON.parse(json),d=(o&&o.data)?o.data:{};
+    let n=0;
+    Object.keys(d).forEach(function(k){try{localStorage.setItem(k,d[k]);n++}catch(e){}});
+    try{render()}catch(e){}
+    return n;
+  }catch(e){return 0}
+}
+function bk7Card(){
+  const a=bk7Idx(),last=a.length?a[a.length-1]:'';
+  return '<div class="card"><b>نسخة احتياطية</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">نسخة من بيانات المحطة (الأيام والقطيع والأعمار) في ملف JSON على الجهاز. بتتعمل لوحدها مرة كل يوم، والتطبيق بيحتفظ بآخر 7.</small>'
+    +'<div class="lgnone">آخر نسخة: '+(last?('يوم '+last.slice(8,10)+'-'+last.slice(5,7)):'لسه مفيش')+' · محفوظ عندك: '+a.length+' من 7</div>'
+    +'<button class="print" data-bk7now style="margin-top:10px;background:#214332;color:#D0A858">نزّل نسخة دلوقتي</button>'
+    +(a.length?'<div style="margin-top:6px">'+a.slice().reverse().map(function(d){return '<div class="lgrow"><span class="lgl">'+d+'</span><span class="lgw">نسخة محفوظة</span><span class="lgt"><button class="devoffb" data-bk7rest="'+safe(d)+'">استرجاع</button></span></div>'}).join('')+'</div>':'')
+    +'</div>';
+}
+document.addEventListener('click',function(e){
+  const t=e.target&&e.target.closest?e.target.closest('[data-bk7now],[data-bk7rest]'):null;
+  if(!t)return;
+  if(t.hasAttribute('data-bk7now')){
+    const r=bk7Run(true);
+    try{toast(r?'اتعملت نسخة النهاردة — '+iso(new Date()):'مفيش بيانات كفاية')}catch(x){}
+    try{render()}catch(x){}
+    return;
+  }
+  const d=t.getAttribute('data-bk7rest');
+  if(d){const n=bk7Restore(d);try{toast(n?'اتسترجع '+n+' خانة':'مقدرتش أسترجع')}catch(x){};return}
+});
+setTimeout(function(){try{const r=bk7Run(false);if(r)try{toast('نسخة احتياطية النهاردة اتعملت')}catch(e){}}catch(e){}},7000);
+
+/* ===== .998000: تنبيه قبل الحفظ لو رقم شاذ ===== */
+function __prevDay(k){try{const d=new Date(k+'T12:00');d.setDate(d.getDate()-1);return iso(d)}catch(e){return ''}}
+function __sanityList(k){
+  const out=[];
+  try{
+    const cur=load(k)||{},pk=__prevDay(k),pv=pk?(load(pk)||{}):{};
+    H8.forEach(function(h){
+      const a=num(pv['birds'+h]),b=num(cur['birds'+h]);
+      if(a>0&&b>a)out.push('طيور عنبر '+h+' زادت من '+a+' لـ '+b);
+    });
+    const th=mortMax();
+    H8.forEach(function(h){
+      const birds=num(cur['birds'+h]);if(!birds)return;
+      const dead=num(cur['r1_md_'+h])+num(cur['r1_mdn_'+h]);
+      if(dead>0&&birds>0){const pc=dead/birds*100;if(pc>th)out.push('نافق عنبر '+h+' '+pc.toFixed(2)+'% عدّى الحد '+th+'%')}
+    });
+    const tot=t=>{let n=0;H8.forEach(function(h){['ok','small','bad','dbl','br','sp'].forEach(function(x){n+=num(t[x+h])})});return n};
+    const t1=tot(cur),t0=tot(pv);
+    if(t0>0&&t1>t0*1.5)out.push('بيض النهاردة '+t1+' مقابل '+t0+' امبارح — زيادة كبيرة');
+  }catch(e){}
+  return out;
+}
+window.__sanityAsk=function(k){
+  try{
+    if(window.__sanityOK===k){window.__sanityOK='';return false}
+    const w=__sanityList(k);
+    if(!w.length)return false;
+    __sanityShow(k,w);
+    return true;
+  }catch(e){return false}
+};
+function __sanityShow(k,w){
+  try{
+    const old=document.getElementById('sanityS');if(old)old.remove();
+    const d=document.createElement('div');d.id='sanityS';
+    d.innerHTML='<div class="sanb"><b>قبل الحفظ — فيه أرقام شاذة</b>'
+      +'<small>راجعها، ولو هي صح فعلاً كمّل الحفظ.</small>'
+      +w.map(function(x){return '<div class="sanl">• '+safe(x)+'</div>'}).join('')
+      +'<div class="sanbtns"><button class="print" id="sanOK" style="margin:0;background:#214332;color:#D0A858">هي صح، احفظ</button>'
+      +'<button class="print" id="sanNo" style="margin:0;background:#F4FAF7;color:#214332;border:1px solid #E4ECE9">رجعت أصحح</button></div></div>';
+    document.body.appendChild(d);
+    d.addEventListener('click',function(e){
+      if(e.target.id==='sanOK'){window.__sanityOK=k;d.remove();try{document.querySelector('[data-save]').click()}catch(x){}}
+      else if(e.target.id==='sanNo'||e.target===d){d.remove()}
+    });
+  }catch(e){}
+}
+
+/* ===== .998000: دفتر ملاحظات يومي ===== */
+const NOTECAT=['تحصين','دواء','عطل','غير ذلك'];
+function noteKey(k){return 'note:'+k}
+function noteGet(k){try{const o=JSON.parse(localStorage.getItem(noteKey(k))||'{}');return (o&&o.t)?o:null}catch(e){return null}}
+function noteSet(k,cat,txt){
+  try{
+    const t=String(txt||'').trim();
+    if(!t){localStorage.removeItem(noteKey(k));return}
+    localStorage.setItem(noteKey(k),JSON.stringify({k:String(cat||'غير ذلك'),t:t.slice(0,300),at:Date.now()}));
+  }catch(e){}
+}
+let __noteCat='تحصين';
+function noteCard(){
+  const k=$('date').value,n=noteGet(k);
+  if(n)__noteCat=n.k||'تحصين';
+  return '<div class="card"><b>ملاحظات اليوم</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">أي حاجة حصلت في العنبر النهاردة — بتظهر في الرئيسية وفي التقرير الأسبوعي.</small>'
+    +'<div class="lchips">'+NOTECAT.map(function(c){return '<button class="lchipb'+(c===__noteCat?' on':'')+'" data-notecc="'+c+'">'+c+'</button>'}).join('')+'</div>'
+    +'<textarea data-notet rows="3" placeholder="اكتب الملاحظة…" style="width:100%;margin-top:8px;font:inherit;font-size:12.5px;font-weight:700;border:1px solid #E4ECE9;border-radius:11px;padding:9px 10px;color:#214332;background:#F7FBF9;line-height:1.8">'+safe(n?n.t:'')+'</textarea>'
+    +'<button class="print" data-notesave style="margin-top:8px;background:#214332;color:#D0A858">حفظ الملاحظة</button>'
+    +'</div>';
+}
+function noteHomeLine(){
+  try{
+    const k=$('date').value,n=noteGet(k);
+    if(!n)return '';
+    const t=n.t.length>60?n.t.slice(0,60)+'…':n.t;
+    return '<div class="notehome"><b>'+safe(n.k||'ملاحظة')+':</b> '+safe(t)+'</div>';
+  }catch(e){return ''}
+}
+function noteWeekSection(){
+  try{
+    const w=week(),out=[];
+    w.forEach(function(x){const n=noteGet(x.k);if(n)out.push({d:x.k,n:n})});
+    if(!out.length)return '';
+    return '<div class="card"><b>ملاحظات الأسبوع</b>'+out.map(function(o){
+      return '<div class="lgrow"><span class="lgl">'+o.d.slice(8,10)+'-'+o.d.slice(5,7)+'</span><span class="lgw">'+safe(o.n.k||'')+' — '+safe(o.n.t)+'</span></div>'
+    }).join('')+'</div>';
+  }catch(e){return ''}
+}
+document.addEventListener('click',function(e){
+  const c=e.target&&e.target.closest?e.target.closest('[data-notecc]'):null;
+  if(c){__noteCat=c.getAttribute('data-notecc');const k=$('date').value;const n=noteGet(k);if(n)noteSet(k,__noteCat,n.t);render();return}
+  const s=e.target&&e.target.closest?e.target.closest('[data-notesave]'):null;
+  if(s){
+    const t=document.querySelector('[data-notet]');
+    noteSet($('date').value,__noteCat,t?t.value:'');
+    try{toast('الملاحظة اتحفظت')}catch(x){}
+    render();return;
+  }
+});
+
+/* ===== .998000: وضع بدون نت — سطر التعديلات المستنية ===== */
+function offPend(){try{const p=JSON.parse(window.localStorage.getItem('pend')||'[]');return Array.isArray(p)?p.length:0}catch(e){return 0}}
+function offLine(){
+  try{
+    const n=offPend(),on=(navigator.onLine!==false);
+    if(!n&&on)return '';
+    if(!n&&!on)return '<div class="offline">📴 مفيش نت — أي حاجة بتكتبها بتتحفظ على الجهاز وهترفع لوحدها لما النت يرجع.</div>';
+    const w=n===1?'تعديل واحد':n===2?'تعديلين':(n<=10?n+' تعديلات':n+' تعديل');
+    return '<div class="offline">⏳ فيه '+w+' مستني النت — هيرفع لوحده أول ما الشبكة ترجع.</div>';
+  }catch(e){return ''}
+}
+window.addEventListener('online',function(){try{__resend()}catch(e){};try{render()}catch(e){}});
+window.addEventListener('offline',function(){try{render()}catch(e){}});
+setInterval(function(){try{const el=document.getElementById('offLine');if(el){el.outerHTML=offLine()||'<div id="offLine"></div>'}else{const v=document.getElementById('view');if(v&&tab=='home'){const d=document.createElement('div');d.id='offLine';d.innerHTML=offLine();if(d.innerHTML)v.insertBefore(d,v.firstChild.nextSibling)}}}catch(e){}},20000);
+
+/* ===== .998000: معدلات الشركة + التكلفة ===== */
+function coWeek(){try{return String(num(ageOf(week()[0].k))||'')}catch(e){return ''}}
+function coGet(w){try{const o=JSON.parse(localStorage.getItem('co:'+w)||'{}');return {p:num(o.p)||0,m:num(o.m)||0}}catch(e){return {p:0,m:0}}}
+function coSet(w,p,m){try{localStorage.setItem('co:'+w,JSON.stringify({p:num(p)||0,m:num(m)||0}))}catch(e){}}
+function priceFeed(){return num(localStorage.getItem('priceFeed'))||0}
+function priceEgg(){return num(localStorage.getItem('priceEgg'))||0}
+function coCard(){
+  const w=coWeek(),c=coGet(w);
+  const f1='<label style="display:block;text-align:right"><span style="display:block;font-size:12px;color:#6E857A;margin-bottom:5px">نسبة الإنتاج %</span><input data-co="p" inputmode="decimal" dir="ltr" style="width:100%;box-sizing:border-box;border:1px solid #E4ECE9;border-radius:9px;padding:7px 9px;background:#F7FBF9;color:#214332;font-size:12px;font-weight:700;font-family:inherit" value="'+(c.p||'')+'"></label>';
+  const f2='<label style="display:block;text-align:right"><span style="display:block;font-size:12px;color:#6E857A;margin-bottom:5px">نسبة النافق %</span><input data-co="m" inputmode="decimal" dir="ltr" style="width:100%;box-sizing:border-box;border:1px solid #E4ECE9;border-radius:9px;padding:7px 9px;background:#F7FBF9;color:#214332;font-size:12px;font-weight:700;font-family:inherit" value="'+(c.m||'')+'"></label>';
+  const f3='<label style="display:block;text-align:right"><span style="display:block;font-size:12px;color:#6E857A;margin-bottom:5px">سعر كيلو العلف</span><input data-price="feed" inputmode="decimal" dir="ltr" style="width:100%;box-sizing:border-box;border:1px solid #E4ECE9;border-radius:9px;padding:7px 9px;background:#F7FBF9;color:#214332;font-size:12px;font-weight:700;font-family:inherit" value="'+(priceFeed()||'')+'"></label>';
+  const f4='<label style="display:block;text-align:right"><span style="display:block;font-size:12px;color:#6E857A;margin-bottom:5px">سعر البيضة</span><input data-price="egg" inputmode="decimal" dir="ltr" style="width:100%;box-sizing:border-box;border:1px solid #E4ECE9;border-radius:9px;padding:7px 9px;background:#F7FBF9;color:#214332;font-size:12px;font-weight:700;font-family:inherit" value="'+(priceEgg()||'')+'"></label>';
+  const grid='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">';
+  return '<div class="card"><b>معدلات الشركة — أسبوع '+w+'</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">الأرقام دي بتتكتب مرة لكل أسبوع، والتقرير الأسبوعي بيقارن بيها ويلوّن الفرق.</small>'
+    +grid+f1+f2+'</div><button class="print" data-cosave style="margin-top:12px;background:#214332;color:#D0A858">حفظ</button></div>'
+    +'<div class="card"><b>أسعار التكلفة</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">سعر كيلو العلف وسعر البيضة — بيهم بيحسب تكلفة العلف وتكلفة البيضة.</small>'
+    +grid+f3+f4+'</div><button class="print" data-pricesave style="margin-top:12px;background:#214332;color:#D0A858">حفظ</button></div>';
+}
+function coCompare(){
+  try{
+    const w=week(),wk=coWeek(),c=coGet(wk);
+    const eggs=w.reduce(function(a,x){return a+stats(x.data,L).total},0);
+    const birds=(function(){const b=w.map(function(x){return sum(x.data,'birds',L)}).filter(Boolean);return b.length?b[b.length-1]:0})();
+    const prod=birds?eggs/(birds*7)*100:0;
+    const dead=w.reduce(function(a,x){return a+num(x.data['r1_md_A'])+0},0);
+    let feedKg=0;w.forEach(function(x){Object.keys(x.data||{}).forEach(function(k){if(/^r1_fco_.*_[fm]$/.test(k))feedKg+=num(x.data[k])})});
+    const pf=priceFeed(),pe=priceEgg();
+    const costEgg=(pf&&eggs)?(feedKg*pf/eggs):0;
+    const costBird=(pf&&birds)?(feedKg*pf/birds):0;
+    if(!c.p&&!c.m&&!pf&&!pe)return '';
+    let h='<div class="card"><b>مقارنة بالشركة — أسبوع '+wk+'</b>';
+    if(c.p){
+      const df=prod-c.p,good=df>=0;
+      h+='<div class="cmprow"><span class="cmpl">نسبة الإنتاج</span><span class="cmpv">'+prod.toFixed(1)+'%</span><span class="cmpd '+(good?'up':'dn')+'">'+(good?'أعلى من الشركة بـ ':'أقل من الشركة بـ ')+Math.abs(df).toFixed(1)+' نقطة ('+c.p+'%)</span></div>';
+    }
+    if(c.m&&birds){
+      const mort=dead/birds*100,dm=mort-c.m,ok=dm<=0;
+      h+='<div class="cmprow"><span class="cmpl">نسبة النافق</span><span class="cmpv">'+mort.toFixed(2)+'%</span><span class="cmpd '+(ok?'up':'dn')+'">'+(ok?'أقل من الشركة بـ ':'أعلى من الشركة بـ ')+Math.abs(dm).toFixed(2)+' نقطة ('+c.m+'%)</span></div>';
+    }
+    if(costEgg||costBird){
+      h+='<div class="cmprow"><span class="cmpl">تكلفة البيضة</span><span class="cmpv">'+(costEgg?costEgg.toFixed(2):'—')+'</span><span class="cmpd">من العلف'+(pe?(' · سعر البيع '+pe):'')+'</span></div>';
+      h+='<div class="cmprow"><span class="cmpl">تكلفة علف الطائر</span><span class="cmpv">'+(costBird?costBird.toFixed(2):'—')+'</span><span class="cmpd">للأسبوع</span></div>';
+    }
+    if(!c.p&&!costEgg)h+='<div class="lgnone">سجّل معدلات الشركة والأسعار من قاعدة البيانات.</div>';
+    return h+'</div>';
+  }catch(e){return ''}
+}
+document.addEventListener('click',function(e){
+  const t=e.target&&e.target.closest?e.target.closest('[data-cosave],[data-pricesave]'):null;
+  if(!t)return;
+  if(t.hasAttribute('data-cosave')){
+    const p=document.querySelector('[data-co="p"]'),m=document.querySelector('[data-co="m"]');
+    coSet(coWeek(),p?p.value:0,m?m.value:0);
+    try{toast('معدلات الشركة اتحفظت')}catch(x){};render();return;
+  }
+  const f=document.querySelector('[data-price="feed"]'),g=document.querySelector('[data-price="egg"]');
+  try{localStorage.setItem('priceFeed',String(num(f?f.value:0)||0));localStorage.setItem('priceEgg',String(num(g?g.value:0)||0))}catch(x){}
+  try{toast('الأسعار اتحفظت')}catch(x){};render();
+});
 
 function wtsTab(){
   const sat=WTSSAT||satOf($('date').value);
@@ -6999,7 +7335,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
   const mn=$('menu');if(t.id=='menuBtn'){mn.hidden=!mn.hidden;return}if(mn)mn.hidden=true;
   if(t.id=='prev'||t.id=='next'){const dd=new Date($('date').value+'T12:00');dd.setDate(dd.getDate()+(t.id=='next'?1:-1));$('date').value=iso(dd);render();navPushed(__navBefore);return}
   if(t.dataset.print!==undefined){const pd=load($('date').value);__pg(tab!='month');if(tab=='day'&&dtab=='d1')$('sheet').innerHTML=rep1(birdRoll($('date').value),true);else if(tab=='day'&&dtab=='d2')$('sheet').innerHTML=rep2(pd,true);else if(tab=='month')$('sheet').innerHTML=monForm();else sheet();return print();}
-  if(t.dataset.save!==undefined){const k=$('date').value;try{localStorage.setItem('day:'+k,JSON.stringify(load(k)))}catch(x){}
+  if(t.dataset.save!==undefined){const k=$('date').value;if(window.__sanityAsk&&window.__sanityAsk(k))return;try{localStorage.setItem('day:'+k,JSON.stringify(load(k)))}catch(x){}
     const nd=new Date(k+'T12:00');nd.setDate(nd.getDate()+1);$('date').value=iso(nd);render();
     toast('تم حفظ '+new Date(k+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})+' '+k+' ✓ — إدخل بيانات '+new Date($('date').value+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'}));
     return}
@@ -7469,7 +7805,7 @@ async function __go(){
     __dataArrived();
     try{window.__gateDone=1;clearTimeout(window.__gateT);if(window.__gate)window.__gate()}catch(e){}
     if(__n===0&&__cache.size>0){
-      const keys=[...__cache.keys()].filter(function(k){return k!=='__dev'});
+      const keys=[...__cache.keys()].filter(function(k){return k!=='__dev'&&k.indexOf('__bk')!==0});
       for(let i=0;i<keys.length;i+=400){
         try{const b=__db.batch();keys.slice(i,i+400).forEach(k=>{b.set(__col.doc(k),{v:__cache.get(k),ts:Date.now()})});await b.commit()}catch(e){console.warn('seed',e)}
       }
@@ -7511,12 +7847,20 @@ else{
       const msg0=document.getElementById('lgMsg');
       const nm=String((document.getElementById('lgName')||{}).value||'').trim();
       if(nm.length<2){if(msg0)msg0.textContent='اكتب اسمك';return}
+      const r=devMemberLogin(nm,pw);
+      if(!r.ok){if(msg0)msg0.textContent=(r.err==='nome')?'مفيش حساب بالاسم ده — كلم صاحب المحطة':(r.err==='off')?'حسابك موقوف — كلم صاحب المحطة':'كلمة السر غلط';return}
       lb.disabled=true;if(msg0)msg0.textContent='';
-      try{await __auth.signInWithEmailAndPassword(window.__memEmail(st,nm),pw);try{localStorage.setItem('__st',st)}catch(e){};await __enter()}
-      catch(e){const c0=(e&&e.code)||'';if(msg0)msg0.textContent=(c0==='auth/network-request-failed')?'مفيش نت — جرب تاني':'الاسم أو كلمة السر غلط';lb.disabled=false}
+      try{localStorage.setItem('__st',st)}catch(e){}
+      let u0=null;try{u0=__auth.currentUser}catch(e){}
+      if(u0){await __enter();lb.disabled=false;return}
+      const spEl=document.getElementById('lgStPw');const sp=spEl?String(spEl.value||''):'';
+      if(!sp){if(spEl){spEl.style.display='block';try{spEl.focus()}catch(e){}};if(msg0)msg0.textContent='اكتب كلمة سر المحطة مرة واحدة على الجهاز ده';lb.disabled=false;return}
+      try{await __auth.signInWithEmailAndPassword(__EMAILS[st],sp);await __enter()}
+      catch(e){const c0=(e&&e.code)||'';if(msg0)msg0.textContent=(c0==='auth/network-request-failed')?'مفيش نت — جرب تاني':'كلمة سر المحطة غلط';try{localStorage.removeItem('__memId')}catch(x){};lb.disabled=false}
       return;
     }
     try{localStorage.setItem('__st',st)}catch(e){}
+    try{localStorage.removeItem('__memId')}catch(e){}
     const msg=document.getElementById('lgMsg');
     lb.disabled=true; if(msg)msg.textContent='';
     try{ await __auth.signInWithEmailAndPassword(__EMAILS[st],pw); }
@@ -7736,6 +8080,16 @@ table.egct td.egrov{padding:5px 0;font-weight:700;background:#f6fbf9;text-align:
 .devlast{font-size:11px;font-weight:800;color:#9BB0A7}
 .devlast.on{color:#2F7D57}
 .devplat{font-style:normal;font-size:10px;font-weight:700;color:#9BB0A7}
+.cmprow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #EEF5F2;font-size:12px}
+.cmprow:first-of-type{border-top:0}
+.cmpl{font-weight:800;color:#214332}
+.cmpv{font-weight:900;color:#214332;direction:ltr}
+.cmpd{font-weight:800;color:#6E857A;font-size:11px}
+.cmpd.up{color:#2F7D57}
+.cmpd.dn{color:#B3261E}
+.offline{margin:0 3px 8px;font-size:11px;font-weight:800;color:#8A6A1F;background:#FDF6E4;border:1px solid #F3E4BE;border-radius:11px;padding:8px 10px;text-align:start;line-height:1.7}
+.notehome{margin:8px 3px 0;font-size:11.5px;font-weight:700;color:#214332;background:#F7FBF9;border:1px solid #E4ECE9;border-radius:11px;padding:8px 10px;text-align:start;line-height:1.7}
+.notehome b{color:#8A6A1F}
 .devhome{margin:8px 3px 0;font-size:11px;font-weight:800;color:#8A6A1F;background:#FDF6E4;border:1px solid #F3E4BE;border-radius:11px;padding:8px 10px;text-align:start}.devoffb{font:inherit;font-size:10.5px;font-weight:800;color:#8A2020;background:#FDECEC;border:1px solid #F6C9C9;border-radius:8px;padding:3px 8px}
 .devoffb.on{color:#2F7D57;background:#F4FAF7;border-color:#D7E6DE}
 .devmeta{font-style:normal;font-size:10px;font-weight:700;color:#9BB0A7}
@@ -7768,6 +8122,13 @@ table.egct td.egrov{padding:5px 0;font-weight:700;background:#f6fbf9;text-align:
 .lgdv i{font-style:normal;font-weight:800;color:#9BB0A7;text-decoration:line-through}
 .lgdv b{font-weight:900;color:#214332}
 .lgnone{font-size:11.5px;font-weight:700;color:#9BB0A7;padding:8px 0}
+#sanityS{position:fixed;inset:0;z-index:1200;background:#0c1a17a8;display:flex;align-items:center;justify-content:center;padding:16px}
+#sanityS .sanb{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:380px;box-shadow:0 12px 30px #0f3a2f33}
+#sanityS .sanb b{display:block;font-size:14px;color:#8A2020;margin-bottom:6px}
+#sanityS .sanb small{display:block;font-size:11.5px;color:#6E857A;font-weight:700;line-height:1.8;margin-bottom:8px}
+#sanityS .sanl{font-size:12px;font-weight:800;color:#214332;line-height:1.9;background:#FDF6E4;border:1px solid #F3E4BE;border-radius:9px;padding:6px 9px;margin-top:6px}
+#sanityS .sanbtns{display:flex;gap:8px;margin-top:12px}
+#sanityS .sanbtns button{flex:1}
 .devstop{margin:0 3px 8px;font-size:11.5px;font-weight:800;color:#8A2020;background:#FDECEC;border:1px solid #F6C9C9;border-radius:11px;padding:9px 11px;line-height:1.7;text-align:start}
 
 body.devsmode #date,body.devsmode #prev,body.devsmode #next,body.devsmode #day,body.devsmode #updChip,body.devsmode header.top>div>label,body.devsmode #wk{display:none}
