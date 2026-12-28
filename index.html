@@ -494,6 +494,11 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 .gchip{display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 4px;font-size:12.5px;font-weight:800;background:#fbf6ea;min-width:0}
 .gchip.has{background:#f6e2b8;border-color:#e3c98a}
 .gchip i{font-style:normal;font-size:9px;color:#8a5b00}
+.genpens{display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;direction:rtl}
+.gpen{flex:0 0 116px;border:1px solid var(--line);border-radius:12px;background:#fbf6ea;padding:6px 5px}
+.gpen.has{border-color:#e3c98a;background:#fdf8e8}
+.gph{text-align:center;font-weight:800;font-size:11.5px;color:#0f3a2f;margin-bottom:4px}
+.gpen label{display:block;font-size:9.5px;font-weight:800;color:#7f8c86;text-align:center;margin-bottom:5px}
 .genadd{width:100%;border:1px dashed #c9b47a;background:#fdf8e8;color:#8a5b00;border-radius:9px;font:inherit;font-weight:800;font-size:11.5px;padding:6px 4px;margin-bottom:6px}
 .gmini{border:1px solid var(--line);background:#fbf6ea;border-radius:9px;font:inherit;font-size:11px;font-weight:800;padding:4px 8px;color:var(--ink)}
 .wtxgen{padding:8px 14px;border-radius:20px;border:1px solid #bfe0d5;background:#e7f4ee;color:#0f3a2f;font:inherit;font-weight:800;font-size:12.5px}
@@ -581,7 +586,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.190000';
+const BUILD='2026-12-28.200000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1714,54 +1719,60 @@ function wtxBuild(W,N,U,K,noHint){
   const okStats=st&&sum===N&&st.av===W&&Math.round(st.hg)===U&&rows.length===K;
   return {ok:!!okStats,rows:rows,stats:st,sum:sum,msg:okStats?'':('مش ممكن أطلع نفس الأرقام بالظبط من غير ما أغيّرها'+hint())};
 }
+let GENDIRTY={};
 function wtxGenDlg(){
   const old=document.getElementById('genDlg');if(old)old.remove();
   const sat=WTSSAT||satOf($('date').value),sex=wtxSexNow();
   const have=wtxgAll(sat,sex);
+  GENDIRTY={};
   const d=document.createElement('div');d.id='genDlg';
-  d.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(6,35,28,.45);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto';
-  const fld='width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:#fbf6ea;font:inherit;font-weight:800;text-align:center;color:var(--ink);font-size:15px';
-  const chip=h=>'<label class="gchip'+(have[h]?' has':'')+'"><input type="checkbox" data-genb="'+h+'"><b>'+h+'</b>'+(have[h]?'':'')+'</label>';
-  d.innerHTML='<div style="background:var(--card);border-radius:18px;max-width:380px;width:100%;padding:16px">'
-    +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px"><b style="font-size:15px">توليد عينات</b><button id="genNo" type="button" style="border:0;background:none;font:inherit;font-size:20px;line-height:1;color:#7f9c93">×</button></div>'
-    +'<div style="font-size:11.5px;line-height:1.7;color:#7f9c93;margin-bottom:10px">محفوظة لكل عنبر لوحده — مش بتدخل التقرير الأسبوعي ولا أوزانك اللي كتبتها.</div>'
-    +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><b style="font-size:12.5px">العنابر</b>'
-    +'<span style="display:flex;gap:6px"><button type="button" id="genAll" class="gmini">الكل</button><button type="button" id="genNone" class="gmini">مفيش</button></span></div>'
-    +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px">'+L.map(chip).join('')+'</div>'
-    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
-    +'<label style="font-size:11px;font-weight:800;text-align:center">الوزن (جم)<input id="genW" inputmode="numeric" style="'+fld+'" value="3800"></label>'
-    +'<label style="font-size:11px;font-weight:800;text-align:center">عدد العينات<input id="genN" inputmode="numeric" style="'+fld+'" value="100"></label>'
-    +'<label style="font-size:11px;font-weight:800;text-align:center">عدد الأوزان<input id="genK" inputmode="numeric" style="'+fld+'" value="20"></label>'
-    +'<label style="font-size:11px;font-weight:800;text-align:center">التجانس %<input id="genU" inputmode="numeric" style="'+fld+'" value="80"></label>'
-    +'</div>'
+  d.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(6,35,28,.45);display:flex;align-items:center;justify-content:center;padding:10px;overflow:auto';
+  const fld='width:100%;padding:8px 2px;border-radius:9px;border:1px solid var(--line);background:#fbf6ea;font:inherit;font-weight:800;text-align:center;color:var(--ink);font-size:13px';
+  const card=h=>{
+    const g=have[h]||{};
+    const v=k=>(g[k]!==undefined&&g[k]!==null&&g[k]!=='')?g[k]:'';
+    return '<div class="gpen'+(have[h]?' has':'')+'">'
+      +'<div class="gph">PEN '+h+'</div>'
+      +'<label>الوزن<input data-gw="'+h+'" inputmode="numeric" style="'+fld+'" value="'+v('w')+'" placeholder="3800"></label>'
+      +'<label>التجانس<input data-gu="'+h+'" inputmode="numeric" style="'+fld+'" value="'+v('u')+'" placeholder="80"></label>'
+      +'<label>العينات<input data-gn="'+h+'" inputmode="numeric" style="'+fld+'" value="'+v('n')+'" placeholder="100"></label>'
+      +'<label>الأوزان<input data-gk="'+h+'" inputmode="numeric" style="'+fld+'" value="'+v('k')+'" placeholder="20"></label>'
+      +'</div>';
+  };
+  d.innerHTML='<div style="background:var(--card);border-radius:18px;max-width:400px;width:100%;padding:12px">'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><b style="font-size:15px">توليد عينات</b><button id="genNo" type="button" style="border:0;background:none;font:inherit;font-size:20px;line-height:1;color:#7f9c93">×</button></div>'
+    +'<div style="font-size:11px;line-height:1.6;color:#7f9c93;margin-bottom:8px">املا العنبر اللي عايزه — الباقي بيفضل زي ما هو.</div>'
+    +'<div class="genpens">'+L.map(card).join('')+'</div>'
     +'<div id="genMsg" style="color:#c62828;font-size:12px;font-weight:700;min-height:16px;text-align:center;margin-top:6px"></div>'
     +'<button id="genOk" type="button" style="width:100%;padding:13px;border-radius:14px;border:0;background:var(--yolk);color:#2a1d03;font:inherit;font-weight:800;font-size:15px">ولّد المعاينة</button>'
     +'</div>';
   document.body.appendChild(d);
   document.getElementById('genNo').onclick=function(){d.remove()};
-  document.getElementById('genAll').onclick=function(){[].slice.call(document.querySelectorAll('[data-genb]')).forEach(function(c){c.checked=true})};
-  document.getElementById('genNone').onclick=function(){[].slice.call(document.querySelectorAll('[data-genb]')).forEach(function(c){c.checked=false})};
+  d.addEventListener('input',function(ev){
+    const t=ev.target;
+    const h=t&&(t.dataset.gw||t.dataset.gu||t.dataset.gn||t.dataset.gk);
+    if(h)GENDIRTY[h]=1;
+  });
   document.getElementById('genOk').onclick=function(){
-    const W=parseFloat(String((document.getElementById('genW')||{}).value||'').replace(/[^0-9.]/g,''));
-    const N=parseFloat(String((document.getElementById('genN')||{}).value||'').replace(/[^0-9.]/g,''));
-    const U=parseFloat(String((document.getElementById('genU')||{}).value||'').replace(/[^0-9.]/g,''));
-    const K=parseFloat(String((document.getElementById('genK')||{}).value||'').replace(/[^0-9.]/g,''));
     const m=document.getElementById('genMsg');
-    const barns=[].slice.call(document.querySelectorAll('[data-genb]')).filter(function(c){return c.checked}).map(function(c){return c.dataset.genb});
-    if(!barns.length){if(m)m.textContent='اختار عنبر واحد على الأقل';return}
-    if(!(W>0)){if(m)m.textContent='اكتب الوزن';return}
-    if(!(N>0)){if(m)m.textContent='اكتب عدد العينات';return}
-    if(!(U>=0)){if(m)m.textContent='اكتب التجانس';return}
-    if(!(K>0)){if(m)m.textContent='اكتب عدد الأوزان';return}
-    const b=wtxBuild(W,N,U,K);
-    if(!b.ok){if(m)m.textContent=b.msg||'مش ممكن أطلع نفس الأرقام بالظبط';return}
+    const val=function(attr,h){const el=document.querySelector('['+attr+'="'+h+'"]');return el?String(el.value||'').replace(/[^0-9.]/g,''):''};
+    const filled=L.filter(function(h){return val('data-gw',h)||val('data-gu',h)||val('data-gn',h)||val('data-gk',h)});
+    const target=Object.keys(GENDIRTY).length?L.filter(function(h){return GENDIRTY[h]}):filled;
+    if(!target.length){if(m)m.textContent='املا عنبر واحد على الأقل';return}
     const male=(sex==='m');
-    barns.forEach(function(h){
+    let done=0,err='';
+    for(let i=0;i<target.length;i++){
+      const h=target[i];
+      const W=parseFloat(val('data-gw',h)),N=parseFloat(val('data-gn',h)),U=parseFloat(val('data-gu',h)),K=parseFloat(val('data-gk',h));
+      if(!(W>0)||!(N>0)||!(U>=0)||!(K>0)){err='العنبر '+h+': املا الوزن والتجانس والعينات والأوزان';continue}
+      const b=wtxBuild(W,N,U,K);
+      if(!b.ok){err='العنبر '+h+': '+(b.msg||'مش ممكن');continue}
       const pr=male?b.rows.map(function(r){return [r[0],r[1]]}):b.rows.slice().sort(function(x,y){return x[0]-y[0]});
       const o={w:Math.round(W/20)*20,n:Math.round(N),u:Math.round(U),k:Math.round(K),male:male,sex:sex,pairs:pr,ts:Date.now()};
-      if(male){const list=[];pr.forEach(function(q){for(let i=0;i<q[1];i++)list.push(q[0])});o.ord=shuffleNoAdj(list)}
-      wtxgSave(sat,sex,h,o);
-    });
+      if(male){const list=[];pr.forEach(function(q){for(let i2=0;i2<q[1];i2++)list.push(q[0])});o.ord=shuffleNoAdj(list)}
+      wtxgSave(sat,sex,h,o);done++;
+    }
+    if(!done){if(m)m.textContent=err||'مفيش حاجة اتولدت';return}
     d.remove();render();
     try{window.scrollTo(0,0)}catch(x){}
   };
