@@ -710,7 +710,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.730000';
+const BUILD='2026-12-28.740000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1548,10 +1548,13 @@ function render(){
       <div class="frow"><label>الإصدار</label><b>${BUILD}</b></div>
       <div class="frow"><label>المحطة</label><b>${safe(stn||'—')}</b></div>
       <div class="frow"><label>طريقة الفتح</label><b>${safe(shellLabel())}</b></div>
-      <div class="frow"><label>الإشعارات</label><b>${notifLine()}</b></div>
+      ${inAppShell()
+        ? `<div class="frow"><label>إشعارات التحديث</label><b>من التطبيق نفسه</b></div>
+      <div class="aboutline" style="font-size:12.5px;line-height:1.9;font-weight:600">التطبيق بيشيّك على التحديثات لوحده، وبيوصلك إشعار على التليفون لما تنزل نسخة جديدة. مش محتاج تعمل حاجة من هنا.</div>`
+        : `<div class="frow"><label>الإشعارات</label><b>${notifLine()}</b></div>
       <div class="frow"><label>اشتراك التحديثات</label><b>${window.__pushSub?'متسجل':(window.__pushErr?('مش شغال — '+safe(window.__pushErr)):'لسه مش جاهزة')}</b></div>
       ${notifHint()?`<div class="aboutline" style="font-size:12.5px;line-height:1.9;font-weight:600">${notifHint()}</div>`:''}
-      ${notifBtn()}
+      ${notifBtn()}`}
       <div class="aboutline">تطبيق لتسجيل إنتاج البيض اليومي وتقارير المحطة اليومية والأسبوعية والشهرية.</div>
       <button class="print" data-tab="home" style="background:var(--ink);color:#fff">رجوع</button></div>`;
   }
@@ -3192,15 +3195,24 @@ function bytesToB64u(buf){
     return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   }catch(e){return ''}
 }
+function inAppShell(){
+  try{
+    if(window.AndroidApp||window.AndroidPrint)return true;
+    if(document.referrer&&document.referrer.indexOf('android-app://')===0)return true;
+    const ua=String(navigator.userAgent||'');
+    if(/; wv\)/.test(ua)&&/Android/i.test(ua))return true;
+  }catch(e){}
+  return false;
+}
 function shellKind(){
   try{
-    if(document.referrer&&document.referrer.indexOf('android-app://')===0)return 'twa';
+    if(inAppShell())return 'app';
     if(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)return 'standalone';
     if(navigator.standalone)return 'standalone';
   }catch(e){}
   return 'browser';
 }
-const shellLabel=()=>({twa:'تطبيق مثبّت (TWA)',standalone:'تطبيق مثبّت',browser:'متصفح'}[shellKind()]);
+const shellLabel=()=>({app:'تطبيق مثبّت',twa:'تطبيق مثبّت (TWA)',standalone:'تطبيق مثبّت',browser:'متصفح'}[shellKind()]);
 function pushSupported(){try{return ('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window)}catch(e){return false}}
 function pushDocFor(sub){
   try{
@@ -3262,6 +3274,7 @@ const notifSupported=()=>{try{return typeof Notification!=='undefined'}catch(e){
 const notifPerm=()=>{try{return Notification.permission}catch(e){return 'denied'}};
 function notifState(){
   try{
+    if(inAppShell())return 'app';
     if(typeof Notification==='undefined')return 'none';
     if(/iPhone|iPad|iPod/.test(navigator.userAgent||'')&&shellKind()==='browser')return 'ios';
     return Notification.permission||'default';
