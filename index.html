@@ -678,7 +678,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.660000';
+const BUILD='2026-12-28.670000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -2564,10 +2564,11 @@ function migrateFlockKeys(a,b){if(String(a)===String(b))return;try{
   const fm=localStorage.getItem('feedmode:k'+a);if(fm!==null){localStorage.setItem('feedmode:k'+b,fm);localStorage.removeItem('feedmode:k'+a)}
 }catch(e){}}
 function toast(t){const el=$('toast');if(!el)return;el.textContent=t;el.hidden=false;clearTimeout(window.__tt);window.__tt=setTimeout(()=>{el.hidden=true},4000)}
-function live(){const d=load($('date').value);
+function live(){const d0=load($('date').value),d=BRKROWS?brkApply(d0):d0;
   document.querySelectorAll('[data-c]').forEach(e=>{const[k,i]=e.dataset.c.split('|');const ls=COLS[i][1];e.textContent=((k==='prod_'||k==='hatch_')&&Number(i)===10)?'':CALC.find(c=>c[0]==k)[2](d,ls)});
-  document.querySelectorAll('[data-g]').forEach(e=>{const[k,i]=e.dataset.g.split('|');e.textContent=group(d,k,COLS[i][1])})}
-function sheet(){const d=load($('date').value),cols=[...F.map(l=>[l,[l]]),['إناث',F],...M.map(l=>[l,[l]]),['ذكور',M],['الإجمالي',L]];
+  document.querySelectorAll('[data-g]').forEach(e=>{const[k,i]=e.dataset.g.split('|');e.textContent=(k==='fridge'&&Number(i)===10)?'':group(d,k,COLS[i][1])});
+  if(BRKROWS)try{brkLive()}catch(e){}}
+function sheet(){const d0=load($('date').value),d=BRKROWS?brkApply(d0):d0,cols=[...F.map(l=>[l,[l]]),['إناث',F],...M.map(l=>[l,[l]]),['ذكور',M],['الإجمالي',L]];
   const tr=(n,f)=>`<tr><th class="lblc">${n}</th>${cols.map(([,ls])=>`<td>${f(ls)}</td>`).join('')}</tr>`,raw=([k,n])=>tr(n,ls=>k=='gram'?(ls.length==1?num(d[k+ls[0]])||'':''):sum(d,k,ls)||'');
   $('sheet').innerHTML=`<h3>قسيمة إنتاج وتدرج البيض — ${$('date').value} — العمر ${ageOf(week()[0].k)||'—'} أسبوع</h3><table><tr><th class="lblc">البيان</th>${cols.map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(raw).join('')}${tr('غير الصالح',ls=>stats(d,ls).bad)}${tr('الإجمالي',ls=>stats(d,ls).total)}${tr('نسبة الإنتاج',ls=>stats(d,ls).prod)}${tr('نسبة التفريخ',ls=>stats(d,ls).hatch)}${[MORE[0]].map(raw).join('')}</table>`}
 
@@ -3063,7 +3064,6 @@ document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.mon!
       try{localStorage.setItem('day:'+dk,JSON.stringify(dd))}catch(x){}});}
   if(String(e.target.dataset.k||'').startsWith('r1_'))syncR1(date);
   if(String(e.target.dataset.k||'').startsWith('r1_fco_'))refreshFeedTotals();
-  if(BRKROWS)try{brkLive()}catch(e){}
   live();sheet()});
 $('date').value=iso(new Date());render();
 /* نسخة احتياطية */
