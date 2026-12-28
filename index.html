@@ -587,7 +587,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.270000';
+const BUILD='2026-12-28.280000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -739,7 +739,7 @@ const monYM=()=>String(($('date')&&$('date').value)||iso(new Date())).slice(0,7)
 const monAll=()=>{try{return JSON.parse(localStorage.getItem('mon:'+monYM())||'{}')}catch(e){return{}}};
 const monSet=(k,v)=>{const o=monAll();o[k]=v;try{localStorage.setItem('mon:'+monYM(),JSON.stringify(o))}catch(e){}};
 function monStation(){const s=monAll().st;if(s)return s;try{const raw=localStorage.getItem('__st');if(raw)return String(raw).split('').map(c=>__AR[+c]||c).join('')}catch(e){}const f=curFl();return f&&f.station?String(f.station):''}
-function monTot(){[2,3,4,5].forEach(ci=>{let s=0,any=false;for(let i=0;i<6;i++){const v=num(monAll()['f'+i+'_'+ci]);if(v){s+=v;any=true}}const el=$('monTot'+ci);if(el)el.textContent=any?s.toLocaleString('en-US'):''})}
+function monTot(){[2,3,4,5].forEach(ci=>{let s=0,any=false;for(let i=0;i<6;i++){const inpEl=document.querySelector('[data-mon="f'+i+'_'+ci+'"]');const v=num(inpEl?inpEl.value:monAll()['f'+i+'_'+ci]);if(v){s+=v;any=true}}const el=$('monTot'+ci);if(el)el.textContent=any?s.toLocaleString('en-US'):''})}
 function monEdgeDay(last){
   try{
     const ym=monYM();
@@ -778,8 +778,21 @@ function monForm(){
       L6.forEach(l=>{s1+=num(d['r1_fs_'+l]);m1+=num(d['r1_ms_'+l])});L2.forEach(l=>{s2+=num(d['r1_fs_'+l]);m2+=num(d['r1_ms_'+l])})}
     return [s1?String(s1):'',m1?String(m1):'',s2?String(s2):'',m2?String(m2):'']}catch(e){return null}})();
   const autoOf=r=>r===0?__op:(r===3?__mort:(r===4?__pct:(r===6?__fra:(r===8?__sold:(r===9?__cl:null)))));
+  const __fdays=(function(){const out=[];try{const ym=monYM();for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('day:')===0&&k.slice(4,11)===ym)out.push(k.slice(4))}}catch(e){}return out.sort()})();
+  const __fname=['tm','t2','t1'];
+  const __fauto=function(src,col){
+    if(!__fdays.length)return '';
+    const nm=__fname[src];if(!nm)return '';
+    const first=load(__fdays[0]),last=load(__fdays[__fdays.length-1]);
+    if(col===2)return __has(first['r1_frg_'+nm])?String(num(first['r1_frg_'+nm])):'';
+    if(col===5)return __has(last['r1_frb_'+nm])?String(num(last['r1_frb_'+nm])):'';
+    if(col===3||col===4){const fld=col===3?'r1_fdk_':'r1_fcn_';let s=0,any=false;
+      __fdays.forEach(function(k){const d=load(k);if(__has(d[fld+nm])){s+=num(d[fld+nm]);any=true}});
+      return any?String(s):''}
+    return '';
+  };
   const birdRows=MONROWS.map((n,r)=>'<tr><td class="bl">'+n+'</td>'+MONCOLS.map((c,i)=>{const ar=autoOf(r);const a=(ar&&ar[i]!==undefined)?ar[i]:'';return '<td>'+inp('b'+r+'_'+i,'',a,!!a)+'</td>'}).join('')+'</tr>').join('');
-  const feedRows=MONFEEDS.map((n,r)=>{const src=MONSRC[r];return '<tr><td class="bl">'+n+'</td><td>كيلو</td>'+[2,3,4,5].map(c=>'<td>'+inp('f'+src+'_'+c)+'</td>').join('')+'<td>'+inp('f'+src+'_6','blin')+'</td></tr>'}).join('');
+  const feedRows=MONFEEDS.map((n,r)=>{const src=MONSRC[r];return '<tr><td class="bl">'+n+'</td><td>كيلو</td>'+[2,3,4,5].map(c=>{const a=__fauto(src,c);return '<td>'+inp('f'+src+'_'+c,'',a,!!a)+'</td>'}).join('')+'<td>'+inp('f'+src+'_6','blin')+'</td></tr>'}).join('');
   const totRow='<tr class="mtot"><td class="bl" colspan="2">الإجمالى</td>'+[2,3,4,5].map(c=>'<td id="monTot'+c+'">'+totOf(c)+'</td>').join('')+'<td></td></tr>';
   return '<div class="monpaper">'
    +'<div class="mh"><div class="mh-l">'+MONLOGO+'<div class="mhl1">دواجن الوطنية</div><div class="mhl2">AL WATANIA POULTRY</div></div>'
