@@ -491,6 +491,10 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 .wtxseg button.on{background:#0f3a2f;color:#fff;border-color:#0f3a2f}
 .wtxhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 8px}
 .wtxhead b{font-size:14.5px}
+.gchip{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:12.5px;font-weight:800;background:#fbf6ea}
+.gchip.has{background:#f6e2b8;border-color:#e3c98a}
+.gchip i{font-style:normal;font-size:9px;color:#8a5b00}
+.gmini{border:1px solid var(--line);background:#fbf6ea;border-radius:9px;font:inherit;font-size:11px;font-weight:800;padding:4px 8px;color:var(--ink)}
 .wtxgen{padding:8px 14px;border-radius:20px;border:1px solid #bfe0d5;background:#e7f4ee;color:#0f3a2f;font:inherit;font-weight:800;font-size:12.5px}
 </style></head><body dir="rtl">
 <script>
@@ -576,7 +580,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.050000';
+const BUILD='2026-12-28.080000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1196,11 +1200,13 @@ document.addEventListener('click',function(e){
   const g=e.target&&e.target.closest?e.target.closest('[data-wtsgo]'):null;
   if(g){const d=Number(g.dataset.wtsgo)||0;const base=WTSSAT||satOf($('date').value);
     WTSSAT=iso(new Date(new Date(base+'T12:00').getTime()+d*7*864e5));render();try{window.scrollTo(0,0)}catch(x){}return}
-  const xs=e.target&&e.target.closest?e.target.closest('[data-wtxsex],[data-wtxgen],[data-wtxadd],[data-wtxundo],[data-genclose]'):null;
+  const xs=e.target&&e.target.closest?e.target.closest('[data-wtxsex],[data-wtxgen],[data-wtxadd],[data-wtxundo],[data-genclose],[data-genclear],[data-wtxpush]'):null;
   if(xs){
     if(xs.dataset.wtxsex!==undefined){wtxSexSet(xs.dataset.wtxsex);render();return}
     if(xs.dataset.wtxgen!==undefined){wtxGenDlg();return}
-    if(xs.dataset.genclose!==undefined){WTXGEN=null;render();return}
+    if(xs.dataset.wtxpush!==undefined){wtxPushDlg();return}
+    if(xs.dataset.genclose!==undefined){wtxgClearAll(WTSSAT||satOf($('date').value),wtxSexNow());render();return}
+    if(xs.dataset.genclear!==undefined){wtxgClear(WTSSAT||satOf($('date').value),wtxSexNow(),xs.dataset.genclear);render();return}
     if(xs.dataset.pushtog!==undefined){pushToggle();setTimeout(function(){try{render()}catch(e){}},600);return}
     if(xs.dataset.wtxadd!==undefined){const h=xs.dataset.wtxadd;const el=document.querySelector('[data-wtxi="'+h+'"]');
       if(el&&wtxInd(h,el.value)){render()}else{try{toast('اكتب وزن الأول')}catch(x){}}return}
@@ -1623,30 +1629,65 @@ function wtxSample(W,N,U){
   const ks=[...m.keys()].sort(function(a,b){return a-b});
   return ks.map(function(w){return [w,m.get(w)]});
 }
+function wtxgKey(sat,sex,h){return 'wtxg:'+sat+':'+sex+':'+h}
+function wtxgAll(sat,sex){
+  const out={};
+  try{
+    const pre='wtxg:'+sat+':'+sex+':';
+    for(let i=0;i<window.localStorage.length;i++){
+      const k=window.localStorage.key(i);
+      if(k&&k.indexOf(pre)===0){
+        const h=k.slice(pre.length);
+        try{out[h]=JSON.parse(window.localStorage.getItem(k))}catch(e){}
+      }
+    }
+  }catch(e){}
+  return out;
+}
+function wtxgSave(sat,sex,h,o){try{window.localStorage.setItem(wtxgKey(sat,sex,h),JSON.stringify(o))}catch(e){}}
+function wtxgClear(sat,sex,h){try{window.localStorage.removeItem(wtxgKey(sat,sex,h))}catch(e){}}
+function wtxgClearAll(sat,sex){const g=wtxgAll(sat,sex);Object.keys(g).forEach(function(h){wtxgClear(sat,sex,h)})}
+function wtxgEdit(h,fn){
+  const sat=WTSSAT||satOf($('date').value),sex=wtxSexNow(),g=wtxgAll(sat,sex);
+  if(!g[h])return;
+  fn(g[h]);wtxgSave(sat,sex,h,g[h]);
+}
+function genSetCount(h,i,v){wtxgEdit(h,function(o){
+  if(!o.pairs||!o.pairs[i])return;
+  o.pairs[i][1]=Math.max(0,Math.round(parseFloat(String(v||'').replace(/[^0-9.]/g,''))||0));
+})}
+function genSetWeight(h,i,v){wtxgEdit(h,function(o){
+  if(!o.ord||o.ord[i]===undefined)return;
+  const n=parseFloat(String(v||'').replace(/[^0-9.]/g,''));
+  if(!(n>0))return;
+  o.ord[i]=Math.round(n);
+})}
 function wtxGenDlg(){
   const old=document.getElementById('genDlg');if(old)old.remove();
+  const sat=WTSSAT||satOf($('date').value),sex=wtxSexNow();
+  const have=wtxgAll(sat,sex);
   const d=document.createElement('div');d.id='genDlg';
-  d.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(6,35,28,.45);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
-  const fld='width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:#fbf6ea;font:inherit;font-weight:700;text-align:center;color:var(--ink)';
-  d.innerHTML='<div style="background:var(--card);border-radius:16px;max-width:360px;width:100%;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)">'
-    +'<b style="display:block;font-size:15px;margin-bottom:4px">توليد معاينة</b>'
-    +'<div style="font-size:12px;line-height:1.7;color:#7f9c93;margin-bottom:10px">أرقام مولّدة للمقارنة بس — مش بتتحفظ ومش داخلة في أي تقرير.</div>'
-    +'<div style="font-size:12px;font-weight:800;margin-bottom:6px">العنابر</div>'
-    +'<div id="genBarns" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">'
-    +L.map(function(h){return '<label style="display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:12.5px;font-weight:700"><input type="checkbox" data-genb="'+h+'">'+h+'</label>'}).join('')
+  d.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(6,35,28,.45);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto';
+  const fld='width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:#fbf6ea;font:inherit;font-weight:800;text-align:center;color:var(--ink);font-size:15px';
+  const chip=h=>'<label class="gchip'+(have[h]?' has':'')+'"><input type="checkbox" data-genb="'+h+'"><b>'+h+'</b>'+(have[h]?'':'')+'</label>';
+  d.innerHTML='<div style="background:var(--card);border-radius:18px;max-width:380px;width:100%;padding:16px">'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px"><b style="font-size:15px">توليد عينات</b><button id="genNo" type="button" style="border:0;background:none;font:inherit;font-size:20px;line-height:1;color:#7f9c93">×</button></div>'
+    +'<div style="font-size:11.5px;line-height:1.7;color:#7f9c93;margin-bottom:10px">محفوظة لكل عنبر لوحده — مش بتدخل التقرير الأسبوعي ولا أوزانك اللي كتبتها.</div>'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px"><b style="font-size:12.5px">العنابر</b>'
+    +'<span style="display:flex;gap:6px"><button type="button" id="genAll" class="gmini">الكل</button><button type="button" id="genNone" class="gmini">مفيش</button></span></div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">'+L.map(chip).join('')+'</div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">'
+    +'<label style="font-size:11px;font-weight:800;text-align:center">الوزن (جم)<input id="genW" inputmode="numeric" style="'+fld+'" value="3800"></label>'
+    +'<label style="font-size:11px;font-weight:800;text-align:center">عدد العينات<input id="genN" inputmode="numeric" style="'+fld+'" value="30"></label>'
+    +'<label style="font-size:11px;font-weight:800;text-align:center">التجانس %<input id="genU" inputmode="numeric" style="'+fld+'" value="80"></label>'
     +'</div>'
-    +'<div style="display:flex;gap:8px;margin-bottom:8px">'
-    +'<label style="flex:1;font-size:11.5px;font-weight:700">الوزن (جم)<input id="genW" inputmode="numeric" style="'+fld+'" value="3800"></label>'
-    +'<label style="flex:1;font-size:11.5px;font-weight:700">عدد العينات<input id="genN" inputmode="numeric" style="'+fld+'" value="30"></label>'
-    +'<label style="flex:1;font-size:11.5px;font-weight:700">التجانس %<input id="genU" inputmode="numeric" style="'+fld+'" value="80"></label>'
-    +'</div>'
-    +'<div id="genMsg" style="color:#c62828;font-size:12px;font-weight:700;min-height:16px;text-align:center"></div>'
-    +'<div style="display:flex;gap:8px;margin-top:8px">'
-    +'<button id="genOk" type="button" style="flex:1;padding:12px;border-radius:12px;border:0;background:var(--yolk);color:#2a1d03;font:inherit;font-weight:800;font-size:14px">ولّد المعاينة</button>'
-    +'<button id="genNo" type="button" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px">إلغاء</button>'
-    +'</div></div>';
+    +'<div id="genMsg" style="color:#c62828;font-size:12px;font-weight:700;min-height:16px;text-align:center;margin-top:6px"></div>'
+    +'<button id="genOk" type="button" style="width:100%;padding:13px;border-radius:14px;border:0;background:var(--yolk);color:#2a1d03;font:inherit;font-weight:800;font-size:15px">ولّد المعاينة</button>'
+    +'</div>';
   document.body.appendChild(d);
   document.getElementById('genNo').onclick=function(){d.remove()};
+  document.getElementById('genAll').onclick=function(){[].slice.call(document.querySelectorAll('[data-genb]')).forEach(function(c){c.checked=true})};
+  document.getElementById('genNone').onclick=function(){[].slice.call(document.querySelectorAll('[data-genb]')).forEach(function(c){c.checked=false})};
   document.getElementById('genOk').onclick=function(){
     const W=parseFloat(String((document.getElementById('genW')||{}).value||'').replace(/[^0-9.]/g,''));
     const N=parseFloat(String((document.getElementById('genN')||{}).value||'').replace(/[^0-9.]/g,''));
@@ -1657,47 +1698,111 @@ function wtxGenDlg(){
     if(!(W>0)){if(m)m.textContent='اكتب الوزن';return}
     if(!(N>0)){if(m)m.textContent='اكتب عدد العينات';return}
     if(!(U>=0)){if(m)m.textContent='اكتب التجانس';return}
-    const data={},ord={};
-    const male=(wtxSexNow()==='m');
+    const male=(sex==='m');
     barns.forEach(function(h){
       const pr=wtxSample(W,N,U);
-      data[h]=pr;
-      if(male){
-        const list=[];
-        pr.forEach(function(q){for(let i=0;i<q[1];i++)list.push(q[0])});
-        ord[h]=shuffleNoAdj(list);
-      }
+      const o={w:W,n:Math.round(N),u:U,male:male,pairs:pr,ts:Date.now()};
+      if(male){const list=[];pr.forEach(function(q){for(let i=0;i<q[1];i++)list.push(q[0])});o.ord=shuffleNoAdj(list)}
+      wtxgSave(sat,sex,h,o);
     });
-    WTXGEN={barns:barns,w:W,n:Math.round(N),u:U,data:data,ord:ord,male:male};
     d.remove();render();
-    try{window.scrollTo(0,document.body.scrollHeight)}catch(x){}
+    try{window.scrollTo(0,0)}catch(x){}
+  };
+}
+function wtxPushPlan(){
+  const sat=WTSSAT||satOf($('date').value),sex=wtxSexNow(),o=wtxLoad(sat,sex);
+  const rows=[];
+  L.forEach(function(h){
+    const p=wtxPen(o[h]);
+    const a=(sex==='m')?wtxStats(p.r.filter(function(x){return x&&+x[0]>0}).map(function(x){return [+x[0],1]})):wtxStats(p.r);
+    if(!a)return;
+    const key=mkey(sat,'bodywt#'+sex,h),uke=mkey(sat,'unif#'+sex,h);
+    let old=null,oldu=null;
+    try{old=window.localStorage.getItem(key);oldu=window.localStorage.getItem(uke)}catch(e){}
+    rows.push({barn:h,w:a.av,u:Math.round(a.hg),n:a.n,old:old,oldu:oldu,key:key,uke:uke});
+  });
+  return {sat:sat,sex:sex,rows:rows};
+}
+function wtxPushDlg(){
+  const plan=wtxPushPlan();
+  const old=document.getElementById('pushDlg');if(old)old.remove();
+  if(!plan.rows.length){try{toast('مفيش أوزان في الشاشة دي تتنقل')}catch(e){}return}
+  const sexLab=plan.sex==='m'?'ذكور':'إناث';
+  const d=document.createElement('div');d.id='pushDlg';
+  d.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(6,35,28,.45);display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto';
+  const rowHTML=plan.rows.map(function(r,i){
+    const has=(r.old!==null&&r.old!=='')||(r.oldu!==null&&r.oldu!=='');
+    return '<div style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:12px;line-height:1.7">'
+      +'<b>'+r.barn+'</b> — وزن '+r.w+' جم · تجانس '+r.u+'% · '+r.n+' عينة'
+      +(r.old!==null&&r.old!==''?'<div style="color:#8a5b00;font-weight:700">الوزن الموجود: '+safe(r.old)+'</div>':'')
+      +(r.oldu!==null&&r.oldu!==''?'<div style="color:#8a5b00;font-weight:700">التجانس الموجود: '+safe(r.oldu)+'</div>':'')
+      +(has?'<label style="display:flex;align-items:center;gap:6px;margin-top:4px;font-weight:800;color:#0b6b3a"><input type="checkbox" data-pushow="'+i+'"> اكتب فوق الموجود</label>':'')
+      +'</div>';
+  }).join('');
+  d.innerHTML='<div style="background:var(--card);border-radius:16px;max-width:380px;width:100%;padding:14px">'
+    +'<b style="display:block;font-size:15px">ينقل الأوزان للتقارير الأسبوعية</b>'
+    +'<div style="font-size:11.5px;line-height:1.7;color:#7f9c93;margin:4px 0 8px">أسبوع '+plan.sat+' · '+sexLab+' · بيتكتب وزن الجسم والتجانس في التقرير الأسبوعي — الأرقام دي محسوبة من الأوزان اللي كتبتها بس.</div>'
+    +'<div id="pushList" style="max-height:46vh;overflow:auto">'+rowHTML+'</div>'
+    +'<div id="pushMsg" style="color:#c62828;font-size:12px;font-weight:700;min-height:16px;text-align:center"></div>'
+    +'<div style="display:flex;gap:8px;margin-top:6px">'
+    +'<button id="pushOk" type="button" style="flex:1;padding:12px;border-radius:12px;border:0;background:var(--yolk);color:#2a1d03;font:inherit;font-weight:800;font-size:14px">اكتب في التقرير</button>'
+    +'<button id="pushNo" type="button" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px">إلغاء</button>'
+    +'</div></div>';
+  document.body.appendChild(d);
+  document.getElementById('pushNo').onclick=function(){d.remove()};
+  document.getElementById('pushOk').onclick=function(){
+    let wrote=0,skipped=0;
+    plan.rows.forEach(function(r,i){
+      const ow=document.querySelector('[data-pushow="'+i+'"]');
+      const has=(r.old!==null&&r.old!=='')||(r.oldu!==null&&r.oldu!=='');
+      if(has&&!(ow&&ow.checked)){skipped++;return}
+      try{window.localStorage.setItem(r.key,String(r.w));window.localStorage.setItem(r.uke,String(r.u));wrote++}catch(e){}
+    });
+    const avgCol=(plan.sex==='m')?'م.ذكور':'م.إناث';
+    const done=plan.rows.filter(function(r,i){
+      const ow=document.querySelector('[data-pushow="'+i+'"]');
+      const has=(r.old!==null&&r.old!=='')||(r.oldu!==null&&r.oldu!=='');
+      return !has||(ow&&ow.checked);
+    });
+    if(done.length){
+      const tn=done.reduce(function(a,r){return a+r.n},0);
+      const tw=done.reduce(function(a,r){return a+r.w*r.n},0);
+      const tu=done.reduce(function(a,r){return a+r.u*r.n},0);
+      if(tn){try{
+        window.localStorage.setItem(mkey(plan.sat,'bodywt#'+plan.sex,avgCol),String(Math.round(tw/tn)));
+        window.localStorage.setItem(mkey(plan.sat,'unif#'+plan.sex,avgCol),String(Math.round(tu/tn)));
+      }catch(e){}}
+    }
+    d.remove();render();
+    try{toast('اتكتب في التقرير: '+wrote+(skipped?' · اتساب زي ما هو: '+skipped:''))}catch(e){}
   };
 }
 function wtxPrevHTML(){
-  if(!WTXGEN)return '';
-  const G=WTXGEN;
-  const cards=G.barns.map(function(h){
-    const pairs=(G.data[h]||[]).slice().sort(function(a,b){return a[0]-b[0]});
-    const isMp=(wtxSexNow()==='m');
-    const list=[];
-    if(isMp){
-      const o=(G.ord&&G.ord[h])||null;
-      if(o&&o.length)list.push.apply(list,o);
-      else pairs.forEach(function(q){for(let i=0;i<q[1];i++)list.push(q[0])});
-    }
-    const st=isMp?wtxStats(list.map(function(w){return [w,1]})):wtxStats(pairs);
+  const sat=WTSSAT||satOf($('date').value),sex=wtxSexNow();
+  const g=wtxgAll(sat,sex);
+  const barns=L.filter(function(h){return !!g[h]});
+  if(!barns.length)return '';
+  const cards=barns.map(function(h){
+    const o=g[h]||{};
+    const male=!!o.male;
+    const pairs=(o.pairs||[]).slice().sort(function(a,b){return a[0]-b[0]});
+    const list=male?(o.ord||[]):null;
+    const st=male?wtxStats(list.map(function(w){return [w,1]})):wtxStats(pairs);
     const stat=(k,v)=>`<div class="pst"><span>${k}</span><b>${v}</b></div>`;
-    return '<div class="pencard gen"><div class="penh">PEN '+h+'<span class="pcmp one">معاينة</span></div>'
+    const rows=male
+      ? list.map(function(w,i){return '<div class="pfr"><input class="pwt" data-genw="'+h+'" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+w+'"><i class="ptl"></i></div>'}).join('')
+      : pairs.map(function(q,i){return '<div class="pfr"><input class="pwt" value="'+q[0]+'" readonly tabindex="-1"><input class="pcn" data-genc="'+h+'" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+q[1]+'"><i class="ptl"></i></div>'}).join('');
+    return '<div class="pencard gen"><div class="penh">PEN '+h
+      +'<button type="button" data-genclear="'+h+'" style="border:0;background:none;font:inherit;font-size:13px;color:#8a5b00;padding:0 2px">×</button></div>'
       +stat('المتوسط',st?st.av:'—')+stat('التجانس',st?Math.round(st.hg):'—')+stat('CV',st&&st.cv!==null?st.cv.toFixed(1):'—')
       +stat('عدد العينات',st?st.n:'—')+stat('عدد العينات الداخلة',st?st.nn:'—')+stat('AV+10',st?st.avp:'—')+stat('AV-10',st?st.avm:'—')
-      +'<div class="pfl">'+(isMp
-        ? list.map(function(w){return '<div class="pfr"><input class="pwt" value="'+w+'" readonly tabindex="-1"><i class="ptl"></i></div>'}).join('')
-        : pairs.map(function(q,i){return '<div class="pfr"><input class="pwt" value="'+q[0]+'" readonly tabindex="-1"><input class="pcn" data-genc="'+h+'" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+q[1]+'"><i class="ptl"></i></div>'}).join(''))+'</div></div>';
+      +'<div class="pfl">'+rows+'</div></div>';
   }).join('');
   return '<div class="card" style="border:2px dashed #d9b969;background:#fdf8e8">'
-    +'<div class="wtxhead" style="margin:0 0 8px"><b>معاينة مولّدة — مش أوزان اتوزنت</b>'
-    +'<button class="wtxgen" data-genclose="1">مسح المعاينة</button></div>'
-    +'<div class="wkhint" style="margin:0 0 8px">وزن '+G.w+' جم · '+G.n+' عينة · تجانس '+G.u+'% · العنابر '+G.barns.join(' ')+' — دي أرقام معمولة للمقارنة بس، مش بتتحفظ ومش داخلة في الأسبوع ولا الشهر ولا أي تقرير.<br><b>الأعداد دي تقدر تعدلها</b> — غيّر أي عدد والأرقام اللي فوق بتتحسب على اللي في الشاشة.</div>'
+    +'<div class="wtxhead" style="margin:0 0 6px"><b>عينات العنابر: '+barns.join(' ')+'</b>'
+    +'<button class="wtxgen" data-genclose="1">مسح الكل</button></div>'
+    +'<div class="wkhint" style="margin:0 0 8px">محفوظة لكل عنبر لوحده، وبتتغير لما تولّد نفس العنبر تاني · '
+    +(sex==='m'?'كل وزن سطر لوحده وتقدر تعدّل أي وزن':'تقدر تعدّل أي عدد والأرقام بتتحسب على اللي في الشاشة')+' · مش بتدخل التقرير الأسبوعي</div>'
     +'<div class="penwrap">'+cards+'</div></div>';
 }
 function wtsTab(){
@@ -1760,7 +1865,8 @@ function wtsTab(){
     +`<button data-wtxsex="f" class="${sex==='f'?'on':''}">إناث</button>`
     +`<button data-wtxsex="m" class="${sex==='m'?'on':''}">ديوك</button></div>`;
   const head=`<div class="wtxhead"><b>أوزان ${sex==='f'?'الإناث':'الديوك'} | أسبوع ${wk||'—'}</b>`
-    +`<button class="wtxgen" data-wtxgen="1">✨ توليد</button></div>`;
+    +`<span style="display:flex;gap:6px"><button class="wtxgen" data-wtxgen="1">✨ توليد</button>`
+    +`<button class="wtxgen" data-wtxpush="1" style="background:#0f3a2f;color:#fff;border-color:#0f3a2f">للأسبوعي</button></span></div>`;
   const note=`<div class="wkhint">${sex==='m'?'في الديوك الأوزان بس — كل وزن بيتحسب مرة واحدة، مفيش تكرارات. · ':''}الطريقتين شغالين مع بعض: خانة العدد اللي بتكتبها هي طريقة، والوزن الفردي اللي بتضيفه بيتحسب في صفه لوحده · سطر «فردي» تحت كل رقم بيوريك نتيجة الطريقة التانية والفرق · العنبر اللي مفيش فيه أرقام «—»</div>`;
   return ent+seg+head+wtxPrevHTML()
     +`<div class="wtxhead" style="margin-top:4px"><b>أوزانك — اللي بتكتبها</b></div>`
@@ -2116,6 +2222,7 @@ document.addEventListener('input',function(e){
   if(appLocked())return;
   if(t.dataset.wts){const sat=WTSSAT||satOf($('date').value);const o=wtsLoad(sat);o[t.dataset.wts]=t.value;wtsSave(sat,o);window.__pending=true;return}
   if(t.dataset.genc!==undefined&&t.dataset.genc!==''){genSetCount(t.dataset.genc,+t.dataset.i,t.value);window.__pending=true;return}
+  if(t.dataset.genw!==undefined&&t.dataset.genw!==''){genSetWeight(t.dataset.genw,+t.dataset.i,t.value);window.__pending=true;return}
   if(t.dataset.wtxw!==undefined&&t.dataset.wtxw!==''){wtxSet(t.dataset.wtxw,+t.dataset.i,'w',t.value);window.__pending=true;return}
   if(t.dataset.wtxc!==undefined&&t.dataset.wtxc!==''){wtxSet(t.dataset.wtxc,+t.dataset.i,'c',t.value);window.__pending=true;return}
   if(t.dataset.nxtrt){const sat=satOf($('date').value);const nx=iso(new Date(new Date(sat+'T12:00').getTime()+7*864e5));try{wtsWrite('nxTrt:'+nx,t.value)}catch(e){}return}
@@ -2542,7 +2649,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-bk]'))bkOut();else if(e.target.closest('[data-bk2]'))$('bkfile').click();else if(e.target.closest('[data-bk3]'))bkCsv();else if(e.target.closest('[data-upd]')){checkUpd()}});
 document.addEventListener('change',e=>{if(appLocked()&&e.target&&e.target.tagName==='INPUT')return;
   if(e.target&&e.target.dataset&&e.target.dataset.wts){const sat=WTSSAT||satOf($('date').value);const o=wtsLoad(sat);o[e.target.dataset.wts]=e.target.value;wtsSave(sat,o);render();return}
-  if(e.target&&e.target.dataset&&e.target.dataset.genc){render();return}
+  if(e.target&&e.target.dataset&&(e.target.dataset.genc||e.target.dataset.genw)){render();return}
   if(e.target&&e.target.dataset&&(e.target.dataset.wtxw||e.target.dataset.wtxc)){render();return}
   if(e.target&&e.target.dataset&&e.target.dataset.nxtrt){const sat=satOf($('date').value);const nx=iso(new Date(new Date(sat+'T12:00').getTime()+7*864e5));try{wtsWrite('nxTrt:'+nx,e.target.value)}catch(e){};render();return}if(e.target.id=='flSel'){try{localStorage.setItem('curFlock',e.target.value)}catch(x){}render();return}
   if(e.target.id=='bkfile'&&e.target.files[0]){bkIn(e.target.files[0]);e.target.value=''}});
