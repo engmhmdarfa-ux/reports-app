@@ -774,7 +774,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.000500';
+const BUILD='2026-12-29.000600';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -6358,6 +6358,17 @@ function devSetMember(uid,on){
   try{const k=devMemberDoc(uid);const o=JSON.parse(localStorage.getItem(k)||'{}')||{};o.on=!!on;o.t=Date.now();localStorage.setItem(k,JSON.stringify(o))}catch(e){}
   render();
 }
+function devSetMemberPw(uid,pw){
+  try{
+    const k=devMemberDoc(uid);
+    const o=JSON.parse(localStorage.getItem(k)||'{}')||{};
+    if(!o.h)return false;
+    const salt=devSalt();
+    o.h=devHash(String(pw),salt);o.s=salt;o.t=Date.now();o.by=(devMe().label||'');
+    localStorage.setItem(k,JSON.stringify(o));
+    return true;
+  }catch(e){return false}
+}
 function devDelMember(uid){
   try{localStorage.removeItem(devMemberDoc(uid))}catch(e){}
   try{if(localStorage.getItem('__memId')===uid)localStorage.removeItem('__memId')}catch(e){}
@@ -6462,9 +6473,9 @@ function devTab(){
     const mem=devMembers();
     h+='<div class="card"><b>الحسابات</b>'+whoLine()+'<small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">كل واحد يدخل بحسابه على جهازه من شاشة الدخول (اسم + كلمة سر، من غير إيميل). غيرك بيسجل بيانات بس — الإعدادات والموافقة والطرد ليك إنت.</small>'
       +(mem.length?mem.map(function(m){
-          return '<div class="lgrow"><span class="lgl">'+safe(m.n)+'</span><span class="lgw">'+(m.weak?'لازم باسورد جديد':(m.on?'شغال':'موقوف'))+'</span><span class="lgt"><button class="devoffb'+(m.on?'':' on')+'" data-acc="'+safe(m.uid)+'">'+(m.on?'إيقاف':'تشغيل')+'</button> <button class="devkick" data-accdel="'+safe(m.uid)+'">حذف</button></span></div>'
+          return '<div class="lgrow accrow"><span class="lgl">'+safe(m.n)+'</span><span class="lgw">'+(m.weak?'لازم باسورد جديد':(m.on?'شغال':'موقوف'))+'</span><span class="lgt"><button class="devoffb'+(m.on?'':' on')+'" data-acc="'+safe(m.uid)+'">'+(m.on?'إيقاف':'تشغيل')+'</button> <button class="devkick devpw" data-accpwset="'+safe(m.uid)+'">باسورد</button> <button class="devkick" data-accdel="'+safe(m.uid)+'">حذف</button></span></div>'
         }).join(''):'<div class="lgnone">لسه مفيش حسابات.</div>')
-      +'<div class="accform"><input data-accname placeholder="الاسم" maxlength="24"><input data-accpw type="text" placeholder="كلمة السر" maxlength="24"><button class="print" data-accadd style="margin:0;background:#214332;color:#D0A858">إضافة حساب</button></div>'
+      +'<div class="accform"><input data-accname placeholder="الاسم" maxlength="24"><input data-accpw type="password" autocomplete="new-password" placeholder="كلمة السر" maxlength="24"><button type="button" class="acceye" data-acceye aria-label="إظهار كلمة السر"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M2.6 12S6.2 5.9 12 5.9 21.4 12 21.4 12 17.8 18.1 12 18.1 2.6 12 2.6 12z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button><button class="print" data-accadd style="margin:0;background:#214332;color:#D0A858">إضافة حساب</button></div>'
       +'</div>';
   }
   h+='<div class="card"><b>ربط جهاز جديد</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">صوّر الكود ده بكاميرا الجهاز الجديد — التطبيق هيفتح على المحطة دي لوحده، وتكتب كلمة السر مرة واحدة بس.</small>'
@@ -6555,6 +6566,30 @@ document.addEventListener('click',function(e){
   if(ac){const uid=ac.getAttribute('data-acc');const m=devMembers().filter(function(x){return x.uid===uid})[0];if(m)devSetMember(uid,!m.on);return}
   const ad=e.target&&e.target.closest?e.target.closest('[data-accdel]'):null;
   if(ad){devDelMember(ad.getAttribute('data-accdel'));try{toast('الحساب اتشال من القايمة')}catch(x){};return}
+  const ey=e.target&&e.target.closest?e.target.closest('[data-acceye]'):null;
+  if(ey){
+    const p=document.querySelector('[data-accpw]');
+    if(p){
+      const show=(p.type==='password');
+      p.type=show?'text':'password';
+      ey.innerHTML=show?'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M2.6 12S6.2 5.9 12 5.9 21.4 12 21.4 12 17.8 18.1 12 18.1 2.6 12 2.6 12z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.7" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.4 19.6 19.6 4.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M2.6 12S6.2 5.9 12 5.9 21.4 12 21.4 12 17.8 18.1 12 18.1 2.6 12 2.6 12z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
+      ey.setAttribute('aria-label',show?'إخفاء كلمة السر':'إظهار كلمة السر');
+      try{p.focus()}catch(x){}
+    }
+    return;
+  }
+  const ps=e.target&&e.target.closest?e.target.closest('[data-accpwset]'):null;
+  if(ps){
+    const uid=ps.getAttribute('data-accpwset');
+    const m=devMembers().filter(function(x){return x.uid===uid})[0];
+    if(!m)return;
+    const np=prompt('كلمة السر الجديدة لـ '+m.n+' (٤ حروف على الأقل)');
+    if(np===null)return;
+    if(String(np).trim().length<4){try{toast('كلمة السر قصيرة')}catch(x){};return}
+    if(devSetMemberPw(uid,np)){try{toast('كلمة السر اتغيرت')}catch(x){};render()}
+    else{try{toast('مش عارف أغيّر كلمة السر')}catch(x){}}
+    return;
+  }
   const aa=e.target&&e.target.closest?e.target.closest('[data-accadd]'):null;
   if(aa){
     const nEl=document.querySelector('[data-accname]'),pEl=document.querySelector('[data-accpw]');
@@ -8904,6 +8939,10 @@ table.egct td.egrov{padding:5px 0;font-weight:700;background:#f6fbf9;text-align:
 .accform{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
 .accform input{flex:1;min-width:96px;font:inherit;font-size:12px;font-weight:700;border:1px solid #E4ECE9;border-radius:9px;padding:7px 9px;color:#214332;background:#F7FBF9}
 .accform button{flex:0 0 auto;font-size:12px;padding:8px 12px;border-radius:10px}
+.acceye{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;font:inherit;line-height:1;padding:7px 9px;border-radius:9px;border:1px solid #E4ECE9;background:#F4FAF7;color:#214332}
+.acceye svg{display:block}
+.accrow{flex-wrap:wrap}
+.devpw{color:#214332}
 .qrhint{font-size:9.5px;font-weight:700;color:#9BB0A7;text-align:center;margin-top:6px;word-break:break-all;direction:ltr}
 .devrow.off{opacity:.62}
 .lgrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #EEF5F2;font-size:11.5px}
