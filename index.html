@@ -494,6 +494,10 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 .gchip{display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 4px;font-size:12.5px;font-weight:800;background:#fbf6ea;min-width:0}
 .gchip.has{background:#f6e2b8;border-color:#e3c98a}
 .gchip i{font-style:normal;font-size:9px;color:#8a5b00}
+.sp2l{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;flex:1}
+.sp2l i{font-style:normal;font-size:10px;font-weight:800;color:#41544c;line-height:1.15;white-space:nowrap}
+.sp2l input{width:100%;min-width:0}
+.sp2{display:flex;gap:3px;align-items:flex-end;justify-content:center}
 .genpens{display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;direction:rtl}
 .gpen{flex:0 0 116px;border:1px solid var(--line);border-radius:12px;background:#fbf6ea;padding:6px 5px}
 .gpen.has{border-color:#e3c98a;background:#fdf8e8}
@@ -586,7 +590,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.200000';
+const BUILD='2026-12-28.210000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1459,8 +1463,9 @@ function render(){
           ['House Light',o=>safe(mval(w[0].k,'light',o.n)),'in:light']]]];
       A.forEach(([b,rs])=>{rows+=`<tr class="band"><th class="lbl bname">${b}</th>${cols.map(()=>'<td></td>').join('')}</tr>`;
         rs.forEach(([n,f,cls])=>{ if(cls&&cls.startsWith('in2:')){const k=cls.slice(4);
-            rows+=`<tr><th class="lbl">${n}</th>${per.map((o,i)=>{const gx=(o.g==='m'?'m':'f');const sv=mval(w[0].k,k+'#'+gx,o.n)||mval(w[0].k,k,o.n);
-              return `<td><input data-m="${k}#${gx}|${o.n}" inputmode="decimal" value="${safe(sv)}" class="cellin"></td>`}).join('')}</tr>`}
+            const lb=(k==='temp')?['دنيا','قصوى']:['إناث','ذكور'];
+            rows+=`<tr><th class="lbl">${n}</th>${per.map((o,i)=>{const fv=mval(w[0].k,k+'#f',o.n),mv=mval(w[0].k,k+'#m',o.n);
+              return `<td><span class="sp2"><label class="sp2l"><i>${lb[0]}</i><input data-m="${k}#f|${o.n}" inputmode="decimal" value="${safe(fv)}" class="cellin"></label><label class="sp2l"><i>${lb[1]}</i><input data-m="${k}#m|${o.n}" inputmode="decimal" value="${safe(mv)}" class="cellin"></label></span></td>`}).join('')}</tr>`}
           else if(cls&&cls.startsWith('in:')){const k=cls.slice(3);
             rows+=`<tr><th class="lbl">${n}</th>${per.map((o,i)=>`<td><input data-m="${k}|${o.n}" inputmode="decimal" value="${safe(mval(w[0].k,k,o.n))}" class="cellin"></td>`).join('')}</tr>`}
           else rows+=row(n,f,cls)})});
@@ -1760,7 +1765,7 @@ function wtxGenDlg(){
     const target=Object.keys(GENDIRTY).length?L.filter(function(h){return GENDIRTY[h]}):filled;
     if(!target.length){if(m)m.textContent='املا عنبر واحد على الأقل';return}
     const male=(sex==='m');
-    let done=0,err='';
+    let done=0,err='',okl=[];
     for(let i=0;i<target.length;i++){
       const h=target[i];
       const W=parseFloat(val('data-gw',h)),N=parseFloat(val('data-gn',h)),U=parseFloat(val('data-gu',h)),K=parseFloat(val('data-gk',h));
@@ -1770,9 +1775,10 @@ function wtxGenDlg(){
       const pr=male?b.rows.map(function(r){return [r[0],r[1]]}):b.rows.slice().sort(function(x,y){return x[0]-y[0]});
       const o={w:Math.round(W/20)*20,n:Math.round(N),u:Math.round(U),k:Math.round(K),male:male,sex:sex,pairs:pr,ts:Date.now()};
       if(male){const list=[];pr.forEach(function(q){for(let i2=0;i2<q[1];i2++)list.push(q[0])});o.ord=shuffleNoAdj(list)}
-      wtxgSave(sat,sex,h,o);done++;
+      wtxgSave(sat,sex,h,o);done++;okl.push(h);
     }
     if(!done){if(m)m.textContent=err||'مفيش حاجة اتولدت';return}
+    if(err){if(m)m.textContent=(okl.length?'اتولد: '+okl.join('، ')+' — ':'')+err;GENDIRTY={};render();return}
     d.remove();render();
     try{window.scrollTo(0,0)}catch(x){}
   };
