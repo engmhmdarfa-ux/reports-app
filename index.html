@@ -576,7 +576,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.030000';
+const BUILD='2026-12-28.040000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1572,6 +1572,16 @@ function wtxInd(h,v){const x=parseFloat(String(v||'').replace(/[^0-9.]/g,''));
 function wtxIndUndo(h){wtxEdit(function(o){const p=wtxPen(o[h]);p.i.pop();o[h]=p})}
 function wtxTally(p,w){const x=+w;let n=0;(p.i||[]).forEach(function(v){if(+v===x)n++});return n}
 let WTXGEN=null;
+function shuffleNoAdj(arr){
+  const a=(arr||[]).slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}
+  for(let i=1;i<a.length;i++){
+    if(a[i]===a[i-1]){
+      for(let j=i+1;j<a.length;j++){if(a[j]!==a[i-1]){const t=a[i];a[i]=a[j];a[j]=t;break}}
+    }
+  }
+  return a;
+}
 function genSetCount(h,i,v){
   try{
     if(!WTXGEN||!WTXGEN.data||!WTXGEN.data[h]||!WTXGEN.data[h][i])return;
@@ -1647,9 +1657,18 @@ function wtxGenDlg(){
     if(!(W>0)){if(m)m.textContent='اكتب الوزن';return}
     if(!(N>0)){if(m)m.textContent='اكتب عدد العينات';return}
     if(!(U>=0)){if(m)m.textContent='اكتب التجانس';return}
-    const data={};
-    barns.forEach(function(h){data[h]=wtxSample(W,N,U)});
-    WTXGEN={barns:barns,w:W,n:Math.round(N),u:U,data:data};
+    const data={},ord={};
+    const male=(wtxSexNow()==='m');
+    barns.forEach(function(h){
+      const pr=wtxSample(W,N,U);
+      data[h]=pr;
+      if(male){
+        const list=[];
+        pr.forEach(function(q){for(let i=0;i<q[1];i++)list.push(q[0])});
+        ord[h]=shuffleNoAdj(list);
+      }
+    });
+    WTXGEN={barns:barns,w:W,n:Math.round(N),u:U,data:data,ord:ord,male:male};
     d.remove();render();
     try{window.scrollTo(0,document.body.scrollHeight)}catch(x){}
   };
@@ -1661,7 +1680,11 @@ function wtxPrevHTML(){
     const pairs=(G.data[h]||[]).slice().sort(function(a,b){return a[0]-b[0]});
     const isMp=(wtxSexNow()==='m');
     const list=[];
-    if(isMp)pairs.forEach(function(q){for(let i=0;i<q[1];i++)list.push(q[0])});
+    if(isMp){
+      const o=(G.ord&&G.ord[h])||null;
+      if(o&&o.length)list.push.apply(list,o);
+      else pairs.forEach(function(q){for(let i=0;i<q[1];i++)list.push(q[0])});
+    }
     const st=isMp?wtxStats(list.map(function(w){return [w,1]})):wtxStats(pairs);
     const stat=(k,v)=>`<div class="pst"><span>${k}</span><b>${v}</b></div>`;
     return '<div class="pencard gen"><div class="penh">PEN '+h+'<span class="pcmp one">معاينة</span></div>'
