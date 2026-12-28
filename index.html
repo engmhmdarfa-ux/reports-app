@@ -591,6 +591,9 @@ const __cache=new Map();
 function __hydrate(){try{for(let i=0;i<window.localStorage.length;i++){const k=window.localStorage.key(i);if(k&&!__cache.has(k))__cache.set(k,window.localStorage.getItem(k))}}catch(e){}}
 function __hasData(){try{const ks=[...__cache.keys()];for(let i=0;i<ks.length;i++){const k=ks[i];if(k.indexOf('day:')===0||k.indexOf('age:')===0||k==='flocks')return true}}catch(e){}return false}
 __hydrate();
+window.__RAWLS=(function(){try{return window.localStorage}catch(e){return null}})();
+function __blank(v){if(v===undefined||v===null)return true;const s=String(v).trim();if(!s)return true;if(s==='{}'||s==='[]'||s==='null'||s==='undefined')return true;try{const o=JSON.parse(s);if(o&&typeof o==='object'&&!Object.keys(o).length)return true}catch(e){}return false}
+function __keepLocal(k){try{return __cache.has(k)&&!__blank(__cache.get(k))}catch(e){return false}}
 window.__hasData=__hasData;
 /* nothing on the device yet: a cloud answer may still be on its way, so never paint an empty dataset as if it were real */
 window.__dataPending=!__hasData();
@@ -710,7 +713,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.870000';
+const BUILD='2026-12-28.880000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -2729,6 +2732,7 @@ document.addEventListener('click',function(e){
   const t=e.target;if(!t||!t.closest)return;
   if(t.closest('[data-egsave]')){e.preventDefault();egSave();return}
   if(t.closest('[data-egfind]')){e.preventDefault();const q=$('egq');egOpen(q?q.value:'');return}
+  if(t.closest('[data-egrestore]')){e.preventDefault();egRestoreDay();return}
   const op=t.closest('[data-egopen]');
   if(op){e.preventDefault();egOpen(op.getAttribute('data-egopen'));return}
   if(t.closest('[data-egclose]')){e.preventDefault();EGRO=null;render();return}
@@ -2792,6 +2796,43 @@ function egSumCard(d,dp){
 }
 
 /* ===== شريط الحفظ والبحث ===== */
+function egLastSave(date,d){
+  try{
+    const o={};let n=0;
+    L.forEach(function(h){['s','f'].forEach(function(tr){for(let i=1;i<=5;i++){const v=d[egcKey(h,tr,i)];if(v!==undefined&&v!==''){o[egcKey(h,tr,i)]=v;n++}}})});
+    if(!n)return;
+    let prev=null;try{prev=localStorage.getItem('eglast:'+date)}catch(e){}
+    let pc=-1;if(prev){try{pc=Object.keys(JSON.parse(prev)||{}).length}catch(e){pc=-1}}
+    if(n>pc)localStorage.setItem('eglast:'+date,JSON.stringify(o));
+  }catch(e){}
+}
+function egRestoreDay(){
+  const dt=$('date').value;
+  const cur=load(dt),merged=Object.assign({},cur);
+  let added=0;
+  const take=function(o){if(!o||typeof o!=='object')return;
+    Object.keys(o).forEach(function(k){if(!/^r3_egg_/.test(k))return;
+      const v=o[k];if(v===undefined||v===null||v==='')return;
+      if(merged[k]===undefined||merged[k]===''){merged[k]=v;added++}})};
+  try{const raw=window.__RAWLS?window.__RAWLS.getItem('day:'+dt):null;if(raw)take(JSON.parse(raw))}catch(e){}
+  try{const sn=localStorage.getItem('eglast:'+dt);if(sn)take(JSON.parse(sn))}catch(e){}
+  const done=function(){
+    if(!added){toast('مفيش نسخة أقدم ليوم '+dt+' ترجع');return}
+    try{localStorage.setItem('day:'+dt,JSON.stringify(merged))}catch(e){}
+    toast('رجعت '+added+' خانة ليوم '+dt);render();
+  };
+  if(added){done();return}
+  try{
+    if(typeof __col!=='undefined'&&__col){
+      __col.doc('day:'+dt).get().then(function(d){
+        let o=null;try{o=JSON.parse((d&&d.data()||{}).v)}catch(e){}
+        take(o);done();
+      }).catch(function(){done()});
+      return;
+    }
+  }catch(e){}
+  done();
+}
 function egBar(date){
   const ls=egSavedList().slice(-8).reverse();
   const chips=ls.map(function(dt){
@@ -2804,6 +2845,7 @@ function egBar(date){
     +'<button class="vseg" data-egfind>بحث</button></div>'
     +(ls.length?'<div class="egchips"><b>محفوظ:</b>'+chips+'</div>'
               :'<div class="egchips">لسه مفيش يوم محفوظ — اكتب جمعات اليوم وبعدها اضغط «حفظ الجمعات».</div>')
+    +'<button class="vseg egrest" data-egrestore>استرجاع بيانات اليوم</button>'
     +'</div>';
 }
 
@@ -2822,6 +2864,7 @@ function eggsTab(){
       +egSumCard(d,dp)+'</div>';
   }
   const d=load(date);
+  try{egLastSave(date,d)}catch(e){}
   const pd=iso(new Date(new Date(date+'T12:00').getTime()-864e5)),dp=load(pd);
   return '<div class="card"><div class="wtxhead" style="margin:0 0 6px"><b>'+date+'</b>'
     +'<span style="font-size:11px;color:#6E857A">5 جمعات في اليوم</span></div>'
@@ -3804,7 +3847,7 @@ async function __go(){
   if(__col){
     let __n=0;
     try{const s=await __col.get();__n=s.size;const __push=[];
-      s.forEach(d=>{const k=d.id,dd=d.data()||{};if(__wtsNewer(k,dd.ts))__push.push(k);else{__cache.set(k,dd.v);if(dd.v!==undefined){try{window.localStorage.setItem(k,dd.v)}catch(e){}}}});
+      s.forEach(d=>{const k=d.id,dd=d.data()||{};if(__wtsNewer(k,dd.ts)||(__blank(dd.v)&&__keepLocal(k)))__push.push(k);else{__cache.set(k,dd.v);if(dd.v!==undefined){try{window.localStorage.setItem(k,dd.v)}catch(e){}}}});
       if(__push.length){__push.forEach(k=>{if(__cache.has(k))__q.set(k,__cache.get(k))});clearTimeout(__qt);__qt=setTimeout(__flush,900)}
     }catch(e){console.warn('load',e)}
     __dataArrived();
@@ -3819,7 +3862,7 @@ async function __go(){
       s.docChanges().forEach(c=>{const k=c.doc.id;
         if(c.type==='removed'){if(__cache.delete(k))ch=true}
         else{const dd=c.doc.data()||{},v=dd.v;
-          if(__wtsNewer(k,dd.ts)){if(__cache.get(k)!==v){__q.set(k,__cache.get(k));clearTimeout(__qt);__qt=setTimeout(__flush,900)}}
+          if(__wtsNewer(k,dd.ts)||(__blank(v)&&__keepLocal(k))){if(__cache.get(k)!==v){__q.set(k,__cache.get(k));clearTimeout(__qt);__qt=setTimeout(__flush,900)}}
           else if(__cache.get(k)!==v){__cache.set(k,v);try{localStorage.setItem(k,v)}catch(e){};ch=true}}});
       if(ch&&window.__rerender)window.__rerender()})}catch(e){console.warn('snap',e)}
   }
@@ -3988,6 +4031,7 @@ table.egct td.egrov{padding:5px 0;font-weight:700;background:#f6fbf9;text-align:
 .egroc{display:flex;align-items:center;gap:8px;background:#FDF6E4;border:1px solid #E9D9B4}
 .egroc b{font-size:12.5px}
 .egroc span{font-size:11px;color:#8A6A1F;font-weight:800}
+.egrest{width:100%;margin-top:8px;padding:7px 10px;background:#fff;border:1px solid #E4ECE9}
 .egroc button{margin-inline-start:auto;background:#214332;color:#fff;border:0;border-radius:9px;padding:6px 12px;font:inherit;font-size:12px;font-weight:800}
 #menu #lkBtn{display:flex;align-items:center;gap:8px;justify-content:flex-start;background:#FDF6E4;color:var(--ink);border:0;box-shadow:none;padding:12px;border-radius:12px;font-size:15px;font-weight:700;width:100%}
 #menu #lkBtn svg{width:17px;height:17px;flex:none;display:block}
