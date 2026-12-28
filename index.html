@@ -774,7 +774,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.000900';
+const BUILD='2026-12-29.001000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -6379,6 +6379,7 @@ function devDelMember(uid){
 }
 function devMeMember(){
   try{
+    try{var __os=localStorage.getItem('__ownerSt');if(__os&&String(__os)===String(devStation()||'1'))return null}catch(e){}
     let id='';try{id=localStorage.getItem('__memId')||''}catch(e){}
     const a=devMembers();
     if(id){for(let i=0;i<a.length;i++){if(a[i].uid===id)return a[i]}}
@@ -6524,9 +6525,9 @@ function devOffBanner(){
 }
 function whoLine(){
   try{
+    if(devIsOwner())return '<div class="whoami owner">👑 إنت داخل كمالك المحطة</div>';
     const m=devMeMember();
     if(m)return '<div class="whoami">👤 إنت داخل بحساب: '+safe(String(m.n||''))+'</div>';
-    if(devIsOwner())return '<div class="whoami owner">👑 إنت داخل كمالك المحطة</div>';
     return '';
   }catch(e){return ''}
 }
@@ -8290,6 +8291,7 @@ document.addEventListener('focusout',function(){if(window.__pending){window.__pe
 };
 async function __go(){
   if(__col)window.__syncOK=1;
+  try{__idFix()}catch(e){}
   __hydrate();
   try{if(!window.__booted){__app(__LS);window.__booted=1}}catch(e){console.error('boot',e)}
   try{
@@ -8445,7 +8447,15 @@ async function __spwOffline(st,pw,msg){
 }
 function __showLogin(msg){const el=document.getElementById('login');if(!el)return;el.style.display='flex';const m=document.getElementById('lgMsg');if(m)m.textContent=msg||'';try{__memWarm()}catch(e){}}
 function __hideLogin(){const el=document.getElementById('login');if(el)el.style.display='none'}
-async function __enter(){ try{localStorage.removeItem('__loggedOut')}catch(e){}; if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)}
+function __idFix(){
+  try{
+    var os='';try{os=localStorage.getItem('__ownerSt')||''}catch(e){}
+    if(os&&String(os)===String(devStation()||'1')){
+      try{localStorage.removeItem('__memId')}catch(e){}
+    }
+  }catch(e){}
+}
+async function __enter(){ try{__idFix()}catch(e){}; try{localStorage.removeItem('__loggedOut')}catch(e){}; if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)}
   try{if(!__col&&typeof __fbInit==='function')__fbInit()}catch(e){}
   try{if(typeof __resend==='function')__resend()}catch(e){} }
 const __lm=document.getElementById('lgMode');
