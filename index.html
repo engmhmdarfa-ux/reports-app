@@ -587,7 +587,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.280000';
+const BUILD='2026-12-28.300000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -766,18 +766,6 @@ function monForm(){
   const ym=monYM(),o=monAll(),dt=new Date(ym+'-01T12:00');
   const monName=dt.toLocaleDateString('ar-EG',{month:'long'}),yr=ym.slice(0,4);
   const inp=(k,cls,def,auto)=>{const sv=o[k];const v=(sv!==undefined&&sv!=='')?sv:(def===undefined?'':def);const cl=[cls||'',(auto&&(sv===undefined||sv===''))?'autof':''].filter(Boolean).join(' ');return '<input data-mon="'+k+'" value="'+safe(v)+'"'+(cl?' class="'+cl+'"':'')+' inputmode="decimal">'};
-  const totOf=ci=>{let s=0,any=false;for(let i=0;i<6;i++){const v=num(o['f'+i+'_'+ci]);if(v){s+=v;any=true}}return any?s.toLocaleString('en-US'):''};
-  const __op=monDayValues(monEdgeDay(0)),__cl=monDayValues(monEdgeDay(1));
-  const __mort=[],__pct=[];
-  for(let i=0;i<4;i++){let d='';if(__op&&__cl&&__op[i]!==''&&__cl[i]!==''){const v=num(__op[i])-num(__cl[i]);if(v>0)d=String(v)}__mort.push(d)}
-  for(let i=0;i<4;i++){const cv=__cl?num(__cl[i]):0;const sv=o['b3_'+i];const dv=(sv!==undefined&&sv!=='')?num(sv):num(__mort[i]);__pct.push((__cl&&__cl[i]!==''&&cv>0&&dv>0)?(dv/cv*100).toFixed(1):'')}
-  const __fra=[];
-  for(let i=0;i<4;i++){const ov=__op?num(__op[i]):0;const sv=o['b5_'+i];const dv=(sv!==undefined&&sv!=='')?num(sv):0;__fra.push((ov>0&&dv>0)?(dv/ov*100).toFixed(1):'')}
-  const __sold=(function(){try{const ym=monYM(),L6=['A','B','C','D','E','F'],L2=['G','H'];let s1=0,s2=0,m1=0,m2=0;
-    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k.indexOf('day:')!==0||k.slice(4,11)!==ym)continue;const d=load(k.slice(4));
-      L6.forEach(l=>{s1+=num(d['r1_fs_'+l]);m1+=num(d['r1_ms_'+l])});L2.forEach(l=>{s2+=num(d['r1_fs_'+l]);m2+=num(d['r1_ms_'+l])})}
-    return [s1?String(s1):'',m1?String(m1):'',s2?String(s2):'',m2?String(m2):'']}catch(e){return null}})();
-  const autoOf=r=>r===0?__op:(r===3?__mort:(r===4?__pct:(r===6?__fra:(r===8?__sold:(r===9?__cl:null)))));
   const __fdays=(function(){const out=[];try{const ym=monYM();for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('day:')===0&&k.slice(4,11)===ym)out.push(k.slice(4))}}catch(e){}return out.sort()})();
   const __fname=['tm','t2','t1'];
   const __fauto=function(src,col){
@@ -791,6 +779,19 @@ function monForm(){
       return any?String(s):''}
     return '';
   };
+  const __fval=function(src,col){const k='f'+src+'_'+col;const sv=o[k];if(sv!==undefined&&sv!=='')return sv;const a=__fauto(src,col);return a===undefined?'':a};
+  const totOf=ci=>{let s=0,any=false;for(let i=0;i<6;i++){const v=num(__fval(i,ci));if(v){s+=v;any=true}}return any?s.toLocaleString('en-US'):''};
+  const __op=monDayValues(monEdgeDay(0)),__cl=monDayValues(monEdgeDay(1));
+  const __mort=[],__pct=[];
+  for(let i=0;i<4;i++){let d='';if(__op&&__cl&&__op[i]!==''&&__cl[i]!==''){const v=num(__op[i])-num(__cl[i]);if(v>0)d=String(v)}__mort.push(d)}
+  for(let i=0;i<4;i++){const cv=__cl?num(__cl[i]):0;const sv=o['b3_'+i];const dv=(sv!==undefined&&sv!=='')?num(sv):num(__mort[i]);__pct.push((__cl&&__cl[i]!==''&&cv>0&&dv>0)?(dv/cv*100).toFixed(1):'')}
+  const __fra=[];
+  for(let i=0;i<4;i++){const ov=__op?num(__op[i]):0;const sv=o['b5_'+i];const dv=(sv!==undefined&&sv!=='')?num(sv):0;__fra.push((ov>0&&dv>0)?(dv/ov*100).toFixed(1):'')}
+  const __sold=(function(){try{const ym=monYM(),L6=['A','B','C','D','E','F'],L2=['G','H'];let s1=0,s2=0,m1=0,m2=0;
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k.indexOf('day:')!==0||k.slice(4,11)!==ym)continue;const d=load(k.slice(4));
+      L6.forEach(l=>{s1+=num(d['r1_fs_'+l]);m1+=num(d['r1_ms_'+l])});L2.forEach(l=>{s2+=num(d['r1_fs_'+l]);m2+=num(d['r1_ms_'+l])})}
+    return [s1?String(s1):'',m1?String(m1):'',s2?String(s2):'',m2?String(m2):'']}catch(e){return null}})();
+  const autoOf=r=>r===0?__op:(r===3?__mort:(r===4?__pct:(r===6?__fra:(r===8?__sold:(r===9?__cl:null)))));
   const birdRows=MONROWS.map((n,r)=>'<tr><td class="bl">'+n+'</td>'+MONCOLS.map((c,i)=>{const ar=autoOf(r);const a=(ar&&ar[i]!==undefined)?ar[i]:'';return '<td>'+inp('b'+r+'_'+i,'',a,!!a)+'</td>'}).join('')+'</tr>').join('');
   const feedRows=MONFEEDS.map((n,r)=>{const src=MONSRC[r];return '<tr><td class="bl">'+n+'</td><td>كيلو</td>'+[2,3,4,5].map(c=>{const a=__fauto(src,c);return '<td>'+inp('f'+src+'_'+c,'',a,!!a)+'</td>'}).join('')+'<td>'+inp('f'+src+'_6','blin')+'</td></tr>'}).join('');
   const totRow='<tr class="mtot"><td class="bl" colspan="2">الإجمالى</td>'+[2,3,4,5].map(c=>'<td id="monTot'+c+'">'+totOf(c)+'</td>').join('')+'<td></td></tr>';
@@ -3116,4 +3117,8 @@ document.addEventListener('click',function(e){
 },true);
 window.addEventListener('online',function(){try{__resend()}catch(e){}});
 try{if('serviceWorker' in navigator&&location.hostname!=='raw.githubusercontent.com'&&(location.protocol==='https:'||location.hostname==='127.0.0.1'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(function(){})}}catch(e){}
-</script></body></html>
+</script>
+<style id="monprint">
+@media print{html,body{background:#fff!important}body>#sheet{background:#fff!important}#sheet .monpaper{background:#fff!important;box-shadow:none!important;border:0!important;margin:0!important;padding:0!important}#sheet .monpaper table{page-break-inside:avoid}}
+</style>
+</body></html>
