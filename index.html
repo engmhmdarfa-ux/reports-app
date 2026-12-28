@@ -659,7 +659,7 @@ function __isDataKey(k){
   if(k==='ayatCache'||k==='qlast'||k==='qseen'||k==='duaIdx'||k==='ayaIdx')return false;
   if(k==='learnDay'||k==='learnSeen'||k==='learnTime')return false;
   return (k.indexOf('day:')===0||k.indexOf('wkv:')===0||k.indexOf('mon:')===0||k.indexOf('age:')===0||
-          k.indexOf('co:')===0||k.indexOf('eglast:')===0||k.indexOf('feedmode:')===0||
+          k.indexOf('co:')===0||k.indexOf('eglast:')===0||k.indexOf('feedmode:')===0||k.indexOf('fexp:')===0||
           k.indexOf('member_')===0||
           k==='curFlock'||k==='flocks'||k==='birdTypes'||k==='wtxSex'||k==='vaxsched'||
           k==='priceEgg'||k==='priceFeed'||k==='mortMax'||k==='egsaved');
@@ -671,14 +671,27 @@ function __unsk(p){
   if(__isDataKey(p))return (__curSt()===__OWNER_ST)?p:null;
   return p;
 }
-/* ===== 2026-12-29.003300: بوابة المحطة — مفيش مفتاح بيانات يعدّي إلا لمحطته ===== */
-function __allow(k){
-  k=String(k==null?'':k);
-  if(!k)return false;
-  var m=/^st([1-8]):/.exec(k);
-  if(m)return m[1]===__curSt();
-  if(__isDataKey(k))return __curSt()===__OWNER_ST;
-  return true;
+/* ===== 2026-12-29.003600: تنضيف بيانات المحطة القديمة من الجهاز ===== */
+function __stGuard(){
+  try{
+    if(!__RAWSTORE)return;
+    var cur=__curSt(),last=null,cln=null;
+    try{last=__RAWSTORE.getItem('__stLast')}catch(e){}
+    try{cln=__RAWSTORE.getItem('__cln1')}catch(e){}
+    var wipe=false;
+    if(last&&last!==cur)wipe=true;
+    if(cur!==__OWNER_ST&&cln!==cur)wipe=true;
+    if(wipe){
+      var ks=[];for(var i=0;i<__RAWSTORE.length;i++){var k=__RAWSTORE.key(i);if(k)ks.push(k)}
+      for(var j=0;j<ks.length;j++){var kk=ks[j];
+        if(kk.indexOf('__')===0)continue;
+        if(__isDataKey(kk)||/^st[1-8]:/.test(kk)){try{__RAWSTORE.removeItem(kk)}catch(e){}}
+      }
+      try{__cache.clear()}catch(e){}
+      try{__RAWSTORE.setItem('__cln1',cur)}catch(e){}
+    }
+    try{__RAWSTORE.setItem('__stLast',cur)}catch(e){}
+  }catch(e){}
 }
 var __RAWSTORE=(function(){try{return window.localStorage}catch(e){return null}})();
 function __migrate(){
@@ -880,8 +893,8 @@ try{
   });
 }catch(e){}
 
-function __hydrate(){try{const ks=[];for(let i=0;i<window.localStorage.length;i++){const k=window.localStorage.key(i);if(k)ks.push(k)}for(let j=0;j<ks.length;j++){const kk=ks[j];if(!__allow(kk)){try{window.localStorage.removeItem(kk)}catch(e){}continue}if(!__cache.has(kk))__cache.set(kk,window.localStorage.getItem(kk))}}catch(e){}}
-function __hasData(){try{const ks=[...__cache.keys()].filter(__allow);for(let i=0;i<ks.length;i++){const k=ks[i];if(k.indexOf('day:')===0||k.indexOf('age:')===0||k==='flocks')return true}}catch(e){}return false}
+function __hydrate(){try{for(let i=0;i<window.localStorage.length;i++){const k=window.localStorage.key(i);if(k&&!__cache.has(k))__cache.set(k,window.localStorage.getItem(k))}}catch(e){}}
+function __hasData(){try{const ks=[...__cache.keys()];for(let i=0;i<ks.length;i++){const k=ks[i];if(k.indexOf('day:')===0||k.indexOf('age:')===0||k==='flocks')return true}}catch(e){}return false}
 __hydrate();
 window.__RAWLS=(function(){try{return window.localStorage}catch(e){return null}})();
 function __blank(v){if(v===undefined||v===null)return true;const s=String(v).trim();if(!s)return true;if(s==='{}'||s==='[]'||s==='null'||s==='undefined')return true;try{const o=JSON.parse(s);if(o&&typeof o==='object'&&!Object.keys(o).length)return true}catch(e){}return false}
@@ -1015,20 +1028,20 @@ function __put(k,v){try{window.localStorage.setItem(k,v)}catch(e){}
   if(!__col)return;__q.set(__sk(k),v);clearTimeout(__qt);__qt=setTimeout(__flush,700)}
 const __LS=new Proxy({},{
   get:function(t,p){
-    if(p==='getItem')return function(k){k=String(k);return (__cache.has(k)&&__allow(k))?__cache.get(k):null};
+    if(p==='getItem')return function(k){k=String(k);return __cache.has(k)?__cache.get(k):null};
     if(p==='setItem')return function(k,v){k=String(k);v=String(v);try{if(window.__devOld)window.__devOld(k,__cache.has(k)?__cache.get(k):null)}catch(e){};__cache.set(k,v);__put(k,v)};
     if(p==='removeItem')return function(k){k=String(k);__cache.delete(k);try{window.localStorage.removeItem(k)}catch(e){}
       if(__col&&String(k).indexOf('member_')!==0)__col.doc(__sk(k)).delete().catch(function(){})};
-    if(p==='key')return function(i){const a=[...__cache.keys()].filter(__allow);return i<a.length?a[i]:null};
-    if(p==='length')return [...__cache.keys()].filter(__allow).length;
+    if(p==='key')return function(i){const a=[...__cache.keys()];return i<a.length?a[i]:null};
+    if(p==='length')return __cache.size;
     return __cache.has(p)?__cache.get(p):undefined},
-  ownKeys:function(){return [...__cache.keys()].filter(__allow)},
+  ownKeys:function(){return [...__cache.keys()]},
   getOwnPropertyDescriptor:function(t,p){return {enumerable:true,configurable:true,value:__cache.get(p)}}
 });
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.003300';
+const BUILD='2026-12-29.003600';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -3288,7 +3301,7 @@ function egRestoreDay(){
     Object.keys(o).forEach(function(k){if(!/^r3_egg_/.test(k))return;
       const v=o[k];if(v===undefined||v===null||v==='')return;
       if(merged[k]===undefined||merged[k]===''){merged[k]=v;added++}})};
-  try{const raw=(window.__RAWLS&&__allow('day:'+dt))?window.__RAWLS.getItem('day:'+dt):null;if(raw)take(JSON.parse(raw))}catch(e){}
+  try{const raw=window.__RAWLS?window.__RAWLS.getItem('day:'+dt):null;if(raw)take(JSON.parse(raw))}catch(e){}
   try{const sn=localStorage.getItem('eglast:'+dt);if(sn)take(JSON.parse(sn))}catch(e){}
   const done=function(){
     if(!added){toast('مفيش نسخة أقدم ليوم '+dt+' ترجع');return}
@@ -4000,7 +4013,42 @@ function weekBestLine(){
 function waHomeBtn(){
   return '<div class="card" style="margin-top:8px"><button class="print" data-homewa style="margin-top:0;background:#214332;color:#D0A858">ابعت صورة الملخص على واتساب</button></div>';
 }
-function homeAdds(){return devOffBanner()+offLine()+whoLine()+mortWarn()+weekBestLine()+pastMissLine()+noteHomeLine()+devHomeLine()+waHomeBtn()}
+function fexpVal(dt){try{const v=localStorage.getItem('fexp:'+dt);return (v===null||v==='')?'':num(v)}catch(e){return ''}}
+function fexpBirds(){
+  try{
+    const base=iso(new Date());
+    for(let i=0;i<21;i++){
+      const dk=iso(new Date(new Date(base+'T12:00').getTime()-i*864e5)),d=load(dk);
+      const f=sum(d,'birds',F),m=sum(d,'birds',M);
+      if(f||m)return f+m;
+    }
+  }catch(e){}
+  return 0;
+}
+function fexpCard(){
+  try{
+    const base=iso(new Date());
+    const birds=fexpBirds();
+    let rows='',tot=0,any=false,missing=false;
+    for(let i=0;i<7;i++){
+      const dt=iso(new Date(new Date(base+'T12:00').getTime()+i*864e5));
+      const age=ageOf(satOf(dt));
+      const g=fexpVal(dt);
+      const kg=(birds&&g!=='')?(birds*Number(g)/1000):null;
+      if(kg!==null){tot+=kg;any=true}else missing=true;
+      rows+='<tr><td>'+(dt.slice(8,10)+'-'+dt.slice(5,7))+'</td>'
+        +'<td>'+(age===''||age===null?'—':age)+'</td>'
+        +'<td><input data-fexp="'+dt+'" inputmode="decimal" dir="ltr" value="'+(g===''?'':g)+'" placeholder="—" style="width:62px;font:inherit;font-weight:800;text-align:center;border:1px solid #E4ECE9;border-radius:8px;padding:5px 4px;color:#214332"></td>'
+        +'<td>'+(kg===null?'—':(Math.round(kg*10)/10))+'</td></tr>';
+    }
+    return '<div class="card fexp"><b>العلف المتوقع — ٧ أيام من النهاردة</b>'
+      +'<small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">عدد الطيور '+hcNum(birds||0)+' · اكتب جرام/طائر لكل يوم من جدول الشركة، والتطبيق يحسب الكيلو.</small>'
+      +'<table class="fexpt"><thead><tr><th>اليوم</th><th>العمر</th><th>جرام/طائر</th><th>كجم/يوم</th></tr></thead><tbody>'+rows+'</tbody></table>'
+      +'<div class="fexpf">إجمالي الأسبوع: <b>'+(any?(Math.round(tot*10)/10)+' كجم':'—')+'</b>'
+      +(missing?'<span class="fexpn">الخانات اللي فيها «—» محتاجة رقم من جدول الشركة</span>':'')+'</div></div>';
+  }catch(e){return ''}
+}
+function homeAdds(){return devOffBanner()+offLine()+whoLine()+mortWarn()+weekBestLine()+fexpCard()+pastMissLine()+noteHomeLine()+devHomeLine()+waHomeBtn()}
 document.addEventListener('click',function(e){
   const t=e.target;if(!t||!t.closest)return;
   if(t.closest('[data-homewa]')){
@@ -4013,6 +4061,15 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('change',function(e){
   const t=e.target;if(!t||!t.hasAttribute)return;
+  if(t.hasAttribute('data-fexp')){
+    const dt=t.getAttribute('data-fexp'),v=String(t.value||'').trim();
+    try{
+      if(v==='')localStorage.removeItem('fexp:'+dt);
+      else{const n=num(v);if(n>0)localStorage.setItem('fexp:'+dt,String(n));else localStorage.removeItem('fexp:'+dt)}
+    }catch(x){}
+    try{render()}catch(x){}
+    return;
+  }
   if(t.hasAttribute('data-pmin')){
     const p=num(t.value);
     if(p>0&&p<=100){try{localStorage.setItem('prodMin',String(p));toast('حد الإنتاج بقى '+p+'% من القياسي')}catch(x){}}
@@ -7823,7 +7880,7 @@ function sheet(){const d0=load($('date').value),d=BRKROWS?brkApply(d0):d0,cols=[
 
 const H8=['A','B','C','D','E','F','G','H'];
 const cellIn=(k,d,pr,cls)=>pr?`<td class="${cls||''}">${safe(d[k])}</td>`:`<td class="${cls||''}"><input data-k="${k}" value="${safe(d[k])}" inputmode="decimal"></td>`;
-function wkNo(dk){try{return ageOf(dk)||''}catch(e){return ''}}
+function wkNo(dk){try{return ageOf(satOf(dk))||''}catch(e){return ''}}
 const ageDaysOf=dk=>{const w=num(wkNo(dk)),d=num(dyNo(dk));return w?String((w-1)*7+d):''};
 function dyNo(dk){try{return ((new Date(dk+'T12:00').getDay()+1)%7)+1}catch(e){return ''}}
 function repHead(d,pr,title,sub){
@@ -8671,6 +8728,7 @@ document.addEventListener('focusout',function(){if(window.__pending){window.__pe
 async function __go(){
   if(__col)window.__syncOK=1;
   try{__idFix()}catch(e){}
+  try{__stGuard()}catch(e){}
   __hydrate();
   try{if(!window.__booted){__app(__LS);window.__booted=1}}catch(e){console.error('boot',e)}
   try{
@@ -9321,6 +9379,12 @@ try{if('serviceWorker' in navigator&&location.hostname!=='raw.githubusercontent.
 .hdtext{font-size:13.5px;font-weight:700;line-height:1.95;color:#214332;text-align:start}
 .hdref{margin-top:9px;padding-top:7px;border-top:1px solid #E4ECE9;font-size:11px;font-weight:800;color:#9BB0A7;text-align:start}
 /* آية الرئيسية: هادية تحت الكروت */
+.fexpt{width:100%;border-collapse:collapse;margin-top:8px;table-layout:fixed}
+.fexpt th{font-size:10.5px;font-weight:800;color:#6E857A;padding:4px 2px;border-bottom:1px solid #E4ECE9;text-align:center}
+.fexpt td{font-size:12px;font-weight:700;color:#214332;padding:4px 2px;border-bottom:1px solid #F1F5F3;text-align:center}
+.fexpf{margin-top:9px;font-size:12.5px;font-weight:800;color:#214332;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.fexpf b{color:#8A6A1F}
+.fexpn{font-size:10.5px;font-weight:700;color:#9BB0A7}
 .haya{margin:0 8px 16px;font-size:13px;font-weight:700;line-height:1.95;color:#214332;opacity:.7;text-align:center;transition:opacity .4s ease;height:88px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 @media (prefers-reduced-motion:reduce){.haya{transition:none}}
 /* دعاء شاشة التحديث: هادي، من غير أي حركة */
