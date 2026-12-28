@@ -678,7 +678,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.650000';
+const BUILD='2026-12-28.660000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1310,6 +1310,7 @@ function dbCancel(){
 }
 function dbCloseModal(){const m=document.getElementById('dbModal');if(m)m.remove()}
 document.addEventListener('click',function(e){
+  if(e.target&&e.target.closest&&e.target.closest('[data-brkshow]')){BRKSHOW=!BRKSHOW;if(BRKSHOW)BRKROWS=true;render();return}
   if(e.target&&e.target.closest&&e.target.closest('[data-brk]')){BRKROWS=!BRKROWS;render();return}
   const g=e.target&&e.target.closest?e.target.closest('[data-wtsgo]'):null;
   if(g){const d=Number(g.dataset.wtsgo)||0;const base=WTSSAT||satOf($('date').value);
@@ -1728,8 +1729,20 @@ function cumEggs(upto,ls,from){let t=0,ok=0;try{Object.keys(localStorage).filter
 const CALC=[['bad_','مجموع البيض غير الصالح',(d,ls)=>stats(d,ls).bad||''],['total_','إجمالي البيض الكلي',(d,ls)=>stats(d,ls).total||''],['prod_','نسبة الإنتاج %',(d,ls)=>stats(d,ls).prod.replace(/[%—]/,'')],['hatch_','نسبة بيض التفريخ %',(d,ls)=>stats(d,ls).hatch.replace(/[%—]/,'')]];
 const safe=v=>String(v===null||v===undefined?'':v).replace(/[<>"&]/g,'');
 const group=(d,k,ls)=>k=='gram'?'':sum(d,k,ls)||'';
-let BRKROWS=false;
+let BRKROWS=false,BRKSHOW=false;
 const BRKPEN={h:{},t:{}};
+function brkKGroup(ls){
+  const d=load($('date').value);let w=0,s=0;
+  ls.forEach(h=>{const r=brkCalcPen(d,h);if(!r||!r.tot)return;w+=r.tot;s+=r.br});
+  return w?(Math.round(s/w*1000)/10)+'٪':'';
+}
+function brkKRow(){
+  const d=load($('date').value);
+  return `<tr><th class="lblc">نسبة الكسر</th>`+COLS.map(([c,ls],i)=>{
+    if(ls.length===1){const r=brkCalcPen(d,c);return `<td class="t" data-bk="${c}">${(r&&r.tot)?((Math.round(r.br/r.tot*1000)/10)+'٪'):''}</td>`}
+    return `<td class="t" data-bkg="${i}">${(i===10)?'':brkKGroup(ls)}</td>`;
+  }).join('')+`</tr>`;
+}
 function brkTot(d,h){return EGG.reduce((a,[k])=>a+num(d[k+h]),0)}
 function brkTyped(key,h){const v=(BRKPEN[key]||{})[h];return (v===undefined||String(v).trim()==='')?null:num(v)}
 function brkCalcPen(d,h){
@@ -1817,6 +1830,14 @@ function brkLive(){
     ['sp','br'].forEach(k=>{const g=document.querySelector('[data-g="'+k+'|'+i+'"]');if(g)g.textContent=group(d,k,ls)||''});
     const fg=document.querySelector('[data-g="fridge|'+i+'"]');if(fg)fg.textContent=(i===10)?'':(group(d,'fridge',ls)||'');
   });
+  document.querySelectorAll('#view [data-bk]').forEach(el=>{
+    const r=brkCalcPen(d0,el.dataset.bk);
+    el.textContent=(r&&r.tot)?((Math.round(r.br/r.tot*1000)/10)+'٪'):'';
+  });
+  document.querySelectorAll('#view [data-bkg]').forEach(el=>{
+    const i=+el.dataset.bkg;const col=COLS[i];if(!col)return;
+    el.textContent=(i===10)?'':brkKGroup(col[1]);
+  });
   brkGroupRefresh();
   const note=document.getElementById('brkNote');
   if(note){const t=brkNoteText();note.textContent=t;note.style.display=t?'':'none'}
@@ -1827,7 +1848,7 @@ function slip(d0){
   const __isBrk=c=>__brk.indexOf(c)>=0;
   const inputRow=([k,n])=>`<tr><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>ls.length==1?`<td><input data-k="${k+c}" aria-label="${n} ${c}" inputmode="decimal" value="${safe(d[k+c])}"${(__isBrk(c)&&(k=='br'||k=='sp'))?' readonly tabindex="-1" style="background:#FDF6E4"':''}></td>`:`<td class="t" data-g="${k}|${i}">${(k=='fridge'&&i===10)?'':group(d,k,ls)}</td>`).join('')}</tr>`;
   const calcRow=([k,n,f])=>`<tr class="${k=='prod_'||k=='hatch_'?'red':'t'}"><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>`<td data-c="${k}|${i}">${((k=='prod_'||k=='hatch_')&&i===10)?'':(k=='hatch_'&&ls.length==1&&__isBrk(c)?((Math.round(brkTyped('h',c)*10)/10).toFixed(1)+'%'):f(d,ls))}</td>`).join('')}</tr>`;
-  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:56px">${`<col style="width:46px">`.repeat(10)}<col style="width:54px"></colgroup><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}${BRKROWS?brkRows():''}</table></div>${BRKROWS?brkNoteRow():''}</div>`+`<div style="margin:16px 0 0;text-align:center"><button data-brk="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">تثبيت نسبة بيض التفريخ</button></div>`+`<div style="margin:10px 0 22px;text-align:center"><button data-nextday style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ وترحيل لليوم التالي</button></div>`}
+  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:56px">${`<col style="width:46px">`.repeat(10)}<col style="width:54px"></colgroup><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}${BRKROWS?brkRows():''}${(BRKROWS&&BRKSHOW)?brkKRow():''}</table></div>${BRKROWS?brkNoteRow():''}</div>`+`<div style="margin:16px 0 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button data-brk="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">تثبيت نسبة بيض التفريخ</button><button data-brkshow="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">إظهار نسبة الكسر</button></div>`+`<div style="margin:10px 0 22px;text-align:center"><button data-nextday style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ وترحيل لليوم التالي</button></div>`}
 /* ===== الأوزان الأسبوعية: شاشة الأوزان (طريقتين في نفس الوقت) ===== */
 let WTXSEX=null;
 const wtxKey=(sat,sex)=>'wtx:'+sat+':'+sex;
