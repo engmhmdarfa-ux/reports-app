@@ -614,7 +614,7 @@ setTimeout(hide,2500);
 <div id="login" style="display:none;position:fixed;inset:0;z-index:999;background:var(--bg);align-items:center;justify-content:center;padding:18px">
 <div class="card" style="width:100%;max-width:360px">
 <h2 style="font-size:20px;margin-bottom:4px">تسجيل الدخول</h2>
-<small>اختار المحطة واكتب كلمة السر</small>
+<small id="lgSub">دخول المالك — كلمة سر المحطة</small>
 <select id="lgSt" style="width:100%;margin-top:14px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink)">
 <option value="1">محطة ١</option><option value="2">محطة ٢</option><option value="3">محطة ٣</option><option value="4">محطة ٤</option><option value="5">محطة ٥</option><option value="6">محطة ٦</option><option value="7">محطة ٧</option><option value="8">محطة ٨</option>
 </select>
@@ -622,7 +622,7 @@ setTimeout(hide,2500);
 <button id="lgMode" type="button" style="width:100%;margin-top:10px;padding:10px;border-radius:12px;background:#F4FAF7;color:#214332;border:1px solid var(--line);font:inherit;font-weight:800;font-size:13px">دخول بحساب شخصي</button>
 <input id="lgName" type="text" placeholder="اسمك" style="display:none;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center">
 <input id="lgStPw" type="password" placeholder="كلمة سر المحطة (مرة واحدة)" style="display:none;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center">
-<button id="lgBtn" style="width:100%;margin-top:12px;padding:13px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:16px">دخول</button>
+<button id="lgBtn" style="width:100%;margin-top:12px;padding:13px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:16px">دخول كمالك المحطة</button>
 <div id="lgMsg" style="color:#d61f2b;font-size:13px;margin-top:10px;min-height:18px;text-align:center"></div>
 </div></div>
 <main id="view"></main>
@@ -771,7 +771,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.999300';
+const BUILD='2026-12-28.999400';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -3670,7 +3670,7 @@ function weekBestLine(){
 function waHomeBtn(){
   return '<div class="card" style="margin-top:8px"><button class="print" data-homewa style="margin-top:0;background:#214332;color:#D0A858">ابعت صورة الملخص على واتساب</button></div>';
 }
-function homeAdds(){return devOffBanner()+offLine()+mortWarn()+weekBestLine()+pastMissLine()+noteHomeLine()+devHomeLine()+waHomeBtn()}
+function homeAdds(){return devOffBanner()+offLine()+whoLine()+mortWarn()+weekBestLine()+pastMissLine()+noteHomeLine()+devHomeLine()+waHomeBtn()}
 document.addEventListener('click',function(e){
   const t=e.target;if(!t||!t.closest)return;
   if(t.closest('[data-homewa]')){
@@ -6341,7 +6341,9 @@ function devMembers(){
       const k=localStorage.key(i);if(!k||k.indexOf('member_')!==0)continue;
       const uid=k.slice(7);let o={};try{o=JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){o={}}
       if(!o.h||!o.s)continue;
-      out.push({uid:uid,n:String(o.n||uid),e:String(o.e||''),h:String(o.h),s:String(o.s),on:o.on!==false,t:num(o.t)||0});
+      let weak=false;
+      try{weak=(devHash('',String(o.s))===String(o.h))}catch(e){weak=false}
+      out.push({uid:uid,n:String(o.n||uid),e:String(o.e||''),h:String(o.h),s:String(o.s),on:o.on!==false,weak:weak,t:num(o.t)||0});
     }
   }catch(e){}
   out.sort(function(a,b){return String(a.n).localeCompare(String(b.n),'ar')});
@@ -6370,6 +6372,7 @@ function devMeMember(){
 function devAddMember(name,pw,cb){
   const nm=String(name||'').trim().replace(/\s+/g,' ');
   if(nm.length<2){cb(false,'الاسم قصير');return}
+  if(!String(pw||'').trim()){cb(false,'اكتب كلمة سر للحساب');return}
   if(String(pw||'').length<4){cb(false,'كلمة السر قصيرة');return}
   const list=devMembers();
   if(list.some(function(m){return m.n===nm})){cb(false,'الاسم ده موجود');return}
@@ -6386,7 +6389,11 @@ function devMemberLogin(name,pw){
   for(let i=0;i<list.length;i++){if(list[i].n===nm){m=list[i];break}}
   if(!m)return {ok:false,err:'nome'};
   if(m.on===false)return {ok:false,err:'off'};
-  if(devHash(pw,m.s)!==m.h)return {ok:false,err:'pw'};
+  const pwS=String(pw||'');
+  if(!pwS.trim())return {ok:false,err:'pw'};
+  if(!m.h||!m.s||String(m.h).length!==64)return {ok:false,err:'pw'};
+  if(m.weak)return {ok:false,err:'weak'};
+  if(devHash(pwS,m.s)!==m.h)return {ok:false,err:'pw'};
   try{localStorage.setItem('__memId',m.uid)}catch(e){}
   return {ok:true,m:m};
 }
@@ -6448,9 +6455,9 @@ function devTab(){
   const todayIds=oids.filter(k=>op[k]&&op[k].last===today);
   if(owner){
     const mem=devMembers();
-    h+='<div class="card"><b>الحسابات</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">كل واحد يدخل بحسابه على جهازه من شاشة الدخول (اسم + كلمة سر، من غير إيميل). غيرك بيسجل بيانات بس — الإعدادات والموافقة والطرد ليك إنت.</small>'
+    h+='<div class="card"><b>الحسابات</b>'+whoLine()+'<small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">كل واحد يدخل بحسابه على جهازه من شاشة الدخول (اسم + كلمة سر، من غير إيميل). غيرك بيسجل بيانات بس — الإعدادات والموافقة والطرد ليك إنت.</small>'
       +(mem.length?mem.map(function(m){
-          return '<div class="lgrow"><span class="lgl">'+safe(m.n)+'</span><span class="lgw">'+(m.on?'شغال':'موقوف')+'</span><span class="lgt"><button class="devoffb'+(m.on?'':' on')+'" data-acc="'+safe(m.uid)+'">'+(m.on?'إيقاف':'تشغيل')+'</button> <button class="devkick" data-accdel="'+safe(m.uid)+'">حذف</button></span></div>'
+          return '<div class="lgrow"><span class="lgl">'+safe(m.n)+'</span><span class="lgw">'+(m.weak?'لازم باسورد جديد':(m.on?'شغال':'موقوف'))+'</span><span class="lgt"><button class="devoffb'+(m.on?'':' on')+'" data-acc="'+safe(m.uid)+'">'+(m.on?'إيقاف':'تشغيل')+'</button> <button class="devkick" data-accdel="'+safe(m.uid)+'">حذف</button></span></div>'
         }).join(''):'<div class="lgnone">لسه مفيش حسابات.</div>')
       +'<div class="accform"><input data-accname placeholder="الاسم" maxlength="24"><input data-accpw type="text" placeholder="كلمة السر" maxlength="24"><button class="print" data-accadd style="margin:0;background:#214332;color:#D0A858">إضافة حساب</button></div>'
       +'</div>';
@@ -6496,6 +6503,16 @@ function devOffBanner(){
     return '';
   }catch(e){return ''}
 }
+function whoLine(){
+  try{
+    const m=devMeMember();
+    if(m)return '<div class="whoami">👤 إنت داخل بحساب: '+safe(String(m.n||''))+'</div>';
+    if(devIsOwner())return '<div class="whoami owner">👑 إنت داخل كمالك المحطة</div>';
+    return '';
+  }catch(e){return ''}
+}
+try{window.__whoLine=whoLine}catch(e){}
+try{window.__devMemberLogin=devMemberLogin}catch(e){}
 function devBannerSync(){
   try{
     const v=document.getElementById('view');if(!v)return;
@@ -7876,6 +7893,96 @@ async function __go(){
   try{__resend()}catch(e){}
   if(!window.__booted){try{__app(__LS)}catch(e){console.error('boot',e)}}
 }
+/* ===== .999400: دخول الأعضاء من شاشة الدخول (مستقل عن تشغيل التطبيق) ===== */
+(function(){
+  function sha256(str){
+    var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var bytes=[];
+    for(var i=0;i<str.length;i++){
+      var c=str.charCodeAt(i);
+      if(c<128)bytes.push(c);
+      else if(c<2048){bytes.push(192|(c>>6),128|(c&63))}
+      else if(c<0xd800||c>=0xe000){bytes.push(224|(c>>12),128|((c>>6)&63),128|(c&63))}
+      else{var c2=str.charCodeAt(++i);var cp=0x10000+(((c&0x3ff)<<10)|(c2&0x3ff));
+        bytes.push(240|(cp>>18),128|((cp>>12)&63),128|((cp>>6)&63),128|(cp&63))}
+    }
+    var l=bytes.length*8;
+    bytes.push(128);
+    while(bytes.length%64!==56)bytes.push(0);
+    var hi=Math.floor(l/4294967296),lo=l>>>0;
+    bytes.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);
+    function rr(v,n){return (v>>>n)|(v<<(32-n))}
+    for(var off=0;off<bytes.length;off+=64){
+      var w=new Array(64);
+      for(var t=0;t<16;t++)w[t]=((bytes[off+t*4]<<24)|(bytes[off+t*4+1]<<16)|(bytes[off+t*4+2]<<8)|bytes[off+t*4+3])|0;
+      for(var t2=16;t2<64;t2++){
+        var s0=rr(w[t2-15],7)^rr(w[t2-15],18)^(w[t2-15]>>>3);
+        var s1=rr(w[t2-2],17)^rr(w[t2-2],19)^(w[t2-2]>>>10);
+        w[t2]=(w[t2-16]+s0+w[t2-7]+s1)|0;
+      }
+      var a=H[0],b=H[1],c3=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+      for(var t3=0;t3<64;t3++){
+        var S1=rr(e,6)^rr(e,11)^rr(e,25);
+        var ch=(e&f)^((~e)&g);
+        var t1=(h+S1+ch+K[t3]+w[t3])|0;
+        var S0=rr(a,2)^rr(a,13)^rr(a,22);
+        var mj=(a&b)^(a&c3)^(b&c3);
+        var t22=(S0+mj)|0;
+        h=g;g=f;f=e;e=(d+t1)|0;d=c3;c3=b;b=a;a=(t1+t22)|0;
+      }
+      H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c3)|0;H[3]=(H[3]+d)|0;
+      H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+    }
+    var out='';
+    for(var i2=0;i2<8;i2++){var v=H[i2]>>>0;out+=('00000000'+v.toString(16)).slice(-8)}
+    return out;
+  }
+  function hash(pw,salt){
+    var h=sha256(String(salt||'')+':'+String(pw||''));
+    for(var i=0;i<600;i++)h=sha256(h+':'+String(pw||'')+':'+String(salt||''));
+    return h;
+  }
+  function members(){
+    var out=[];
+    try{
+      var n=localStorage.length;
+      for(var i=0;i<n;i++){
+        var k=localStorage.key(i);
+        if(!k||k.indexOf('member_')!==0)continue;
+        var o={};try{o=JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){o={}}
+        if(!o.h||!o.s)continue;
+        var weak=false;
+        try{weak=(hash('',String(o.s))===String(o.h))}catch(e){weak=false}
+        out.push({id:k.slice(7),n:String(o.n||k.slice(7)),on:o.on!==false,h:String(o.h),s:String(o.s),weak:weak});
+      }
+    }catch(e){}
+    return out;
+  }
+  function login(name,pw){
+    var nm=String(name||'').trim().replace(/\s+/g,' ');
+    var list=members(),m=null;
+    for(var i=0;i<list.length;i++){if(list[i].n===nm){m=list[i];break}}
+    if(!m)return {ok:false,err:'nome'};
+    if(m.on===false)return {ok:false,err:'off'};
+    var pwS=String(pw||'');
+    if(!pwS.trim())return {ok:false,err:'pw'};
+    if(String(m.h).length!==64)return {ok:false,err:'pw'};
+    if(m.weak)return {ok:false,err:'weak'};
+    if(hash(pwS,m.s)!==m.h)return {ok:false,err:'pw'};
+    try{localStorage.setItem('__memId',m.id)}catch(e){}
+    return {ok:true,m:m};
+  }
+  window.__MA={members:members,login:login,hash:hash};
+})();
+
 /* ---- login ---- */
 const __EMAILS={'1':'s1@reports.app','2':'s2@reports.app','3':'s3@reports.app','4':'s4@reports.app','5':'s5@reports.app','6':'s6@reports.app','7':'s7@reports.app','8':'s8@reports.app'};
 window.__memEmail=function(st,nm){let h=5381;const s=String(nm||'').trim().replace(/\s+/g,' ');for(let i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0}return 's'+st+'.u'+((h>>>0).toString(36))+'@reports.app'};
@@ -7889,7 +7996,12 @@ const __lm=document.getElementById('lgMode');
 if(__lm)__lm.addEventListener('click',function(){
   window.__lgMember=!window.__lgMember;
   const n=document.getElementById('lgName');if(n)n.style.display=window.__lgMember?'block':'none';
-  __lm.textContent=window.__lgMember?'دخول بكلمة سر المحطة':'دخول بحساب شخصي';
+  try{const p0=document.getElementById('lgPw');if(n&&p0){if(window.__lgMember){if(n.nextElementSibling!==p0)p0.parentNode.insertBefore(n,p0)}else{if(n.previousElementSibling!==p0)p0.parentNode.insertBefore(n,p0.nextSibling)}}}catch(e){}
+  const sp=document.getElementById('lgStPw');if(sp&&!window.__lgMember)sp.style.display='none';
+  const sub=document.getElementById('lgSub');if(sub)sub.textContent=window.__lgMember?'حساب شخصي — الاسم وكلمة السر بتاعته':'دخول المالك — كلمة سر المحطة';
+  const bt=document.getElementById('lgBtn');if(bt)bt.textContent=window.__lgMember?'دخول بحسابي':'دخول كمالك المحطة';
+  const ms=document.getElementById('lgMsg');if(ms)ms.textContent='';
+  __lm.textContent=window.__lgMember?'رجوع لدخول المالك':'دخول بحساب شخصي';
 });
 if(!__auth){ (function(){try{const hasData=Object.keys(BK()).some(k=>k.indexOf('day:')===0)||!!localStorage.getItem('flocks');
   if(!hasData){const v=document.getElementById('view');if(v)v.innerHTML='<div class="card"><b>محتاج نت أول مرة</b><small style="display:block;margin-top:8px;line-height:1.9">التطبيق محتاج يتصل بالنت مرة واحدة عشان ينزّل بيانات المحطة. وصّل النت وافتح التطبيق تاني.</small></div>';window.__needNet=1}}catch(e){}})();
@@ -7897,7 +8009,7 @@ if(!__auth){ (function(){try{const hasData=Object.keys(BK()).some(k=>k.indexOf('
     if(localStorage.getItem('__loggedOut')==='1'){
       __showLogin('سجّلت خروج. اضغط دخول تاني لما تكون جاهز.');
       const lb0=document.getElementById('lgBtn');
-      if(lb0)lb0.onclick=function(){try{localStorage.removeItem('__loggedOut')}catch(e){};location.reload()};
+      if(lb0)lb0.onclick=function(){location.reload()};
     } else __enter();
   } }
 else{
@@ -7908,8 +8020,9 @@ else{
       const msg0=document.getElementById('lgMsg');
       const nm=String((document.getElementById('lgName')||{}).value||'').trim();
       if(nm.length<2){if(msg0)msg0.textContent='اكتب اسمك';return}
-      const r=devMemberLogin(nm,pw);
-      if(!r.ok){if(msg0)msg0.textContent=(r.err==='nome')?'مفيش حساب بالاسم ده — كلم صاحب المحطة':(r.err==='off')?'حسابك موقوف — كلم صاحب المحطة':'كلمة السر غلط';return}
+      if(!String(pw||'').trim()){if(msg0)msg0.textContent='اكتب كلمة السر';return}
+      const r=(window.__MA&&window.__MA.login)?window.__MA.login(nm,pw):((typeof window.__devMemberLogin==='function')?window.__devMemberLogin(nm,pw):{ok:false,err:'nofn'});
+      if(!r.ok){if(msg0)msg0.textContent=(r.err==='nome')?'مفيش حساب بالاسم ده — كلم صاحب المحطة':(r.err==='off')?'حسابك موقوف — كلم صاحب المحطة':(r.err==='weak')?'حسابك محتاج كلمة سر جديدة — كلم صاحب المحطة':(r.err==='nofn')?'مش عارف أفتح الحسابات دلوقتي — جرب تاني':'كلمة السر غلط';return}
       lb.disabled=true;if(msg0)msg0.textContent='';
       try{localStorage.setItem('__st',st)}catch(e){}
       try{localStorage.removeItem('__loggedOut')}catch(e){}
@@ -7923,10 +8036,9 @@ else{
     }
     try{localStorage.setItem('__st',st)}catch(e){}
     try{localStorage.removeItem('__memId')}catch(e){}
-    try{localStorage.removeItem('__loggedOut')}catch(e){}
     const msg=document.getElementById('lgMsg');
     lb.disabled=true; if(msg)msg.textContent='';
-    try{ await __auth.signInWithEmailAndPassword(__EMAILS[st],pw); }
+    try{ await __auth.signInWithEmailAndPassword(__EMAILS[st],pw); try{localStorage.removeItem('__loggedOut')}catch(e){} }
     catch(e){
       const c=(e&&e.code)||'';
       if(c==='auth/network-request-failed'){ if(msg)msg.textContent='مفيش نت — بندخل بالبيانات المحفوظة'; await __enter(); }
@@ -8191,6 +8303,8 @@ table.egct td.egrov{padding:5px 0;font-weight:700;background:#f6fbf9;text-align:
 #sanityS .sanl{font-size:12px;font-weight:800;color:#214332;line-height:1.9;background:#FDF6E4;border:1px solid #F3E4BE;border-radius:9px;padding:6px 9px;margin-top:6px}
 #sanityS .sanbtns{display:flex;gap:8px;margin-top:12px}
 #sanityS .sanbtns button{flex:1}
+.whoami{margin:0 3px 8px;font-size:11px;font-weight:800;color:#4C6A5E;background:#F7FBF9;border:1px solid #E4ECE9;border-radius:11px;padding:7px 10px;text-align:start;line-height:1.7}
+.whoami.owner{color:#8A6A1F;background:#FDF6E4;border-color:#F3E4BE}
 .devstop{margin:0 3px 8px;font-size:11.5px;font-weight:800;color:#8A2020;background:#FDECEC;border:1px solid #F6C9C9;border-radius:11px;padding:9px 11px;line-height:1.7;text-align:start}
 
 body.devsmode #date,body.devsmode #prev,body.devsmode #next,body.devsmode #day,body.devsmode #updChip,body.devsmode header.top>div>label,body.devsmode #wk{display:none}
