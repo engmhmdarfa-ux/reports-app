@@ -1019,7 +1019,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.002900';
+const BUILD='2026-12-29.003000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1553,6 +1553,7 @@ function dbView(){return DBSHOW==='list'?dbList():(DBSHOW==='wksum'?wkSum():dbHo
 function dbHome(){
   const n=dbDays().length;
   return `<div class="card"><b>حد تنبيه النافق</b><small style="display:block;margin-top:6px;color:#6E857A">لو نافق يوم عدّى النسبة دي، بيظهر تنبيه أحمر في الرئيسية.</small><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input data-mmax inputmode="decimal" dir="ltr" value="${mortMax()}" style="flex:1;font:inherit;border:1px solid #E4ECE9;border-radius:11px;padding:8px 10px;text-align:center;font-weight:800;color:#214332"><span style="font-weight:800;color:#6E857A">%</span></div></div>`
+   +`<div class="card"><b>حد تنبيه الإنتاج</b><small style="display:block;margin-top:6px;color:#6E857A">لو إنتاج اليوم قلّ عن النسبة دي من القياسي، بيظهر تنبيه ويوصلك إشعار.</small><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input data-pmin inputmode="decimal" dir="ltr" value="${prodMin()}" style="flex:1;font:inherit;border:1px solid #E4ECE9;border-radius:11px;padding:8px 10px;text-align:center;font-weight:800;color:#214332"><span style="font-weight:800;color:#6E857A">% من القياسي</span></div></div>`
    +`<div class="card"><b>قاعدة البيانات</b><small style="display:block;margin-top:8px;line-height:1.8">من هنا تصلّح بيانات يوم اتسجلت غلط. التطبيق يعيد حساب رصيد اليوم ده، ويرحّل الأيام اللي بعده لوحده.</small></div>`
    +`<div class="card"><button class="print" data-wksum style="margin-top:0;background:#214332;color:#D0A858">ملخص الأسبوع</button>`
    +`<button class="print" data-dblist style="margin-top:8px;background:#214332;color:#D0A858">تصحيح بيانات يوم</button>`
@@ -1746,7 +1747,7 @@ function homeCards(w,age){
     const eF=sum(lastB.data,'birds',F),eM=sum(lastB.data,'birds',M);
     const stdDay=Math.round(eF*(stF[1]||0)/100+eM*(stM[1]||0)/100);
     const today=stats(load(iso(new Date())),L).total;
-    if(stdDay>0&&today<stdDay*0.95){
+    if(stdDay>0&&today<stdDay*prodMin()/100){
       al.push('الإنتاج النهاردة أقل من القياسي بـ '+hcNum(stdDay-today)+' بيضة ('+hcNum(today)+' مقابل '+hcNum(stdDay)+')');
     }
   }
@@ -3877,6 +3878,70 @@ function pastMissLine(){
 /* ===== .992700: تنبيه النافق + أفضل/أضعف عنبر + زرار واتساب + حفظ سطر السحابة فوق ===== */
 const hv2=v=>(v!==undefined&&v!==null&&String(v)!=='')?num(v):null;
 function mortMax(){let v=0.5;try{const s=localStorage.getItem('mortMax');if(s!==null&&s!==''){const n=num(s);if(n>0)v=n}}catch(e){}return v}
+function prodMin(){let v=95;try{const s=localStorage.getItem('prodMin');if(s!==null&&s!==''){const n=num(s);if(n>0&&n<=100)v=n}}catch(e){}return v}
+function stdForDay(k){
+  try{
+    const dt=new Date(String(k)+'T12:00');if(isNaN(dt))return 0;
+    let bF=0,bM=0;
+    for(let i=0;i<21;i++){
+      const dk=iso(new Date(dt.getTime()-i*864e5)),d=load(dk);
+      const f=sum(d,'birds',F),m=sum(d,'birds',M);
+      if(f||m){bF=f;bM=m;break}
+    }
+    if(!bF&&!bM)return 0;
+    let ageN=num(ageOf(k))||0;
+    if(!ageN)ageN=num(ageOf(iso(new Date())))||0;
+    const stF=std('f',ageN)||[], stM=std('m',ageN)||[];
+    return Math.round(bF*(stF[1]||0)/100+bM*(stM[1]||0)/100);
+  }catch(e){return 0}
+}
+function alertDoneList(){try{const a=JSON.parse(localStorage.getItem('alertDone')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function alertDoneAdd(k){
+  try{const a=alertDoneList();if(a.indexOf(k)<0){a.push(k);if(a.length>80)a.splice(0,a.length-80);localStorage.setItem('alertDone',JSON.stringify(a))}}catch(e){}
+}
+function alertNotify(title,txt,key){
+  try{
+    if(!notifSupported()||notifPerm()!=='granted')return false;
+    if(!('serviceWorker' in navigator))return false;
+    navigator.serviceWorker.ready.then(function(r){
+      if(!r||!r.showNotification)return;
+      r.showNotification(title,{body:txt,tag:'al-'+key,icon:'icon-192.png',badge:'icon-192.png',data:{url:'./'}});
+    }).catch(function(){});
+    return true;
+  }catch(e){return false}
+}
+function alertScan(dk){
+  try{
+    const k=String(dk||iso(new Date()));
+    const d=load(k);
+    if(!d||!Object.keys(d).some(x=>/^(r1_|birds)/.test(x)))return [];
+    const done=alertDoneList(),out=[];
+    const th=mortMax();
+    L.forEach(function(h){
+      const fd=num(d['r1_fd_'+h]);
+      const md=(hv2(d['r1_mo_'+h])!==null)?num(d['r1_mdo_'+h]):num(d['r1_md_'+h]);
+      const deaths=fd+md;if(deaths<=0)return;
+      const fem=(hv2(d['r1_fr_'+h])!==null)?num(d['r1_fr_'+h]):num(d['r1_f_'+h]);
+      const mal=(hv2(d['r1_mo_'+h])!==null)?num(d['r1_mo_'+h]):num(d['r1_m_'+h]);
+      const base=fem+mal+deaths;if(base<=0)return;
+      const rate=deaths/base*100;
+      if(rate>th){
+        const key=k+'|m|'+h+'|'+rate.toFixed(1);
+        if(done.indexOf(key)<0)out.push({key:key,txt:'نافق عنبر '+h+' '+rate.toFixed(1)+'% عدّى الحد '+th+'% — '+k});
+      }
+    });
+    const stdDay=stdForDay(k),pm=prodMin();
+    if(stdDay>0){
+      const tot=stats(d,L).total;
+      if(tot<stdDay*pm/100){
+        const key=k+'|p|'+tot;
+        if(done.indexOf(key)<0)out.push({key:key,txt:'إنتاج '+k+' أقل من '+pm+'% من القياسي ('+hcNum(tot)+' مقابل '+hcNum(stdDay)+')'});
+      }
+    }
+    out.forEach(function(o){alertDoneAdd(o.key);alertNotify('تنبيه محطة',o.txt,o.key)});
+    return out;
+  }catch(e){return []}
+}
 function mortWarn(){
   try{
     const th=mortMax(),t=new Date($('date').value+'T12:00');
@@ -3938,7 +4003,15 @@ document.addEventListener('click',function(e){
   }
 });
 document.addEventListener('change',function(e){
-  const t=e.target;if(!t||!t.hasAttribute||!t.hasAttribute('data-mmax'))return;
+  const t=e.target;if(!t||!t.hasAttribute)return;
+  if(t.hasAttribute('data-pmin')){
+    const p=num(t.value);
+    if(p>0&&p<=100){try{localStorage.setItem('prodMin',String(p));toast('حد الإنتاج بقى '+p+'% من القياسي')}catch(x){}}
+    else{try{toast('اكتب نسبة من 1 لـ100')}catch(x){}}
+    try{render()}catch(x){}
+    return;
+  }
+  if(!t.hasAttribute('data-mmax'))return;
   const v=num(t.value);
   if(v>0){try{localStorage.setItem('mortMax',String(v));toast('حد التنبيه بقى '+v+'%')}catch(x){}}
   else{try{toast('اكتب نسبة أكبر من صفر')}catch(x){}}
@@ -8101,6 +8174,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
   if(t.dataset.save!==undefined){const k=$('date').value;if(window.__sanityAsk&&window.__sanityAsk(k))return;try{localStorage.setItem('day:'+k,JSON.stringify(load(k)))}catch(x){}
     const nd=new Date(k+'T12:00');nd.setDate(nd.getDate()+1);$('date').value=iso(nd);render();
     toast('تم حفظ '+new Date(k+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})+' '+k+' ✓ — إدخل بيانات '+new Date($('date').value+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'}));
+    try{const __al=alertScan(k);if(__al.length)setTimeout(function(){try{toast('⚠ '+__al[0].txt)}catch(x){}},2600)}catch(x){}
     return}
   if(t.dataset.flm){setFlockMode(t.dataset.flm);render();return}
   if(t.dataset.spk){const dk=$('date').value,dd=load(dk),h=t.dataset.spk;const on=spkOn(dd,h,dk);
@@ -8416,6 +8490,7 @@ function notifFire(build){
   }catch(e){}
 }
 setTimeout(function(){try{notifCardShow()}catch(e){}},9000);
+setTimeout(function(){try{const __al2=alertScan();if(__al2.length)setTimeout(function(){try{toast('⚠ '+__al2[0].txt)}catch(x){}},3000)}catch(e){}},6000);
 function selfScriptLen(){return [...document.querySelectorAll('script')].map(x=>x.textContent).join('').length}
 async function fetchRemote(){
   try{
