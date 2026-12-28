@@ -773,7 +773,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.000100';
+const BUILD='2026-12-29.000200';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1585,7 +1585,7 @@ function render(){
   const date=$('date').value,d=load(date);
   $('day').textContent=new Date(date+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'});
   $('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',learn:'تعلم',watch:'متابعة وتحليل',eggs:'سجل جمعات البيض',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',leaves:'إجازات المحطة',devs:'الأجهزة المتصلة',about:'معلومات عن التطبيق'}[tab];
-  ['mHome','mData','mDay','mWk','mFind','mMon','mEggs','mWts'].forEach((id,i)=>{const el=$(id);if(!el)return;const k=['home','data','day','week','find','month','eggs','wts'][i];el.classList.toggle('on',k==tab||(k=='week'&&tab=='wk')||(k=='home'&&tab=='hist'))});
+  ['mHome','mData','mDay','mWk','mFind','mMon','mEggs','mLv','mWts'].forEach((id,i)=>{const el=$(id);if(!el)return;const k=['home','data','day','week','find','month','eggs','leaves','wts'][i];el.classList.toggle('on',k==tab||(k=='week'&&tab=='wk')||(k=='home'&&tab=='hist'))});
   if(tab=='data'){
     const a=flocks(),cf=curFl(),ef=(editFl&&cf)?cf:null,vf=k=>safe(ef?(ef[k]||''):'');
     if(!cf||editFl){
@@ -1638,7 +1638,7 @@ function render(){
   $('wk').textContent='الأسبوع: السبت '+w[0].k+' ← الجمعة '+w[6].k+' — رقم الأسبوع '+(wkNo($('date').value)||'—')+' · اليوم رقم '+dyNo($('date').value);
   if(document.activeElement!=$('age'))$('age').value=age;
   if(tab=='home'){const s=stats(d,L),t=w.map(x=>stats(x.data,L).total),max=Math.max(...t,1);
-    $('view').innerHTML=hdCard()+syncLine()+flHero(d)
+    $('view').innerHTML=hdCard()+bkTomorrow()+syncLine()+flHero(d)
       +flHome(age)+homeAdds()
       +`<div class="card w1card"><small>إنتاج الأسبوع</small>${(()=>{
         const N=v=>v?v.toLocaleString('en-US'):'0';
@@ -6919,22 +6919,19 @@ document.addEventListener('click',function(e){
   try{toast('الأسعار اتحفظت')}catch(x){};render();
 });
 
-/* ===== .999900: إجازات المحطة ===== */
+/* ===== .999900: إجازات المحطة + قايمة الموظفين + تنبيه «هيرجع بكره» ===== */
 function lvKey(){return 'leaves'}
-function lvAll(){
-  try{
-    const st=(typeof __LS!=='undefined'&&__LS)?__LS:window.localStorage;
-    const o=JSON.parse(st.getItem(lvKey())||'[]');
-    return Array.isArray(o)?o:[];
-  }catch(e){return []}
+function emKey(){return 'emps'}
+function lvStore(){return (typeof __LS!=='undefined'&&__LS)?__LS:window.localStorage}
+function lvRead(k){
+  try{const o=JSON.parse(lvStore().getItem(k)||'[]');return Array.isArray(o)?o:[]}catch(e){return []}
 }
-function lvSave(a){
-  try{
-    const st=(typeof __LS!=='undefined'&&__LS)?__LS:window.localStorage;
-    st.setItem(lvKey(),JSON.stringify(a));
-  }catch(e){}
-}
+function lvAll(){return lvRead(lvKey())}
+function lvSave(a){try{lvStore().setItem(lvKey(),JSON.stringify(a))}catch(e){}}
+function empAll(){return lvRead(emKey())}
+function empSave(a){try{lvStore().setItem(emKey(),JSON.stringify(a))}catch(e){}}
 function lvToday(){try{return iso(new Date())}catch(e){return ''}}
+function lvTomorrow(){try{const d=new Date();d.setDate(d.getDate()+1);return iso(d)}catch(e){return ''}}
 function lvDayCount(f,t){
   try{
     const a=new Date(f+'T12:00'),b=new Date(t+'T12:00');
@@ -6951,32 +6948,114 @@ function lvActive(r){
 function lvNames(){
   const out=[];
   try{
+    empAll().forEach(function(e){const n=String(e.n||'').trim();if(n&&out.indexOf(n)<0)out.push(n)});
+  }catch(e){}
+  try{
     const a=(window.__MA&&window.__MA.members)?window.__MA.members():[];
     a.forEach(function(m){const n=String(m.n||'').trim();if(n&&out.indexOf(n)<0)out.push(n)});
   }catch(e){}
   try{
-    const b=lvAll();
-    b.forEach(function(r){const n=String(r.n||'').trim();if(n&&out.indexOf(n)<0)out.push(n)});
+    lvAll().forEach(function(r){const n=String(r.n||'').trim();if(n&&out.indexOf(n)<0)out.push(n)});
   }catch(e){}
   return out;
 }
-let __lvEdit='';
+function lvReturning(){
+  const tm=lvTomorrow();
+  if(!tm)return [];
+  return lvAll().filter(function(r){return String(r.t||'')===tm}).sort(function(a,b){
+    return String(a.n||'').localeCompare(String(b.n||''));
+  });
+}
+function lvEmpsSorted(){
+  const a=empAll();
+  a.sort(function(x,y){return String(x.n||'').localeCompare(String(y.n||''))});
+  return a;
+}
+let __lvEdit='',__lvMg=0,__lvNew=0,__empEdit='';
+function empAdd(name,role){
+  const nm=String(name||'').trim().replace(/\s+/g,' ');
+  if(nm.length<2)return false;
+  const a=empAll();
+  if(a.some(function(e){return String(e.n||'').trim()===nm}))return false;
+  a.push({id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:nm,r:String(role||'')});
+  empSave(a);
+  return true;
+}
+function empDel(id){
+  try{empSave(empAll().filter(function(e){return e.id!==id}))}catch(e){}
+}
+function bkTomorrow(){
+  const rs=lvReturning();
+  if(!rs.length)return '';
+  const names=rs.map(function(r){return String(r.n||'').trim()}).filter(Boolean);
+  if(!names.length)return '';
+  const shown=names.slice(0,3);
+  let h='<div class="card bkcard">'+shown.map(function(n){
+    return '<div class="bkline"><b>'+safe(n)+'</b> هيرجع بكره</div>';
+  }).join('');
+  if(names.length>3)h+='<div class="bkmore">و'+(names.length-3)+' كمان</div>';
+  return h+'</div>';
+}
+function empTab(){
+  const emps=lvEmpsSorted();
+  const ed=__empEdit?(emps.filter(function(e){return e.id===__empEdit})[0]||{}):{};
+  let h='<div class="card"><div class="lvhd"><b>الموظفين</b>'
+    +'<button class="lvback" data-lvmgback type="button">رجوع للإجازات</button></div>'
+    +'<small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">ضيف أسماء المهندسين والعمال مرة واحدة، وبعد كده تختار الاسم من القايمة وقت ما تسجّل إجازة.</small>'
+    +'<div class="lvform">'
+    +'<label class="lvf"><span>الاسم</span><input id="emName" placeholder="اسم المهندس أو العامل" value="'+safe(String(ed.n||''))+'"></label>'
+    +'<label class="lvf"><span>الصفة (اختياري)</span><select id="emRole" class="lvs">'
+      +['','مهندس','عامل'].map(function(r){return '<option value="'+r+'"'+(String(ed.r||'')===r?' selected':'')+'>'+(r||'بدون')+'</option>'}).join('')
+    +'</select></label>'
+    +'<div class="lvbtns"><button class="print" data-empadd style="margin:0;background:#214332;color:#D0A858">'+(__empEdit?'حفظ التعديل':'إضافة موظف')+'</button>'
+    +(__empEdit?'<button class="print" data-empcancel style="margin:0;background:#F4FAF7;color:#214332;border:1px solid #E4ECE9">إلغاء</button>':'')
+    +'</div></div></div>';
+  h+='<div class="card"><b>القايمة</b>'
+    +(emps.length?emps.map(function(e){
+        return '<div class="emrow"><div class="eml"><span class="emnm">'+safe(String(e.n||''))+'</span>'
+          +(e.r?'<span class="emrl">'+safe(String(e.r))+'</span>':'')
+          +'</div><div class="lvbtns2"><button class="lvedit" data-empedit="'+safe(String(e.id))+'">تعديل</button>'
+          +'<button class="lvdel" data-empdel="'+safe(String(e.id))+'">حذف</button></div></div>';
+      }).join('')
+      :'<div class="lgnone">لسه مفيش موظفين. ضيف أول اسم من فوق.</div>')
+    +'</div>';
+  return h;
+}
 function leaveTab(){
+  if(__lvMg)return empTab();
   const rows=lvAll().slice().sort(function(a,b){
     if(String(a.f||'')!==String(b.f||''))return String(b.f||'').localeCompare(String(a.f||''));
     return (num(b.at)||0)-(num(a.at)||0);
   });
   const today=lvToday();
-  const ed=(__lvEdit?(lvAll().filter(function(r){return r.id===__lvEdit})[0]||{}):{});
   const act=rows.filter(lvActive).length;
-  let h='<div class="card lvtop"><b>إجازات المحطة</b>'
+  const ed=(__lvEdit?(lvAll().filter(function(r){return r.id===__lvEdit})[0]||{}):{});
+  const emps=lvEmpsSorted();
+  const edName=String(ed.n||'');
+  const edInList=!!edName&&emps.some(function(e){return String(e.n||'')===edName});
+  const needNew=__lvNew||!emps.length||(!!edName&&!edInList);
+  let h='<div class="card lvtop"><div class="lvhd"><b>إجازات المحطة</b>'
+    +'<button class="lvmgb" data-lvmg type="button">الموظفين'+(emps.length?' ('+emps.length+')':'')+'</button></div>'
     +'<small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">سجّل مين أخد إجازة ومن إمتى لإمتى. الحفظ بيشتغل من غير نت وهيرفع لوحده.</small>'
     +'<div class="lvcount">'+(act?('<b>'+act+'</b> في إجازة النهاردة'):'محدش في إجازة النهاردة')+'</div>'
+    +(lvReturning().length?'<div class="lvret">'+lvReturning().map(function(r){return '<div class="bkline"><b>'+safe(String(r.n||''))+'</b> هيرجع بكره</div>'}).join('')+'</div>':'')
     +'</div>';
   h+='<div class="card"><b>'+(__lvEdit?'تعديل إجازة':'إضافة إجازة')+'</b>'
-    +'<datalist id="lvNames">'+lvNames().map(function(n){return '<option value="'+safe(n)+'"></option>'}).join('')+'</datalist>'
     +'<div class="lvform">'
-    +'<label class="lvf"><span>الاسم</span><input id="lvName" list="lvNames" placeholder="اسم المهندس أو العامل" value="'+safe(String(ed.n||''))+'"></label>'
+    +'<label class="lvf"><span>الاسم</span>'
+      +(emps.length
+        ? '<select id="lvPick" class="lvs">'
+          +'<option value="">اختار الاسم</option>'
+          +emps.map(function(e){return '<option value="'+safe(String(e.n))+'"'+((edInList&&String(e.n)===edName)?' selected':'')+'>'+safe(String(e.n))+(e.r?' — '+safe(String(e.r)):'')+'</option>'}).join('')
+          +'<option value="__new"'+(needNew?' selected':'')+'>اسم جديد…</option>'
+          +'</select>'
+        : '')
+    +'</label>'
+    +'<div id="lvNewBox"'+(needNew?'':' style="display:none"')+'>'
+      +'<label class="lvf"><span>اسم جديد</span><input id="lvName" list="lvNames" placeholder="اسم المهندس أو العامل" value="'+safe(String(ed.n||''))+'"></label>'
+      +(emps.length?'<label class="lvchk"><input type="checkbox" id="lvSaveEmp" checked> ضيفه لقايمة الموظفين</label>':'')
+    +'</div>'
+    +'<datalist id="lvNames">'+lvNames().map(function(n){return '<option value="'+safe(n)+'"></option>'}).join('')+'</datalist>'
     +'<div class="lvrow2">'
     +'<label class="lvf"><span>من تاريخ</span><input id="lvFrom" type="date" dir="ltr" value="'+safe(String(ed.f||''))+'"></label>'
     +'<label class="lvf"><span>إلى تاريخ</span><input id="lvTo" type="date" dir="ltr" value="'+safe(String(ed.t||''))+'"></label>'
@@ -7016,10 +7095,12 @@ function lvDaysUpd(){
 }
 function lvAdd(){
   try{
-    const nm=String(($('lvName')||{}).value||'').trim().replace(/\s+/g,' ');
+    const pick=($('lvPick')||{}).value||'';
+    const typed=String(($('lvName')||{}).value||'').trim().replace(/\s+/g,' ');
+    const nm=(pick&&pick!=='__new')?String(pick).trim():typed;
     const f=($('lvFrom')||{}).value||'', t=($('lvTo')||{}).value||'';
     const note=String(($('lvNote')||{}).value||'').trim();
-    if(nm.length<2){toast('اكتب الاسم');return}
+    if(nm.length<2){toast('اختار الاسم');return}
     if(!f||!t){toast('اختار تاريخ البداية والنهاية');return}
     if(lvDayCount(f,t)<=0){toast('تاريخ النهاية قبل البداية');return}
     const a=lvAll();
@@ -7030,25 +7111,62 @@ function lvAdd(){
       lvSave(a);toast('اتحفظت الإجازة');render();return;
     }
     a.push({id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:nm,f:f,t:t,note:note,at:Date.now()});
-    lvSave(a);toast('اتسجلت الإجازة');render();
+    lvSave(a);
+    try{
+      const cb=$('lvSaveEmp');
+      if(cb&&cb.checked)empAdd(nm,'');
+    }catch(e){}
+    toast('اتسجلت الإجازة');render();
   }catch(e){try{toast('مقدرتش أحفظ')}catch(x){}}
 }
 function lvDel(id){
   try{
-    const a=lvAll().filter(function(r){return r.id!==id});
-    lvSave(a);toast('اتشالت');render();
+    lvSave(lvAll().filter(function(r){return r.id!==id}));
+    toast('اتشالت');render();
+  }catch(e){}
+}
+function empSubmit(){
+  try{
+    const nm=String(($('emName')||{}).value||'').trim().replace(/\s+/g,' ');
+    const rl=String(($('emRole')||{}).value||'');
+    if(nm.length<2){toast('اكتب الاسم');return}
+    const a=empAll();
+    if(__empEdit){
+      const i=a.findIndex(function(e){return e.id===__empEdit});
+      if(i>=0)a[i]=Object.assign({},a[i],{n:nm,r:rl});
+      __empEdit='';empSave(a);toast('اتحفظ');render();return;
+    }
+    if(a.some(function(e){return String(e.n||'').trim()===nm})){toast('الاسم موجود في القايمة');return}
+    a.push({id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:nm,r:rl});
+    empSave(a);toast('اتضاف');render();
   }catch(e){}
 }
 document.addEventListener('input',function(e){
   const t=e.target;if(!t||!t.id)return;
   if(t.id==='lvFrom'||t.id==='lvTo')lvDaysUpd();
 });
+document.addEventListener('change',function(e){
+  const t=e.target;if(!t||!t.id)return;
+  if(t.id==='lvPick'){
+    const box=$('lvNewBox');
+    if(box)box.style.display=(t.value==='__new')?'':'none';
+    if(t.value==='__new'){try{$('lvName').focus()}catch(x){}}
+  }
+});
 document.addEventListener('click',function(e){
   const t=e.target;if(!t||!t.closest)return;
   if(t.closest('[data-lvsave]')){lvAdd();return}
-  if(t.closest('[data-lvcancel]')){__lvEdit='';render();return}
-  const ed=t.closest('[data-lvedit]');
-  if(ed){__lvEdit=ed.getAttribute('data-lvedit');render();try{window.scrollTo(0,0)}catch(x){};return}
+  if(t.closest('[data-lvcancel]')){__lvEdit='';__lvNew=0;render();return}
+  if(t.closest('[data-lvmg]')){__lvMg=1;__lvEdit='';__empEdit='';render();try{window.scrollTo(0,0)}catch(x){};return}
+  if(t.closest('[data-lvmgback]')){__lvMg=0;__empEdit='';render();try{window.scrollTo(0,0)}catch(x){};return}
+  if(t.closest('[data-empadd]')){empSubmit();return}
+  if(t.closest('[data-empcancel]')){__empEdit='';render();return}
+  const ee=t.closest('[data-empedit]');
+  if(ee){__empEdit=ee.getAttribute('data-empedit');render();try{window.scrollTo(0,0)}catch(x){};return}
+  const ed=t.closest('[data-empdel]');
+  if(ed){empDel(ed.getAttribute('data-empdel'));toast('اتشال من القايمة');render();return}
+  const le=t.closest('[data-lvedit]');
+  if(le){__lvEdit=le.getAttribute('data-lvedit');__lvMg=0;__lvNew=0;render();try{window.scrollTo(0,0)}catch(x){};return}
   const dl=t.closest('[data-lvdel]');
   if(dl){lvDel(dl.getAttribute('data-lvdel'));return}
 });
@@ -8647,6 +8765,23 @@ table.egct td.egrov{padding:5px 0;font-weight:700;background:#f6fbf9;text-align:
 #sanityS .sanbtns{display:flex;gap:8px;margin-top:12px}
 #sanityS .sanbtns button{flex:1}
 body.leavesmode #date,body.leavesmode #prev,body.leavesmode #next,body.leavesmode #day,body.leavesmode #updChip,body.leavesmode header.top>div>label,body.leavesmode #wk{display:none}
+.lvhd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lvhd b{font-size:15px;color:#214332}
+.lvmgb,.lvback{font:inherit;font-size:11.5px;font-weight:800;border-radius:10px;padding:6px 10px;border:1px solid #E4ECE9;background:#F4FAF7;color:#214332}
+.lvs{width:100%;box-sizing:border-box;font:inherit;font-size:13px;font-weight:700;border:1px solid #E4ECE9;border-radius:10px;padding:9px 10px;background:#F7FBF9;color:#214332}
+.lvchk{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:12px;font-weight:700;color:#4C6A5E}
+.lvchk input{width:16px;height:16px;margin:0}
+.lvret{margin-top:9px;background:#E3F4EA;border:1px solid #BFE4CF;border-radius:11px;padding:8px 10px}
+.lvret .bkline{color:#1E6B44}
+.bkcard{margin-bottom:12px;background:#F4FAF7;border:1px solid #BFE4CF;padding:11px 14px}
+.bkline{font-size:12.5px;font-weight:700;color:#214332;line-height:1.9}
+.bkline b{font-size:13px;font-weight:900;color:#1E6B44}
+.bkmore{font-size:11.5px;font-weight:800;color:#6E857A;margin-top:2px}
+.emrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #EEF5F2}
+.emrow:first-of-type{border-top:0}
+.eml{display:flex;flex-direction:column;gap:3px;min-width:0;text-align:start}
+.emnm{font-size:13.5px;font-weight:900;color:#214332}
+.emrl{font-size:11px;font-weight:800;color:#6E857A}
 .lvtop b{font-size:15px;color:#214332}
 .lvcount{margin-top:10px;background:#F4FAF7;border:1px solid #E4ECE9;border-radius:11px;padding:8px 10px;font-size:12px;font-weight:800;color:#4C6A5E}
 .lvcount b{color:#214332}
