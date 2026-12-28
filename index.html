@@ -866,6 +866,42 @@ try{
   });
 }catch(e){}
 
+/* ===== 2026-12-29.002000: الحسابات بتتقرأ من مفتاح المحطة، واستعادة أي حساب لسه على الجهاز ===== */
+function __memPrefix(){return 'st'+__curSt()+':member_'}
+function __memRecover(){
+  try{
+    if(!__RAWSTORE)return;
+    var cur=__curSt(),own=__OWNER_ST;
+    var keys=[];
+    for(var i=0;i<__RAWSTORE.length;i++){var k=__RAWSTORE.key(i);if(k)keys.push(k)}
+    var ups=[];
+    for(var j=0;j<keys.length;j++){
+      var kk=keys[j],uid='',val=null;
+      var m=/^st([1-8]):member_(.+)$/.exec(kk);
+      if(m){
+        if(m[1]!==own&&m[1]!==cur)continue;
+        uid=m[2];val=__RAWSTORE.getItem(kk);
+        if(m[1]!==cur){try{__RAWSTORE.setItem('st'+cur+':member_'+uid,val)}catch(e){}}
+      }else if(kk.indexOf('member_')===0){
+        uid=kk.slice(7);val=__RAWSTORE.getItem(kk);
+        if(cur===own){try{__RAWSTORE.setItem('st'+cur+':member_'+uid,val)}catch(e){}}
+        else continue;
+      }else continue;
+      if(!uid||!val)continue;
+      ups.push(uid);
+    }
+    for(var q=0;q<ups.length;q++){
+      try{
+        var u=ups[q],kk2='member_'+u;
+        var v=__RAWSTORE.getItem('st'+cur+':member_'+u)||__RAWSTORE.getItem('member_'+u);
+        if(!v)continue;
+        try{__cache.set(kk2,v)}catch(e){}
+        __put(kk2,v);
+      }catch(e){}
+    }
+  }catch(e){}
+}
+
 function __hydrate(){try{for(let i=0;i<window.localStorage.length;i++){const k=window.localStorage.key(i);if(k&&!__cache.has(k))__cache.set(k,window.localStorage.getItem(k))}}catch(e){}}
 function __hasData(){try{const ks=[...__cache.keys()];for(let i=0;i<ks.length;i++){const k=ks[i];if(k.indexOf('day:')===0||k.indexOf('age:')===0||k==='flocks')return true}}catch(e){}return false}
 __hydrate();
@@ -988,7 +1024,7 @@ const __LS=new Proxy({},{
     if(p==='getItem')return function(k){k=String(k);return __cache.has(k)?__cache.get(k):null};
     if(p==='setItem')return function(k,v){k=String(k);v=String(v);try{if(window.__devOld)window.__devOld(k,__cache.has(k)?__cache.get(k):null)}catch(e){};__cache.set(k,v);__put(k,v)};
     if(p==='removeItem')return function(k){k=String(k);__cache.delete(k);try{window.localStorage.removeItem(k)}catch(e){}
-      if(__col)__col.doc(__sk(k)).delete().catch(function(){})};
+      if(__col&&String(k).indexOf('member_')!==0)__col.doc(__sk(k)).delete().catch(function(){})};
     if(p==='key')return function(i){const a=[...__cache.keys()];return i<a.length?a[i]:null};
     if(p==='length')return __cache.size;
     return __cache.has(p)?__cache.get(p):undefined},
@@ -998,7 +1034,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.001900';
+const BUILD='2026-12-29.002000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -6601,6 +6637,7 @@ function devSetMemberPw(uid,pw){
   }catch(e){return false}
 }
 function devDelMember(uid){
+  try{if(__col)__col.doc(__sk(devMemberDoc(uid))).delete().catch(function(){})}catch(e){}
   try{localStorage.removeItem(devMemberDoc(uid))}catch(e){}
   try{if(localStorage.getItem('__memId')===uid)localStorage.removeItem('__memId')}catch(e){}
   render();
@@ -8689,7 +8726,7 @@ function __idFix(){
     }
   }catch(e){}
 }
-async function __enter(){ try{__idFix()}catch(e){}; try{localStorage.removeItem('__loggedOut')}catch(e){}; if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)}
+async function __enter(){ try{__idFix()}catch(e){}; try{__memRecover()}catch(e){}; try{localStorage.removeItem('__loggedOut')}catch(e){}; if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)}
   try{if(!__col&&typeof __fbInit==='function')__fbInit()}catch(e){}
   try{if(typeof __resend==='function')__resend()}catch(e){} }
 const __lm=document.getElementById('lgMode');
@@ -8750,7 +8787,9 @@ function __memRows(rows){
     (rows||[]).forEach(function(row){
       var d=row&&row.document;if(!d||!d.name)return;
       var id=String(d.name).split('/').pop();
-      if(id.indexOf('member_')!==0)return;
+      var pre=__memPrefix();
+      if(id.indexOf(pre)!==0)return;
+      id=id.slice(0,7)+id.slice(pre.length);
       var v=null;
       try{v=d.fields&&d.fields.v&&d.fields.v.stringValue}catch(e){v=null}
       list.push({id:id.slice(7),v:v});
@@ -8767,8 +8806,8 @@ function __memRest(ms){
       var body={structuredQuery:{
         from:[{collectionId:'kv'}],
         where:{compositeFilter:{op:'AND',filters:[
-          {fieldFilter:{field:{fieldPath:'__name__'},op:'GREATER_THAN_OR_EQUAL',value:{referenceValue:__MEM_BASE+'member_'}}},
-          {fieldFilter:{field:{fieldPath:'__name__'},op:'LESS_THAN',value:{referenceValue:__MEM_BASE+'member_\uf8ff'}}}
+          {fieldFilter:{field:{fieldPath:'__name__'},op:'GREATER_THAN_OR_EQUAL',value:{referenceValue:__MEM_BASE+__memPrefix()}}},
+          {fieldFilter:{field:{fieldPath:'__name__'},op:'LESS_THAN',value:{referenceValue:__MEM_BASE+__memPrefix()+'\uf8ff'}}}
         ]}},
         limit:100
       }};
@@ -8802,7 +8841,7 @@ function __memSdk(ms){
             var list=[];
             snap.forEach(function(d){
               var id=String(d.id||'');
-              if(id.indexOf('member_')!==0)return;
+              var pre2=__memPrefix();if(id.indexOf(pre2)!==0)return;id=id.slice(0,7)+id.slice(pre2.length);
               var v=null;
               try{v=d.data()&&d.data().v}catch(e){v=null}
               list.push({id:id.slice(7),v:v});
