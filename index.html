@@ -678,7 +678,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.670000';
+const BUILD='2026-12-28.680000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -2924,7 +2924,7 @@ function rep1(d,pr,fix){
   h+=T(`<tr><th class="lblc">رطوبة العبنر</th><th>صباحا</th><th>ظهرا</th><th>مساء</th></tr><tr><th class="lblc"></th>${cellIn('r1_rh_1',d,pr)}${cellIn('r1_rh_2',d,pr)}${cellIn('r1_rh_3',d,pr)}</tr>`);
   h+=T(`<tr><th class="lblc">نلاجة البيض</th><th>حرارة قصوى</th>${pr?`<td>${safe(d.r1_nl_1)}</td>`:`<td><input data-k="r1_nl_1" value="${safe(d.r1_nl_1)}"></td>`}<th>حرارة دنيا</th>${pr?`<td>${safe(d.r1_nl_2)}</td>`:`<td><input data-k="r1_nl_2" value="${safe(d.r1_nl_2)}"></td>`}</tr><tr><th class="lblc"></th><th>رطوبة صباحا</th>${pr?`<td>${safe(d.r1_nl_3)}</td>`:`<td><input data-k="r1_nl_3" value="${safe(d.r1_nl_3)}"></td>`}<th>رطوبة مساء</th>${pr?`<td>${safe(d.r1_nl_4)}</td>`:`<td><input data-k="r1_nl_4" value="${safe(d.r1_nl_4)}"></td>`}</tr>`);
   h+=T(`<tr><th class="lblc">ساعات الإثارة</th>${wide('r1_lit')}</tr><tr><th class="lblc">تطهير سير البيض</th>${wide('r1_cln')}</tr><tr><th class="lblc">فحص سيارات نقل البيض</th>${wide('r1_car')}</tr><tr><th class="lblc">ملاحظات</th>${wide('r1_note')}</tr>`);
-  if(!pr)h+=`<div style="margin:12px 0 22px"><button class="print" data-nextday style="background:var(--yolk);color:#2a1d03;width:100%">حفظ وترحيل لليوم التالي</button></div>`;
+  if(!pr)h+=`<div style="margin:12px 0 22px;text-align:center"><button data-nextday style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ وترحيل لليوم التالي</button></div>`;
   return h+'</div>';
 }
 function rep2(d,pr){
