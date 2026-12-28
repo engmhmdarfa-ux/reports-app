@@ -773,7 +773,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.999900';
+const BUILD='2026-12-29.000100';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1528,7 +1528,7 @@ function __ayaTick(){const el=document.getElementById('hayaLine');if(!el){__ayaS
 function __ayaRun(){__ayaStop();if(tab!='home'||document.hidden)return;
   if(!document.getElementById('hayaLine'))return;
   __ayaT=setInterval(__ayaTick,10000)}
-document.addEventListener('visibilitychange',function(){try{if(document.hidden)__ayaStop();else if(tab=='home')__ayaRun()}catch(e){}});
+document.addEventListener('visibilitychange',function(){try{if(document.hidden){__ayaStop();__hdStop()}else if(tab=='home'){__ayaRun();__hdRun()}}catch(e){}});
 function pendView(){
   try{$('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',learn:'تعلم',watch:'متابعة وتحليل',eggs:'سجل جمعات البيض',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',leaves:'إجازات المحطة',devs:'الأجهزة المتصلة',about:'معلومات عن التطبيق'}[tab]||'تقارير المحطة'}catch(e){}
   try{if($('age')&&document.activeElement!=$('age'))$('age').value=''}catch(e){}
@@ -1638,7 +1638,7 @@ function render(){
   $('wk').textContent='الأسبوع: السبت '+w[0].k+' ← الجمعة '+w[6].k+' — رقم الأسبوع '+(wkNo($('date').value)||'—')+' · اليوم رقم '+dyNo($('date').value);
   if(document.activeElement!=$('age'))$('age').value=age;
   if(tab=='home'){const s=stats(d,L),t=w.map(x=>stats(x.data,L).total),max=Math.max(...t,1);
-    $('view').innerHTML=syncLine()+flHero(d)
+    $('view').innerHTML=hdCard()+syncLine()+flHero(d)
       +flHome(age)+homeAdds()
       +`<div class="card w1card"><small>إنتاج الأسبوع</small>${(()=>{
         const N=v=>v?v.toLocaleString('en-US'):'0';
@@ -1679,6 +1679,7 @@ function render(){
     else if(dtab=='d2')body=rep2(d,false);
     $('view').innerHTML=`<div class="chips">${dtabs.map(([k,n])=>`<button data-dtab="${k}" class="${k==dtab?'on':''}">${n}</button>`).join('')}</div>`+body+noteCard();}
   try{__ayaRun()}catch(e){}
+  try{__hdRun()}catch(e){}
   if(tab=='leaves'){$('view').innerHTML=leaveTab();}
   if(tab=='devs'){$('view').innerHTML=devTab();}
   document.body.classList.toggle('devsmode',tab=='devs');
@@ -7052,6 +7053,76 @@ document.addEventListener('click',function(e){
   if(dl){lvDel(dl.getAttribute('data-lvdel'));return}
 });
 
+/* ===== .999910: حديث من البخاري ومسلم في أول الرئيسية، بيتغيّر كل دقيقتين ===== */
+let __HD=null,__HDT=null,__HDlast=[];
+function __hdEsc(s){
+  return String(s===null||s===undefined?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function __hdCacheGet(){
+  try{
+    const s=localStorage.getItem('__hdCache');
+    if(!s)return null;
+    const o=JSON.parse(s);
+    return (o&&o.items&&o.items.length)?o.items:null;
+  }catch(e){return null}
+}
+function __hdPick(){
+  if(!__HD||!__HD.length)return null;
+  for(let k=0;k<12;k++){
+    const it=__HD[Math.floor(Math.random()*__HD.length)];
+    if(__HDlast.indexOf(it.b+'#'+it.n)<0)return it;
+  }
+  return __HD[Math.floor(Math.random()*__HD.length)];
+}
+function __hdHTML(it){
+  return '<div class="hdtop">حديث</div>'
+    +'<div class="hdtext">'+__hdEsc(it.t)+'</div>'
+    +'<div class="hdref">'+__hdEsc(it.b)+' · حديث '+__hdEsc(it.n)+'</div>';
+}
+function __hdPaint(){
+  const el=document.getElementById('hdCard');
+  if(!el)return;
+  const it=__hdPick();
+  if(!it)return;
+  __HDlast.push(it.b+'#'+it.n);
+  if(__HDlast.length>60)__HDlast.shift();
+  el.innerHTML=__hdHTML(it);
+  el.style.display='';
+}
+function __hdLoad(){
+  if(__HD)return;
+  const c=__hdCacheGet();
+  if(c){__HD=c;__hdPaint();return}
+  try{
+    fetch('hadith.json',{cache:'force-cache'}).then(function(r){return r.ok?r.json():null}).then(function(o){
+      if(!o||!o.items||!o.items.length)return;
+      __HD=o.items;
+      try{localStorage.setItem('__hdCache',JSON.stringify({v:1,items:__HD}))}catch(e){}
+      __hdPaint();
+    }).catch(function(){});
+  }catch(e){}
+}
+function hdCard(){
+  let c=__HD||__hdCacheGet();
+  if(c&&c.length){
+    __HD=c;
+    const it=__hdPick();
+    if(it){
+      __HDlast.push(it.b+'#'+it.n);
+      return '<div class="card hdcard" id="hdCard">'+__hdHTML(it)+'</div>';
+    }
+  }
+  setTimeout(function(){try{__hdLoad()}catch(e){}},0);
+  return '<div class="card hdcard" id="hdCard" style="display:none"></div>';
+}
+function __hdStop(){if(__HDT){clearInterval(__HDT);__HDT=null}}
+function __hdRun(){
+  __hdStop();
+  if(tab!='home'||document.hidden)return;
+  if(!document.getElementById('hdCard'))return;
+  __HDT=setInterval(__hdPaint,120000);
+}
+
 function wtsTab(){
   const sat=WTSSAT||satOf($('date').value);
   const sex=wtxSexNow();
@@ -8360,6 +8431,11 @@ try{if('serviceWorker' in navigator&&location.hostname!=='raw.githubusercontent.
 .uchip{display:inline-flex;align-items:center;gap:5px;background:#1565c0;color:#ffffff;border:0;font-family:inherit;border-radius:10px;padding:6px 11px;font-size:11.5px;font-weight:800;margin-inline-start:8px;vertical-align:middle;box-shadow:0 2px 8px #00000026;line-height:1.1;cursor:pointer}
 .uchip .ic{font-size:12px;line-height:1}
 .uchip[hidden]{display:none}
+/* حديث الرئيسية: أول كارت فوق، بنفس عيلة كروت الرئيسية */
+.hdcard{padding:14px 16px}
+.hdtop{display:block;font-size:11px;font-weight:800;color:#6E857A;margin-bottom:8px;letter-spacing:.2px}
+.hdtext{font-size:13.5px;font-weight:700;line-height:1.95;color:#214332;text-align:start}
+.hdref{margin-top:9px;padding-top:7px;border-top:1px solid #E4ECE9;font-size:11px;font-weight:800;color:#9BB0A7;text-align:start}
 /* آية الرئيسية: هادية تحت الكروت */
 .haya{margin:0 8px 16px;font-size:13px;font-weight:700;line-height:1.95;color:#214332;opacity:.7;text-align:center;transition:opacity .4s ease;min-height:2.6em}
 @media (prefers-reduced-motion:reduce){.haya{transition:none}}
