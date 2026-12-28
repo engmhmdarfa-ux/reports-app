@@ -763,7 +763,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.992400';
+const BUILD='2026-12-28.992500';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -3424,7 +3424,7 @@ function flVals(age){
       let o={};try{o=JSON.parse(localStorage.getItem(k))||{}}catch(e){return}
       L.forEach(function(h){
         const a=hv(o['r1_fd_'+h])!==null?num(o['r1_fd_'+h]):0;
-        const b2=hv(o['r1_md_'+h])!==null?num(o['r1_md_'+h]):(num(o['r1_mdn_'+h])+num(o['r1_mdo_'+h]));
+        const b2=(hv(o['r1_mo_'+h])!==null)?num(o['r1_mdo_'+h]):(hv(o['r1_md_'+h])!==null?num(o['r1_md_'+h]):0);
         if(a||b2)any=true;
         dF[h]=(dF[h]||0)+a;dM[h]=(dM[h]||0)+b2;
         if(startF[h]===undefined&&hv(o['r1_f_'+h])!==null)startF[h]=num(o['r1_f_'+h]);
