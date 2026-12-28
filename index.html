@@ -587,7 +587,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.220000';
+const BUILD='2026-12-28.230000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -2006,7 +2006,7 @@ function wtxPushPlan(){
     if(!a)return;
     const key=mkey(sat,'bodywt#'+sex,h),uke=mkey(sat,'unif#'+sex,h);
     let old=null,oldu=null;
-    try{old=window.localStorage.getItem(key);oldu=window.localStorage.getItem(uke)}catch(e){}
+    try{old=localStorage.getItem(key);oldu=localStorage.getItem(uke)}catch(e){}
     rows.push({barn:h,w:a.av,u:Math.round(a.hg),n:a.n,old:old,oldu:oldu,key:key,uke:uke});
   });
   return {sat:sat,sex:sex,rows:rows};
@@ -2039,16 +2039,19 @@ function wtxPushDlg(){
   document.body.appendChild(d);
   document.getElementById('pushNo').onclick=function(){d.remove()};
   document.getElementById('pushOk').onclick=function(){
-    let wrote=0,skipped=0;
+    const msg=document.getElementById('pushMsg');
+    let wrote=0,skipped=0;const failed=[],doneBarns=[];
     plan.rows.forEach(function(r,i){
       const ow=document.querySelector('[data-pushow="'+i+'"]');
       const has=(r.old!==null&&r.old!=='')||(r.oldu!==null&&r.oldu!=='');
       if(has&&!(ow&&ow.checked)){skipped++;return}
       try{
-        window.localStorage.setItem(r.key,String(r.w));
-        window.localStorage.setItem(r.uke,String(r.u));
-        if(window.localStorage.getItem(r.key)===String(r.w))wrote++;
+        localStorage.setItem(r.key,String(r.w));
+        localStorage.setItem(r.uke,String(r.u));
       }catch(e){}
+      const sw=mval(plan.sat,'bodywt#'+plan.sex,r.barn),su=mval(plan.sat,'unif#'+plan.sex,r.barn);
+      if(String(sw)===String(r.w)&&String(su)===String(r.u)){wrote++;doneBarns.push(r.barn)}
+      else failed.push(r.barn);
     });
     const avgCol=(plan.sex==='m')?'م.ذكور':'م.إناث';
     const done=plan.rows.filter(function(r,i){
@@ -2061,15 +2064,32 @@ function wtxPushDlg(){
       const tw=done.reduce(function(a,r){return a+r.w*r.n},0);
       const tu=done.reduce(function(a,r){return a+r.u*r.n},0);
       if(tn){try{
-        window.localStorage.setItem(mkey(plan.sat,'bodywt#'+plan.sex,avgCol),String(Math.round(tw/tn)));
-        window.localStorage.setItem(mkey(plan.sat,'unif#'+plan.sex,avgCol),String(Math.round(tu/tn)));
+        localStorage.setItem(mkey(plan.sat,'bodywt#'+plan.sex,avgCol),String(Math.round(tw/tn)));
+        localStorage.setItem(mkey(plan.sat,'unif#'+plan.sex,avgCol),String(Math.round(tu/tn)));
       }catch(e){}}
     }
-    d.remove();render();
-    try{
-      if(wrote)toast('اتكتب في التقرير: '+wrote+(skipped?' · اتساب زي ما هو: '+skipped:''));
-      else toast('مكتبش في التقرير — جرّب تاني');
-    }catch(e){}
+    /* verify against the report itself: open that week, read the box he will look at, then speak */
+    const cellBarn=doneBarns.length?doneBarns[0]:null;
+    if(!cellBarn){
+      d.remove();render();
+      try{toast('مكتبش في التقرير — جرّب تاني')}catch(e){}
+      return;
+    }
+    if(msg)msg.textContent='بيكتب…';
+    const prevTab=tab,prevDate=$('date').value,prevWtab=wtab;
+    try{$('date').value=plan.sat;tab='week';wtab='r1';render()}catch(e){}
+    setTimeout(function(){
+      let cellTxt=null;
+      try{const ci=document.querySelector('[data-m="bodywt#'+plan.sex+'|'+cellBarn+'"]');cellTxt=ci?String(ci.value):null}catch(e){}
+      const wantW=String((plan.rows.filter(function(r){return r.barn===cellBarn})[0]||{}).w);
+      try{$('date').value=prevDate;tab=prevTab;wtab=prevWtab;render()}catch(e){}
+      if(cellTxt===null||cellTxt!==wantW){
+        if(msg)msg.textContent='مش لاقي القيمة في تقرير أسبوع '+plan.sat+' — العنبر '+cellBarn+'. اتأكد من الأسبوع، ولو فيه قيمة قديمة علّم «اكتب فوق الموجود»';
+        return;
+      }
+      d.remove();
+      try{toast('اتكتب في تقرير أسبوع '+plan.sat+(plan.sex==='m'?' (ذكور)':' (إناث)')+': '+wrote+(skipped?' · اتساب زي ما هو: '+skipped:''))}catch(e){}
+    },300);
   };
 }
 function wtxPrevHTML(){
@@ -2170,9 +2190,9 @@ function wtsTab(){
 let WTSSAT=null;
 const wtsKey=s=>'wts:'+s;
 const wtsRead=k=>{let v=null;try{v=localStorage.getItem(k)}catch(e){}
-  if(v===null||v===undefined){try{v=window.localStorage.getItem(k)}catch(e){}}return v};
+  if(v===null||v===undefined){try{v=localStorage.getItem(k)}catch(e){}}return v};
 const wtsWrite=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}
-  try{window.localStorage.setItem(k,v)}catch(e){}};
+  try{localStorage.setItem(k,v)}catch(e){}};
 const wtsLoad=s=>{try{return JSON.parse(wtsRead(wtsKey(s)))||{}}catch(e){return{}}};
 const wtsSave=(s,o)=>{wtsWrite(wtsKey(s),JSON.stringify(o))};
 const wtsList=v=>String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).split(/[^0-9.]+/).map(x=>parseFloat(x)).filter(x=>x>0);
@@ -2806,7 +2826,7 @@ function pushDocFor(sub){
     if(!sub||!sub.endpoint)return null;
     const k=sub.getKey?sub.getKey('p256dh'):null,a=sub.getKey?sub.getKey('auth'):null;
     const id='push:'+__sha256(sub.endpoint).slice(0,24);
-    const payload=JSON.stringify({endpoint:sub.endpoint,p256dh:bytesToB64u(k),auth:bytesToB64u(a),station:String(window.localStorage.getItem('__st')||''),shell:shellKind(),userAgent:String(navigator.userAgent||'').slice(0,220),added:Date.now()});
+    const payload=JSON.stringify({endpoint:sub.endpoint,p256dh:bytesToB64u(k),auth:bytesToB64u(a),station:String(localStorage.getItem('__st')||''),shell:shellKind(),userAgent:String(navigator.userAgent||'').slice(0,220),added:Date.now()});
     return {id:id,payload:payload};
   }catch(e){return null}
 }
@@ -2855,8 +2875,8 @@ function pushToggle(){
 }
 setTimeout(function(){try{if(notifPerm()==='granted')pushSub()}catch(e){}},12000);
 /* ===== إشعار التحديث على التليفون ===== */
-const notifFlag=()=>{try{return window.localStorage.getItem('notifAsk')||''}catch(e){return ''}};
-const notifSet=f=>{try{window.localStorage.setItem('notifAsk',f)}catch(e){}};
+const notifFlag=()=>{try{return localStorage.getItem('notifAsk')||''}catch(e){return ''}};
+const notifSet=f=>{try{localStorage.setItem('notifAsk',f)}catch(e){}};
 const notifSupported=()=>{try{return typeof Notification!=='undefined'}catch(e){return false}};
 const notifPerm=()=>{try{return Notification.permission}catch(e){return 'denied'}};
 function notifCardShow(force){
@@ -2881,12 +2901,12 @@ function notifFire(build){
   try{
     if(!build||!notifSupported()||notifPerm()!=='granted')return;
     if(!('serviceWorker' in navigator))return;
-    let done='';try{done=window.localStorage.getItem('notifDone')||''}catch(e){}
+    let done='';try{done=localStorage.getItem('notifDone')||''}catch(e){}
     if(done===build)return;
     navigator.serviceWorker.ready.then(function(r){
       if(!r||!r.showNotification)return;
       r.showNotification('تحديث جديد لتقارير المحطة',{body:'فيه نسخة جديدة جاهزة — افتح التطبيق ودوس «تحديث»',tag:'upd-'+build,icon:'icon-192.png',badge:'icon-192.png',data:{url:'./'}});
-      try{window.localStorage.setItem('notifDone',build)}catch(e){}
+      try{localStorage.setItem('notifDone',build)}catch(e){}
     }).catch(function(){});
   }catch(e){}
 }
@@ -2979,7 +2999,7 @@ window.__rerender=function(){try{
 document.addEventListener('focusout',function(){if(window.__pending){window.__pending=false;setTimeout(function(){try{render()}catch(e){}},400)}});
 };
 async function __go(){
-  try{for(let i=0;i<window.localStorage.length;i++){const k=window.localStorage.key(i);__cache.set(k,window.localStorage.getItem(k))}}catch(e){}
+  try{for(let i=0;i<window.localStorage.length;i++){const k=window.localStorage.key(i);__cache.set(k,localStorage.getItem(k))}}catch(e){}
   try{__app(__LS);window.__booted=1}catch(e){console.error('boot',e)}
   try{
     if(window.__gateNeeded&&window.__gateNeeded())window.__lockScrShow('ask');
@@ -3003,7 +3023,7 @@ async function __go(){
         if(c.type==='removed'){if(__cache.delete(k))ch=true}
         else{const dd=c.doc.data()||{},v=dd.v;
           if(__wtsNewer(k,dd.ts)){if(__cache.get(k)!==v){__q.set(k,__cache.get(k));clearTimeout(__qt);__qt=setTimeout(__flush,900)}}
-          else if(__cache.get(k)!==v){__cache.set(k,v);try{window.localStorage.setItem(k,v)}catch(e){};ch=true}}});
+          else if(__cache.get(k)!==v){__cache.set(k,v);try{localStorage.setItem(k,v)}catch(e){};ch=true}}});
       if(ch&&window.__rerender)window.__rerender()})}catch(e){console.warn('snap',e)}
   }
   try{__resend()}catch(e){}
@@ -3016,14 +3036,14 @@ try{__auth=firebase.auth()}catch(e){}
 function __showLogin(msg){const el=document.getElementById('login');if(!el)return;el.style.display='flex';const m=document.getElementById('lgMsg');if(m)m.textContent=msg||''}
 function __hideLogin(){const el=document.getElementById('login');if(el)el.style.display='none'}
 async function __enter(){ if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)} }
-if(!__auth){ (function(){try{const hasData=Object.keys(BK()).some(k=>k.indexOf('day:')===0)||!!window.localStorage.getItem('flocks');
+if(!__auth){ (function(){try{const hasData=Object.keys(BK()).some(k=>k.indexOf('day:')===0)||!!localStorage.getItem('flocks');
   if(!hasData){const v=document.getElementById('view');if(v)v.innerHTML='<div class="card"><b>محتاج نت أول مرة</b><small style="display:block;margin-top:8px;line-height:1.9">التطبيق محتاج يتصل بالنت مرة واحدة عشان ينزّل بيانات المحطة. وصّل النت وافتح التطبيق تاني.</small></div>';window.__needNet=1}}catch(e){}})();
   if(!window.__needNet)__enter(); }
 else{
   const lb=document.getElementById('lgBtn');
   if(lb)lb.addEventListener('click',async function(){
     const st=document.getElementById('lgSt').value, pw=document.getElementById('lgPw').value;
-    try{window.localStorage.setItem('__st',st)}catch(e){}
+    try{localStorage.setItem('__st',st)}catch(e){}
     const msg=document.getElementById('lgMsg');
     lb.disabled=true; if(msg)msg.textContent='';
     try{ await __auth.signInWithEmailAndPassword(__EMAILS[st],pw); }
