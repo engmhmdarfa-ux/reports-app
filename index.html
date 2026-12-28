@@ -576,7 +576,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-27.995000';
+const BUILD='2026-12-28.020000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1659,12 +1659,17 @@ function wtxPrevHTML(){
   const G=WTXGEN;
   const cards=G.barns.map(function(h){
     const pairs=(G.data[h]||[]).slice().sort(function(a,b){return a[0]-b[0]});
-    const st=wtxStats(pairs);
+    const isMp=(wtxSexNow()==='m');
+    const list=[];
+    if(isMp)pairs.forEach(function(q){for(let i=0;i<q[1];i++)list.push(q[0])});
+    const st=isMp?wtxStats(list.map(function(w){return [w,1]})):wtxStats(pairs);
     const stat=(k,v)=>`<div class="pst"><span>${k}</span><b>${v}</b></div>`;
     return '<div class="pencard gen"><div class="penh">PEN '+h+'<span class="pcmp one">معاينة</span></div>'
       +stat('AV',st?st.av:'—')+stat('HG',st?Math.round(st.hg):'—')+stat('CV',st&&st.cv!==null?st.cv.toFixed(1):'—')
       +stat('N',st?st.n:'—')+stat('NN',st?st.nn:'—')+stat('AV+10',st?st.avp:'—')+stat('AV-10',st?st.avm:'—')
-      +'<div class="pfl">'+pairs.map(function(q,i){return '<div class="pfr"><input class="pwt" value="'+q[0]+'" readonly tabindex="-1"><input class="pcn" data-genc="'+h+'" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+q[1]+'"><i class="ptl"></i></div>'}).join('')+'</div></div>';
+      +'<div class="pfl">'+(isMp
+        ? list.map(function(w){return '<div class="pfr"><input class="pwt" value="'+w+'" readonly tabindex="-1"><i class="ptl"></i></div>'}).join('')
+        : pairs.map(function(q,i){return '<div class="pfr"><input class="pwt" value="'+q[0]+'" readonly tabindex="-1"><input class="pcn" data-genc="'+h+'" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+q[1]+'"><i class="ptl"></i></div>'}).join(''))+'</div></div>';
   }).join('');
   return '<div class="card" style="border:2px dashed #d9b969;background:#fdf8e8">'
     +'<div class="wtxhead" style="margin:0 0 8px"><b>معاينة مولّدة — مش أوزان اتوزنت</b>'
@@ -1694,7 +1699,11 @@ function wtsTab(){
     const same=(a.n===b.n)&&(a.av===b.av)&&(Math.round(a.hg)===Math.round(b.hg));
     return `<span class="pcmp ${same?'ok':'diff'}">${same?'مطابق':'فرق'}</span>`;
   };
+  const isM=(sex==='m');
   const frow=(h,i,p)=>{
+    if(isM){
+      return `<div class="pfr"><input class="pwt" data-wtxw="${h}" data-i="${i}" inputmode="numeric" autocomplete="off" value="${p&&+p[0]?safe(p[0]):''}" placeholder="—"><i class="ptl"></i></div>`;
+    }
     const t=wtxTally(wtxPen(cur[h]),p&&p[0]);
     return `<div class="pfr"><input class="pwt" data-wtxw="${h}" data-i="${i}" inputmode="numeric" autocomplete="off" value="${p&&+p[0]?safe(p[0]):''}" placeholder="—">`
       +`<input class="pcn" data-wtxc="${h}" data-i="${i}" inputmode="numeric" autocomplete="off" value="${p&&p[1]!==''&&p[1]!==null&&p[1]!==undefined?safe(p[1]):''}" placeholder="0">`
@@ -1702,8 +1711,8 @@ function wtsTab(){
   };
   const card=h=>{
     const p=wtxPen(cur[h]);
-    const a=wtxStats(p.r);
-    const b=wtxStats(p.i.map(function(w){return [+w,1]}));
+    const a=isM?wtxStats(p.r.filter(function(x){return x&&+x[0]>0}).map(function(x){return [+x[0],1]})):wtxStats(p.r);
+    const b=isM?null:wtxStats(p.i.map(function(w){return [+w,1]}));
     const main=a||b;
     return `<div class="pencard"><div class="penh">PEN ${h}${cmp(a,b)}</div>`
       +stat('AV',main?main.av:null,b?b.av:null,i0)
@@ -1729,7 +1738,7 @@ function wtsTab(){
     +`<button data-wtxsex="m" class="${sex==='m'?'on':''}">ديوك</button></div>`;
   const head=`<div class="wtxhead"><b>أوزان ${sex==='f'?'الإناث':'الديوك'} | أسبوع ${wk||'—'}</b>`
     +`<button class="wtxgen" data-wtxgen="1">✨ توليد</button></div>`;
-  const note=`<div class="wkhint">الطريقتين شغالين مع بعض: خانة العدد اللي بتكتبها هي طريقة، والوزن الفردي اللي بتضيفه بيتحسب في صفه لوحده · سطر «فردي» تحت كل رقم بيوريك نتيجة الطريقة التانية والفرق · العنبر اللي مفيش فيه أرقام «—»</div>`;
+  const note=`<div class="wkhint">${sex==='m'?'في الديوك الأوزان بس — كل وزن بيتحسب مرة واحدة، مفيش تكرارات. · ':''}الطريقتين شغالين مع بعض: خانة العدد اللي بتكتبها هي طريقة، والوزن الفردي اللي بتضيفه بيتحسب في صفه لوحده · سطر «فردي» تحت كل رقم بيوريك نتيجة الطريقة التانية والفرق · العنبر اللي مفيش فيه أرقام «—»</div>`;
   return ent+seg+head+wtxPrevHTML()
     +`<div class="wtxhead" style="margin-top:4px"><b>أوزانك — اللي بتكتبها</b></div>`
     +`<div class="penwrap">`+L.map(card).join('')+`</div>`+note;
