@@ -494,6 +494,7 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 .gchip{display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 4px;font-size:12.5px;font-weight:800;background:#fbf6ea;min-width:0}
 .gchip.has{background:#f6e2b8;border-color:#e3c98a}
 .gchip i{font-style:normal;font-size:9px;color:#8a5b00}
+.genadd{width:100%;border:1px dashed #c9b47a;background:#fdf8e8;color:#8a5b00;border-radius:9px;font:inherit;font-weight:800;font-size:11.5px;padding:6px 4px;margin-bottom:6px}
 .gmini{border:1px solid var(--line);background:#fbf6ea;border-radius:9px;font:inherit;font-size:11px;font-weight:800;padding:4px 8px;color:var(--ink)}
 .wtxgen{padding:8px 14px;border-radius:20px;border:1px solid #bfe0d5;background:#e7f4ee;color:#0f3a2f;font:inherit;font-weight:800;font-size:12.5px}
 </style></head><body dir="rtl">
@@ -580,7 +581,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.160000';
+const BUILD='2026-12-28.190000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1200,13 +1201,14 @@ document.addEventListener('click',function(e){
   const g=e.target&&e.target.closest?e.target.closest('[data-wtsgo]'):null;
   if(g){const d=Number(g.dataset.wtsgo)||0;const base=WTSSAT||satOf($('date').value);
     WTSSAT=iso(new Date(new Date(base+'T12:00').getTime()+d*7*864e5));render();try{window.scrollTo(0,0)}catch(x){}return}
-  const xs=e.target&&e.target.closest?e.target.closest('[data-wtxsex],[data-wtxgen],[data-wtxadd],[data-wtxundo],[data-genclose],[data-genclear],[data-wtxpush]'):null;
+  const xs=e.target&&e.target.closest?e.target.closest('[data-wtxsex],[data-wtxgen],[data-wtxadd],[data-wtxundo],[data-genclose],[data-genclear],[data-genadd],[data-wtxpush]'):null;
   if(xs){
     if(xs.dataset.wtxsex!==undefined){wtxSexSet(xs.dataset.wtxsex);render();return}
     if(xs.dataset.wtxgen!==undefined){wtxGenDlg();return}
     if(xs.dataset.wtxpush!==undefined){wtxPushDlg();return}
     if(xs.dataset.genclose!==undefined){wtxgClearAll(WTSSAT||satOf($('date').value),wtxSexNow());render();return}
     if(xs.dataset.genclear!==undefined){wtxgClear(WTSSAT||satOf($('date').value),wtxSexNow(),xs.dataset.genclear);render();return}
+    if(xs.dataset.genadd!==undefined){genAddRow(xs.dataset.genadd);return}
     if(xs.dataset.pushtog!==undefined){pushToggle();setTimeout(function(){try{render()}catch(e){}},600);return}
     if(xs.dataset.wtxadd!==undefined){const h=xs.dataset.wtxadd;const el=document.querySelector('[data-wtxi="'+h+'"]');
       if(el&&wtxInd(h,el.value)){render()}else{try{toast('اكتب وزن الأول')}catch(x){}}return}
@@ -1452,8 +1454,8 @@ function render(){
           ['House Light',o=>safe(mval(w[0].k,'light',o.n)),'in:light']]]];
       A.forEach(([b,rs])=>{rows+=`<tr class="band"><th class="lbl bname">${b}</th>${cols.map(()=>'<td></td>').join('')}</tr>`;
         rs.forEach(([n,f,cls])=>{ if(cls&&cls.startsWith('in2:')){const k=cls.slice(4);
-            rows+=`<tr><th class="lbl">${n}</th>${per.map((o,i)=>{const fv=mval(w[0].k,k+'#f',o.n)||mval(w[0].k,k,o.n),mv=mval(w[0].k,k+'#m',o.n);
-              return `<td><span class="sp2"><input data-m="${k}#f|${o.n}" inputmode="decimal" value="${safe(fv)}" class="cellin" placeholder="إ"><input data-m="${k}#m|${o.n}" inputmode="decimal" value="${safe(mv)}" class="cellin" placeholder="ذ"></span></td>`}).join('')}</tr>`}
+            rows+=`<tr><th class="lbl">${n}</th>${per.map((o,i)=>{const gx=(o.g==='m'?'m':'f');const sv=mval(w[0].k,k+'#'+gx,o.n)||mval(w[0].k,k,o.n);
+              return `<td><input data-m="${k}#${gx}|${o.n}" inputmode="decimal" value="${safe(sv)}" class="cellin"></td>`}).join('')}</tr>`}
           else if(cls&&cls.startsWith('in:')){const k=cls.slice(3);
             rows+=`<tr><th class="lbl">${n}</th>${per.map((o,i)=>`<td><input data-m="${k}|${o.n}" inputmode="decimal" value="${safe(mval(w[0].k,k,o.n))}" class="cellin"></td>`).join('')}</tr>`}
           else rows+=row(n,f,cls)})});
@@ -1813,7 +1815,11 @@ function wtxPushDlg(){
       const ow=document.querySelector('[data-pushow="'+i+'"]');
       const has=(r.old!==null&&r.old!=='')||(r.oldu!==null&&r.oldu!=='');
       if(has&&!(ow&&ow.checked)){skipped++;return}
-      try{window.localStorage.setItem(r.key,String(r.w));window.localStorage.setItem(r.uke,String(r.u));wrote++}catch(e){}
+      try{
+        window.localStorage.setItem(r.key,String(r.w));
+        window.localStorage.setItem(r.uke,String(r.u));
+        if(window.localStorage.getItem(r.key)===String(r.w))wrote++;
+      }catch(e){}
     });
     const avgCol=(plan.sex==='m')?'م.ذكور':'م.إناث';
     const done=plan.rows.filter(function(r,i){
@@ -1831,7 +1837,10 @@ function wtxPushDlg(){
       }catch(e){}}
     }
     d.remove();render();
-    try{toast('اتكتب في التقرير: '+wrote+(skipped?' · اتساب زي ما هو: '+skipped:''))}catch(e){}
+    try{
+      if(wrote)toast('اتكتب في التقرير: '+wrote+(skipped?' · اتساب زي ما هو: '+skipped:''));
+      else toast('مكتبش في التقرير — جرّب تاني');
+    }catch(e){}
   };
 }
 function wtxgKey(sat,sex,h){return 'wtxg:'+sat+':'+sex+':'+h}
@@ -1861,12 +1870,21 @@ function genSetCount(h,i,v){wtxgEdit(h,function(o){
   if(!o.pairs||!o.pairs[i])return;
   o.pairs[i][1]=Math.max(0,Math.round(parseFloat(String(v||'').replace(/[^0-9.]/g,''))||0));
 })}
-function genSetWeight(h,i,v){wtxgEdit(h,function(o){
-  if(!o.ord||o.ord[i]===undefined)return;
+function genSetWeight(h,i,v){
   const n=parseFloat(String(v||'').replace(/[^0-9.]/g,''));
-  if(!(n>0))return;
-  o.ord[i]=Math.round(n);
-})}
+  wtxgEdit(h,function(o){
+    if(o.male){if(!o.ord||o.ord[i]===undefined)return;o.ord[i]=Math.round(n>0?n:0);return}
+    if(!o.pairs||!o.pairs[i])return;
+    o.pairs[i][0]=Math.round(n>0?n:0);
+  });
+}
+function genAddRow(h){
+  wtxgEdit(h,function(o){
+    if(o.male){o.ord=o.ord||[];o.ord.unshift(0)}
+    else{o.pairs=o.pairs||[];o.pairs.unshift([0,0])}
+  });
+  render();
+}
 function wtxPushPlan(){
   const sat=WTSSAT||satOf($('date').value),sex=wtxSexNow(),o=wtxLoad(sat,sex);
   const rows=[];
@@ -1916,7 +1934,11 @@ function wtxPushDlg(){
       const ow=document.querySelector('[data-pushow="'+i+'"]');
       const has=(r.old!==null&&r.old!=='')||(r.oldu!==null&&r.oldu!=='');
       if(has&&!(ow&&ow.checked)){skipped++;return}
-      try{window.localStorage.setItem(r.key,String(r.w));window.localStorage.setItem(r.uke,String(r.u));wrote++}catch(e){}
+      try{
+        window.localStorage.setItem(r.key,String(r.w));
+        window.localStorage.setItem(r.uke,String(r.u));
+        if(window.localStorage.getItem(r.key)===String(r.w))wrote++;
+      }catch(e){}
     });
     const avgCol=(plan.sex==='m')?'م.ذكور':'م.إناث';
     const done=plan.rows.filter(function(r,i){
@@ -1934,7 +1956,10 @@ function wtxPushDlg(){
       }catch(e){}}
     }
     d.remove();render();
-    try{toast('اتكتب في التقرير: '+wrote+(skipped?' · اتساب زي ما هو: '+skipped:''))}catch(e){}
+    try{
+      if(wrote)toast('اتكتب في التقرير: '+wrote+(skipped?' · اتساب زي ما هو: '+skipped:''));
+      else toast('مكتبش في التقرير — جرّب تاني');
+    }catch(e){}
   };
 }
 function wtxPrevHTML(){
@@ -1950,13 +1975,13 @@ function wtxPrevHTML(){
     const st=male?wtxStats(list.map(function(w){return [w,1]})):wtxStats(pairs);
     const stat=(k,v)=>`<div class="pst"><span>${k}</span><b>${v}</b></div>`;
     const rows=male
-      ? list.map(function(w,i){return '<div class="pfr"><input class="pwt" data-genw="'+h+'" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+w+'"><i class="ptl"></i></div>'}).join('')
-      : pairs.map(function(q,i){return '<div class="pfr"><input class="pwt" value="'+q[0]+'" readonly tabindex="-1"><input class="pcn" data-genc="'+h+'" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+q[1]+'"><i class="ptl"></i></div>'}).join('');
+      ? list.map(function(w,i){return '<div class="pfr"><input class="pwt" data-genw="'+h+'" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+(w||'')+'"><i class="ptl"></i></div>'}).join('')
+      : pairs.map(function(q,i){return '<div class="pfr"><input class="pwt" data-genw="'+h+'" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+(q[0]||'')+'"><input class="pcn" data-genc="'+h+'" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+(q[1]||'')+'"><i class="ptl"></i></div>'}).join('');
     return '<div class="pencard gen"><div class="penh">PEN '+h
       +'<button type="button" data-genclear="'+h+'" style="border:0;background:none;font:inherit;font-size:13px;color:#8a5b00;padding:0 2px">×</button></div>'
       +stat('المتوسط',st?st.av:'—')+stat('التجانس',st?Math.round(st.hg):'—')+stat('CV',st&&st.cv!==null?st.cv.toFixed(1):'—')
       +stat('عدد العينات',st?st.n:'—')+stat('عدد العينات الداخلة',st?st.nn:'—')+stat('AV+10',st?st.avp:'—')+stat('AV-10',st?st.avm:'—')
-      +'<div class="pfl">'+rows+'</div></div>';
+      +'<div class="pfl"><button type="button" class="genadd" data-genadd="'+h+'">＋ ضيف وزن</button>'+rows+'</div></div>';
   }).join('');
   return '<div class="card" style="border:2px dashed #d9b969;background:#fdf8e8">'
     +'<div class="wtxhead" style="margin:0 0 6px"><b>عينات العنابر: '+barns.join(' ')+'</b>'
