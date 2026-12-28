@@ -549,12 +549,61 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 <div id="splash"><div class="spbar"></div><div class="spmid"><div class="spv" id="spVerse">وَقُل رَّبِّ زِدْنِي عِلْمًا</div><div class="sprule"></div><div class="spref" id="spRef">طه ١١٤</div><div class="spsal">اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ</div></div><div class="spname">إعداد المهندس محمد السعيد عرفه</div></div>
 <script>/* شاشة الفتح: 1.4 ثانية أو لمسة، ومش بتستنى أي بيانات */
 /* آية مختلفة كل فتحة، ومش بتتكرر اللي قبلها */
-(function(){try{var V=[['وَقُل رَّبِّ زِدْنِي عِلْمًا','طه ١١٤'],['رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي','طه ٢٥-٢٦'],['وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ','الطلاق ٣'],['فَاذْكُرُونِي أَذْكُرْكُمْ','البقرة ١٥٢']];
-  var s=window.localStorage.getItem('vqIdx');
-  var i=((s===null?Math.floor(Date.now()/6e4):(parseInt(s,10)||0))+1)%V.length;
-  window.localStorage.setItem('vqIdx',String(i));
-  var a=document.getElementById('spVerse'),b=document.getElementById('spRef');
-  if(a)a.textContent=V[i][0];if(b)b.textContent=V[i][1]}catch(e){}})();
+/* شاشة الفتح: آية من المصحف كله (6236 آية)، مختلفة كل فتحة، ومن غير تكرار لحد ما المصحف يخلص */
+(function(){
+  var QSIZE=6236,MAXLEN=150;
+  var SURAHS=[["الفاتحة",7],["البقرة",286],["ال عمران",200],["النساء",176],["المائدة",120],["الانعام",165],["الاعراف",206],["الانفال",75],["التوبة",129],["يونس",109],["هود",123],["يوسف",111],["الرعد",43],["إبراهيم",52],["الحجر",99],["النحل",128],["الإسراء",111],["الكهف",110],["مريم",98],["طه",135],["الانبياء",112],["الحج",78],["المؤمنون",118],["النور",64],["الفرقان",77],["الشعراء",227],["النمل",93],["القصص",88],["العنكبوت",69],["الروم",60],["لقمان",34],["السجدة",30],["الاحزاب",73],["سبإ",54],["فاطر",45],["يس",83],["الصافات",182],["ص",88],["الزمر",75],["غافر",85],["فصلت",54],["الشورى",53],["الزخرف",89],["الدخان",59],["الجاثية",37],["الاحقاف",35],["محمد",38],["الفتح",29],["الحجرات",18],["ق",45],["الذاريات",60],["الطور",49],["النجم",62],["القمر",55],["الرحمن",78],["الواقعة",96],["الحديد",29],["المجادلة",22],["الحشر",24],["الممتحنة",13],["الصف",14],["الجمعة",11],["المنافقون",11],["التغابن",18],["الطلاق",12],["التحريم",12],["الملك",30],["القلم",52],["الحاقة",52],["المعارج",44],["نوح",28],["الجن",28],["المزمل",20],["المدثر",56],["القيامة",40],["الإنسان",31],["المرسلات",50],["النبإ",40],["النازعات",46],["عبس",42],["التكوير",29],["الانفطار",19],["المطففين",36],["الانشقاق",25],["البروج",22],["الطارق",17],["الاعلى",19],["الغاشية",26],["الفجر",30],["البلد",20],["الشمس",15],["الليل",21],["الضحى",11],["الشرح",8],["التين",8],["العلق",19],["القدر",5],["البينة",8],["الزلزلة",8],["العاديات",11],["القارعة",11],["التكاثر",8],["العصر",3],["الهمزة",9],["الفيل",5],["قريش",4],["الماعون",7],["الكوثر",3],["الكافرون",6],["النصر",3],["المسد",5],["الإخلاص",4],["الفلق",5],["الناس",6]];
+  var JZ=[[1,148],[149,259],[260,385],[386,516],[517,640],[641,750],[751,899],[900,1041],[1042,1200],[1201,1327],[1328,1478],[1479,1648],[1649,1802],[1803,2029],[2030,2214],[2215,2483],[2484,2673],[2674,2875],[2876,3214],[3215,3385],[3386,3563],[3564,3732],[3733,4089],[4090,4264],[4265,4510],[4511,4705],[4706,5104],[5105,5241],[5242,5672],[5673,6236]];
+  var ST=[],acc=1;
+  for(var i=0;i<SURAHS.length;i++){ST.push(acc);acc+=SURAHS[i][1]}
+  var AR='٠١٢٣٤٥٦٧٨٩';
+  function ar(x){return String(x).replace(/[0-9]/g,function(d){return AR[+d]})}
+  function refOf(n){for(var i=SURAHS.length-1;i>=0;i--){if(n>=ST[i])return SURAHS[i][0]+' '+ar(n-ST[i]+1)}return ''}
+  function juzOf(n){for(var i=0;i<JZ.length;i++){if(n>=JZ[i][0]&&n<=JZ[i][1])return i}return 0}
+  function seen(){try{var a=JSON.parse(localStorage.getItem('qseen')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+  function saveSeen(a){try{localStorage.setItem('qseen',JSON.stringify(a))}catch(e){}}
+  function pick(){
+    var s=seen();if(s.length>=QSIZE-1){s=[];saveSeen(s)}
+    var set={};s.forEach(function(n){set[n]=1});
+    var n=0,g=0;do{n=1+Math.floor(Math.random()*QSIZE);g++}while(set[n]&&g<400);
+    if(set[n]){for(var k=1;k<=QSIZE;k++){if(!set[k]){n=k;break}}}
+    return n;
+  }
+  function lastList(){try{var a=JSON.parse(localStorage.getItem('vlast')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+  function remember(o){try{var a=lastList();a.push(o);while(a.length>40)a.shift();localStorage.setItem('vlast',JSON.stringify(a))}catch(e){}}
+  var el=document.getElementById('spVerse'),er=document.getElementById('spRef'),shown=0;
+  function show(t,r,src,n){
+    if(!t)return;if(shown&&src!=='mushaf')return;shown=1;
+    if(el)el.textContent=t;if(er)er.textContent=r||'';
+    window.__vq={t:t,r:r||'',src:src,n:n||0};
+  }
+  function fallback(){
+    if(shown)return;
+    var a=lastList().filter(function(x){return x&&x.t});
+    if(a.length){var c=a[Math.floor(Math.random()*a.length)];show(c.t,c.r,'cache',c.n);return}
+    show('وَقُل رَّبِّ زِدْنِي عِلْمًا','طه ١١٤','inline',0);
+  }
+  var n=pick(),j=juzOf(n);
+  setTimeout(fallback,1700);
+  try{
+    fetch('quran/j'+('0'+(j+1)).slice(-2)+'.json',{cache:'force-cache'}).then(function(r){return r.ok?r.json():null}).then(function(o){
+      if(!o||!o.v||!o.v.length){fallback();return}
+      var k=n;
+      if(!o.v[k-o.first]||String(o.v[k-o.first]).length>MAXLEN){
+        for(var d=1;d<80;d++){var a=k-d,b=k+d;
+          if(a>=o.first&&o.v[a-o.first]&&String(o.v[a-o.first]).length<=MAXLEN){k=a;break}
+          if(b<=o.last&&o.v[b-o.first]&&String(o.v[b-o.first]).length<=MAXLEN){k=b;break}}
+      }
+      var t=o.v[k-o.first];if(!t){fallback();return}
+      var r=refOf(k);
+      show(t,r,'mushaf',k);
+      var s=seen();s.push(k);saveSeen(s);
+      remember({n:k,t:t,r:r});
+      /* تسخين الكاش: نجيب جزء تاني في الخلفية كل فتحة، لحد ما المصحف كله يبقى على الجهاز */
+      setTimeout(function(){try{fetch('quran/j'+('0'+(((j+1)%30)+1)).slice(-2)+'.json',{cache:'force-cache'}).catch(function(){})}catch(e){}},3000);
+    }).catch(function(){fallback()});
+  }catch(e){fallback()}
+})();
 (function(){var el=document.getElementById('splash');if(!el)return;var gone=0;
 function hide(){if(gone)return;gone=1;try{el.classList.add('hide');setTimeout(function(){try{el.remove()}catch(e){}},340)}catch(e){}}
 setTimeout(hide,2500);
@@ -713,7 +762,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.880000';
+const BUILD='2026-12-28.900000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
