@@ -474,8 +474,8 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 .pcmp.diff{background:#f6e2b8;color:#8a5b00}
 .pcmp.one{background:#e8eef7;color:#41567a}
 .pst{display:flex;justify-content:space-between;gap:4px;padding:3px 8px 2px;font-size:11.5px;border-bottom:1px solid #f2ecdb;flex-wrap:wrap}
-.pst span{color:#7f8c86;font-weight:700;direction:ltr;font-size:10.5px}
-.pst b{color:#0f3a2f;font-size:12.5px;font-variant-numeric:tabular-nums}
+.pst span{color:#7f8c86;font-weight:700;direction:rtl;font-size:10px;line-height:1.35;flex:1 1 auto}
+.pst b{color:#0f3a2f;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pdt{flex:0 0 100%;font-size:10px;color:#8a9a93;font-weight:700;direction:rtl;margin-top:-1px}
 .pfl{padding:6px 6px 2px}
 .pfr{display:flex;gap:4px;margin-bottom:5px;align-items:center}
@@ -576,7 +576,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.020000';
+const BUILD='2026-12-28.030000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1665,8 +1665,8 @@ function wtxPrevHTML(){
     const st=isMp?wtxStats(list.map(function(w){return [w,1]})):wtxStats(pairs);
     const stat=(k,v)=>`<div class="pst"><span>${k}</span><b>${v}</b></div>`;
     return '<div class="pencard gen"><div class="penh">PEN '+h+'<span class="pcmp one">معاينة</span></div>'
-      +stat('AV',st?st.av:'—')+stat('HG',st?Math.round(st.hg):'—')+stat('CV',st&&st.cv!==null?st.cv.toFixed(1):'—')
-      +stat('N',st?st.n:'—')+stat('NN',st?st.nn:'—')+stat('AV+10',st?st.avp:'—')+stat('AV-10',st?st.avm:'—')
+      +stat('المتوسط',st?st.av:'—')+stat('التجانس',st?Math.round(st.hg):'—')+stat('CV',st&&st.cv!==null?st.cv.toFixed(1):'—')
+      +stat('عدد العينات',st?st.n:'—')+stat('عدد العينات الداخلة',st?st.nn:'—')+stat('AV+10',st?st.avp:'—')+stat('AV-10',st?st.avm:'—')
       +'<div class="pfl">'+(isMp
         ? list.map(function(w){return '<div class="pfr"><input class="pwt" value="'+w+'" readonly tabindex="-1"><i class="ptl"></i></div>'}).join('')
         : pairs.map(function(q,i){return '<div class="pfr"><input class="pwt" value="'+q[0]+'" readonly tabindex="-1"><input class="pcn" data-genc="'+h+'" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+q[1]+'"><i class="ptl"></i></div>'}).join(''))+'</div></div>';
@@ -1715,11 +1715,11 @@ function wtsTab(){
     const b=isM?null:wtxStats(p.i.map(function(w){return [+w,1]}));
     const main=a||b;
     return `<div class="pencard"><div class="penh">PEN ${h}${cmp(a,b)}</div>`
-      +stat('AV',main?main.av:null,b?b.av:null,i0)
-      +stat('HG',main?Math.round(main.hg):null,b?Math.round(b.hg):null,i0)
+      +stat('المتوسط',main?main.av:null,b?b.av:null,i0)
+      +stat('التجانس',main?Math.round(main.hg):null,b?Math.round(b.hg):null,i0)
       +stat('CV',main?main.cv:null,b?b.cv:null,f1)
-      +stat('N',main?main.n:null,b?b.n:null,i0)
-      +stat('NN',main?main.nn:null,b?b.nn:null,i0)
+      +stat('عدد العينات',main?main.n:null,b?b.n:null,i0)
+      +stat('عدد العينات الداخلة',main?main.nn:null,b?b.nn:null,i0)
       +stat('AV+10',main?main.avp:null,b?b.avp:null,i0)
       +stat('AV-10',main?main.avm:null,b?b.avm:null,i0)
       +'<div class="pfl">'+p.r.map((row,i)=>frow(h,i,row)).join('')+frow(h,p.r.length,['',''])+'</div>'
