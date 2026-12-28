@@ -1003,7 +1003,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.002600';
+const BUILD='2026-12-29.002700';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -8627,15 +8627,24 @@ async function __go(){
     for(var i=0;i<600;i++)h=sha256(h+':'+String(pw||'')+':'+String(salt||''));
     return h;
   }
+  function devSt(){try{var v=localStorage.getItem('__st');return /^[1-8]$/.test(v||'')?v:'1'}catch(e){return '1'}}
+  function loginSt(){
+    try{var el=document.getElementById('lgSt');if(el&&/^[1-8]$/.test(el.value||''))return el.value}catch(e){}
+    return devSt();
+  }
   function members(){
     var out=[];
     try{
+      var sel=loginSt();
       var n=localStorage.length;
       for(var i=0;i<n;i++){
         var k=localStorage.key(i);
         if(!k||k.indexOf('member_')!==0)continue;
         var o={};try{o=JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){o={}}
         if(!o.h||!o.s)continue;
+        var rst=String(o.st||'');
+        if(rst){if(rst!==sel)continue}
+        else{if(sel!==devSt())continue}
         var weak=false;
         try{weak=(hash('',String(o.s))===String(o.h))}catch(e){weak=false}
         out.push({id:k.slice(7),n:String(o.n||k.slice(7)),on:o.on!==false,h:String(o.h),s:String(o.s),weak:weak});
@@ -8749,6 +8758,7 @@ function __memMerge(list){
           }catch(e){keep=true}
         }
         if(keep){
+          try{var so=JSON.parse(nv);if(so&&typeof so==='object'){so.st=String(__memSt||__curSt()||'1');nv=JSON.stringify(so)}}catch(e){}
           window.localStorage.setItem(k,nv);
           try{__cache.set(k,nv)}catch(e){}
           n++;
