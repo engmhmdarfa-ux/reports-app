@@ -774,7 +774,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.000700';
+const BUILD='2026-12-29.000800';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -6350,14 +6350,14 @@ function devMembers(){
       if(!o.h||!o.s)continue;
       let weak=false;
       try{weak=(devHash('',String(o.s))===String(o.h))}catch(e){weak=false}
-      out.push({uid:uid,n:String(o.n||uid),e:String(o.e||''),h:String(o.h),s:String(o.s),on:o.on!==false,weak:weak,t:num(o.t)||0});
+      out.push({uid:uid,n:String(o.n||uid),e:String(o.e||''),h:String(o.h),s:String(o.s),on:o.on!==false,weak:weak,t:num(o.t)||0,pv:Number(o.pv)||0});
     }
   }catch(e){}
   out.sort(function(a,b){return String(a.n).localeCompare(String(b.n),'ar')});
   return out;
 }
 function devSetMember(uid,on){
-  try{const k=devMemberDoc(uid);const o=JSON.parse(localStorage.getItem(k)||'{}')||{};o.on=!!on;o.t=Date.now();localStorage.setItem(k,JSON.stringify(o))}catch(e){}
+  try{const k=devMemberDoc(uid);const o=JSON.parse(localStorage.getItem(k)||'{}')||{};o.on=!!on;o.t=Date.now();localStorage.setItem(k,JSON.stringify(o));try{__LS.setItem(k,JSON.stringify(o))}catch(e){}}catch(e){}
   render();
 }
 function devSetMemberPw(uid,pw){
@@ -6366,8 +6366,9 @@ function devSetMemberPw(uid,pw){
     const o=JSON.parse(localStorage.getItem(k)||'{}')||{};
     if(!o.h)return false;
     const salt=devSalt();
-    o.h=devHash(String(pw),salt);o.s=salt;o.t=Date.now();o.by=(devMe().label||'');
+    o.h=devHash(String(pw),salt);o.s=salt;o.t=Date.now();o.by=(devMe().label||'');o.pv=(Number(o.pv)||1)+1;
     localStorage.setItem(k,JSON.stringify(o));
+    try{__LS.setItem(k,JSON.stringify(o))}catch(e){}
     return true;
   }catch(e){return false}
 }
@@ -6396,7 +6397,7 @@ function devAddMember(name,pw,cb){
   if(list.some(function(m){return m.n===nm})){cb(false,'الاسم ده موجود');return}
   const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const salt=devSalt();
-  try{localStorage.setItem(devMemberDoc(id),JSON.stringify({n:nm,h:devHash(pw,salt),s:salt,on:true,t:Date.now(),by:(devMe().label||'')}))}
+  try{const __d={n:nm,h:devHash(pw,salt),s:salt,on:true,t:Date.now(),by:(devMe().label||''),pv:1};localStorage.setItem(devMemberDoc(id),JSON.stringify(__d));try{__LS.setItem(devMemberDoc(id),JSON.stringify(__d))}catch(e){}}
   catch(e){cb(false,'مش عارف أحفظ الحساب');return}
   cb(true,'');
 }
@@ -8311,8 +8312,8 @@ async function __go(){
     }
     try{__col.onSnapshot(s=>{try{__dataArrived()}catch(e){}let ch=false;
       s.docChanges().forEach(c=>{const k=c.doc.id;if(String(k).indexOf('__')===0)return;
-        if(c.type==='removed'){if(__cache.delete(k))ch=true}
-        else{const dd=c.doc.data()||{},v=dd.v;
+        if(c.type==='removed'){if(__cache.delete(k))ch=true;if(String(k).indexOf('member_')===0){try{__pvCheck(String(k).slice(7),null,true)}catch(e){}}}
+        else{const dd=c.doc.data()||{},v=dd.v;try{if(String(k).indexOf('member_')===0)__pvCheck(String(k).slice(7),v)}catch(e){}
           if(__wtsNewer(k,dd.ts)||(__blank(v)&&__keepLocal(k))){if(__cache.get(k)!==v){__q.set(k,__cache.get(k));clearTimeout(__qt);__qt=setTimeout(__flush,900)}}
           else if(__cache.get(k)!==v){__cache.set(k,v);try{localStorage.setItem(k,v)}catch(e){};ch=true}}});
       try{if(ch&&window.__devBeat)window.__devBeat(true)}catch(e){}
@@ -8680,6 +8681,49 @@ function __spwVerify(st,pw){
   });
 }
 
+/* ===== 2026-12-29.000800: تغيير كلمة السر بيطرد الجهاز التاني على طول ===== */
+function __pvSeenKey(uid){return '__pvSeen:'+uid}
+function __pvKick(msg){
+  var nm='';
+  try{nm=String(window.__pvName||'')}catch(e){}
+  try{localStorage.setItem('__loggedOut','1')}catch(e){}
+  try{localStorage.removeItem('__memId')}catch(e){}
+  try{localStorage.removeItem('__ownerSt')}catch(e){}
+  try{
+    if(nm){var n=document.getElementById('lgName');if(n){n.value=nm;n.style.display='block'};window.__lgMember=true}
+    var p=document.getElementById('lgPw');if(p){try{p.value=''}catch(e){}}
+  }catch(e){}
+  try{__showLogin(msg)}catch(e){}
+}
+function __pvCheck(uid,v,removed){
+  try{
+    var me='';try{me=String(localStorage.getItem('__memId')||'')}catch(e){}
+    if(removed){
+      if(me&&me===uid){try{localStorage.removeItem(__pvSeenKey(uid))}catch(e){};__pvKick('حسابك اتشال من المحطة — كلم صاحب المحطة')}
+      return;
+    }
+    var o={};try{o=JSON.parse(v)||{}}catch(e){o={}}
+    var pv=Number(o.pv)||0;
+    try{window.__pvName=String(o.n||'')}catch(e){}
+    var raw=null;
+    try{raw=localStorage.getItem(__pvSeenKey(uid))}catch(e){}
+    if(raw===null){try{localStorage.setItem(__pvSeenKey(uid),String(pv))}catch(e){};return}
+    var seen=Number(raw)||0;
+    if(pv<=seen)return;
+    try{localStorage.setItem(__pvSeenKey(uid),String(pv))}catch(e){}
+    if(me&&me===uid)__pvKick('كلمة السر اتغيرت من جهاز تاني — اكتب الباسورد الجديد');
+  }catch(e){}
+}
+function __pvMark(uid){
+  try{
+    uid=String(uid||'');if(!uid)return;
+    var pv=0,nm='';
+    try{var r=JSON.parse(localStorage.getItem('member_'+uid)||'{}')||{};pv=Number(r.pv)||0;nm=String(r.n||'')}catch(e){}
+    localStorage.setItem(__pvSeenKey(uid),String(pv));
+    window.__pvName=nm;
+  }catch(e){}
+}
+
 async function __lgClick(){
   const au=__authGet();
   const st=document.getElementById('lgSt').value, pw=document.getElementById('lgPw').value;
@@ -8721,11 +8765,13 @@ async function __lgClick(){
     window.__offConfirm='';
 
     lb.disabled=true;if(msg0)msg0.textContent='';
+    try{__pvMark(localStorage.getItem('__memId'))}catch(e){}
     try{localStorage.setItem('__st',st)}catch(e){}
     try{localStorage.removeItem('__ownerSt')}catch(e){}
     try{localStorage.removeItem('__loggedOut')}catch(e){}
     try{if(au&&au.currentUser&&au.signOut)await au.signOut()}catch(e){}
     try{await __enter()}catch(e){}
+    try{__pvMark(localStorage.getItem('__memId'))}catch(e){}
     lb.disabled=false;
     return;
   }
