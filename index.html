@@ -726,6 +726,8 @@ function __repImgCanvas(node,scale){
       if(!node){res(null);return}
       var css='';
       try{css=Array.prototype.map.call(document.querySelectorAll('style'),function(s){return s.textContent}).join('\n')}catch(e){}
+      var liveVals=[];
+      try{node.querySelectorAll('input,textarea,select').forEach(function(el,i){liveVals.push(String(el.value==null?'':el.value));try{el.setAttribute('data-__lv',String(i))}catch(e){}})}catch(e){}
       var clone=node.cloneNode(true);
       try{
         clone.querySelectorAll('[data-repshare],[data-homewa]').forEach(function(el){
@@ -736,9 +738,11 @@ function __repImgCanvas(node,scale){
       }catch(e){}
       try{
         clone.querySelectorAll('input,textarea,select').forEach(function(el){
-          var d=document.createElement('div');
-          d.textContent=el.value||el.getAttribute('placeholder')||'';
-          d.style.cssText='padding:4px 6px;border-bottom:1px solid #DCE5E1;min-height:18px;font:inherit';
+          var d=document.createElement('span');
+          var __ix=parseInt(el.getAttribute('data-__lv'),10);
+          var __lv=(isNaN(__ix)||__ix<0||__ix>=liveVals.length)?'':liveVals[__ix];
+          d.textContent=__lv||el.getAttribute('placeholder')||'';
+          d.style.cssText='display:inline-block;vertical-align:middle;padding:0 4px;border-bottom:1px solid #DCE5E1;min-height:16px;font:inherit';
           if(el.parentNode)el.parentNode.replaceChild(d,el);
         });
       }catch(e){}
@@ -866,42 +870,6 @@ try{
     __repShare(lb+(dt?' — '+dt:''));
   });
 }catch(e){}
-
-/* ===== 2026-12-29.002000: الحسابات بتتقرأ من مفتاح المحطة، واستعادة أي حساب لسه على الجهاز ===== */
-function __memPrefix(){return 'st'+__curSt()+':member_'}
-function __memRecover(){
-  try{
-    if(!__RAWSTORE)return;
-    var cur=__curSt(),own=__OWNER_ST;
-    var keys=[];
-    for(var i=0;i<__RAWSTORE.length;i++){var k=__RAWSTORE.key(i);if(k)keys.push(k)}
-    var ups=[];
-    for(var j=0;j<keys.length;j++){
-      var kk=keys[j],uid='',val=null;
-      var m=/^st([1-8]):member_(.+)$/.exec(kk);
-      if(m){
-        if(m[1]!==own&&m[1]!==cur)continue;
-        uid=m[2];val=__RAWSTORE.getItem(kk);
-        if(m[1]!==cur){try{__RAWSTORE.setItem('st'+cur+':member_'+uid,val)}catch(e){}}
-      }else if(kk.indexOf('member_')===0){
-        uid=kk.slice(7);val=__RAWSTORE.getItem(kk);
-        if(cur===own){try{__RAWSTORE.setItem('st'+cur+':member_'+uid,val)}catch(e){}}
-        else continue;
-      }else continue;
-      if(!uid||!val)continue;
-      ups.push(uid);
-    }
-    for(var q=0;q<ups.length;q++){
-      try{
-        var u=ups[q],kk2='member_'+u;
-        var v=__RAWSTORE.getItem('st'+cur+':member_'+u)||__RAWSTORE.getItem('member_'+u);
-        if(!v)continue;
-        try{__cache.set(kk2,v)}catch(e){}
-        __put(kk2,v);
-      }catch(e){}
-    }
-  }catch(e){}
-}
 
 function __hydrate(){try{for(let i=0;i<window.localStorage.length;i++){const k=window.localStorage.key(i);if(k&&!__cache.has(k))__cache.set(k,window.localStorage.getItem(k))}}catch(e){}}
 function __hasData(){try{const ks=[...__cache.keys()];for(let i=0;i<ks.length;i++){const k=ks[i];if(k.indexOf('day:')===0||k.indexOf('age:')===0||k==='flocks')return true}}catch(e){}return false}
@@ -1035,7 +1003,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.002200';
+const BUILD='2026-12-29.002400';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1187,7 +1155,8 @@ const MONLOGO='<svg viewBox="0 0 84 48" aria-hidden="true"><path d="M5 44C7 20 3
 const monYM=()=>String(($('date')&&$('date').value)||iso(new Date())).slice(0,7);
 const monAll=()=>{try{return JSON.parse(localStorage.getItem('mon:'+monYM())||'{}')}catch(e){return{}}};
 const monSet=(k,v)=>{const o=monAll();o[k]=v;try{localStorage.setItem('mon:'+monYM(),JSON.stringify(o))}catch(e){}};
-function monStation(){const s=monAll().st;if(s)return s;try{const raw=localStorage.getItem('__st');if(raw)return String(raw).split('').map(c=>__AR[+c]||c).join('')}catch(e){}const f=curFl();return f&&f.station?String(f.station):''}
+function __lat(x){return String(x==null?'':x).replace(/[٠-٩۰-۹]/g,function(c){const n=c.charCodeAt(0);return String(n>=0x06f0?n-0x06f0:n-0x0660)})}
+function monStation(){let s=__lat(monAll().st);if(s!==undefined&&s!==null&&/^[0٠۰]*$/.test(String(s).trim()))s='';if(s)return s;try{const raw=localStorage.getItem('__st');if(raw)return __lat(raw)}catch(e){}const f=curFl();let fs=f&&f.station?__lat(f.station):'';if(/^0*$/.test(fs.trim()))fs='';return fs}
 function monTot(){[2,3,4,5].forEach(ci=>{let s=0,any=false;for(let i=0;i<6;i++){const inpEl=document.querySelector('[data-mon="f'+i+'_'+ci+'"]');const v=num(inpEl?inpEl.value:monAll()['f'+i+'_'+ci]);if(v){s+=v;any=true}}const el=$('monTot'+ci);if(el)el.textContent=any?s.toLocaleString('en-US'):''})}
 function monEdgeDay(last){
   try{
@@ -1248,7 +1217,7 @@ function monForm(){
    +'<div class="mh"><div class="mh-l">'+MONLOGO+'<div class="mhl1">دواجن الوطنية</div><div class="mhl2">AL WATANIA POULTRY</div></div>'
    +'<div class="mh-r"><div class="mh1">مجموعة شركات دواجن الوطنية – مصر</div><div class="mh2">الشركة الوطنية لجدود الدواجن – مدينة وادى النطرون</div><div class="mh3">الإنتاج</div></div></div>'
    +'<div class="mcode"><span>Code : F15-WG-M-01</span><span>Issue No. : 05</span><span>Issue Date : 01/01/2022</span><span>Rev. No. : 00</span><span>Rev. Date : 01/01/2022</span></div>'
-   +'<div class="mtitle">تقرير نجاح شهر <span class="bl">'+safe(monName)+'</span> سنة <span class="bl">'+yr+'</span> <span class="nw">محطة [ <input data-mon="st" class="tin" value="'+safe(monStation())+'" aria-label="محطة"> ] إنتاج</span></div>'
+   +'<div class="mtitle">تقرير نجاح شهر <span class="bl">'+safe(monName)+'</span> سنة <span class="bl">'+yr+'</span> <span class="nw">محطة [ <input data-mon="st" class="tin" value="'+safe(monStation())+'" data-st="1" aria-label="محطة"> ] إنتاج</span></div>'
    +'<div class="msec">أولاً : الدواجن<i></i></div>'
    +'<table class="mon"><colgroup><col style="width:27%"><col style="width:18.25%"><col style="width:18.25%"><col style="width:18.25%"><col style="width:18.25%"></colgroup><thead><tr><th>البيان</th>'+monLbls().map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+birdRows+'</tbody></table>'
    +'<div class="msec">ثانياً : البيض</div>'
@@ -1963,8 +1932,9 @@ function render(){
     const g={};md.forEach((x,i)=>{const k=satOf(x.k);(g[k]=g[k]||[]).push({...x,st:t[i]})});
     const wks=Object.keys(g).sort().map(k=>{const a=g[k],tt=a.reduce((s,x)=>s+x.st.total,0),oo=a.reduce((s,x)=>s+x.st.ok,0),bb=a.reduce((s,x)=>s+sum(x.data,'birds',L),0);
       return{from:a[0].k,to:a[a.length-1].k,total:tt,ok:oo,prod:bb&&tt?(tt/bb*100).toFixed(1)+'%':'—',hatch:tt?(oo/tt*100).toFixed(1)+'%':'—'}});
-    $('view').innerHTML=`<div class="card scroll monwrap">${monForm()}</div>`
+    $('view').innerHTML=`<div class="card scroll monwrap"><div id="repBody">${monForm()}</div></div>`
       +`<div class="card"><button class="print" data-print style="margin-top:0">طباعة التقرير الشهري</button></div>`
+      +__repShareBtn('التقرير الشهري','ابعت صورة التقرير الشهري على واتساب')
       +`<div class="card"><b>ملخص الشهر</b><br><small>حسابات التطبيق — مش جزء من الفورم</small></div>`
       +`<div class="card hero"><small>${name}</small><br><small>إجمالي البيض في الشهر</small><br><b>${tot}</b></div>`
       +`<div class="grid">${tile('نسبة الإنتاج',prod)}${tile('نسبة التفريخ',hatch)}${tile('صالح للتفريخ',ok)}${tile('غير صالح',bad)}</div>`
