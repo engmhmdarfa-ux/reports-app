@@ -580,7 +580,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.140000';
+const BUILD='2026-12-28.150000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1755,7 +1755,7 @@ function wtxGenDlg(){
     if(!b.ok){if(m)m.textContent=b.msg||'مش ممكن أطلع نفس الأرقام بالظبط';return}
     const male=(sex==='m');
     barns.forEach(function(h){
-      const pr=male?b.rows.map(function(r){return [r[0],r[1]]}):shufflePairs(b.rows);
+      const pr=male?b.rows.map(function(r){return [r[0],r[1]]}):b.rows.slice().sort(function(x,y){return x[0]-y[0]});
       const o={w:Math.round(W/20)*20,n:Math.round(N),u:Math.round(U),k:Math.round(K),male:male,sex:sex,pairs:pr,ts:Date.now()};
       if(male){const list=[];pr.forEach(function(q){for(let i=0;i<q[1];i++)list.push(q[0])});o.ord=shuffleNoAdj(list)}
       wtxgSave(sat,sex,h,o);
