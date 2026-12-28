@@ -710,7 +710,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.720000';
+const BUILD='2026-12-28.730000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1347,7 +1347,7 @@ document.addEventListener('click',function(e){
   const g=e.target&&e.target.closest?e.target.closest('[data-wtsgo]'):null;
   if(g){const d=Number(g.dataset.wtsgo)||0;const base=WTSSAT||satOf($('date').value);
     WTSSAT=iso(new Date(new Date(base+'T12:00').getTime()+d*7*864e5));render();try{window.scrollTo(0,0)}catch(x){}return}
-  const xs=e.target&&e.target.closest?e.target.closest('[data-wtxsex],[data-wtxgen],[data-wtxadd],[data-wtxundo],[data-genclose],[data-genclear],[data-genadd],[data-wtxpush]'):null;
+  const xs=e.target&&e.target.closest?e.target.closest('[data-wtxsex],[data-wtxgen],[data-wtxadd],[data-wtxundo],[data-genclose],[data-genclear],[data-genadd],[data-wtxpush],[data-pushtog]'):null;
   if(xs){
     if(xs.dataset.wtxsex!==undefined){wtxSexSet(xs.dataset.wtxsex);render();return}
     if(xs.dataset.wtxgen!==undefined){wtxGenDlg();return}
@@ -1548,9 +1548,10 @@ function render(){
       <div class="frow"><label>الإصدار</label><b>${BUILD}</b></div>
       <div class="frow"><label>المحطة</label><b>${safe(stn||'—')}</b></div>
       <div class="frow"><label>طريقة الفتح</label><b>${safe(shellLabel())}</b></div>
-      <div class="frow"><label>الإشعارات</label><b>${notifPerm()==='granted'?'مسموحة':(notifPerm()==='denied'?'مقفولة من المتصفح':'لسه مش مسموحة')}</b></div>
-      <div class="frow"><label>اشتراك التحديثات</label><b>${window.__pushSub?'متسجل':(window.__pushErr?('مش شغال — '+safe(window.__pushErr)):'لسه')}</b></div>
-      <button class="print" data-pushtog="1" style="background:var(--bg);color:var(--ink);margin-top:10px">${notifPerm()==='granted'?'اقفل إشعارات التحديث':'فعّل إشعارات التحديث'}</button>
+      <div class="frow"><label>الإشعارات</label><b>${notifLine()}</b></div>
+      <div class="frow"><label>اشتراك التحديثات</label><b>${window.__pushSub?'متسجل':(window.__pushErr?('مش شغال — '+safe(window.__pushErr)):'لسه مش جاهزة')}</b></div>
+      ${notifHint()?`<div class="aboutline" style="font-size:12.5px;line-height:1.9;font-weight:600">${notifHint()}</div>`:''}
+      ${notifBtn()}
       <div class="aboutline">تطبيق لتسجيل إنتاج البيض اليومي وتقارير المحطة اليومية والأسبوعية والشهرية.</div>
       <button class="print" data-tab="home" style="background:var(--ink);color:#fff">رجوع</button></div>`;
   }
@@ -3259,6 +3260,33 @@ const notifFlag=()=>{try{return localStorage.getItem('notifAsk')||''}catch(e){re
 const notifSet=f=>{try{localStorage.setItem('notifAsk',f)}catch(e){}};
 const notifSupported=()=>{try{return typeof Notification!=='undefined'}catch(e){return false}};
 const notifPerm=()=>{try{return Notification.permission}catch(e){return 'denied'}};
+function notifState(){
+  try{
+    if(typeof Notification==='undefined')return 'none';
+    if(/iPhone|iPad|iPod/.test(navigator.userAgent||'')&&shellKind()==='browser')return 'ios';
+    return Notification.permission||'default';
+  }catch(e){return 'none'}
+}
+function notifLine(){
+  const st=notifState();
+  if(st==='granted')return 'مسموحة';
+  if(st==='denied')return 'مقفولة من المتصفح';
+  if(st==='default')return 'لسه مش مسموحة';
+  return 'مش متاحة هنا';
+}
+function notifHint(){
+  const st=notifState();
+  if(st==='denied')return 'الإشعارات مقفولة من إعدادات المتصفح. اسمح بيها من إعدادات الموقع، وبعد كده افتح التطبيق تاني. وإشعارات التحديث من برّه التطبيق لسه مش جاهزة.';
+  if(st==='ios')return 'الإشعارات بتشتغل بعد ما تضيف التطبيق على الشاشة الرئيسية وتفتحه من هناك. وإشعارات التحديث من برّه التطبيق لسه مش جاهزة.';
+  if(st==='none')return 'المتصفح اللي فاتح منه التطبيق مش بيدعم الإشعارات.';
+  if(window.__pushErr)return '';
+  return 'إشعارات التحديث من برّه التطبيق لسه مش جاهزة. التحديث بيظهر جوه التطبيق من زرار «تحديث» فوق.';
+}
+function notifBtn(){
+  const st=notifState();
+  if(st==='granted'&&window.__pushSub)return '<button class="print" data-pushtog="1" style="background:var(--bg);color:var(--ink);margin-top:10px">اقفل إشعارات التحديث</button>';
+  return '';
+}
 function notifCardShow(force){
   if(!notifSupported())return;
   if(document.getElementById('notifCard'))return;
