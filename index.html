@@ -1019,7 +1019,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.002800';
+const BUILD='2026-12-29.002900';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -8763,6 +8763,7 @@ function __memMerge(list){
         var k='member_'+String(d.id);
         var nv=(typeof d.v==='string')?d.v:JSON.stringify(d.v);
         if(!nv||nv==='{}'||nv==='null')return;
+        var srcSt=String(d.st||'');
         var keep=false;
         var cur=window.localStorage.getItem(k);
         if(!cur)keep=true;
@@ -8771,10 +8772,11 @@ function __memMerge(list){
             var a=JSON.parse(cur)||{},b=JSON.parse(nv)||{};
             if((Number(b.t)||0)>(Number(a.t)||0))keep=true;
             else if(!a.h&&b.h)keep=true;
+            else if(srcSt&&String(a.st||'')!==srcSt)keep=true;
           }catch(e){keep=true}
         }
         if(keep){
-          try{var so=JSON.parse(nv);if(so&&typeof so==='object'){so.st=String(__memSt||__curSt()||'1');nv=JSON.stringify(so)}}catch(e){}
+          try{var so=JSON.parse(nv);if(so&&typeof so==='object'){so.st=srcSt||String(__memSt||__curSt()||'1');nv=JSON.stringify(so)}}catch(e){}
           window.localStorage.setItem(k,nv);
           try{__cache.set(k,nv)}catch(e){}
           n++;
@@ -8802,11 +8804,12 @@ function __memRows(rows){
       var id=String(d.name).split('/').pop();
       var pre=__memPrefix();
       if(id.indexOf(pre)!==0)return;
+      var srcSt1='';try{var sm1=/^st([1-8]):member_/.exec(id);if(sm1)srcSt1=sm1[1]}catch(e){}
       id=id.slice(0,7)+id.slice(pre.length);
       var v=null;
       try{v=d.fields&&d.fields.v&&d.fields.v.stringValue}catch(e){v=null}
       if(!v)v=__memFlat(d.fields);
-      list.push({id:id.slice(7),v:v});
+      list.push({id:id.slice(7),v:v,st:srcSt1});
     });
   }catch(e){}
   return list;
@@ -8855,11 +8858,13 @@ function __memSdk(ms){
             var list=[];
             snap.forEach(function(d){
               var id=String(d.id||'');
-              var pre2=__memPrefix();if(id.indexOf(pre2)!==0)return;id=id.slice(0,7)+id.slice(pre2.length);
+              var pre2=__memPrefix();if(id.indexOf(pre2)!==0)return;
+              var srcSt2='';try{var sm2=/^st([1-8]):member_/.exec(id);if(sm2)srcSt2=sm2[1]}catch(e){}
+              id=id.slice(0,7)+id.slice(pre2.length);
               var v=null;
               try{v=d.data()&&d.data().v}catch(e){v=null}
               if(!v){try{var dd=d.data()||{};if(dd&&dd.h)v=JSON.stringify({n:String(dd.n||''),h:String(dd.h),s:String(dd.s||''),on:dd.on!==false,t:Number(dd.t)||0,by:String(dd.by||''),pv:Number(dd.pv)||0})}catch(e){}}
-              list.push({id:id.slice(7),v:v});
+              list.push({id:id.slice(7),v:v,st:srcSt2});
             });
             fin({ok:true,count:list.length,merged:__memMerge(list),src:'sdk'});
           }).catch(function(e){
