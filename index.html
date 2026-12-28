@@ -678,7 +678,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.570000';
+const BUILD='2026-12-28.580000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1409,8 +1409,17 @@ function homeCards(w,age){
 }
 function homeAya(){
   if(!window.__homeAya)window.__homeAya=__ayatNext();
-  return '<div class="haya">'+window.__homeAya+'</div>';
+  return '<div class="haya" id="hayaLine">'+window.__homeAya+'</div>';
 }
+/* آية الرئيسية بتتغيّر لوحدها كل ١٠ ثواني، وبتقف أول ما الشاشة الرئيسية تتقفل */
+let __ayaT=null;
+function __ayaStop(){if(__ayaT){clearInterval(__ayaT);__ayaT=null}}
+function __ayaTick(){const el=document.getElementById('hayaLine');if(!el){__ayaStop();return}
+  try{el.style.opacity='0';setTimeout(function(){try{el.textContent=__ayatNext();el.style.opacity=''}catch(e){}},430)}catch(e){}}
+function __ayaRun(){__ayaStop();if(tab!='home'||document.hidden)return;
+  if(!document.getElementById('hayaLine'))return;
+  __ayaT=setInterval(__ayaTick,10000)}
+document.addEventListener('visibilitychange',function(){try{if(document.hidden)__ayaStop();else if(tab=='home')__ayaRun()}catch(e){}});
 function pendView(){
   try{$('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',about:'معلومات عن التطبيق'}[tab]||'تقارير المحطة'}catch(e){}
   try{if($('age')&&document.activeElement!=$('age'))$('age').value=''}catch(e){}
@@ -1512,6 +1521,7 @@ function render(){
     else if(dtab=='d1')body=rep1(birdRoll($('date').value),false,!!DBFIX.on);
     else if(dtab=='d2')body=rep2(d,false);
     $('view').innerHTML=`<div class="chips">${dtabs.map(([k,n])=>`<button data-dtab="${k}" class="${k==dtab?'on':''}">${n}</button>`).join('')}</div>`+body;}
+  try{__ayaRun()}catch(e){}
   document.body.classList.toggle('wide',tab!='home');
   document.body.classList.toggle('daymode',tab=='day'||tab=='week'||tab=='wk'||tab=='wts');
   document.body.classList.toggle('wkmode',tab=='week'||tab=='wk');
@@ -3335,7 +3345,8 @@ try{if('serviceWorker' in navigator&&location.hostname!=='raw.githubusercontent.
 .uchip .ic{font-size:12px;line-height:1}
 .uchip[hidden]{display:none}
 /* آية الرئيسية: هادية تحت الكروت */
-.haya{margin:0 8px 16px;font-size:13px;font-weight:700;line-height:1.95;color:#214332;opacity:.7;text-align:center}
+.haya{margin:0 8px 16px;font-size:13px;font-weight:700;line-height:1.95;color:#214332;opacity:.7;text-align:center;transition:opacity .4s ease;min-height:2.6em}
+@media (prefers-reduced-motion:reduce){.haya{transition:none}}
 /* دعاء شاشة التحديث: هادي، من غير أي حركة */
 #cring{position:relative;width:106px;height:106px;display:flex;align-items:center;justify-content:center}
 #cring svg{width:106px;height:106px;display:block;animation:sp 1.15s linear infinite}
