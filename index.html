@@ -774,7 +774,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.000400';
+const BUILD='2026-12-29.000500';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -8415,7 +8415,7 @@ if(__lm)__lm.addEventListener('click',function(){
   window.__lgMember=!window.__lgMember;
   const n=document.getElementById('lgName');if(n)n.style.display=window.__lgMember?'block':'none';
   try{const p0=document.getElementById('lgPw');if(n&&p0){if(window.__lgMember){if(n.nextElementSibling!==p0)p0.parentNode.insertBefore(n,p0)}else{if(n.previousElementSibling!==p0)p0.parentNode.insertBefore(n,p0.nextSibling)}}}catch(e){}
-  const sp=document.getElementById('lgStPw');if(sp&&!window.__lgMember)sp.style.display='none';
+  const sp=document.getElementById('lgStPw');if(sp)sp.style.display='none';
   const sub=document.getElementById('lgSub');if(sub)sub.textContent=window.__lgMember?'حساب شخصي — الاسم وكلمة السر بتاعته':'دخول المالك — كلمة سر المحطة';
   const bt=document.getElementById('lgBtn');if(bt)bt.textContent=window.__lgMember?'دخول بحسابي':'دخول كمالك المحطة';
   const ms=document.getElementById('lgMsg');if(ms)ms.textContent='';
@@ -8599,13 +8599,9 @@ async function __lgClick(){
     lb.disabled=true;if(msg0)msg0.textContent='';
     try{localStorage.setItem('__st',st)}catch(e){}
     try{localStorage.removeItem('__loggedOut')}catch(e){}
-    let u0=null;try{u0=au?au.currentUser:null}catch(e){}
-    if(u0){await __enter();lb.disabled=false;return}
-    if(navigator.onLine===false){await __enter();lb.disabled=false;return}
-    const spEl=document.getElementById('lgStPw');const sp=spEl?String(spEl.value||''):'';
-    if(!sp){if(spEl){spEl.style.display='block';try{spEl.focus()}catch(e){}};if(msg0)msg0.textContent='اكتب كلمة سر المحطة مرة واحدة على الجهاز ده';lb.disabled=false;return}
-    try{await au.signInWithEmailAndPassword(__EMAILS[st],sp);await __enter()}
-    catch(e){const c0=(e&&e.code)||'';if(c0==='auth/network-request-failed'){await __enter();lb.disabled=false;return}if(msg0)msg0.textContent='كلمة سر المحطة غلط';try{localStorage.removeItem('__memId')}catch(x){};lb.disabled=false}
+    try{if(au&&au.currentUser&&au.signOut)await au.signOut()}catch(e){}
+    try{await __enter()}catch(e){}
+    lb.disabled=false;
     return;
   }
   try{localStorage.setItem('__st',st)}catch(e){}
