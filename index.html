@@ -671,6 +671,15 @@ function __unsk(p){
   if(__isDataKey(p))return (__curSt()===__OWNER_ST)?p:null;
   return p;
 }
+/* ===== 2026-12-29.003300: بوابة المحطة — مفيش مفتاح بيانات يعدّي إلا لمحطته ===== */
+function __allow(k){
+  k=String(k==null?'':k);
+  if(!k)return false;
+  var m=/^st([1-8]):/.exec(k);
+  if(m)return m[1]===__curSt();
+  if(__isDataKey(k))return __curSt()===__OWNER_ST;
+  return true;
+}
 var __RAWSTORE=(function(){try{return window.localStorage}catch(e){return null}})();
 function __migrate(){
   try{
@@ -871,8 +880,8 @@ try{
   });
 }catch(e){}
 
-function __hydrate(){try{for(let i=0;i<window.localStorage.length;i++){const k=window.localStorage.key(i);if(k&&!__cache.has(k))__cache.set(k,window.localStorage.getItem(k))}}catch(e){}}
-function __hasData(){try{const ks=[...__cache.keys()];for(let i=0;i<ks.length;i++){const k=ks[i];if(k.indexOf('day:')===0||k.indexOf('age:')===0||k==='flocks')return true}}catch(e){}return false}
+function __hydrate(){try{const ks=[];for(let i=0;i<window.localStorage.length;i++){const k=window.localStorage.key(i);if(k)ks.push(k)}for(let j=0;j<ks.length;j++){const kk=ks[j];if(!__allow(kk)){try{window.localStorage.removeItem(kk)}catch(e){}continue}if(!__cache.has(kk))__cache.set(kk,window.localStorage.getItem(kk))}}catch(e){}}
+function __hasData(){try{const ks=[...__cache.keys()].filter(__allow);for(let i=0;i<ks.length;i++){const k=ks[i];if(k.indexOf('day:')===0||k.indexOf('age:')===0||k==='flocks')return true}}catch(e){}return false}
 __hydrate();
 window.__RAWLS=(function(){try{return window.localStorage}catch(e){return null}})();
 function __blank(v){if(v===undefined||v===null)return true;const s=String(v).trim();if(!s)return true;if(s==='{}'||s==='[]'||s==='null'||s==='undefined')return true;try{const o=JSON.parse(s);if(o&&typeof o==='object'&&!Object.keys(o).length)return true}catch(e){}return false}
@@ -1006,20 +1015,20 @@ function __put(k,v){try{window.localStorage.setItem(k,v)}catch(e){}
   if(!__col)return;__q.set(__sk(k),v);clearTimeout(__qt);__qt=setTimeout(__flush,700)}
 const __LS=new Proxy({},{
   get:function(t,p){
-    if(p==='getItem')return function(k){k=String(k);return __cache.has(k)?__cache.get(k):null};
+    if(p==='getItem')return function(k){k=String(k);return (__cache.has(k)&&__allow(k))?__cache.get(k):null};
     if(p==='setItem')return function(k,v){k=String(k);v=String(v);try{if(window.__devOld)window.__devOld(k,__cache.has(k)?__cache.get(k):null)}catch(e){};__cache.set(k,v);__put(k,v)};
     if(p==='removeItem')return function(k){k=String(k);__cache.delete(k);try{window.localStorage.removeItem(k)}catch(e){}
       if(__col&&String(k).indexOf('member_')!==0)__col.doc(__sk(k)).delete().catch(function(){})};
-    if(p==='key')return function(i){const a=[...__cache.keys()];return i<a.length?a[i]:null};
-    if(p==='length')return __cache.size;
+    if(p==='key')return function(i){const a=[...__cache.keys()].filter(__allow);return i<a.length?a[i]:null};
+    if(p==='length')return [...__cache.keys()].filter(__allow).length;
     return __cache.has(p)?__cache.get(p):undefined},
-  ownKeys:function(){return [...__cache.keys()]},
+  ownKeys:function(){return [...__cache.keys()].filter(__allow)},
   getOwnPropertyDescriptor:function(t,p){return {enumerable:true,configurable:true,value:__cache.get(p)}}
 });
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.003100';
+const BUILD='2026-12-29.003300';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -3279,7 +3288,7 @@ function egRestoreDay(){
     Object.keys(o).forEach(function(k){if(!/^r3_egg_/.test(k))return;
       const v=o[k];if(v===undefined||v===null||v==='')return;
       if(merged[k]===undefined||merged[k]===''){merged[k]=v;added++}})};
-  try{const raw=window.__RAWLS?window.__RAWLS.getItem('day:'+dt):null;if(raw)take(JSON.parse(raw))}catch(e){}
+  try{const raw=(window.__RAWLS&&__allow('day:'+dt))?window.__RAWLS.getItem('day:'+dt):null;if(raw)take(JSON.parse(raw))}catch(e){}
   try{const sn=localStorage.getItem('eglast:'+dt);if(sn)take(JSON.parse(sn))}catch(e){}
   const done=function(){
     if(!added){toast('مفيش نسخة أقدم ليوم '+dt+' ترجع');return}
@@ -3289,7 +3298,7 @@ function egRestoreDay(){
   if(added){done();return}
   try{
     if(typeof __col!=='undefined'&&__col){
-      __col.doc('day:'+dt).get().then(function(d){
+      __col.doc(__sk('day:'+dt)).get().then(function(d){
         let o=null;try{o=JSON.parse((d&&d.data()||{}).v)}catch(e){}
         take(o);done();
       }).catch(function(){done()});
@@ -8671,15 +8680,15 @@ async function __go(){
   if(__col){
     let __n=0;
     try{const s=await __col.get();__n=s.size;window.__cloudState='ok';try{window.localStorage.setItem('syncAt',String(Date.now()));if(window.__syncLineUpd)window.__syncLineUpd()}catch(e){};try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){};const __push=[];
-      s.forEach(d=>{const k=d.id,dd=d.data()||{};if(__wtsNewer(k,dd.ts)||(__blank(dd.v)&&__keepLocal(k)))__push.push(k);else{__cache.set(k,dd.v);if(dd.v!==undefined){try{window.localStorage.setItem(k,dd.v)}catch(e){}}}});
-      if(__push.length){__push.forEach(k=>{if(__cache.has(k))__q.set(k,__cache.get(k))});clearTimeout(__qt);__qt=setTimeout(__flush,900)}
+      s.forEach(d=>{const __phys=String(d.id||'');if(__phys.indexOf('__')===0)return;const k=__unsk(__phys);if(k===null)return;const dd=d.data()||{};if(__wtsNewer(k,dd.ts)||(__blank(dd.v)&&__keepLocal(k)))__push.push(k);else{__cache.set(k,dd.v);if(dd.v!==undefined){try{window.localStorage.setItem(k,dd.v)}catch(e){}}}});
+      if(__push.length){__push.forEach(k=>{if(__cache.has(k))__q.set(__sk(k),__cache.get(k))});clearTimeout(__qt);__qt=setTimeout(__flush,900)}
     }catch(e){console.warn('load',e);window.__cloudState='fail';try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){}}
     __dataArrived();
     try{window.__gateDone=1;clearTimeout(window.__gateT);if(window.__gate)window.__gate()}catch(e){}
     if(__n===0&&__cache.size>0){
       const keys=[...__cache.keys()].filter(function(k){return k!=='__dev'&&k.indexOf('__bk')!==0});
       for(let i=0;i<keys.length;i+=400){
-        try{const b=__db.batch();keys.slice(i,i+400).forEach(k=>{b.set(__col.doc(k),{v:__cache.get(k),ts:Date.now()})});await b.commit()}catch(e){console.warn('seed',e)}
+        try{const b=__db.batch();keys.slice(i,i+400).forEach(k=>{b.set(__col.doc(__sk(k)),{v:__cache.get(k),ts:Date.now()})});await b.commit()}catch(e){console.warn('seed',e)}
       }
     }
     try{__col.onSnapshot(s=>{try{__dataArrived()}catch(e){}let ch=false;
