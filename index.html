@@ -324,7 +324,7 @@ table.drep input{font-size:13px;color:var(--ink)}
 #splash .sprule{width:64px;height:3px;border-radius:3px;background:#D0A858}
 #splash .spref{font-size:14px;font-weight:600;color:#6E857A;margin-top:-10px}
 #splash .spsal{font-size:19.5px;font-weight:800;color:#B08F42;line-height:1.75;text-align:center;margin-top:8px}
-#splash .spname{font-size:13.5px;font-weight:700;color:#6E857A;letter-spacing:.3px;margin-bottom:34px}
+#splash .spname{font-size:16.5px;font-weight:800;color:#5E7469;letter-spacing:.2px;margin-bottom:32px}
 @media (prefers-reduced-motion:reduce){#splash{transition:none}}
 </style>
 <style>
@@ -557,7 +557,7 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
   if(a)a.textContent=V[i][0];if(b)b.textContent=V[i][1]}catch(e){}})();
 (function(){var el=document.getElementById('splash');if(!el)return;var gone=0;
 function hide(){if(gone)return;gone=1;try{el.classList.add('hide');setTimeout(function(){try{el.remove()}catch(e){}},340)}catch(e){}}
-setTimeout(hide,1400);
+setTimeout(hide,2500);
 ['pointerdown','touchstart','keydown','click'].forEach(function(ev){try{window.addEventListener(ev,hide,{passive:true,once:true})}catch(e){window.addEventListener(ev,hide,false)}});
 })();</script>
 
@@ -648,7 +648,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.480000';
+const BUILD='2026-12-28.490000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
