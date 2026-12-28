@@ -2,17 +2,17 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>تقارير المحطة</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#f7f2e7">
+<meta name="theme-color" content="#FDF6E4">
 <link rel="apple-touch-icon" href="icons/app-180-f40172.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/app-32-f40172.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/app-192-f40172.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef6f3;--card:#ffffff;--ink:#06231c;--mute:#3f5f58;--brand:#dcefe8;--brandDark:#bfe0d5;--yolk:#e8b84b;--yolkDark:#c1942f;--line:#d5e8e1;color-scheme:light}
+:root{--bg:#F5F7F6;--card:#ffffff;--ink:#214332;--mute:#4A5F55;--brand:#E7EEEC;--brandDark:#CBD9D4;--yolk:#D0A858;--yolkDark:#B08F42;--line:#DCE5E1;color-scheme:light}
 *{box-sizing:border-box;margin:0}body{font-family:Cairo,Tahoma,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:24px}
 main,.top>div{max-width:760px;margin:auto}main{padding:0 14px}
 .top{background:var(--brand);color:var(--ink);padding:20px 16px 56px;border-radius:0 0 28px 28px}
-.top h1{font-size:22px}.lkrow{line-height:0;margin:6px 0 2px}#lkBtn{display:inline-flex;align-items:center;gap:6px;margin:0;padding:7px 12px;border-radius:11px;border:0;background:#0f3a2f;color:#e8a83a;font:inherit;font-size:12px;font-weight:800;line-height:1;box-shadow:0 2px 6px #0f3a2f33}#lkBtn svg{width:15px;height:15px;flex:none;display:block}#lkBtn.on{background:#e0a83a;color:#0f3a2f}body.daymode #lkBtn:not(.on){border:1.5px solid #e0a83a}#menuBtn{position:absolute;inset-inline-end:0;top:0;width:40px;height:40px;border-radius:12px;background:#00000012;color:var(--ink);font-size:22px;line-height:1;font-weight:800}#menu[hidden]{display:none}#menu{position:absolute;inset-inline-end:0;top:48px;z-index:60;background:var(--card);color:var(--ink);border-radius:16px;padding:8px;box-shadow:0 10px 30px #0003;display:flex;flex-direction:column;gap:6px;min-width:200px}#menu button{padding:10px 12px;border-radius:12px;background:var(--bg);text-align:start;font-weight:600;font-size:14px}#menu button.on{background:var(--ink);color:#fff}#menu .ic{vertical-align:-4px;margin-inline-end:7px}.top>div{position:relative}#prev,#next{background:#00000012;color:var(--ink);border-radius:10px;padding:6px 10px;font-weight:800;font-size:15px;vertical-align:middle}.top input{margin-top:8px;font:inherit;border:0;border-radius:12px;padding:6px 12px;background:#00000010;color:var(--ink);color-scheme:light}
+.top h1{font-size:22px}.lkrow{line-height:0;margin:6px 0 2px}#lkBtn{display:inline-flex;align-items:center;gap:6px;margin:0;padding:7px 12px;border-radius:11px;border:0;background:#214332;color:#D0A858;font:inherit;font-size:12px;font-weight:800;line-height:1;box-shadow:0 2px 6px #0f3a2f33}#lkBtn svg{width:15px;height:15px;flex:none;display:block}#lkBtn.on{background:#D0A858;color:#214332}body.daymode #lkBtn:not(.on){border:1.5px solid #D0A858}#menuBtn{position:absolute;inset-inline-end:0;top:0;width:40px;height:40px;border-radius:12px;background:#00000012;color:var(--ink);font-size:22px;line-height:1;font-weight:800}#menu[hidden]{display:none}#menu{position:absolute;inset-inline-end:0;top:48px;z-index:60;background:var(--card);color:var(--ink);border-radius:16px;padding:8px;box-shadow:0 10px 30px #0003;display:flex;flex-direction:column;gap:6px;min-width:200px}#menu button{padding:10px 12px;border-radius:12px;background:var(--bg);text-align:start;font-weight:600;font-size:14px}#menu button.on{background:var(--ink);color:#fff}#menu .ic{vertical-align:-4px;margin-inline-end:7px}.top>div{position:relative}#prev,#next{background:#00000012;color:var(--ink);border-radius:10px;padding:6px 10px;font-weight:800;font-size:15px;vertical-align:middle}.top input{margin-top:8px;font:inherit;border:0;border-radius:12px;padding:6px 12px;background:#00000010;color:var(--ink);color-scheme:light}
 .card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;border:1px solid var(--line)}
 .hero{margin-top:-38px;position:relative}.hero b{font-size:44px;font-weight:800;line-height:1.3}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.grid .card b{display:block;font-size:24px}
@@ -20,7 +20,7 @@ small,label{color:var(--mute);font-size:13px;font-weight:600}
 .bars{display:flex;gap:8px;height:130px;align-items:flex-end}.bars div{flex:1;text-align:center;font-size:11px;cursor:pointer}.bars i{display:block;background:var(--yolk);border-radius:8px 8px 3px 3px;min-height:4px}
 .chips{display:flex;gap:6px;overflow-x:auto;margin-top:-38px;position:relative;padding:10px;background:var(--card);border-radius:20px;margin-bottom:12px}
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
-.chips button{flex:1;min-width:44px;height:44px;border-radius:14px;background:var(--bg);font-weight:800}.chips .on{background:var(--yolk);color:#0d3b30}
+.chips button{flex:1;min-width:44px;height:44px;border-radius:14px;background:var(--bg);font-weight:800}.chips .on{background:var(--yolk);color:#214332}
 .row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.row label{font-size:15px;color:var(--ink)}
 .row input{width:110px;font:inherit;font-size:18px;text-align:center;background:var(--bg);color:var(--ink);border:2px solid transparent;border-radius:12px;padding:4px}.row input:focus{border-color:var(--brand);outline:0}
 nav{position:fixed;bottom:12px;left:12px;right:12px;max-width:520px;margin:auto;display:flex;background:var(--card);border-radius:22px;padding:6px;box-shadow:0 8px 30px #0003}
@@ -33,7 +33,7 @@ table.drep{border-collapse:collapse;width:100%;font-size:12px}
 table.drep th,table.drep td{border:1px solid var(--mute);padding:2px;text-align:center;white-space:nowrap}
 table.drep th{font-weight:700;background:var(--bg)}
 table.drep th.lblc{text-align:right;padding:0 6px;background:var(--card)}
-table.drep input{width:100%;min-width:56px;border:0;background:none;text-align:center;font:inherit;font-size:13px;color:#0d3b30}
+table.drep input{width:100%;min-width:56px;border:0;background:none;text-align:center;font:inherit;font-size:13px;color:#214332}
 table.drep td.m,table.drep th.m{width:26px;min-width:26px;font-weight:800;background:var(--bg)}
 table.drep td.totc{font-weight:800;background:var(--bg);min-width:72px;color:var(--ink)}
 .frow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.frow input{width:56%;font:inherit;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}.frow b{font-size:15px}
@@ -59,12 +59,12 @@ table.drep tr.sep td{background:var(--bg);height:10px}
 #updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:var(--ink);color:#fff;border-radius:99px;padding:11px 18px;display:flex;align-items:center;gap:9px;font-weight:800;font-size:14px;box-shadow:0 10px 26px #0003;z-index:210;cursor:pointer;white-space:nowrap}
 #updbar[hidden]{display:none}
 #updbar .ic{color:var(--yolk);font-size:16px}
-#exitbar{position:fixed;left:12px;right:12px;bottom:78px;max-width:520px;margin:auto;background:#0e2b24;color:#fff;border-radius:16px;padding:13px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 14px 34px #0005;z-index:220}
+#exitbar{position:fixed;left:12px;right:12px;bottom:78px;max-width:520px;margin:auto;background:#1E4130;color:#fff;border-radius:16px;padding:13px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 14px 34px #0005;z-index:220}
 #exitbar[hidden]{display:none}
 #exitbar span{flex:1;font-size:14px;font-weight:800;line-height:1.4;text-align:right}
 #exitbar button{border:0;font:inherit;font-weight:800;font-size:13px;padding:9px 12px;border-radius:11px;white-space:nowrap}
 #exitbar .no{background:#ffffff22;color:#fff}
-#exitbar .go{background:#fff;color:#0e2b24}
+#exitbar .go{background:#fff;color:#1E4130}
 .spin{width:48px;height:48px;border:4px solid #ffffff40;border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 #sheet{display:none}
@@ -72,46 +72,46 @@ table.drep tr.sep td{background:var(--bg);height:10px}
 .scroll table.drep td.totc,.scroll table.drep td.spkc{min-width:66px}
 .scroll table.drep td.split{min-width:56px}
 /* ===== day screen: colour blocks ===== */
-body.daymode .top{background:#0f3a2f;color:#fff;padding:16px 14px 20px;border-radius:0 0 24px 24px}
+body.daymode .top{background:#214332;color:#fff;padding:16px 14px 20px;border-radius:0 0 24px 24px}
 body.daymode .top h1{color:#fff;font-size:20px;font-weight:800}
 body.daymode #menuBtn{background:#ffffff1f;color:#fff}
 body.daymode #date{background:#ffffff1f;color:#fff;border:0;border-radius:10px;padding:6px 8px;font:inherit;font-weight:700;font-size:12.5px;color-scheme:dark;width:46%;max-width:170px}
 body.daymode #prev,body.daymode #next{width:34px;height:34px;border-radius:10px;background:#ffffff1f;color:#fff;font-size:12px;font-weight:800;vertical-align:middle;margin:0 2px}
-body.daymode #day{color:#bfe0d5;font-size:11.5px;font-weight:700;margin-inline-start:4px}
-body.daymode .top label{display:inline-flex;align-items:center;gap:6px;background:#e0a83a;color:#2a1d03;border-radius:10px;padding:5px 10px;margin-top:10px;font-size:11px;font-weight:800}
+body.daymode #day{color:#CBD9D4;font-size:11.5px;font-weight:700;margin-inline-start:4px}
+body.daymode .top label{display:inline-flex;align-items:center;gap:6px;background:#D0A858;color:#2a1d03;border-radius:10px;padding:5px 10px;margin-top:10px;font-size:11px;font-weight:800}
 body.daymode #age{background:#2a1d03!important;color:#fff!important;border-radius:6px!important;width:52px!important;padding:2px 6px!important;font-size:14px!important;font-weight:800!important}
-body.daymode #wk{background:#ffffff14;border-right:3px solid #e0a83a;border-radius:8px;padding:7px 9px;font-size:10.5px!important;color:#eaf5ef!important;font-weight:600!important;margin-top:10px!important}
+body.daymode #wk{background:#ffffff14;border-right:3px solid #D0A858;border-radius:8px;padding:7px 9px;font-size:10.5px!important;color:#eaf5ef!important;font-weight:600!important;margin-top:10px!important}
 body.daymode .chips{background:transparent;padding:0;margin-top:12px;gap:5px;overflow:visible;flex-wrap:nowrap}
-body.daymode .chips button{flex:1 1 0;min-width:0;height:auto;min-height:46px;border-radius:12px;background:#fff;border:1.5px solid #0f3a2f;color:#0f3a2f;font-weight:800;font-size:10.5px;line-height:1.12;padding:3px 3px}
-body.daymode .chips button.on{background:#0f3a2f;color:#fff}
+body.daymode .chips button{flex:1 1 0;min-width:0;height:auto;min-height:46px;border-radius:12px;background:#fff;border:1.5px solid #214332;color:#214332;font-weight:800;font-size:10.5px;line-height:1.12;padding:3px 3px}
+body.daymode .chips button.on{background:#214332;color:#fff}
 body.daymode .card{border-color:#dcebe3}
-body.daymode .card>b:first-child,body.daymode .dhead{display:block;margin:-16px -16px 12px;background:#0f3a2f;color:#fff;padding:11px 14px;border-radius:20px 20px 0 0;font-size:13px;font-weight:800;text-align:right}
+body.daymode .card>b:first-child,body.daymode .dhead{display:block;margin:-16px -16px 12px;background:#214332;color:#fff;padding:11px 14px;border-radius:20px 20px 0 0;font-size:13px;font-weight:800;text-align:right}
 body.daymode .dhead:last-child{margin-bottom:-16px;border-radius:20px}
 body.daymode .dhead br{display:none}
-body.daymode .dhead small{display:block;color:#bfe0d5;font-size:10.5px;font-weight:700;margin-top:3px}
-body.daymode .dhead small:nth-of-type(2){margin:8px -14px 0;background:#e0a83a;color:#2a1d03;padding:5px 14px;font-weight:800}
+body.daymode .dhead small{display:block;color:#CBD9D4;font-size:10.5px;font-weight:700;margin-top:3px}
+body.daymode .dhead small:nth-of-type(2){margin:8px -14px 0;background:#D0A858;color:#2a1d03;padding:5px 14px;font-weight:800}
 body.daymode .dhead small:nth-of-type(3){margin-top:6px}
 body.daymode .dhead input{border-bottom-color:#7fae9d;color:#fff}
-body.daymode table.drep th,body.daymode table.drep td{border:1px solid #cfe0d6}
-body.daymode table.drep th{background:#0f3a2f;color:#fff;font-weight:800}
-body.daymode table.drep th.lblc{background:#eef4ee;color:#0f3a2f}
+body.daymode table.drep th,body.daymode table.drep td{border:1px solid #D5E2DD}
+body.daymode table.drep th{background:#214332;color:#fff;font-weight:800}
+body.daymode table.drep th.lblc{background:#E7EEEC;color:#214332}
 body.daymode table.drep td{background:#fff}
-body.daymode table.drep td input{background:#fff;border:1.5px solid #0f3a2f;border-radius:6px;padding:1px 0}
-body.daymode table.drep td.totc{background:#0f3a2f;color:#fff;font-weight:800}
-body.daymode table.drep td.totc:empty{background:#eef4ee}
+body.daymode table.drep td input{background:#fff;border:1.5px solid #214332;border-radius:6px;padding:1px 0}
+body.daymode table.drep td.totc{background:#214332;color:#fff;font-weight:800}
+body.daymode table.drep td.totc:empty{background:#E7EEEC}
 body.daymode table.drep td.spkc{background:#fbf0d6}
-body.daymode .feedbar button{background:#fff;border:1.5px solid #0f3a2f;color:#0f3a2f;border-radius:10px}
-body.daymode .card button[data-flm],body.daymode .card button[data-fm]{border:1.5px solid #0f3a2f!important;border-radius:12px}
-body.daymode .feedbar button.on{background:#0f3a2f;color:#fff}
-body.daymode .slip{margin-top:0;padding:0;border:1.5px solid #0f3a2f;border-radius:18px;overflow:hidden}
-body.daymode .slip>div:first-child{background:#0f3a2f;color:#bfe0d5;padding:10px 14px 0;font-size:11px;font-weight:700;text-align:right}
-body.daymode .slip h3{background:#0f3a2f;color:#fff;margin:0;padding:4px 14px 10px;font-size:15px}
-body.daymode .slip p{background:#e0a83a;color:#2a1d03;margin:0;padding:6px 14px;font-size:11px;font-weight:800}
+body.daymode .feedbar button{background:#fff;border:1.5px solid #214332;color:#214332;border-radius:10px}
+body.daymode .card button[data-flm],body.daymode .card button[data-fm]{border:1.5px solid #214332!important;border-radius:12px}
+body.daymode .feedbar button.on{background:#214332;color:#fff}
+body.daymode .slip{margin-top:0;padding:0;border:1.5px solid #214332;border-radius:18px;overflow:hidden}
+body.daymode .slip>div:first-child{background:#214332;color:#CBD9D4;padding:10px 14px 0;font-size:11px;font-weight:700;text-align:right}
+body.daymode .slip h3{background:#214332;color:#fff;margin:0;padding:4px 14px 10px;font-size:15px}
+body.daymode .slip p{background:#D0A858;color:#2a1d03;margin:0;padding:6px 14px;font-size:11px;font-weight:800}
 body.daymode .slip .scroll{padding:8px}
-body.daymode .slip table th{background:#0f3a2f;color:#fff}
-body.daymode .slip table th.lblc{background:#eef4ee;color:#0f3a2f}
-body.daymode .slip table td{border-color:#cfe0d6}
-body.daymode .slip table td input{background:#fff;border:1.5px solid #0f3a2f;border-radius:6px}
+body.daymode .slip table th{background:#214332;color:#fff}
+body.daymode .slip table th.lblc{background:#E7EEEC;color:#214332}
+body.daymode .slip table td{border-color:#D5E2DD}
+body.daymode .slip table td input{background:#fff;border:1.5px solid #214332;border-radius:6px}
 .split .sp{width:100%}
 .split .sp input{min-width:0!important;width:50%!important;padding:2px 0!important;font-size:11px!important}
 td .spfi{min-width:0!important;width:100%!important;max-width:100%;display:block}
@@ -145,7 +145,7 @@ table.rep.r2w{min-width:860px!important}
 .homebtns button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:20px 18px;margin-bottom:10px;border-radius:18px;background:var(--card);color:var(--ink);font:inherit;font-size:17px;font-weight:800;border:1px solid var(--line);text-align:start}.homebtns button b{font-size:22px;font-weight:400;color:var(--mute)}
 .slip{margin-top:-38px;position:relative;padding-left:6px;padding-right:6px}.chips+.slip{margin-top:0}.slip h3{text-align:center}.slip p{text-align:center;margin:8px}.slip p input{width:90px;font:inherit;border:0;border-bottom:1px dotted var(--mute);background:none;color:var(--ink);text-align:center}
 .slip table{min-width:860px}.slip th,.slip td{border-color:var(--mute);height:32px;padding:2px}.slip tr th:first-child{text-align:right;white-space:nowrap;padding:0 6px}
-.slip td input{width:100%;min-width:50px;border:0;background:none;font:inherit;font-size:16px;text-align:center;color:#0d3b30}.slip .t{background:var(--bg);font-weight:800}.slip .red td,.slip .red th{color:#c4163a;font-weight:800}
+.slip td input{width:100%;min-width:50px;border:0;background:none;font:inherit;font-size:16px;text-align:center;color:#214332}.slip .t{background:var(--bg);font-weight:800}.slip .red td,.slip .red th{color:#c4163a;font-weight:800}
 .slip table{min-width:0}
 .slip table{table-layout:fixed}
 .slip th,.slip td{height:44px;padding:1px;font-size:14px}
@@ -170,35 +170,35 @@ table.cumt th{white-space:normal;font-size:11px;line-height:1.25;padding:4px 2px
 table.cumt td.totc{min-width:58px;padding:4px 2px}
 body.locked input:not(#date),body.locked textarea{pointer-events:none!important;opacity:.92}
 .wkfind{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:8px 10px;margin:0 0 10px;font-size:12px;font-weight:800}
-.wkfind span{color:#0f3a2f;flex:none}
+.wkfind span{color:#214332;flex:none}
 .wkfind input{flex:1;min-width:0;font:inherit;font-size:13px;text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff;color:var(--ink)}
-.wkfind button{flex:none;padding:9px 14px;border-radius:10px;border:0;background:#0f3a2f;color:#e8a83a;font:inherit;font-size:12px;font-weight:800}
+.wkfind button{flex:none;padding:9px 14px;border-radius:10px;border:0;background:#214332;color:#D0A858;font:inherit;font-size:12px;font-weight:800}
 .wkfind button.wback{background:var(--yolk);color:#2a1d03}
-.wkfound{background:#0f3a2f;color:#e8a83a;border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:11.5px;font-weight:800;text-align:center}
+.wkfound{background:#214332;color:#D0A858;border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:11.5px;font-weight:800;text-align:center}
 .wkfound b{color:#fff}
-.dbthbar{background:#0f3a2f;color:#fff;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:12px;font-weight:800;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 8px rgba(15,58,47,.18)}
-.dbthbar b{color:#e8a83a}
+.dbthbar{background:#214332;color:#fff;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:12px;font-weight:800;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 8px rgba(15,58,47,.18)}
+.dbthbar b{color:#D0A858}
 .dbthbar .row2{display:flex;gap:8px}
 .dbthbar button{flex:1;padding:9px;border-radius:10px;border:0;font:inherit;font-size:12px;font-weight:800}
-.dbthbar .ok{background:#e0a83a;color:#0f3a2f}
+.dbthbar .ok{background:#D0A858;color:#214332}
 .dbthbar .no{background:#ffffff24;color:#fff}
 .dbthbar .dbthlk{color:#ffd08a;font-size:11.5px}
 .dbnone{background:#f2f7f4;border-radius:10px;padding:10px;margin-top:10px;font-size:12.5px;color:#41615a;text-align:center}
-.dbnote{background:#0f3a2f;color:#e8a83a;border-radius:10px;padding:7px 10px;margin-top:10px;font-size:11.5px;font-weight:800;text-align:center}
+.dbnote{background:#214332;color:#D0A858;border-radius:10px;padding:7px 10px;margin-top:10px;font-size:11.5px;font-weight:800;text-align:center}
 .dbday{margin-top:10px}
-.dbday>b{display:block;font-size:12px;margin-bottom:4px;color:#0f3a2f}
+.dbday>b{display:block;font-size:12px;margin-bottom:4px;color:#214332}
 table.dbdiff th{font-size:10.5px;padding:5px 3px}
 table.dbdiff td{font-size:11px;padding:5px 3px;text-align:center}
 td.dbch s{color:#a08e6a;font-size:10.5px;margin-inline-end:5px}
-td.dbch b{color:#0f3a2f;font-size:12px}
-.lockbar{background:#0f3a2f;color:#e8a83a;border-radius:12px;padding:9px 12px;font-size:11.5px;font-weight:800;line-height:1.6;margin:0 0 10px;text-align:center;box-shadow:0 2px 8px rgba(15,58,47,.18)}
+td.dbch b{color:#214332;font-size:12px}
+.lockbar{background:#214332;color:#D0A858;border-radius:12px;padding:9px 12px;font-size:11.5px;font-weight:800;line-height:1.6;margin:0 0 10px;text-align:center;box-shadow:0 2px 8px rgba(15,58,47,.18)}
 table.cumt input.cumro{pointer-events:none;caret-color:transparent}
-table.cumt input.cumro,body.wkmode table.cumt input.cumro{background:#eef4ee!important;color:#0f3a2f!important}
+table.cumt input.cumro,body.wkmode table.cumt input.cumro{background:#E7EEEC!important;color:#214332!important}
 .scroll table.rep th.lbl,.scroll table.rep th.bandc,.scroll table.cumt th.lblc{box-shadow:none!important}
-.scroll table.rep th.lbl,.scroll table.cumt th.lblc{border-inline-end:2px solid #0f3a2f!important;box-shadow:none!important;background:var(--card)!important}
-body.wkmode .scroll table.rep thead tr:nth-child(2) th.lbl{background:#0f3a2f!important;border-inline-end:2px solid #0f3a2f!important}
-body.wkmode table.cumt td.cumav,table.cumt tr td.cumav{background:#0f3a2f!important;color:#e8a83a!important;font-weight:800;padding:6px 2px;text-align:center;min-width:58px}
-body.wkmode table.cumt th.cumavl,table.cumt tr th.cumavl{background:#eef4ee!important;color:#0f3a2f!important;font-weight:800}
+.scroll table.rep th.lbl,.scroll table.cumt th.lblc{border-inline-end:2px solid #214332!important;box-shadow:none!important;background:var(--card)!important}
+body.wkmode .scroll table.rep thead tr:nth-child(2) th.lbl{background:#214332!important;border-inline-end:2px solid #214332!important}
+body.wkmode table.cumt td.cumav,table.cumt tr td.cumav{background:#214332!important;color:#D0A858!important;font-weight:800;padding:6px 2px;text-align:center;min-width:58px}
+body.wkmode table.cumt th.cumavl,table.cumt tr th.cumavl{background:#E7EEEC!important;color:#214332!important;font-weight:800}
 
 /* frozen label column: pinned flush to the card edge so nothing can paint beside it; its own look is left as it was */
 .scroll:has(th.lblc){padding-inline:0!important}
@@ -208,17 +208,17 @@ body.wkmode table.cumt th.cumavl,table.cumt tr th.cumavl{background:#eef4ee!impo
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <style>
-#splash{position:fixed;inset:0;z-index:2000;background:#f7f5ef;color:#0d3b30;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;transition:opacity .6s ease}
+#splash{position:fixed;inset:0;z-index:2000;background:#f7f5ef;color:#214332;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;transition:opacity .6s ease}
 #splash.hide{opacity:0;pointer-events:none}
 #splash .s1{font-size:11px;letter-spacing:4px;color:#5a716a;text-transform:uppercase}
-#splash .s2{font-size:23px;font-weight:800;color:#0d3b30;margin-top:10px;line-height:1.6}
-#splash .s5{width:54px;height:3px;background:#e8b84b;border-radius:3px;margin:22px auto}
+#splash .s2{font-size:23px;font-weight:800;color:#214332;margin-top:10px;line-height:1.6}
+#splash .s5{width:54px;height:3px;background:#D0A858;border-radius:3px;margin:22px auto}
 #splash .s3{font-size:17px;color:#1d3f35;line-height:2}
 #splash .s4{font-size:13px;color:#5a716a;margin-top:8px}
 </style>
 <style>
 /* ===== تصميم ٣: كبير وواضح من بعيد ===== */
-:root{--bg:#f7f2e7;--card:#ffffff;--ink:#0f3a2f;--mute:#6b7f78;--brand:#f7f2e7;--brandDark:#dcefe8;--yolk:#e0a83a;--yolkDark:#c1942f;--line:#efe6d4}
+:root{--bg:#FDF6E4;--card:#ffffff;--ink:#214332;--mute:#6b7f78;--brand:#FDF6E4;--brandDark:#E7EEEC;--yolk:#D0A858;--yolkDark:#B08F42;--line:#efe6d4}
 html{background:var(--bg)}
 body{background:var(--bg);color:var(--ink);padding-bottom:30px}
 /* ---- الشريط العلوي ---- */
@@ -226,7 +226,7 @@ body{background:var(--bg);color:var(--ink);padding-bottom:30px}
 .top h1{font-size:24px;font-weight:800;letter-spacing:-.3px}
 #menuBtn{width:44px;height:44px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:21px}
 #menu{border-radius:18px;border:1px solid var(--line);box-shadow:0 12px 30px #0f3a2f26;padding:9px;gap:7px}
-#menu button{border-radius:12px;padding:12px;font-size:15px;background:#f7f2e7}
+#menu button{border-radius:12px;padding:12px;font-size:15px;background:#FDF6E4}
 #menu button.on{background:var(--ink);color:#fff}
 .top input[type=date],#date{background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px 10px;font-size:13px;font-weight:800;color:var(--ink);margin-top:8px}
 #prev,#next{background:#fff;border:1px solid var(--line);border-radius:11px;padding:7px 11px;font-size:10px;color:var(--ink);vertical-align:middle}
@@ -277,55 +277,55 @@ small,label{font-size:13px}
 /* ---- الحقول ---- */
 .frow{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px 0;font-size:14px}
 .frow label{font-size:11.5px;font-weight:800;color:var(--mute);line-height:1.35}
-.frow input{width:100%;padding:10px 14px;border-radius:14px;background:#f7f2e7;border:1px solid var(--line);font-size:16px;font-weight:800;color:var(--ink);text-align:start}
+.frow input{width:100%;padding:10px 14px;border-radius:14px;background:#FDF6E4;border:1px solid var(--line);font-size:16px;font-weight:800;color:var(--ink);text-align:start}
 .frow b{font-size:16px;line-height:1.4}
 #flSel{margin-top:2px;padding:9px 10px;border-radius:12px;font-size:15px;font-weight:700}
 .card label+br{display:none}
 .row{padding:8px 0}
 .row label{font-size:15px;font-weight:800}
-.row input{width:104px;border-radius:12px;background:#f7f2e7;font-size:17px}
+.row input{width:104px;border-radius:12px;background:#FDF6E4;font-size:17px}
 .row input:focus{border-color:var(--yolk)}
 /* ---- الشرائط ---- */
-.chips button{flex:1 1 44%;height:auto;min-height:52px;border-radius:16px;background:#f7f2e7;font-size:15px;font-weight:800;line-height:1.25;white-space:normal;padding:8px 10px}
+.chips button{flex:1 1 44%;height:auto;min-height:52px;border-radius:16px;background:#FDF6E4;font-size:15px;font-weight:800;line-height:1.25;white-space:normal;padding:8px 10px}
 .chips .on{background:var(--ink);color:#fff}
 /* ---- الجداول ---- */
 table{font-size:13.5px}
 th,td{border-color:var(--line);padding:7px 4px}
-th{background:#f7f2e7;font-size:12px}
+th{background:#FDF6E4;font-size:12px}
 .slip th,.slip td{border-color:var(--line);padding:1px}
 .slip th{font-size:15px;padding:3px}
 .slip tr th:first-child{font-size:10px}
-.slip .t{background:#f7f2e7}
+.slip .t{background:#FDF6E4}
 table.rep{font-size:11.5px}
 table.rep th,table.rep td{border-color:var(--line)}
-table.rep th.bandc,table.rep tr.band td,table.rep th.lbl{background:#f7f2e7}
+table.rep th.bandc,table.rep tr.band td,table.rep th.lbl{background:#FDF6E4}
 table.drep{font-size:12px}
 table.drep th,table.drep td{border-color:var(--line)}
-table.drep th,table.drep td.m,table.drep td.totc{background:#f7f2e7}
+table.drep th,table.drep td.m,table.drep td.totc{background:#FDF6E4}
 table.drep input{font-size:13px;color:var(--ink)}
-.feedbar button{background:#f7f2e7;border-radius:11px;padding:8px 12px}
+.feedbar button{background:#FDF6E4;border-radius:11px;padding:8px 12px}
 .feedbar button.on{background:var(--ink);color:#fff}
 .dhead input{border-bottom-color:var(--line)}
 /* ---- عناصر ثابتة ---- */
 #toast{background:var(--ink);color:#fff;border-radius:16px;font-size:14px}
 #updbar{background:var(--ink);color:#fff}
 #updbar .ic{color:var(--yolk)}
-#exitbar{background:#0f3a2f;border-radius:18px}
-#exitbar .go{color:#0f3a2f}
-#load{background:#0f3a2f}
-#splash{background:#f7f2e7;color:#0f3a2f}
+#exitbar{background:#214332;border-radius:18px}
+#exitbar .go{color:#214332}
+#load{background:#214332}
+#splash{background:#FDF6E4;color:#214332}
 </style>
 <style>
 /* ==== خيار ١: شريط تقارير فاتح ==== */
 .quick2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .qbtn{display:flex;align-items:center;gap:8px;background:#fff;border-radius:20px;padding:12px 12px;box-shadow:0 3px 12px #0f3a2f12;font-size:14px;font-weight:800;color:var(--ink);text-align:start;min-height:60px}
-.qic{width:36px;height:36px;flex:0 0 36px;border-radius:12px;background:#f7f2e7;display:flex;align-items:center;justify-content:center}
+.qic{width:36px;height:36px;flex:0 0 36px;border-radius:12px;background:#FDF6E4;display:flex;align-items:center;justify-content:center}
 .qic svg{width:21px;height:21px}
 .qch{color:var(--yolk);font-size:19px;font-weight:800;margin-inline-start:auto}
 .card.reports{padding:14px 12px 13px;margin-bottom:4px}
 .rtitle{display:block;margin:0 4px 10px;font-size:12px;font-weight:800;color:var(--mute);letter-spacing:.2px}
 .rtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.rtile{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 4px 13px;border-radius:18px;background:#f7f2e7;border:1px solid #efe6d4;color:var(--ink)}
+.rtile{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 4px 13px;border-radius:18px;background:#FDF6E4;border:1px solid #efe6d4;color:var(--ink)}
 .ric{width:46px;height:46px;border-radius:15px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 7px #0f3a2f14}
 .ric svg{width:27px;height:27px}
 .rlab{font-size:13px;font-weight:800;line-height:1.35;text-align:center;display:block}
@@ -360,8 +360,8 @@ table.drep input{font-size:13px;color:var(--ink)}
 .mh3{font-weight:800;font-size:clamp(9px,2.7vw,12px);text-align:right;border-top:1.6px solid #1b1b1b;margin-top:6px;padding-top:3px}
 .mh-l{flex:0 0 clamp(62px,19vw,92px);display:flex;flex-direction:column;align-items:center;gap:1px;padding-top:2px}
 .mh-l svg{width:clamp(52px,16vw,76px);height:auto}
-.mhl1{font-weight:800;font-size:clamp(8px,2.4vw,10.5px);color:#0f3a2f;line-height:1.3;white-space:nowrap}
-.mhl2{font-size:clamp(5.2px,1.5vw,6.2px);letter-spacing:.3px;font-weight:700;color:#0f3a2f;white-space:nowrap}
+.mhl1{font-weight:800;font-size:clamp(8px,2.4vw,10.5px);color:#214332;line-height:1.3;white-space:nowrap}
+.mhl2{font-size:clamp(5.2px,1.5vw,6.2px);letter-spacing:.3px;font-weight:700;color:#214332;white-space:nowrap}
 .mcode{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 6px;font-size:clamp(6px,1.95vw,8.5px);font-weight:700;color:#111;border-top:1.6px solid #1b1b1b;border-bottom:1.6px solid #1b1b1b;padding:3px 1px;margin-top:5px}
 .mtitle{text-align:center;font-weight:800;font-size:clamp(11.5px,3.5vw,15px);margin:12px 0 9px}
 .mtitle .bl{display:inline-block;min-width:clamp(36px,10vw,58px);border-bottom:1px dotted #1b1b1b;padding:0 4px}
@@ -429,32 +429,32 @@ table.mon tr.mtot td{background:#f2eee2;height:25px}
 
 /* ---- weekly report screens: same visual language as the daily report ---- */
 body.wkmode table.rep{border-collapse:separate;border-spacing:0;font-size:10px!important}
-body.wkmode table.rep th,body.wkmode table.rep td{border:1px solid #cfe0d6!important;background:#fff;padding:3px 2px!important}
-body.wkmode table.rep thead tr:first-child th{background:#0f3a2f!important;color:#fff!important;font-weight:800!important;border-color:#0f3a2f!important}
-body.wkmode table.rep thead tr:nth-child(2) th{background:#eef4ee!important;color:#0f3a2f!important;font-weight:800!important;border-color:#cfe0d6!important}
-body.wkmode table.rep thead tr:nth-child(2) th.lbl{background:#0f3a2f!important;color:#bfe0d5!important;border-color:#0f3a2f!important}
-body.wkmode table.rep th.lbl{color:#0f3a2f!important;font-weight:800!important;text-align:right!important;border-inline-end:2px solid #0f3a2f!important}
-body.wkmode table.rep th.lbl.bname{background:#0f3a2f!important;color:#fff!important;text-align:right!important;border-color:#0f3a2f!important}
-body.wkmode table.rep tr.band td{background:#eef4ee!important}
-body.wkmode table.rep tr.tyrow th.lbl{background:#0f3a2f!important;color:#fff!important}
-body.wkmode table.rep tr.tyrow td{background:#fbf6ea!important;color:#0f3a2f!important;font-weight:800!important}
-body.wkmode table.rep tr.tot td{background:#0f3a2f!important;color:#e0a83a!important;font-weight:800!important;border-color:#0f3a2f!important}
-body.wkmode table.rep tr.tot td input.cellin{background:#ffffff1a!important;color:#fff!important;border-color:#e0a83a!important}
-body.wkmode table.rep td input.cellin{background:#fff!important;border:1.5px solid #0f3a2f!important;border-radius:6px!important;padding:1px 0!important;color:#0f3a2f!important;font-weight:700!important}
-body.wkmode table.rep input.cellin[readonly]{background:#eef4ee!important;border-style:solid!important;color:#0f3a2f!important}
-body.wkmode table.rep td .sp2 input{background:#fff!important;border:1.5px solid #0f3a2f!important;border-radius:6px!important;color:#0f3a2f!important;font-weight:700!important}
-body.wkmode table.rep td .sp2 input[readonly]{background:#eef4ee!important;border-style:solid!important}
-body.wkmode table:not(.rep) th{background:#0f3a2f!important;color:#fff!important;font-weight:800!important}
-body.wkmode table:not(.rep) th.lblc{background:#eef4ee!important;color:#0f3a2f!important}
+body.wkmode table.rep th,body.wkmode table.rep td{border:1px solid #D5E2DD!important;background:#fff;padding:3px 2px!important}
+body.wkmode table.rep thead tr:first-child th{background:#214332!important;color:#fff!important;font-weight:800!important;border-color:#214332!important}
+body.wkmode table.rep thead tr:nth-child(2) th{background:#E7EEEC!important;color:#214332!important;font-weight:800!important;border-color:#D5E2DD!important}
+body.wkmode table.rep thead tr:nth-child(2) th.lbl{background:#214332!important;color:#CBD9D4!important;border-color:#214332!important}
+body.wkmode table.rep th.lbl{color:#214332!important;font-weight:800!important;text-align:right!important;border-inline-end:2px solid #214332!important}
+body.wkmode table.rep th.lbl.bname{background:#214332!important;color:#fff!important;text-align:right!important;border-color:#214332!important}
+body.wkmode table.rep tr.band td{background:#E7EEEC!important}
+body.wkmode table.rep tr.tyrow th.lbl{background:#214332!important;color:#fff!important}
+body.wkmode table.rep tr.tyrow td{background:#FDF6E4!important;color:#214332!important;font-weight:800!important}
+body.wkmode table.rep tr.tot td{background:#214332!important;color:#D0A858!important;font-weight:800!important;border-color:#214332!important}
+body.wkmode table.rep tr.tot td input.cellin{background:#ffffff1a!important;color:#fff!important;border-color:#D0A858!important}
+body.wkmode table.rep td input.cellin{background:#fff!important;border:1.5px solid #214332!important;border-radius:6px!important;padding:1px 0!important;color:#214332!important;font-weight:700!important}
+body.wkmode table.rep input.cellin[readonly]{background:#E7EEEC!important;border-style:solid!important;color:#214332!important}
+body.wkmode table.rep td .sp2 input{background:#fff!important;border:1.5px solid #214332!important;border-radius:6px!important;color:#214332!important;font-weight:700!important}
+body.wkmode table.rep td .sp2 input[readonly]{background:#E7EEEC!important;border-style:solid!important}
+body.wkmode table:not(.rep) th{background:#214332!important;color:#fff!important;font-weight:800!important}
+body.wkmode table:not(.rep) th.lblc{background:#E7EEEC!important;color:#214332!important}
 body.wkmode table:not(.rep) td{background:#fff!important}
-body.wkmode table:not(.rep) td input{background:#fff!important;border:1.5px solid #0f3a2f!important;border-radius:6px!important}
+body.wkmode table:not(.rep) td input{background:#fff!important;border:1.5px solid #214332!important;border-radius:6px!important}
 body.wkmode .wkhint{margin:10px 2px 4px;font-size:10px;color:#7f8f88;font-weight:700;text-align:center;line-height:1.6}
-body.wkmode .wkhint b{color:#0f3a2f}
+body.wkmode .wkhint b{color:#214332}
 
 /* ---- standard (Std) figures: one red, distinct from the dark green and the gold ---- */
-body.wkmode table.rep tr.stdrow td{color:#c62828!important;font-weight:800!important}
-body.wkmode table.rep tr.stdrow td input.cellin{color:#c62828!important}
-body.wkmode table.rep tr.stdrow td .sp2 input{color:#c62828!important}
+body.wkmode table.rep tr.stdrow td{color:#E24137!important;font-weight:800!important}
+body.wkmode table.rep tr.stdrow td input.cellin{color:#E24137!important}
+body.wkmode table.rep tr.stdrow td .sp2 input{color:#E24137!important}
 body.wkmode table.rep tr.stdrow.tot td{color:#ff8a80!important}
 
 /* ---- A.V Females / A.V Males: one marking down the whole column; Std rows read as one red line ---- */
@@ -464,47 +464,47 @@ body.wkmode table.rep tbody tr:not(.tot)>td:nth-child(8),body.wkmode table.rep t
 body.wkmode table.rep tbody tr.band>td:nth-child(8),body.wkmode table.rep tbody tr.band>td:nth-child(11){background:#dde6f0!important}
 body.wkmode table.rep tbody tr:not(.tot)>td:nth-child(8) input.cellin,body.wkmode table.rep tbody tr:not(.tot)>td:nth-child(11) input.cellin{background:#f8fafd!important}
 body.wkmode table.rep tbody tr:not(.tot)>td:nth-child(8) .sp2 input,body.wkmode table.rep tbody tr:not(.tot)>td:nth-child(11) .sp2 input{background:#f8fafd!important}
-body.wkmode table.rep tbody tr.stdrow>th.lbl{color:#c62828!important}
+body.wkmode table.rep tbody tr.stdrow>th.lbl{color:#E24137!important}
 body.wkmode table.rep tbody tr.stdrow>td{background:#fdf2f1!important}
 body.wkmode table.rep tbody tr.stdrow>td input.cellin{background:#fdf2f1!important}
 body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important}
 .penwrap{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 10px;direction:rtl}
 .pencard{flex:0 0 172px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 2px 6px rgba(15,58,47,.06)}
-.penh{background:#dcefe8;color:#0f3a2f;font-weight:800;font-size:12px;text-align:center;padding:6px 4px;letter-spacing:.6px;display:flex;align-items:center;justify-content:center;gap:6px}
+.penh{background:#E7EEEC;color:#214332;font-weight:800;font-size:12px;text-align:center;padding:6px 4px;letter-spacing:.6px;display:flex;align-items:center;justify-content:center;gap:6px}
 .pcmp{font-size:9px;font-weight:800;padding:1px 5px;border-radius:8px;letter-spacing:0}
 .pcmp.ok{background:#cdebd9;color:#0b6b3a}
-.pcmp.diff{background:#f6e2b8;color:#8a5b00}
+.pcmp.diff{background:#f6e2b8;color:#6B5320}
 .pcmp.one{background:#e8eef7;color:#41567a}
 .pst{display:flex;justify-content:space-between;gap:4px;padding:3px 8px 2px;font-size:11.5px;border-bottom:1px solid #f2ecdb;flex-wrap:wrap}
 .pst span{color:#7f8c86;font-weight:700;direction:rtl;font-size:10px;line-height:1.35;flex:1 1 auto}
-.pst b{color:#0f3a2f;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pst b{color:#214332;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pdt{flex:0 0 100%;font-size:10px;color:#8a9a93;font-weight:700;direction:rtl;margin-top:-1px}
 .pfl{padding:6px 6px 2px}
 .pfr{display:flex;gap:4px;margin-bottom:5px;align-items:center}
-.pfr input{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fbf6ea;font:inherit;font-size:12px;text-align:center;padding:6px 2px;font-weight:700;color:#0f3a2f;font-variant-numeric:tabular-nums}
+.pfr input{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;background:#FDF6E4;font:inherit;font-size:12px;text-align:center;padding:6px 2px;font-weight:700;color:#214332;font-variant-numeric:tabular-nums}
 .pfr .pwt{background:#eef1fb;border-color:#d7ddf4}
 .ptl{font-size:9px;color:#0b6b3a;font-weight:800;min-width:16px;text-align:center}
 .pfi{display:flex;gap:4px;padding:2px 6px 8px}
-.pfi input{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit;font-size:11.5px;text-align:center;padding:6px 2px;font-weight:700;color:#0f3a2f}
-.pfi button{border:1px solid #bfe0d5;background:#e7f4ee;color:#0f3a2f;border-radius:9px;font:inherit;font-weight:800;font-size:13px;padding:0 8px}
+.pfi input{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit;font-size:11.5px;text-align:center;padding:6px 2px;font-weight:700;color:#214332}
+.pfi button{border:1px solid #CBD9D4;background:#e7f4ee;color:#214332;border-radius:9px;font:inherit;font-weight:800;font-size:13px;padding:0 8px}
 .pfic{font-size:9.5px;color:#7f8c86;font-weight:700;text-align:center;padding:0 4px 6px}
 .wtxseg{display:flex;gap:8px;margin:10px 0 4px}
 .wtxseg button{flex:1;padding:11px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:14px}
-.wtxseg button.on{background:#0f3a2f;color:#fff;border-color:#0f3a2f}
+.wtxseg button.on{background:#214332;color:#fff;border-color:#214332}
 .wtxhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 8px}
 .wtxhead b{font-size:14.5px}
-.gchip{display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 4px;font-size:12.5px;font-weight:800;background:#fbf6ea;min-width:0}
+.gchip{display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 4px;font-size:12.5px;font-weight:800;background:#FDF6E4;min-width:0}
 .gchip.has{background:#f6e2b8;border-color:#e3c98a}
-.gchip i{font-style:normal;font-size:9px;color:#8a5b00}
+.gchip i{font-style:normal;font-size:9px;color:#6B5320}
 .sp2{display:flex;gap:3px;align-items:flex-end;justify-content:center}
 .genpens{display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;direction:rtl}
-.gpen{flex:0 0 116px;border:1px solid var(--line);border-radius:12px;background:#fbf6ea;padding:6px 5px}
-.gpen.has{border-color:#e3c98a;background:#fdf8e8}
-.gph{text-align:center;font-weight:800;font-size:11.5px;color:#0f3a2f;margin-bottom:4px}
+.gpen{flex:0 0 116px;border:1px solid var(--line);border-radius:12px;background:#FDF6E4;padding:6px 5px}
+.gpen.has{border-color:#e3c98a;background:#FDF6E4}
+.gph{text-align:center;font-weight:800;font-size:11.5px;color:#214332;margin-bottom:4px}
 .gpen label{display:block;font-size:9.5px;font-weight:800;color:#7f8c86;text-align:center;margin-bottom:5px}
-.genadd{width:100%;border:1px dashed #c9b47a;background:#fdf8e8;color:#8a5b00;border-radius:9px;font:inherit;font-weight:800;font-size:11.5px;padding:6px 4px;margin-bottom:6px}
-.gmini{border:1px solid var(--line);background:#fbf6ea;border-radius:9px;font:inherit;font-size:11px;font-weight:800;padding:4px 8px;color:var(--ink)}
-.wtxgen{padding:8px 14px;border-radius:20px;border:1px solid #bfe0d5;background:#e7f4ee;color:#0f3a2f;font:inherit;font-weight:800;font-size:12.5px}
+.genadd{width:100%;border:1px dashed #c9b47a;background:#FDF6E4;color:#6B5320;border-radius:9px;font:inherit;font-weight:800;font-size:11.5px;padding:6px 4px;margin-bottom:6px}
+.gmini{border:1px solid var(--line);background:#FDF6E4;border-radius:9px;font:inherit;font-size:11px;font-weight:800;padding:4px 8px;color:var(--ink)}
+.wtxgen{padding:8px 14px;border-radius:20px;border:1px solid #CBD9D4;background:#e7f4ee;color:#214332;font:inherit;font-weight:800;font-size:12.5px}
 </style></head><body dir="rtl">
 <script>
 /* ES5 فقط — لازم يشتغل حتى لو باقي الصفحة ما اشتغلتش */
@@ -516,11 +516,11 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
       var v=document.getElementById('view');
       if(!v)return;
       v.innerHTML='<div style="margin:18px 12px;padding:16px;border-radius:14px;background:#fff;border:1px solid #d8cfae;'
-        +'font-family:Tahoma,Arial,sans-serif;direction:rtl;text-align:right;line-height:2;color:#0f3a2f">'
+        +'font-family:Tahoma,Arial,sans-serif;direction:rtl;text-align:right;line-height:2;color:#214332">'
         +'<b style="font-size:16px">المتصفح اللي بتفتح بيه التطبيق قديم</b><br>'
         +'<span style="font-size:14px">التطبيق محتاج متصفح حديث. افتح الرابط من تطبيق <b>كروم</b> على الأندرويد، '
         +'ولو نزّلت المتصفح من متجر بلاي هيتحدّث لوحده.</span><br>'
-        +'<span style="font-size:12px;color:#7f9c93">'+msg+'</span></div>';
+        +'<span style="font-size:12px;color:#6E857A">'+msg+'</span></div>';
     }catch(e){}
   }
   window.addEventListener('error',function(){setTimeout(function(){
@@ -537,7 +537,7 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 <div id="splash"><div class="s1">made by</div><div class="s2">المهندس محمد السعيد عرفة</div><div class="s5"></div><div class="s3">اللهم اجعل هذا العمل خالصًا لوجهك</div><div class="s4">دعوة من القلب</div></div>
 <script>setTimeout(function(){var el=document.getElementById('splash');if(!el)return;el.classList.add('hide');setTimeout(function(){try{el.remove()}catch(e){}},700)},2500);</script>
 
-<header class="top"><div><button id="menuBtn" aria-label="المزيد">⋮</button><div id="menu" class="m4" hidden><span class="m4caret"></span><button id="mSave" data-save hidden>حفظ وترحيل</button><button id="mPrint" data-print hidden>طباعة</button><button data-tab="db"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.4" rx="7" ry="2.8" fill="none" stroke="#0f3a2f" stroke-width="1.7"/><path d="M5 6.4v11.2c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6.4" fill="none" stroke="#0f3a2f" stroke-width="1.7"/><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" fill="none" stroke="#e0a83a" stroke-width="1.7"/></svg></span>قاعدة البيانات</button><button data-tab="about"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="#0f3a2f" stroke-width="1.7"/><circle cx="12" cy="8.3" r="1.15" fill="#0f3a2f"/><path d="M12 11.2v5.1" stroke="#0f3a2f" stroke-width="1.9" stroke-linecap="round"/></svg></span>معلومات عن التطبيق</button><button data-upd><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1" fill="none" stroke="#0f3a2f" stroke-width="1.8" stroke-linecap="round"/><path d="M19.6 4.4v4.2h-4.2" fill="none" stroke="#0f3a2f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.5" fill="#e0a83a"/></svg></span>البحث عن تحديث</button><div class="m4sep"></div><button data-bk><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 8.4h14.8v9.6a2 2 0 0 1-2 2H6.6a2 2 0 0 1-2-2z" fill="#fbf6ea" stroke="#0f3a2f" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.2 8.4h17.6l-1.4-3.1a1.6 1.6 0 0 0-1.5-1H6.1a1.6 1.6 0 0 0-1.5 1z" fill="#e0a83a" stroke="#0f3a2f" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 18.4v-5.6M9.9 14.9 12 12.8l2.1 2.1" fill="none" stroke="#0f3a2f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>تصدير نسخة احتياطية</button><button data-bk2><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 8.4h14.8v9.6a2 2 0 0 1-2 2H6.6a2 2 0 0 1-2-2z" fill="#fbf6ea" stroke="#0f3a2f" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.2 8.4h17.6l-1.4-3.1a1.6 1.6 0 0 0-1.5-1H6.1a1.6 1.6 0 0 0-1.5 1z" fill="#e0a83a" stroke="#0f3a2f" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 12.6v5.6M9.9 16.1 12 18.2l2.1-2.1" fill="none" stroke="#0f3a2f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>استرجاع نسخة</button><button data-bk3><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.6h7.4l4.6 4.6v12.2H6z" fill="#fbf6ea" stroke="#0f3a2f" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.2 3.8v4.6h4.4" fill="none" stroke="#0f3a2f" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.6 12.6h6.8M8.6 15.4h6.8M8.6 18.2h4.2" stroke="#e0a83a" stroke-width="1.7" stroke-linecap="round"/></svg></span>تصدير CSV</button><div class="m4sep"></div><button id="mPass" class="m4acc"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.6" cy="8.6" r="3.6" fill="none" stroke="#0f3a2f" stroke-width="1.8"/><path d="M11.2 11.2 19 19M16.4 16.4l1.9-1.9M14.1 14.1l1.9-1.9" fill="none" stroke="#0f3a2f" stroke-width="1.8" stroke-linecap="round"/><circle cx="8.6" cy="8.6" r="1.1" fill="#e0a83a"/></svg></span>تغيير كلمة السر</button><button id="mOut" class="m4acc m4out"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 4.8H6.4a1.8 1.8 0 0 0-1.8 1.8v10.8a1.8 1.8 0 0 0 1.8 1.8h8" fill="none" stroke="#0f3a2f" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 12h7.2M16.8 8.8 20 12l-3.2 3.2" fill="none" stroke="#0f3a2f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>تسجيل الخروج</button><input type="file" id="bkfile" accept=".json" hidden></div><h1 id="title"></h1><div class="lkrow"><button id="lkBtn" type="button" data-cumlock="lock" aria-label="قفل البيانات"></button></div><input type="date" id="date" aria-label="التاريخ"> <button id="prev" aria-label="اليوم السابق">▶</button> <button id="next" aria-label="اليوم التالي">◀</button> <span id="day"></span><br><label style="color:var(--ink)">عمر القطيع بالأسبوع <input id="age" inputmode="numeric" style="width:64px;font:inherit;border:0;border-radius:12px;padding:5px 4px;background:var(--ink);color:#fff;text-align:center;font-weight:800"></label><div id="wk" style="margin-top:6px;font-size:13px;font-weight:600"></div></div></header>
+<header class="top"><div><button id="menuBtn" aria-label="المزيد">⋮</button><div id="menu" class="m4" hidden><span class="m4caret"></span><button id="mSave" data-save hidden>حفظ وترحيل</button><button id="mPrint" data-print hidden>طباعة</button><button data-tab="db"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.4" rx="7" ry="2.8" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M5 6.4v11.2c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6.4" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" fill="none" stroke="#D0A858" stroke-width="1.7"/></svg></span>قاعدة البيانات</button><button data-tab="about"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="#214332" stroke-width="1.7"/><circle cx="12" cy="8.3" r="1.15" fill="#214332"/><path d="M12 11.2v5.1" stroke="#214332" stroke-width="1.9" stroke-linecap="round"/></svg></span>معلومات عن التطبيق</button><button data-upd><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round"/><path d="M19.6 4.4v4.2h-4.2" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.5" fill="#D0A858"/></svg></span>البحث عن تحديث</button><div class="m4sep"></div><button data-bk><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 8.4h14.8v9.6a2 2 0 0 1-2 2H6.6a2 2 0 0 1-2-2z" fill="#FDF6E4" stroke="#214332" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.2 8.4h17.6l-1.4-3.1a1.6 1.6 0 0 0-1.5-1H6.1a1.6 1.6 0 0 0-1.5 1z" fill="#D0A858" stroke="#214332" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 18.4v-5.6M9.9 14.9 12 12.8l2.1 2.1" fill="none" stroke="#214332" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>تصدير نسخة احتياطية</button><button data-bk2><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 8.4h14.8v9.6a2 2 0 0 1-2 2H6.6a2 2 0 0 1-2-2z" fill="#FDF6E4" stroke="#214332" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.2 8.4h17.6l-1.4-3.1a1.6 1.6 0 0 0-1.5-1H6.1a1.6 1.6 0 0 0-1.5 1z" fill="#D0A858" stroke="#214332" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 12.6v5.6M9.9 16.1 12 18.2l2.1-2.1" fill="none" stroke="#214332" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>استرجاع نسخة</button><button data-bk3><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.6h7.4l4.6 4.6v12.2H6z" fill="#FDF6E4" stroke="#214332" stroke-width="1.6" stroke-linejoin="round"/><path d="M13.2 3.8v4.6h4.4" fill="none" stroke="#214332" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.6 12.6h6.8M8.6 15.4h6.8M8.6 18.2h4.2" stroke="#D0A858" stroke-width="1.7" stroke-linecap="round"/></svg></span>تصدير CSV</button><div class="m4sep"></div><button id="mPass" class="m4acc"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.6" cy="8.6" r="3.6" fill="none" stroke="#214332" stroke-width="1.8"/><path d="M11.2 11.2 19 19M16.4 16.4l1.9-1.9M14.1 14.1l1.9-1.9" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round"/><circle cx="8.6" cy="8.6" r="1.1" fill="#D0A858"/></svg></span>تغيير كلمة السر</button><button id="mOut" class="m4acc m4out"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 4.8H6.4a1.8 1.8 0 0 0-1.8 1.8v10.8a1.8 1.8 0 0 0 1.8 1.8h8" fill="none" stroke="#214332" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 12h7.2M16.8 8.8 20 12l-3.2 3.2" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>تسجيل الخروج</button><input type="file" id="bkfile" accept=".json" hidden></div><h1 id="title"></h1><div class="lkrow"><button id="lkBtn" type="button" data-cumlock="lock" aria-label="قفل البيانات"></button></div><input type="date" id="date" aria-label="التاريخ"> <button id="prev" aria-label="اليوم السابق">▶</button> <button id="next" aria-label="اليوم التالي">◀</button> <span id="day"></span><button id="updChip" class="uchip" data-upd hidden><span class="ic">&#8635;</span>تحديث</button><br><label style="color:var(--ink)">عمر القطيع بالأسبوع <input id="age" inputmode="numeric" style="width:64px;font:inherit;border:0;border-radius:12px;padding:5px 4px;background:var(--ink);color:#fff;text-align:center;font-weight:800"></label><div id="wk" style="margin-top:6px;font-size:13px;font-weight:600"></div></div></header>
 <div id="login" style="display:none;position:fixed;inset:0;z-index:999;background:var(--bg);align-items:center;justify-content:center;padding:18px">
 <div class="card" style="width:100%;max-width:360px">
 <h2 style="font-size:20px;margin-bottom:4px">تسجيل الدخول</h2>
@@ -598,7 +598,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.430000';
+const BUILD='2026-12-28.450000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -745,7 +745,7 @@ const MONCOLS=['L58','L12','L35','L29'];
 const monLbls=()=>{try{const t=loadTypes();return [t.ff||MONCOLS[0],t.fm||MONCOLS[1],t.mf||MONCOLS[2],t.mm||MONCOLS[3]]}catch(e){return MONCOLS.slice()}};
 const MONFEEDS=['ذكور','إنتاجي ١','إنتاجي ٢'];const MONSRC=[0,2,1];
 const MONFCOLS=['نوع العلف','الوحدة','السابق المرحل','الوارد','الاستهلاكات','الرصيد المرحل','ملاحظات'];
-const MONLOGO='<svg viewBox="0 0 84 48" aria-hidden="true"><path d="M5 44C7 20 30 5 79 4c-3 32-27 42-58 37z" fill="#0f3a2f" fill-opacity=".10" stroke="#0f3a2f" stroke-width="2" stroke-linejoin="round"/><path d="M10 41C25 29 45 17 70 8" fill="none" stroke="#0f3a2f" stroke-width="1.5" stroke-linecap="round"/><path d="M24 33l4-11M38 25l3-10M52 18l2-9" fill="none" stroke="#0f3a2f" stroke-width="1.2" stroke-linecap="round" opacity=".55"/></svg>';
+const MONLOGO='<svg viewBox="0 0 84 48" aria-hidden="true"><path d="M5 44C7 20 30 5 79 4c-3 32-27 42-58 37z" fill="#214332" fill-opacity=".10" stroke="#214332" stroke-width="2" stroke-linejoin="round"/><path d="M10 41C25 29 45 17 70 8" fill="none" stroke="#214332" stroke-width="1.5" stroke-linecap="round"/><path d="M24 33l4-11M38 25l3-10M52 18l2-9" fill="none" stroke="#214332" stroke-width="1.2" stroke-linecap="round" opacity=".55"/></svg>';
 const monYM=()=>String(($('date')&&$('date').value)||iso(new Date())).slice(0,7);
 const monAll=()=>{try{return JSON.parse(localStorage.getItem('mon:'+monYM())||'{}')}catch(e){return{}}};
 const monSet=(k,v)=>{const o=monAll();o[k]=v;try{localStorage.setItem('mon:'+monYM(),JSON.stringify(o))}catch(e){}};
@@ -890,7 +890,7 @@ function __lockScrHide(){var e=document.getElementById('lockScr');if(e)e.parentN
 function __lockScrShow(kind){
   var e=document.getElementById('lockScr');
   if(!e){e=document.createElement('div');e.id='lockScr';
-    e.style.cssText='position:fixed;inset:0;z-index:99999;background:#f7f2e7;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto';
+    e.style.cssText='position:fixed;inset:0;z-index:99999;background:#FDF6E4;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto';
     document.body.appendChild(e)}
   if(kind==='wait'){
     e.innerHTML='<div class="card" style="max-width:380px;width:100%;margin-top:14vh;text-align:center">'
@@ -899,13 +899,13 @@ function __lockScrShow(kind){
     return;
   }
   e.innerHTML='<div class="card" style="max-width:380px;width:100%;margin-top:8vh">'
-    +'<div style="text-align:center;color:#0f3a2f">'+__lkIcoClosed+'</div>'
+    +'<div style="text-align:center;color:#214332">'+__lkIcoClosed+'</div>'
     +'<b style="display:block;text-align:center;font-size:16px;margin-top:6px">بيانات المحطة مقفولة</b>'
     +'<div style="font-size:12.5px;line-height:1.8;color:var(--mute);text-align:center;margin-top:6px">اكتب باسورد المحطة عشان تفتح البيانات على التليفون ده.</div>'
-    +'<input id="lockPw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="الباسورد" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#fbf6ea;font:inherit;margin-top:12px;text-align:center">'
-    +'<div id="lockMsg" style="color:#c62828;font-size:12.5px;font-weight:700;margin-top:8px;min-height:16px;text-align:center"></div>'
+    +'<input id="lockPw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="الباسورد" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#FDF6E4;font:inherit;margin-top:12px;text-align:center">'
+    +'<div id="lockMsg" style="color:#E24137;font-size:12.5px;font-weight:700;margin-top:8px;min-height:16px;text-align:center"></div>'
     +'<button id="lockOk" style="width:100%;padding:13px;border-radius:12px;border:0;background:var(--yolk);color:#2a1d03;font-weight:800;font-size:15px">فتح</button>'
-    +'<button id="lockFg" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:#c62828;font-weight:800;font-size:12.5px;margin-top:8px">نسيت الباسورد</button>'
+    +'<button id="lockFg" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:#E24137;font-weight:800;font-size:12.5px;margin-top:8px">نسيت الباسورد</button>'
     +'</div>';
   var go=function(){
     var l=loadLock(),el=document.getElementById('lockPw'),m=document.getElementById('lockMsg');
@@ -949,7 +949,7 @@ function __cumCodeCard(code){
   m.innerHTML='<div style="background:var(--card);border-radius:16px;max-width:340px;width:100%;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:center">'
     +'<b style="display:block;margin-bottom:6px;font-size:15px">كود الاسترجاع</b>'
     +'<div style="font-size:12.5px;line-height:1.8;color:var(--mute)">اكتب الكود ده على ورقة أو في نوتة على تليفونك — مش هيظهر تاني.</div>'
-    +'<div style="background:#0f3a2f;color:#e8a83a;border-radius:14px;padding:14px;margin:12px 0;font-size:30px;font-weight:800;letter-spacing:6px;direction:ltr">'+code+'</div>'
+    +'<div style="background:#214332;color:#D0A858;border-radius:14px;padding:14px;margin:12px 0;font-size:30px;font-weight:800;letter-spacing:6px;direction:ltr">'+code+'</div>'
     +'<div style="font-size:12px;line-height:1.8;color:var(--mute)">لو نسيت الباسورد، هتكتب الكود ده في «نسيت الباسورد» وتحط باسورد جديد.</div>'
     +'<button data-cumno style="width:100%;margin-top:14px;padding:12px;border-radius:12px;border:0;background:var(--yolk);color:#2a1d03;font-weight:800;font-size:14px">تمام، كتبته</button></div>';
   document.body.appendChild(m);
@@ -958,19 +958,19 @@ function __cumDlg(mode,msg){
   __cumClose();
   const m=document.createElement('div');m.id='cumDlg';m.dataset.mode=mode;
   m.style.cssText='position:fixed;inset:0;background:rgba(6,35,28,.45);display:flex;align-items:center;justify-content:center;z-index:100000;padding:18px';
-  const fld='width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#f7f2e7;font:inherit;margin-top:8px;text-align:center';
+  const fld='width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#FDF6E4;font:inherit;margin-top:8px;text-align:center';
   const pw=(id,ph)=>`<input id="${id}" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="${ph}" style="${fld}">`;
   const codeIn=id=>`<input id="${id}" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="الكود" style="${fld};font-size:22px;font-weight:800;letter-spacing:4px;direction:ltr">`;
   const title=mode==='set'?'قفل البيانات':mode==='unlock'?'فتح البيانات':mode==='recover'?'نسيت الباسورد':'باسورد جديد';
   let body='';
   if(mode==='set')body=`<div style="font-size:12.5px;line-height:1.8;color:var(--mute)">اكتب الباسورد اللي هيقفل بيانات التطبيق، واكتبه تاني للتأكيد. مش بيتحفظ زي ما هو — بصمته بس، وهتاخد كود استرجاع بعد الحفظ.</div>${pw('cumP1','الباسورد')}${pw('cumP2','الباسورد تاني')}`;
-  else if(mode==='unlock')body=`<div style="font-size:12.5px;line-height:1.8;color:var(--mute)">اكتب الباسورد اللي حطيته عشان تفتح البيانات من تاني.</div>${pw('cumP1','الباسورد')}<button data-cumforgot style="margin-top:10px;background:none;border:0;color:#c62828;font:inherit;font-size:12.5px;font-weight:800;text-decoration:underline;padding:2px">نسيت الباسورد</button>`;
+  else if(mode==='unlock')body=`<div style="font-size:12.5px;line-height:1.8;color:var(--mute)">اكتب الباسورد اللي حطيته عشان تفتح البيانات من تاني.</div>${pw('cumP1','الباسورد')}<button data-cumforgot style="margin-top:10px;background:none;border:0;color:#E24137;font:inherit;font-size:12.5px;font-weight:800;text-decoration:underline;padding:2px">نسيت الباسورد</button>`;
   else if(mode==='recover')body=`<div style="font-size:12.5px;line-height:1.8;color:var(--mute)">اكتب كود الاسترجاع اللي أخدته وقت ما قفلت البيانات (٦ أرقام). لو الكود صح هتقدر تحط باسورد جديد، وهتاخد كود جديد.</div>${codeIn('cumC1')}`;
   else body=`<div style="font-size:12.5px;line-height:1.8;color:var(--mute)">الكود صح. اكتب الباسورد الجديد واكتبه تاني للتأكيد.</div>${pw('cumP1','الباسورد الجديد')}${pw('cumP2','الباسورد تاني')}`;
   const okTxt=mode==='set'?'حفظ':mode==='unlock'?'فتح':mode==='recover'?'تحقق':'حفظ الباسورد';
   m.innerHTML='<div style="background:var(--card);border-radius:16px;max-width:340px;width:100%;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:start">'
     +`<b style="display:block;margin-bottom:6px;font-size:15px">${title}</b>`+body
-    +`<div id="cumMsg" style="color:#c62828;font-size:12.5px;font-weight:700;margin-top:8px;min-height:16px">${msg||''}</div>`
+    +`<div id="cumMsg" style="color:#E24137;font-size:12.5px;font-weight:700;margin-top:8px;min-height:16px">${msg||''}</div>`
     +'<div style="display:flex;gap:10px;margin-top:14px">'
     +`<button data-cumok style="flex:1;padding:12px;border-radius:12px;border:0;background:var(--yolk);color:#2a1d03;font-weight:800;font-size:14px">${okTxt}</button>`
     +'<button data-cumno style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px">إلغاء</button>'
@@ -1072,7 +1072,7 @@ function wkSum(){
   const band=t=>`<tr class="band"><th class="lblc" colspan="3">${t}</th></tr>`;
   const card=(X,lab)=>{
     const sub=lab===curSat?`السبت ${X.days[0]} → الجمعة ${X.days[6]}`:`السبت ${X.days[0]} → الجمعة ${X.days[6]}`;
-    return `<div class="card"><b>${lab===curSat?'هذا الأسبوع':'الأسبوع اللي فات'}</b><small style="display:block;margin-top:4px;color:#7f9c93">${sub} · ${X.nDays} من 7 أيام مسجّلة</small></div>`};
+    return `<div class="card"><b>${lab===curSat?'هذا الأسبوع':'الأسبوع اللي فات'}</b><small style="display:block;margin-top:4px;color:#6E857A">${sub} · ${X.nDays} من 7 أيام مسجّلة</small></div>`};
   if(!A.nDays&&!B.nDays){
     return `<div class="card"><b>ملخص الأسبوع</b><small style="display:block;margin-top:8px;line-height:1.8">مفيش أي بيانات مسجّلة في الأسبوع ده ولا اللي فات. سجّل يوم الأول وبعدين افتح الملخص.</small></div>`
       +`<div class="card"><button class="print" data-dbhome style="margin-top:0;background:var(--ink);color:#fff">رجوع</button></div>`;
@@ -1101,10 +1101,10 @@ function wkSum(){
    +row('متوسط البيض في اليوم المسجّل',i0(A.dayAvg),i0(B.dayAvg))
    +`</table></div>`;
   const trt=(X,lab)=>{
-    if(!X.trt.length)return `<div class="card"><b>${lab}</b><small style="display:block;margin-top:6px;color:#7f9c93">مفيش معاملات مسجّلة — «—»</small></div>`;
+    if(!X.trt.length)return `<div class="card"><b>${lab}</b><small style="display:block;margin-top:6px;color:#6E857A">مفيش معاملات مسجّلة — «—»</small></div>`;
     return `<div class="card"><b>${lab}</b><small style="display:block;margin-top:6px;line-height:1.9">`
       +X.trt.map(x=>`${x.day} · ${x.lab}: ${safe(x.v)}`).join('<br>')+`</small></div>`};
-  const missCard=(X,lab)=>X.miss.length?`<div class="card"><b>${lab}: ${X.miss.length} يوم ناقص</b><small style="display:block;margin-top:6px;line-height:1.9;color:#a03">${X.miss.join(' · ')}</small><small style="display:block;margin-top:6px;color:#7f9c93">المتوسطات فوق محسوبة على ${X.nDays} يوم بس، مش على 7.</small></div>`:'';
+  const missCard=(X,lab)=>X.miss.length?`<div class="card"><b>${lab}: ${X.miss.length} يوم ناقص</b><small style="display:block;margin-top:6px;line-height:1.9;color:#a03">${X.miss.join(' · ')}</small><small style="display:block;margin-top:6px;color:#6E857A">المتوسطات فوق محسوبة على ${X.nDays} يوم بس، مش على 7.</small></div>`:'';
   h+=missCard(A,'هذا الأسبوع')+missCard(B,'الأسبوع اللي فات');
   h+=trt(A,'المعاملات البيطرية — هذا الأسبوع');
   h+=trt(B,'المعاملات البيطرية — الأسبوع اللي فات');
@@ -1113,8 +1113,8 @@ function wkSum(){
   h+=`<div class="card"><b>المعاملات البيطرية — الأسبوع الجاي</b>`
     +`<small style="display:block;margin-top:6px;line-height:1.9">${nx.trt.length?nx.trt.map(x=>`${x.day} · ${x.lab}: ${safe(x.v)}`).join('<br>'):(nxTxt.trim()?safe(nxTxt):'— (مش متسجل)')}</small>`
     +`<input data-nxtrt="1" value="${safe(nxTxt)}" placeholder="اكتب التحصين أو العلاج المستحق الأسبوع الجاي" style="width:100%;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff">`
-    +`<small style="display:block;margin-top:8px;color:#7f9c93">اللي تكتبه هنا بيظهر في نفس المكان ده. واللي بيتكتب في تقرير يومي ٢ بيتجمّع لوحده.</small></div>`;
-  h+=`<div class="card"><small style="line-height:1.9;color:#7f9c93">الأرقام كلها من اللي إنت مسجّله. الأسبوع اللي فيه أيام ناقصة مكتوب فوقه عدد الأيام المسجّلة، وأي رقم مينفعش يتحسب بيتكتب «—».</small></div>`;
+    +`<small style="display:block;margin-top:8px;color:#6E857A">اللي تكتبه هنا بيظهر في نفس المكان ده. واللي بيتكتب في تقرير يومي ٢ بيتجمّع لوحده.</small></div>`;
+  h+=`<div class="card"><small style="line-height:1.9;color:#6E857A">الأرقام كلها من اللي إنت مسجّله. الأسبوع اللي فيه أيام ناقصة مكتوب فوقه عدد الأيام المسجّلة، وأي رقم مينفعش يتحسب بيتكتب «—».</small></div>`;
   h+=`<div class="card"><button class="print" data-dbhome style="margin-top:0;background:var(--ink);color:#fff">رجوع</button></div>`;
   return h;
 }
@@ -1127,9 +1127,9 @@ function dbView(){return DBSHOW==='list'?dbList():(DBSHOW==='wksum'?wkSum():dbHo
 function dbHome(){
   const n=dbDays().length;
   return `<div class="card"><b>قاعدة البيانات</b><small style="display:block;margin-top:8px;line-height:1.8">من هنا تصلّح بيانات يوم اتسجلت غلط. التطبيق يعيد حساب رصيد اليوم ده، ويرحّل الأيام اللي بعده لوحده.</small></div>`
-   +`<div class="card"><button class="print" data-wksum style="margin-top:0;background:#0f3a2f;color:#e8a83a">ملخص الأسبوع</button>`
-   +`<button class="print" data-dblist style="margin-top:8px;background:#0f3a2f;color:#e8a83a">تصحيح بيانات يوم</button>`
-   +`<small style="display:block;margin-top:8px;text-align:center;color:#7f9c93">${n} يوم فيه بيانات</small></div>`
+   +`<div class="card"><button class="print" data-wksum style="margin-top:0;background:#214332;color:#D0A858">ملخص الأسبوع</button>`
+   +`<button class="print" data-dblist style="margin-top:8px;background:#214332;color:#D0A858">تصحيح بيانات يوم</button>`
+   +`<small style="display:block;margin-top:8px;text-align:center;color:#6E857A">${n} يوم فيه بيانات</small></div>`
    +`<div class="card"><small style="line-height:1.9">اللي بيتغير: المرحل والأرصدة في الأيام اللي بعد اليوم اللي تصلحه.<br>اللي كتبته بإيدك في الأيام دي — نفوق، مباع، بيض، علف، سبايكينج — بيفضل زي ما هو.</small></div>`;
 }
 function dbList(){
@@ -1207,7 +1207,7 @@ function dbModal(rows,kind,D){
     +body
     +(kind==='preview'
       ?'<div style="display:flex;gap:10px;margin-top:14px"><button data-dbcommit style="flex:1;padding:12px;border-radius:12px;border:0;background:var(--yolk);color:#2a1d03;font-weight:800;font-size:14px">تأكيد التصحيح</button><button data-dbcancel style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:14px">إلغاء</button></div>'
-      :'<button data-dbclose style="width:100%;margin-top:14px;padding:12px;border-radius:12px;border:0;background:#0f3a2f;color:#e8a83a;font-weight:800;font-size:14px">تمام</button>')
+      :'<button data-dbclose style="width:100%;margin-top:14px;padding:12px;border-radius:12px;border:0;background:#214332;color:#D0A858;font-weight:800;font-size:14px">تمام</button>')
     +'</div>';
   document.body.appendChild(m);
 }
@@ -1279,7 +1279,7 @@ function render(){
         <div class="frow"><label>مدير المحطة</label><input id="fMgr" value="${vf('mgr')}"></div>
         <div class="frow"><label>نائب مدير المحطة</label><input id="fDep" value="${vf('dep')}"></div>
         <div class="frow"><label>المهندس الثالث</label><input id="fEng" value="${vf('eng')}"></div>
-        <button class="print" data-flsave style="background:var(--yolk);color:#0d3b30">${ef?'حفظ التعديل':'حفظ البيانات'}</button>
+        <button class="print" data-flsave style="background:var(--yolk);color:#214332">${ef?'حفظ التعديل':'حفظ البيانات'}</button>
         ${cf?'<button class="print" data-flcancel style="background:var(--bg);color:var(--ink)">رجوع</button>':''}
       </div>`;
     } else {
@@ -1315,8 +1315,8 @@ function render(){
   if(tab=='home'){const s=stats(d,L),t=w.map(x=>stats(x.data,L).total),max=Math.max(...t,1);
     $('view').innerHTML=`<div class="card hero"><small>إجمالي بيض اليوم</small><br><b>${s.total}</b></div>`
       +`<div class="quick2">`
-      +`<button class="qbtn" data-tab="data"><span class="qic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.6" width="14" height="16" rx="3" fill="#fff" stroke="#bfe0d5" stroke-width="1.3"/><rect x="9" y="2.9" width="6" height="4" rx="1.4" fill="#e8b84b" stroke="#c1942f" stroke-width="1.1"/><path d="M8.4 11h7.2M8.4 14.2h7.2M8.4 17.4h4.4" stroke="#0f3a2f" stroke-width="1.5" stroke-linecap="round" opacity=".5"/></svg></span><span>بيانات القطيع</span><b class="qch">›</b></button>`
-      +`<button class="qbtn" data-tab="find"><span class="qic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.6" fill="none" stroke="#0f3a2f" stroke-width="1.9"/><path d="M14.8 14.8L19.6 19.6" stroke="#0f3a2f" stroke-width="1.9" stroke-linecap="round"/><circle cx="10.5" cy="10.5" r="2" fill="#e8b84b"/></svg></span><span>البحث بالعمر</span><b class="qch">›</b></button>`
+      +`<button class="qbtn" data-tab="data"><span class="qic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.6" width="14" height="16" rx="3" fill="#fff" stroke="#CBD9D4" stroke-width="1.3"/><rect x="9" y="2.9" width="6" height="4" rx="1.4" fill="#D0A858" stroke="#B08F42" stroke-width="1.1"/><path d="M8.4 11h7.2M8.4 14.2h7.2M8.4 17.4h4.4" stroke="#214332" stroke-width="1.5" stroke-linecap="round" opacity=".5"/></svg></span><span>بيانات القطيع</span><b class="qch">›</b></button>`
+      +`<button class="qbtn" data-tab="find"><span class="qic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.6" fill="none" stroke="#214332" stroke-width="1.9"/><path d="M14.8 14.8L19.6 19.6" stroke="#214332" stroke-width="1.9" stroke-linecap="round"/><circle cx="10.5" cy="10.5" r="2" fill="#D0A858"/></svg></span><span>البحث بالعمر</span><b class="qch">›</b></button>`
       +`</div>`
       +`<div class="card w1card"><small>إنتاج الأسبوع</small>${(()=>{
         const N=v=>v?v.toLocaleString('en-US'):'0';
@@ -1333,9 +1333,9 @@ function render(){
         const av=pts.filter(p=>p.v>0);
         const line=av.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');
         const area=av.length>1?line+' L'+av[av.length-1].x.toFixed(1)+' '+H+' L'+av[0].x.toFixed(1)+' '+H+' Z':'';
-        const dots=av.map(p=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.4" fill="#fff" stroke="#0f3a2f" stroke-width="2"/>`).join('');
-        const vals=av.map(p=>`<text x="${p.x.toFixed(1)}" y="${(p.y-9).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="800" fill="#0f3a2f" font-family="Cairo,sans-serif" paint-order="stroke" stroke="#fff" stroke-width="2.8" stroke-linejoin="round">${N(p.v)}</text>`).join('');
-        const sline=stdDay?`<line x1="${(W-pad).toFixed(1)}" y1="${py(stdDay).toFixed(1)}" x2="${pad.toFixed(1)}" y2="${py(stdDay).toFixed(1)}" stroke="#e0a83a" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>`:'';
+        const dots=av.map(p=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.4" fill="#fff" stroke="#214332" stroke-width="2"/>`).join('');
+        const vals=av.map(p=>`<text x="${p.x.toFixed(1)}" y="${(p.y-9).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="800" fill="#214332" font-family="Cairo,sans-serif" paint-order="stroke" stroke="#fff" stroke-width="2.8" stroke-linejoin="round">${N(p.v)}</text>`).join('');
+        const sline=stdDay?`<line x1="${(W-pad).toFixed(1)}" y1="${py(stdDay).toFixed(1)}" x2="${pad.toFixed(1)}" y2="${py(stdDay).toFixed(1)}" stroke="#D0A858" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>`:'';
         const lbl=w.map((x,i)=>{const f=fs_[i].total,m=ms_[i].total,t=f+m;
           const pc=t?(f/t*100).toFixed(1)+'%':'—';
           const gp=(stdDay&&t)?t-stdDay:null;
@@ -1344,14 +1344,14 @@ function render(){
         return `<div class="w1big">${N(tt)}</div>
           <div class="w1sum"><span><i class="d f"></i>إجمالي الإناث <b>${N(ft)}</b></span><span class="w1pl">+</span><span><i class="d m"></i>إجمالي الديوك <b>${N(mt)}</b></span></div>
           <div class="w1lg"><span><i class="ln f"></i>الإنتاج الفعلي</span><span><i class="ln s"></i>القياسي <b>${stdDay?N(stdDay)+'/يوم':'—'}</b></span></div>
-          <div class="w1ch"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="إنتاج الأسبوع الفعلي مقابل القياسي"><defs><linearGradient id="w1g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3a2f" stop-opacity=".20"/><stop offset="1" stop-color="#0f3a2f" stop-opacity="0"/></linearGradient></defs>${area?`<path d="${area}" fill="url(#w1g)"/>`:''}${sline}${av.length>1?`<path d="${line}" fill="none" stroke="#0f3a2f" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`:''}${dots}${vals}</svg></div>
+          <div class="w1ch"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="إنتاج الأسبوع الفعلي مقابل القياسي"><defs><linearGradient id="w1g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#214332" stop-opacity=".20"/><stop offset="1" stop-color="#214332" stop-opacity="0"/></linearGradient></defs>${area?`<path d="${area}" fill="url(#w1g)"/>`:''}${sline}${av.length>1?`<path d="${line}" fill="none" stroke="#214332" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`:''}${dots}${vals}</svg></div>
           <div class="w1lb">${lbl}</div>
           <div class="w1cap">${stdDay?'النسبة = نصيب الإناث من إنتاج اليوم · الفرق = الفعلي − القياسي':'مفيش عدد طيور مسجّل للأسبوع ده، فالقياسي مش بيتحسب'}</div>`})()}</div>`
       +`<div class="card reports"><small class="rtitle">التقارير</small><div class="rtiles">`
-      +`<button class="rtile" data-tab="day"><span class="ric"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="15" height="12" rx="2" fill="#dcefe8" stroke="#bfe0d5" stroke-width="1.2"/><rect x="6" y="4" width="15" height="12" rx="2" fill="#e8b84b" stroke="#c1942f" stroke-width="1.2"/><rect x="9" y="7.5" width="9" height="1.6" rx=".8" fill="#fff" opacity=".75"/><rect x="7" y="13" width="9" height="1.6" rx=".8" fill="#fff" opacity=".55"/></svg></span><span class="rlab">التقارير<br>اليومية</span></button>`
-      +`<button class="rtile" data-tab="week"><span class="ric"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="17.5" cy="16" rx="3.6" ry="4.6" fill="#fbfdf9" stroke="#7f9c93" stroke-width="1.1"/><circle cx="9" cy="14.5" r="6" fill="#fbfdf9" stroke="#7f9c93" stroke-width="1.1"/><circle cx="7" cy="7.5" r="3.4" fill="#fbfdf9" stroke="#7f9c93" stroke-width="1.1"/><path d="M5.2 3.2l1.1 2.2-2.4 0z" fill="#d61f2b"/><path d="M3.7 7.6l-2.1 1.1 2.1 1.1z" fill="#e8b84b"/><circle cx="7.9" cy="6.9" r=".75" fill="#0d3b30"/></svg></span><span class="rlab">التقارير<br>الأسبوعية</span></button>`
-      +`<button class="rtile" data-tab="month"><span class="ric"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="14.5" rx="3" fill="#dcefe8" stroke="#bfe0d5" stroke-width="1.2"/><path d="M3.5 9.2h17v-0.4a2.8 2.8 0 0 0-2.8-2.8H6.3A2.8 2.8 0 0 0 3.5 8.8z" fill="#e8b84b" stroke="#c1942f" stroke-width="1.2"/><rect x="6.8" y="12.4" width="3.4" height="3.2" rx="1" fill="#0f3a2f" opacity=".33"/><rect x="12" y="12.4" width="3.4" height="3.2" rx="1" fill="#0f3a2f" opacity=".18"/><path d="M7.6 3.4v3.4M16.4 3.4v3.4" stroke="#0f3a2f" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="rlab">التقارير<br>الشهرية</span></button>`
-      +`<button class="rtile" data-tab="wts"><span class="ric"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="3" fill="#dcefe8" stroke="#bfe0d5" stroke-width="1.2"/><path d="M7.2 8.6h9.6M7.2 12h6.4M7.2 15.4h4.2" stroke="#0f3a2f" stroke-width="1.6" stroke-linecap="round" opacity=".55"/><circle cx="16.6" cy="15.4" r="3" fill="#e8b84b" stroke="#c1942f" stroke-width="1.2"/><path d="M16.6 13.9v3" stroke="#0f3a2f" stroke-width="1.4" stroke-linecap="round"/></svg></span><span class="rlab">الأوزان<br>الأسبوعية</span></button>`
+      +`<button class="rtile" data-tab="day"><span class="ric"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="15" height="12" rx="2" fill="#E7EEEC" stroke="#CBD9D4" stroke-width="1.2"/><rect x="6" y="4" width="15" height="12" rx="2" fill="#D0A858" stroke="#B08F42" stroke-width="1.2"/><rect x="9" y="7.5" width="9" height="1.6" rx=".8" fill="#fff" opacity=".75"/><rect x="7" y="13" width="9" height="1.6" rx=".8" fill="#fff" opacity=".55"/></svg></span><span class="rlab">التقارير<br>اليومية</span></button>`
+      +`<button class="rtile" data-tab="week"><span class="ric"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="17.5" cy="16" rx="3.6" ry="4.6" fill="#fbfdf9" stroke="#6E857A" stroke-width="1.1"/><circle cx="9" cy="14.5" r="6" fill="#fbfdf9" stroke="#6E857A" stroke-width="1.1"/><circle cx="7" cy="7.5" r="3.4" fill="#fbfdf9" stroke="#6E857A" stroke-width="1.1"/><path d="M5.2 3.2l1.1 2.2-2.4 0z" fill="#d61f2b"/><path d="M3.7 7.6l-2.1 1.1 2.1 1.1z" fill="#D0A858"/><circle cx="7.9" cy="6.9" r=".75" fill="#214332"/></svg></span><span class="rlab">التقارير<br>الأسبوعية</span></button>`
+      +`<button class="rtile" data-tab="month"><span class="ric"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="14.5" rx="3" fill="#E7EEEC" stroke="#CBD9D4" stroke-width="1.2"/><path d="M3.5 9.2h17v-0.4a2.8 2.8 0 0 0-2.8-2.8H6.3A2.8 2.8 0 0 0 3.5 8.8z" fill="#D0A858" stroke="#B08F42" stroke-width="1.2"/><rect x="6.8" y="12.4" width="3.4" height="3.2" rx="1" fill="#214332" opacity=".33"/><rect x="12" y="12.4" width="3.4" height="3.2" rx="1" fill="#214332" opacity=".18"/><path d="M7.6 3.4v3.4M16.4 3.4v3.4" stroke="#214332" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="rlab">التقارير<br>الشهرية</span></button>`
+      +`<button class="rtile" data-tab="wts"><span class="ric"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="3" fill="#E7EEEC" stroke="#CBD9D4" stroke-width="1.2"/><path d="M7.2 8.6h9.6M7.2 12h6.4M7.2 15.4h4.2" stroke="#214332" stroke-width="1.6" stroke-linecap="round" opacity=".55"/><circle cx="16.6" cy="15.4" r="3" fill="#D0A858" stroke="#B08F42" stroke-width="1.2"/><path d="M16.6 13.9v3" stroke="#214332" stroke-width="1.4" stroke-linecap="round"/></svg></span><span class="rlab">الأوزان<br>الأسبوعية</span></button>`
       +`</div></div>`}
   if(tab=='day'){
     const dtabs=[['init','الإدخالات أول مرة'],['slip','القسيمة'],['d1','تقرير يومي ١'],['d2','تقرير يومي ٢']];
@@ -1847,7 +1847,7 @@ function wtxGenDlg(){
   GENDIRTY={};
   const d=document.createElement('div');d.id='genDlg';
   d.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(6,35,28,.45);display:flex;align-items:center;justify-content:center;padding:10px;overflow:auto';
-  const fld='width:100%;padding:8px 2px;border-radius:9px;border:1px solid var(--line);background:#fbf6ea;font:inherit;font-weight:800;text-align:center;color:var(--ink);font-size:13px';
+  const fld='width:100%;padding:8px 2px;border-radius:9px;border:1px solid var(--line);background:#FDF6E4;font:inherit;font-weight:800;text-align:center;color:var(--ink);font-size:13px';
   const card=h=>{
     const g=have[h]||{};
     const v=k=>(g[k]!==undefined&&g[k]!==null&&g[k]!=='')?g[k]:'';
@@ -1860,10 +1860,10 @@ function wtxGenDlg(){
       +'</div>';
   };
   d.innerHTML='<div style="background:var(--card);border-radius:18px;max-width:400px;width:100%;padding:12px">'
-    +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><b style="font-size:15px">توليد عينات</b><button id="genNo" type="button" style="border:0;background:none;font:inherit;font-size:20px;line-height:1;color:#7f9c93">×</button></div>'
-    +'<div style="font-size:11px;line-height:1.6;color:#7f9c93;margin-bottom:8px">املا العنبر اللي عايزه — الباقي بيفضل زي ما هو.</div>'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><b style="font-size:15px">توليد عينات</b><button id="genNo" type="button" style="border:0;background:none;font:inherit;font-size:20px;line-height:1;color:#6E857A">×</button></div>'
+    +'<div style="font-size:11px;line-height:1.6;color:#6E857A;margin-bottom:8px">املا العنبر اللي عايزه — الباقي بيفضل زي ما هو.</div>'
     +'<div class="genpens">'+L.map(card).join('')+'</div>'
-    +'<div id="genMsg" style="color:#c62828;font-size:12px;font-weight:700;min-height:16px;text-align:center;margin-top:6px"></div>'
+    +'<div id="genMsg" style="color:#E24137;font-size:12px;font-weight:700;min-height:16px;text-align:center;margin-top:6px"></div>'
     +'<button id="genOk" type="button" style="width:100%;padding:13px;border-radius:14px;border:0;background:var(--yolk);color:#2a1d03;font:inherit;font-weight:800;font-size:15px">ولّد المعاينة</button>'
     +'</div>';
   document.body.appendChild(d);
@@ -1931,16 +1931,16 @@ function wtxPushDlg(){
     const has=(r.old!==null&&r.old!=='')||(r.oldu!==null&&r.oldu!=='');
     return '<div style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:12px;line-height:1.7">'
       +'<b>'+r.barn+'</b> — وزن '+r.w+' جم · تجانس '+r.u+'% · '+r.n+' عينة'
-      +(r.old!==null&&r.old!==''?'<div style="color:#8a5b00;font-weight:700">الوزن الموجود: '+safe(r.old)+'</div>':'')
-      +(r.oldu!==null&&r.oldu!==''?'<div style="color:#8a5b00;font-weight:700">التجانس الموجود: '+safe(r.oldu)+'</div>':'')
+      +(r.old!==null&&r.old!==''?'<div style="color:#6B5320;font-weight:700">الوزن الموجود: '+safe(r.old)+'</div>':'')
+      +(r.oldu!==null&&r.oldu!==''?'<div style="color:#6B5320;font-weight:700">التجانس الموجود: '+safe(r.oldu)+'</div>':'')
       +(has?'<label style="display:flex;align-items:center;gap:6px;margin-top:4px;font-weight:800;color:#0b6b3a"><input type="checkbox" data-pushow="'+i+'"> اكتب فوق الموجود</label>':'')
       +'</div>';
   }).join('');
   d.innerHTML='<div style="background:var(--card);border-radius:16px;max-width:380px;width:100%;padding:14px">'
     +'<b style="display:block;font-size:15px">ينقل الأوزان للتقارير الأسبوعية</b>'
-    +'<div style="font-size:11.5px;line-height:1.7;color:#7f9c93;margin:4px 0 8px">أسبوع '+plan.sat+' · '+sexLab+' · بيتكتب وزن الجسم والتجانس في التقرير الأسبوعي — الأرقام دي محسوبة من الأوزان اللي كتبتها بس.</div>'
+    +'<div style="font-size:11.5px;line-height:1.7;color:#6E857A;margin:4px 0 8px">أسبوع '+plan.sat+' · '+sexLab+' · بيتكتب وزن الجسم والتجانس في التقرير الأسبوعي — الأرقام دي محسوبة من الأوزان اللي كتبتها بس.</div>'
     +'<div id="pushList" style="max-height:46vh;overflow:auto">'+rowHTML+'</div>'
-    +'<div id="pushMsg" style="color:#c62828;font-size:12px;font-weight:700;min-height:16px;text-align:center"></div>'
+    +'<div id="pushMsg" style="color:#E24137;font-size:12px;font-weight:700;min-height:16px;text-align:center"></div>'
     +'<div style="display:flex;gap:8px;margin-top:6px">'
     +'<button id="pushOk" type="button" style="flex:1;padding:12px;border-radius:12px;border:0;background:var(--yolk);color:#2a1d03;font:inherit;font-weight:800;font-size:14px">اكتب في التقرير</button>'
     +'<button id="pushNo" type="button" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px">إلغاء</button>'
@@ -2050,16 +2050,16 @@ function wtxPushDlg(){
     const has=(r.old!==null&&r.old!=='')||(r.oldu!==null&&r.oldu!=='');
     return '<div style="border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:12px;line-height:1.7">'
       +'<b>'+r.barn+'</b> — وزن '+r.w+' جم · تجانس '+r.u+'% · '+r.n+' عينة'
-      +(r.old!==null&&r.old!==''?'<div style="color:#8a5b00;font-weight:700">الوزن الموجود: '+safe(r.old)+'</div>':'')
-      +(r.oldu!==null&&r.oldu!==''?'<div style="color:#8a5b00;font-weight:700">التجانس الموجود: '+safe(r.oldu)+'</div>':'')
+      +(r.old!==null&&r.old!==''?'<div style="color:#6B5320;font-weight:700">الوزن الموجود: '+safe(r.old)+'</div>':'')
+      +(r.oldu!==null&&r.oldu!==''?'<div style="color:#6B5320;font-weight:700">التجانس الموجود: '+safe(r.oldu)+'</div>':'')
       +(has?'<label style="display:flex;align-items:center;gap:6px;margin-top:4px;font-weight:800;color:#0b6b3a"><input type="checkbox" data-pushow="'+i+'"> اكتب فوق الموجود</label>':'')
       +'</div>';
   }).join('');
   d.innerHTML='<div style="background:var(--card);border-radius:16px;max-width:380px;width:100%;padding:14px">'
     +'<b style="display:block;font-size:15px">ينقل الأوزان للتقارير الأسبوعية</b>'
-    +'<div style="font-size:11.5px;line-height:1.7;color:#7f9c93;margin:4px 0 8px">أسبوع '+plan.sat+' · '+sexLab+' · بيتكتب وزن الجسم والتجانس في التقرير الأسبوعي — الأرقام دي محسوبة من الأوزان اللي كتبتها بس.</div>'
+    +'<div style="font-size:11.5px;line-height:1.7;color:#6E857A;margin:4px 0 8px">أسبوع '+plan.sat+' · '+sexLab+' · بيتكتب وزن الجسم والتجانس في التقرير الأسبوعي — الأرقام دي محسوبة من الأوزان اللي كتبتها بس.</div>'
     +'<div id="pushList" style="max-height:46vh;overflow:auto">'+rowHTML+'</div>'
-    +'<div id="pushMsg" style="color:#c62828;font-size:12px;font-weight:700;min-height:16px;text-align:center"></div>'
+    +'<div id="pushMsg" style="color:#E24137;font-size:12px;font-weight:700;min-height:16px;text-align:center"></div>'
     +'<div style="display:flex;gap:8px;margin-top:6px">'
     +'<button id="pushOk" type="button" style="flex:1;padding:12px;border-radius:12px;border:0;background:var(--yolk);color:#2a1d03;font:inherit;font-weight:800;font-size:14px">اكتب في التقرير</button>'
     +'<button id="pushNo" type="button" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px">إلغاء</button>'
@@ -2136,12 +2136,12 @@ function wtxPrevHTML(){
       ? list.map(function(w,i){return '<div class="pfr"><input class="pwt" data-genw="'+h+'" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+(w||'')+'"><i class="ptl"></i></div>'}).join('')
       : pairs.map(function(q,i){return '<div class="pfr"><input class="pwt" data-genw="'+h+'" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+(q[0]||'')+'"><input class="pcn" data-genc="'+h+'" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+(q[1]||'')+'"><i class="ptl"></i></div>'}).join('');
     return '<div class="pencard gen"><div class="penh">PEN '+h
-      +'<button type="button" data-genclear="'+h+'" style="border:0;background:none;font:inherit;font-size:13px;color:#8a5b00;padding:0 2px">×</button></div>'
+      +'<button type="button" data-genclear="'+h+'" style="border:0;background:none;font:inherit;font-size:13px;color:#6B5320;padding:0 2px">×</button></div>'
       +stat('المتوسط',st?st.av:'—')+stat('التجانس',st?Math.round(st.hg):'—')+stat('CV',st&&st.cv!==null?st.cv.toFixed(1):'—')
       +stat('عدد العينات',st?st.n:'—')+stat('عدد العينات الداخلة',st?st.nn:'—')+stat('AV+10',st?st.avp:'—')+stat('AV-10',st?st.avm:'—')
       +'<div class="pfl"><button type="button" class="genadd" data-genadd="'+h+'">＋ ضيف وزن</button>'+rows+'</div></div>';
   }).join('');
-  return '<div class="card" style="border:2px dashed #d9b969;background:#fdf8e8">'
+  return '<div class="card" style="border:2px dashed #d9b969;background:#FDF6E4">'
     +'<div class="wtxhead" style="margin:0 0 6px"><b>عينات العنابر: '+barns.join(' ')+'</b>'
     +'<button class="wtxgen" data-genclose="1">مسح الكل</button></div>'
     +'<div class="wkhint" style="margin:0 0 8px">محفوظة لكل عنبر لوحده، وبتتغير لما تولّد نفس العنبر تاني · '
@@ -2200,7 +2200,7 @@ function wtsTab(){
   const ent=`<div class="card">`
     +`<div style="display:flex;gap:8px;align-items:center">`
     +`<button class="print" data-wtsgo="1" style="margin:0;flex:1;padding:8px 2px;background:var(--bg);color:var(--ink);font-size:10.5px;white-space:nowrap">◀ الجاي</button>`
-    +`<div style="flex:2;text-align:center;font-size:12.5px;line-height:1.6"><b>${sat} → ${iso(new Date(new Date(sat+'T12:00').getTime()+6*864e5))}</b><br><small style="color:#7f9c93">أسبوع ${wk||'—'}</small></div>`
+    +`<div style="flex:2;text-align:center;font-size:12.5px;line-height:1.6"><b>${sat} → ${iso(new Date(new Date(sat+'T12:00').getTime()+6*864e5))}</b><br><small style="color:#6E857A">أسبوع ${wk||'—'}</small></div>`
     +`<button class="print" data-wtsgo="-1" style="margin:0;flex:1;padding:8px 2px;background:var(--bg);color:var(--ink);font-size:10.5px;white-space:nowrap">اللي فات ▶</button>`
     +`</div></div>`;
   const seg=`<div class="wtxseg">`
@@ -2208,10 +2208,10 @@ function wtsTab(){
     +`<button data-wtxsex="m" class="${sex==='m'?'on':''}">ديوك</button></div>`;
   const head=`<div class="wtxhead"><b>أوزان ${sex==='f'?'الإناث':'الديوك'} | أسبوع ${wk||'—'}</b>`
     +`<span style="display:flex;gap:6px"><button class="wtxgen" data-wtxgen="1">✨ توليد</button>`
-    +`<button class="wtxgen" data-wtxpush="1" style="background:#0f3a2f;color:#fff;border-color:#0f3a2f">للأسبوعي</button></span></div>`;
+    +`<button class="wtxgen" data-wtxpush="1" style="background:#214332;color:#fff;border-color:#214332">للأسبوعي</button></span></div>`;
   const note=`<div class="wkhint">${sex==='m'?'في الديوك الأوزان بس — كل وزن بيتحسب مرة واحدة، مفيش تكرارات. · ':''}الطريقتين شغالين مع بعض: خانة العدد اللي بتكتبها هي طريقة، والوزن الفردي اللي بتضيفه بيتحسب في صفه لوحده · سطر «فردي» تحت كل رقم بيوريك نتيجة الطريقة التانية والفرق · العنبر اللي مفيش فيه أرقام «—»</div>`;
   const prev=wtxPrevHTML();
-  const empty=prev?'':'<div class="card"><small style="line-height:1.9;color:#7f9c93">لسه مفيش عينات في الأسبوع ده — دوس «توليد» واختار العنابر اللي عايزها، وبعدها تقدر تعدّل الأعداد بنفسك.</small></div>';
+  const empty=prev?'':'<div class="card"><small style="line-height:1.9;color:#6E857A">لسه مفيش عينات في الأسبوع ده — دوس «توليد» واختار العنابر اللي عايزها، وبعدها تقدر تعدّل الأعداد بنفسك.</small></div>';
   return ent+seg+head+prev+empty+note;
 }
 /* ===== الأوزان الأسبوعية: الأرقام اللي بيكتبها هو بس ===== */
@@ -2244,7 +2244,7 @@ function wtsTabOld(){
   const ent=`<div class="card"><b>الأوزان الأسبوعية</b>`
     +`<div style="display:flex;gap:8px;align-items:center;margin-top:10px">`
     +`<button class="print" data-wtsgo="1" style="margin:0;flex:1;padding:8px;background:var(--bg);color:var(--ink)">الأسبوع الجاي ◀</button>`
-    +`<div style="flex:2;text-align:center;font-size:12.5px;line-height:1.6"><b>${sat} → ${iso(new Date(new Date(sat+'T12:00').getTime()+6*864e5))}</b><br><small style="color:#7f9c93">أسبوع ${wkNo(sat)||'—'}</small></div>`
+    +`<div style="flex:2;text-align:center;font-size:12.5px;line-height:1.6"><b>${sat} → ${iso(new Date(new Date(sat+'T12:00').getTime()+6*864e5))}</b><br><small style="color:#6E857A">أسبوع ${wkNo(sat)||'—'}</small></div>`
     +`<button class="print" data-wtsgo="-1" style="margin:0;flex:1;padding:8px;background:var(--bg);color:var(--ink)">▶ الأسبوع اللي فات</button>`
     +`</div></div>`;
   const entry=`<div class="card scroll"><table class="drep"><tr><th class="lblc">العنبر</th><th>الأوزان (جم) — اكتبهم مفصولين بمسافة</th></tr>`
@@ -2261,9 +2261,9 @@ function wtsTabOld(){
       +ks.map(b=>`<tr><th class="lblc">${b}–${b+19}</th><td>${m.get(b)}</td></tr>`).join('')
       +`</table><div class="wkhint">كل فئة 20 جرام، من الأرقام اللي إنت كتبتها بس.</div></div>`;
   } else {
-    bins=`<div class="card"><small style="line-height:1.9;color:#7f9c93">مفيش أوزان مسجّلة في الأسبوع ده — جدول الفئات هيظهر أول ما تكتب أي وزن.</small></div>`;
+    bins=`<div class="card"><small style="line-height:1.9;color:#6E857A">مفيش أوزان مسجّلة في الأسبوع ده — جدول الفئات هيظهر أول ما تكتب أي وزن.</small></div>`;
   }
-  return ent+entry+`<div class="card"><b>حساب الأسبوع</b><small style="display:block;margin-top:4px;color:#7f9c93">${ta?ta.n+' طائر موزون':'مفيش أوزان لسه'}</small></div>`+res+bins;
+  return ent+entry+`<div class="card"><b>حساب الأسبوع</b><small style="display:block;margin-top:4px;color:#6E857A">${ta?ta.n+' طائر موزون':'مفيش أوزان لسه'}</small></div>`+res+bins;
 }
 function brkPanel(){
   const el=document.getElementById('brkPanel');if(!el)return;
@@ -2278,7 +2278,7 @@ function brkPanel(){
     +`<tr class="band"><th class="lblc" colspan="3">الإجمالي</th></tr>`
     +`<tr><th class="lblc">الإجمالي</th><td><b>${N(T('br'))}</b></td><td><b>${N(T('sp'))}</b></td></tr>`
     +`</table></div>`
-    +`<div class="card"><small style="line-height:1.9;color:#7f9c93">النسبة من إجمالي البيض المسجّل في القسيمة لنفس اليوم. لو المقطع مفيهوش بيض مسجّل بتظهر «—».</small></div>`;
+    +`<div class="card"><small style="line-height:1.9;color:#6E857A">النسبة من إجمالي البيض المسجّل في القسيمة لنفس اليوم. لو المقطع مفيهوش بيض مسجّل بتظهر «—».</small></div>`;
   try{el.scrollIntoView({block:'nearest'})}catch(e){}
 }
 function refreshFeedTotals(){
@@ -2447,11 +2447,11 @@ function spkSplitAsk(dk,h,dd){
   m.style.cssText='position:fixed;inset:0;background:rgba(6,35,28,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px';
   m.innerHTML='<div style="background:var(--card);border-radius:16px;max-width:340px;width:100%;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:start">'
    +'<b style="display:block;font-size:15px">تقسيم ذكور العنبر '+h+'</b>'
-   +'<div style="font-size:12.5px;line-height:1.9;color:var(--mute);margin-top:6px">عندك <b style="color:#0f3a2f">'+tot+'</b> ذكور مرحل في اليوم ده. اكتب الجديد والقديم — مجموعهم لازم يطلع '+tot+'.</div>'
+   +'<div style="font-size:12.5px;line-height:1.9;color:var(--mute);margin-top:6px">عندك <b style="color:#214332">'+tot+'</b> ذكور مرحل في اليوم ده. اكتب الجديد والقديم — مجموعهم لازم يطلع '+tot+'.</div>'
    +'<div style="display:flex;gap:10px;margin-top:12px">'
    +'<label style="flex:1;font-size:12px;font-weight:800">جديد<input id="spkN" inputmode="numeric" value="0" style="width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--line);font:inherit;text-align:center"></label>'
    +'<label style="flex:1;font-size:12px;font-weight:800">قديم<input id="spkO" inputmode="numeric" value="'+tot+'" style="width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--line);font:inherit;text-align:center"></label>'
-   +'</div><div id="spkMsg" style="color:#c62828;font-size:12px;font-weight:800;margin-top:8px;min-height:16px"></div>'
+   +'</div><div id="spkMsg" style="color:#E24137;font-size:12px;font-weight:800;margin-top:8px;min-height:16px"></div>'
    +'<div style="display:flex;gap:10px;margin-top:4px"><button data-spkok style="flex:1;padding:12px;border-radius:12px;border:0;background:var(--yolk);color:#2a1d03;font-weight:800;font-size:14px">تأكيد</button><button data-spkno style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:14px">إلغاء</button></div></div>';
   document.body.appendChild(m);
 }
@@ -2586,8 +2586,8 @@ function initTab(){
   const row=(key,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>`<td><input data-init="${key}_${h}" value="${safe(gi[key+'_'+h]||'')}" inputmode="decimal"></td>`).join('')}<td class="totc">${sumOf(key,['A','B','C','D','E','F'])||''}</td><td class="totc">${sumOf(key,['G','H'])||''}</td></tr>`;
   const fm=feedMode(),fmd=flockMode();
   return `<div class="card"><div class="dhead">الإدخالات أول مرة<br><small>${__stName()||''} — ${new Date(dk+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})} ${dk}</small></div></div>`
-    +`<div class="card"><b>نوع القطيع</b><div style="margin-top:10px"><button data-flm="new" style="display:block;width:100%;margin-bottom:8px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:${fmd=='new'?'var(--yolk)':'var(--card)'};color:${fmd=='new'?'#0d3b30':'var(--ink)'}">قطيع جديد</button><button data-flm="cont" style="display:block;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:${fmd=='cont'?'var(--yolk)':'var(--card)'};color:${fmd=='cont'?'#0d3b30':'var(--ink)'}">استكمال على القطيع الحالي</button></div><small style="display:block;margin-top:10px">${fmd=='cont'?'استكمال: أرقام الاستلام بتظهر في التقرير الأسبوعي بس، والمرحل في التقرير اليومي بتكتبه إنت والايام اللي بعدها بتكمل منه.':'قطيع جديد: أرقام الاستلام بتبدأ منها المرحل في التقرير اليومي أول يوم.'}</small></div>`
-    +`<div class="card"><b>مرحلة العلف</b><div style="margin-top:10px"><button data-fm="batch" style="display:block;width:100%;margin-bottom:8px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:${fm=='batch'?'var(--yolk)':'var(--card)'};color:${fm=='batch'?'#0d3b30':'var(--ink)'}">مرحلة الدفعات العلفية</button><button data-fm="stable" style="display:block;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:${fm=='stable'?'var(--yolk)':'var(--card)'};color:${fm=='stable'?'#0d3b30':'var(--ink)'}">مرحلة ثبات العلف</button></div>`
+    +`<div class="card"><b>نوع القطيع</b><div style="margin-top:10px"><button data-flm="new" style="display:block;width:100%;margin-bottom:8px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:${fmd=='new'?'var(--yolk)':'var(--card)'};color:${fmd=='new'?'#214332':'var(--ink)'}">قطيع جديد</button><button data-flm="cont" style="display:block;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:${fmd=='cont'?'var(--yolk)':'var(--card)'};color:${fmd=='cont'?'#214332':'var(--ink)'}">استكمال على القطيع الحالي</button></div><small style="display:block;margin-top:10px">${fmd=='cont'?'استكمال: أرقام الاستلام بتظهر في التقرير الأسبوعي بس، والمرحل في التقرير اليومي بتكتبه إنت والايام اللي بعدها بتكمل منه.':'قطيع جديد: أرقام الاستلام بتبدأ منها المرحل في التقرير اليومي أول يوم.'}</small></div>`
+    +`<div class="card"><b>مرحلة العلف</b><div style="margin-top:10px"><button data-fm="batch" style="display:block;width:100%;margin-bottom:8px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:${fm=='batch'?'var(--yolk)':'var(--card)'};color:${fm=='batch'?'#214332':'var(--ink)'}">مرحلة الدفعات العلفية</button><button data-fm="stable" style="display:block;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:${fm=='stable'?'var(--yolk)':'var(--card)'};color:${fm=='stable'?'#214332':'var(--ink)'}">مرحلة ثبات العلف</button></div>`
     +`<small style="display:block;margin-top:10px">${fm=='stable'?'العلف بيتكتب مرة واحدة يوم السبت وبيتنسخ على كل أيام الأسبوع.':'بتدخل علف كل يوم في تقرير يومي ١.'}</small></div>`
     +`<div class="card scroll"><table class="drep">${head}${row('f','عدد الطيور عند الاستلام — إناث')}${row('m','عدد الطيور عند الاستلام — ذكور')}</table></div>`
     +`<div class="card scroll"><table class="drep"><tr><th class="lblc">نوع الطيور</th><th>إناث</th><th>ذكورها</th></tr>`
@@ -3021,8 +3021,9 @@ async function silentCheck(){
   if(exp&&exp>BUILD){if(msg)msg.textContent='التحديث مفتحش — دوس تاني';if(bar)bar.hidden=false;return}
   if(exp){try{sessionStorage.removeItem('expB')}catch(x){}}
   const rm=await fetchRemote();
-  if(isNewer(rm)){if(msg)msg.textContent='في تحديث جديد — دوس التحديث';if(bar)bar.hidden=false;notifFire(rm.build);return}
-  if(bar)bar.hidden=true
+  var __uc=document.getElementById('updChip');
+  if(isNewer(rm)){if(msg)msg.textContent='في تحديث جديد — دوس التحديث';if(__uc)__uc.hidden=false;if(bar)bar.hidden=true;notifFire(rm.build);return}
+  if(bar)bar.hidden=true;if(__uc)__uc.hidden=true
 }
 setTimeout(silentCheck,2500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){setTimeout(silentCheck,800);try{__resend()}catch(e){}}});
@@ -3133,6 +3134,10 @@ try{if('serviceWorker' in navigator&&location.hostname!=='raw.githubusercontent.
 </script>
 <style id="monprint">
 @media print{html,body{background:#fff!important}body>#sheet{background:#fff!important}#sheet .monpaper{background:#fff!important;box-shadow:none!important;border:0!important;margin:0!important;padding:0!important}#sheet .monpaper table{page-break-inside:avoid}}
+/* ---- تحديث جاهز: شيب جنب التاريخ في الهيدر (الخيار ٨) ---- */
+.uchip{display:inline-flex;align-items:center;gap:5px;background:#1565c0;color:#ffffff;border:0;font-family:inherit;border-radius:10px;padding:6px 11px;font-size:11.5px;font-weight:800;margin-inline-start:8px;vertical-align:middle;box-shadow:0 2px 8px #00000026;line-height:1.1;cursor:pointer}
+.uchip .ic{font-size:12px;line-height:1}
+.uchip[hidden]{display:none}
 </style>
 <style id="wtsmint">
 /* ---- SOFT MINT: weights screen only. The daily and weekly reports keep their old look exactly. ---- */
