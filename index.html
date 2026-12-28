@@ -727,6 +727,13 @@ function __repImgCanvas(node,scale){
       try{css=Array.prototype.map.call(document.querySelectorAll('style'),function(s){return s.textContent}).join('\n')}catch(e){}
       var clone=node.cloneNode(true);
       try{
+        clone.querySelectorAll('[data-repshare],[data-homewa]').forEach(function(el){
+          var card=el.closest?el.closest('.card'):null;
+          if(card&&card.parentNode)card.parentNode.removeChild(card);
+          else if(el.parentNode)el.parentNode.removeChild(el);
+        });
+      }catch(e){}
+      try{
         clone.querySelectorAll('input,textarea,select').forEach(function(el){
           var d=document.createElement('div');
           d.textContent=el.value||el.getAttribute('placeholder')||'';
@@ -780,28 +787,73 @@ function __repImgCanvas(node,scale){
     }
   });
 }
+function __repOpenWa(t){
+  try{if(typeof egOpenWa==='function')return egOpenWa(String(t||''))}catch(e){}
+  var enc=encodeURIComponent(String(t||''));
+  try{window.open('https://wa.me/?text='+enc,'_blank');return true}catch(e){}
+  try{location.href='whatsapp://send?text='+enc;return true}catch(e){}
+  return false;
+}
+function __repName(){
+  var dt='';try{dt=String(($('date')&&$('date').value)||'')}catch(e){}
+  return 'report'+(dt?'-'+dt:'')+'.jpg';
+}
+function __repSaveThenWa(c,nm,cap){
+  var saved=false;
+  try{
+    var a=document.createElement('a');
+    a.href=c.toDataURL('image/jpeg',0.92);
+    a.download=nm;
+    document.body.appendChild(a);a.click();a.remove();
+    saved=true;
+  }catch(e){saved=false}
+  try{toast(saved?'الصورة اتحفظت في التنزيلات — بفتح واتساب عشان تبعتها':'بفتح واتساب')}catch(e){}
+  __repOpenWa(cap);
+}
 function __repShare(cap){
-  var node=document.getElementById('repBody');
+  cap=String(cap||'');
+  var node=document.getElementById('repBody')||document.getElementById('view');
   __repImgCanvas(node,2).then(function(c){
     if(!c){try{toast('مش عارف أطلع صورة التقرير')}catch(e){};return}
+    var nm=__repName();
+    /* 1) the Android app bridge — same path the جمعات button uses */
     try{
-      c.toBlob(function(b){
-        if(!b){try{toast('مش عارف أطلع صورة التقرير')}catch(e){};return}
-        try{
-          var f=new File([b],'report.png',{type:'image/png'});
-          if(navigator.canShare&&navigator.canShare({files:[f]})){
-            navigator.share({files:[f],text:String(cap||'')}).catch(function(){});
-            return;
+      if(window.AndroidApp&&AndroidApp.shareImage){
+        var b64='';
+        try{b64=String(c.toDataURL('image/jpeg',0.92)||'')}catch(e){b64=''}
+        b64=b64.replace(/^data:[^,]*,/,'').replace(/[\s]+/g,'');
+        if(b64){
+          var ok=true;
+          try{ok=AndroidApp.shareImage(b64,nm,cap)}catch(e){ok=false}
+          if(!(ok===false||ok===0||ok==='false'))return;
+          var saved=false;
+          try{if(window.AndroidApp&&AndroidApp.saveBlob){AndroidApp.saveBlob(nm,b64);saved=true}}catch(e){saved=false}
+          try{toast(saved?'الصورة اتحفظت في التنزيلات — بفتح واتساب عشان تبعتها':'بفتح واتساب عشان تبعتها')}catch(e){}
+          __repOpenWa(cap);
+          return;
+        }
+      }
+    }catch(e){}
+    /* 2) the system share sheet with the image file */
+    try{
+      if(c.toBlob){
+        c.toBlob(function(b){
+          if(b){
+            try{
+              var f=new File([b],nm,{type:'image/jpeg'});
+              if(navigator.canShare&&navigator.share&&navigator.canShare({files:[f]})){
+                navigator.share({files:[f],text:cap}).catch(function(){__repOpenWa(cap)});
+                return;
+              }
+            }catch(e){}
           }
-        }catch(e){}
-        try{
-          var url=URL.createObjectURL(b);
-          var a=document.createElement('a');a.href=url;a.download='report.png';
-          document.body.appendChild(a);a.click();a.remove();
-          setTimeout(function(){try{URL.revokeObjectURL(url)}catch(e){}},5000);
-        }catch(e){try{toast('مش عارف أطلع صورة التقرير')}catch(x){}}
-      },'image/png');
-    }catch(e){try{toast('مش عارف أطلع صورة التقرير')}catch(x){}}
+          __repSaveThenWa(c,nm,cap);
+        },'image/jpeg',0.92);
+        return;
+      }
+    }catch(e){}
+    /* 3) last resort: save the file, then open WhatsApp with the caption */
+    __repSaveThenWa(c,nm,cap);
   });
 }
 try{
@@ -946,7 +998,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.001600';
+const BUILD='2026-12-29.001800';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -3857,8 +3909,8 @@ document.addEventListener('click',function(e){
   if(t.closest('[data-homewa]')){
     e.preventDefault();
     try{
-      if(egShareImgNow()){toast('اختار المحادثة وابعت');return}
-      egWebShareImg(egImgCaption(),function(ok){if(!ok)egMsgSheet('img')});
+      var __dt='';try{__dt=String(($('date')&&$('date').value)||'')}catch(z){}
+      __repShare('ملخص اليوم'+(__dt?' — '+__dt:''));
     }catch(x){try{egMsgSheet('img')}catch(y){}}
   }
 });
