@@ -654,15 +654,13 @@ function __isDataKey(k){
   if(k.indexOf('__')===0)return false;
   if(k.indexOf('spw')===0)return false;
   if(k.indexOf('dev')===0)return false;
-  if(k==='pend'||k==='syncAt'||k==='filesSig'||k==='bkAutoAt'||k==='autobk:last')return false;
+  if(k.indexOf('push:')===0)return false;
+  if(k.indexOf('owner_')===0)return false;
   if(k.indexOf('notif')===0)return false;
+  if(k==='pend'||k==='syncAt'||k==='filesSig'||k==='bkAutoAt'||k==='autobk:last')return false;
   if(k==='ayatCache'||k==='qlast'||k==='qseen'||k==='duaIdx'||k==='ayaIdx')return false;
   if(k==='learnDay'||k==='learnSeen'||k==='learnTime')return false;
-  return (k.indexOf('day:')===0||k.indexOf('wkv:')===0||k.indexOf('mon:')===0||k.indexOf('age:')===0||
-          k.indexOf('co:')===0||k.indexOf('eglast:')===0||k.indexOf('feedmode:')===0||k.indexOf('fexp:')===0||
-          k.indexOf('member_')===0||
-          k==='curFlock'||k==='flocks'||k==='birdTypes'||k==='wtxSex'||k==='vaxsched'||
-          k==='priceEgg'||k==='priceFeed'||k==='mortMax'||k==='egsaved');
+  return true;
 }
 function __sk(k){k=String(k);if(!__isDataKey(k))return k;return 'st'+__curSt()+':'+k}
 function __unsk(p){
@@ -693,6 +691,7 @@ function __stGuard(){
     try{__RAWSTORE.setItem('__stLast',cur)}catch(e){}
   }catch(e){}
 }
+try{window.__stGuard=__stGuard}catch(e){}
 var __RAWSTORE=(function(){try{return window.localStorage}catch(e){return null}})();
 function __migrate(){
   try{
@@ -1041,7 +1040,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.003600';
+const BUILD='2026-12-29.003700';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -9248,6 +9247,7 @@ async function __lgClick(){
     lb.disabled=true;if(msg0)msg0.textContent='';
     try{__pvMark(localStorage.getItem('__memId'))}catch(e){}
     try{localStorage.setItem('__st',st)}catch(e){}
+    try{window.__stGuard&&window.__stGuard()}catch(e){}
     try{localStorage.removeItem('__ownerSt')}catch(e){}
     try{localStorage.removeItem('__loggedOut')}catch(e){}
     try{if(au&&au.currentUser&&au.signOut)await au.signOut()}catch(e){}
@@ -9257,6 +9257,7 @@ async function __lgClick(){
     return;
   }
   try{localStorage.setItem('__st',st)}catch(e){}
+  try{window.__stGuard&&window.__stGuard()}catch(e){}
   try{localStorage.removeItem('__memId')}catch(e){}
   lb.disabled=true; if(msg0)msg0.textContent='';
   try{localStorage.removeItem('__ownerSt')}catch(e){}
