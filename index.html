@@ -686,6 +686,7 @@ function __stGuard(){
         if(__isDataKey(kk)||/^st[1-8]:/.test(kk)){try{__RAWSTORE.removeItem(kk)}catch(e){}}
       }
       try{__cache.clear()}catch(e){}
+      try{window.__blockWrites=1}catch(e){}
       try{__RAWSTORE.setItem('__cln1',cur)}catch(e){}
     }
     try{__RAWSTORE.setItem('__stLast',cur)}catch(e){}
@@ -1017,7 +1018,7 @@ function __flush(){if(!__col||!__q.size)return;const items=[...__q];__q.clear();
 function __resend(){try{const p=JSON.parse(window.localStorage.getItem('pend')||'[]');if(!p.length||!__col||!__cache)return;
   p.forEach(function(k){if(String(k).indexOf('__')===0)return;if(__cache.has(k))__q.set(__sk(k),__cache.get(k))});
   if(__q.size){clearTimeout(__qt);__qt=setTimeout(__flush,600)}}catch(e){}}
-function __put(k,v){try{window.localStorage.setItem(k,v)}catch(e){}
+function __put(k,v){if(window.__blockWrites&&__isDataKey(k))return;try{window.localStorage.setItem(k,v)}catch(e){}
   if(String(k).indexOf('dev:')!==0){try{if(window.__devBeat)window.__devBeat(false)}catch(e){}}
   try{if(window.__devTouch&&String(k).indexOf('dev')!==0)window.__devTouch(k)}catch(e){}
   if((window.__devOffNow||window.__devPendNow||window.__devKickNow)&&String(k).indexOf('dev')!==0)return;
@@ -1028,7 +1029,7 @@ function __put(k,v){try{window.localStorage.setItem(k,v)}catch(e){}
 const __LS=new Proxy({},{
   get:function(t,p){
     if(p==='getItem')return function(k){k=String(k);return __cache.has(k)?__cache.get(k):null};
-    if(p==='setItem')return function(k,v){k=String(k);v=String(v);try{if(window.__devOld)window.__devOld(k,__cache.has(k)?__cache.get(k):null)}catch(e){};__cache.set(k,v);__put(k,v)};
+    if(p==='setItem')return function(k,v){k=String(k);v=String(v);if(window.__blockWrites&&__isDataKey(k))return;try{if(window.__devOld)window.__devOld(k,__cache.has(k)?__cache.get(k):null)}catch(e){};__cache.set(k,v);__put(k,v)};
     if(p==='removeItem')return function(k){k=String(k);__cache.delete(k);try{window.localStorage.removeItem(k)}catch(e){}
       if(__col&&String(k).indexOf('member_')!==0)__col.doc(__sk(k)).delete().catch(function(){})};
     if(p==='key')return function(i){const a=[...__cache.keys()];return i<a.length?a[i]:null};
@@ -1040,7 +1041,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.003700';
+const BUILD='2026-12-29.003800';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -9251,6 +9252,7 @@ async function __lgClick(){
     try{localStorage.removeItem('__ownerSt')}catch(e){}
     try{localStorage.removeItem('__loggedOut')}catch(e){}
     try{if(au&&au.currentUser&&au.signOut)await au.signOut()}catch(e){}
+    try{location.replace(location.pathname+location.search);return}catch(e){}
     try{await __enter()}catch(e){}
     try{__pvMark(localStorage.getItem('__memId'))}catch(e){}
     lb.disabled=false;
