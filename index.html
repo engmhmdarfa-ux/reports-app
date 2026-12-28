@@ -1003,7 +1003,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.002400';
+const BUILD='2026-12-29.002500';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -7224,6 +7224,9 @@ function lvDayCount(f,t){
 function lvFmt(d){
   try{if(!d)return '—';const p=String(d).split('-');return p[2]+'-'+p[1]+'-'+p[0]}catch(e){return d||'—'}
 }
+function lvNextDay(d){
+  try{const p=String(d||'').split('-');if(p.length!==3)return '';const dt=new Date(Number(p[0]),Number(p[1])-1,Number(p[2]),12,0,0);if(isNaN(dt))return '';dt.setDate(dt.getDate()+1);return iso(dt)}catch(e){return ''}
+}
 function lvActive(r){
   try{const t=lvToday();return !!r&&r.f<=t&&t<=r.t}catch(e){return false}
 }
@@ -7242,9 +7245,9 @@ function lvNames(){
   return out;
 }
 function lvReturning(){
-  const tm=lvTomorrow();
-  if(!tm)return [];
-  return lvAll().filter(function(r){return String(r.t||'')===tm}).sort(function(a,b){
+  const td=lvToday();
+  if(!td)return [];
+  return lvAll().filter(function(r){return String(r.t||'')===td}).sort(function(a,b){
     return String(a.n||'').localeCompare(String(b.n||''));
   });
 }
@@ -7363,7 +7366,8 @@ function leaveTab(){
         const d=lvDayCount(r.f,r.t), on=lvActive(r);
         return '<div class="lvitem'+(on?' on':'')+'">'
           +'<div class="lvl"><span class="lvnm">'+safe(String(r.n||''))+'</span>'
-          +'<span class="lvdt">'+lvFmt(r.f)+' ← '+lvFmt(r.t)+' · '+(d===1?'يوم واحد':d===2?'يومين':(d+' أيام'))+'</span>'
+          +'<span class="lvdt" style="white-space:nowrap">من '+lvFmt(r.f)+' إلى '+lvFmt(r.t)+' · '+(d===1?'يوم واحد':d===2?'يومين':(d+' أيام'))+'</span>'
+          +(lvNextDay(r.t)?'<span class="lvrt" style="display:inline-block;white-space:nowrap;margin-top:3px;font-size:11.5px;font-weight:700;color:#6E857A">يرجع للشغل '+lvFmt(lvNextDay(r.t))+'</span>':'')
           +(r.note?'<span class="lvnt">'+safe(String(r.note))+'</span>':'')
           +'</div>'
           +'<div class="lvm">'+(on?'<span class="lvnow">شغال دلوقتي</span>':'')
