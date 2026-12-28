@@ -598,7 +598,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.420000';
+const BUILD='2026-12-28.430000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -3154,7 +3154,7 @@ body.wtsmode .gpen input{background:#ffffff!important;color:#0c1a17!important;bo
 body.wtsmode #genDlg>div,body.wtsmode #pushDlg>div{background:#ffffff!important;color:#0c1a17!important;border-radius:14px!important}
 body.wtsmode #genOk,body.wtsmode #pushOk{background:#1f8a5b!important;color:#ffffff!important}
 body.wtsmode #pushNo{background:#e9f4f0!important;color:#0c1a17!important;border-color:#e4ece9!important}
-/* البيان column header back to dark green on the daily sheets */
-body.daymode table.drep th.lblc,body.daymode .slip table th.lblc{background:#0f3a2f!important;color:#ffffff!important;border-color:#0f3a2f!important}
+/* البيان column: light #eef4ee with dark green text on every daily report sheet, like the weekly one */
+body.daymode table.drep th.lblc,body.daymode .slip table th.lblc,body.daymode table th.lblc{background:#eef4ee!important;color:#0f3a2f!important;border-color:#d5e8e1!important}
 </style>
 </body></html>
