@@ -580,7 +580,7 @@ setTimeout(hide,2500);
   <button id="mWk" type="button" data-tab="week"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h3M13.5 14h3M7.5 17.2h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>أسبوعي</span></button>
   <button id="mMon" type="button" data-tab="month"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4.5" width="16" height="16" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 8.5h8M8 12h8M8 15.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>شهري</span></button>
   <button id="mWts" type="button" data-tab="wts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M7.5 7.5h6.2a2.6 2.6 0 0 1 0 5.2H9.8a2.6 2.6 0 0 0 0 5.2h6.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>الوزن</span></button>
-</nav><div id="sheet"></div><div id="load" hidden><div class="spin"></div><div id="loadtxt">بيحدّث…</div><div id="loadbar" hidden style="width:220px;max-width:80vw;height:10px;border-radius:99px;background:#DCE5E1;margin:12px auto 0;overflow:hidden"><i id="loadfill" style="display:block;height:100%;width:0%;background:var(--yolk);border-radius:99px;transition:width .18s"></i></div><div id="loadpct" style="font-weight:800;margin-top:6px"></div><div id="loaddua"></div></div><div id="toast" hidden></div><div id="updbar" hidden data-upd role="button"><span class="ic">&#8635;</span><span id="updmsg">في تحديث جديد — دوس التحديث</span></div><div id="exitbar" hidden><span>تخرج من التطبيق؟</span><button class="no" type="button">كمّل</button><button class="go" type="button">خروج</button></div>
+</nav><div id="sheet"></div><div id="load" hidden><div id="cring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#DCE5E1" stroke-width="7"/><circle id="carc" cx="50" cy="50" r="44" fill="none" stroke="#D0A858" stroke-width="7" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="276.46" transform="rotate(-90 50 50)"/></svg><b id="loadpct">0%</b></div><div id="loadtxt">بيحدّث…</div><div id="loadbar" hidden style="display:none"><i id="loadfill"></i></div><div id="loaddua"></div></div><div id="toast" hidden></div><div id="updbar" hidden data-upd role="button"><span class="ic">&#8635;</span><span id="updmsg">في تحديث جديد — دوس التحديث</span></div><div id="exitbar" hidden><span>تخرج من التطبيق؟</span><button class="no" type="button">كمّل</button><button class="go" type="button">خروج</button></div>
 
 <script>
 
@@ -648,7 +648,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.540000';
+const BUILD='2026-12-28.550000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -3117,8 +3117,10 @@ async function checkUpd(){
     var __el=document.getElementById('loaddua');if(__el)__el.textContent=__D[__i];
   }catch(e){}
   const L=$('load'),T=$('loadtxt'),F=$('loadfill'),P=$('loadpct'),B=$('loadbar');
-  L.hidden=false;B.hidden=false;
-  const set=p=>{p=Math.max(0,Math.min(100,p));F.style.width=p+'%';P.textContent=Math.round(p)+'%'};
+  L.hidden=false;B.hidden=true;
+  const __C=276.46,__arc=$('carc');
+  const set=p=>{p=Math.max(0,Math.min(100,p));F.style.width=p+'%';P.textContent=Math.round(p)+'%';
+    if(__arc)__arc.setAttribute('stroke-dashoffset',String(__C*(1-p/100)))};
   const anim=(to,ms)=>new Promise(res=>{const from=parseFloat(F.style.width)||0,t0=performance.now();
     const step=()=>{const k=Math.min(1,(performance.now()-t0)/ms);set(from+(to-from)*k);k<1?requestAnimationFrame(step):res()};step()});
   set(0);
@@ -3298,6 +3300,10 @@ try{if('serviceWorker' in navigator&&location.hostname!=='raw.githubusercontent.
 .uchip .ic{font-size:12px;line-height:1}
 .uchip[hidden]{display:none}
 /* دعاء شاشة التحديث: هادي، من غير أي حركة */
+#cring{position:relative;width:106px;height:106px;display:flex;align-items:center;justify-content:center}
+#cring svg{width:106px;height:106px;display:block;animation:sp 1.15s linear infinite}
+#cring #loadpct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#214332;letter-spacing:.5px}
+@media (prefers-reduced-motion:reduce){#cring svg{animation:none}}
 #loaddua{margin:16px auto 0;max-width:300px;font-size:16.5px;font-weight:700;line-height:1.95;color:#214332;text-align:center;letter-spacing:.1px}
 #loadtxt,#loadpct{color:#214332}
 /* بطاقات الرئيسية: مقارنة الأسبوع · آخر قسيمة · تنبيهات */
