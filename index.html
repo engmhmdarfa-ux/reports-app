@@ -678,7 +678,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.580000';
+const BUILD='2026-12-28.590000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1698,13 +1698,7 @@ function render(){
     }
     const __ty=loadTypes(),__tF=[__ty.ff,__ty.fm].filter(Boolean).join(' / '),__tM=[__ty.mf,__ty.mm].filter(Boolean).join(' / ');
     if(__tF||__tM)rows='<tr class="tyrow"><th class="lbl">نوع الطيور</th>'+cols.map(c=>'<td>'+safe(c[2]==='m'?__tM:__tF)+'</td>').join('')+'</tr>'+rows;
-    const fw=w.reduce((a,x)=>{const t=feedTotals(x.data);a.f1+=t.f1;a.f2+=t.f2;a.m+=t.m;return a},{f1:0,f2:0,m:0});
-    const __coc=cumOpenV();
-    const NCO=v=>(v||0).toLocaleString('en-US');
-    const __tot=k=>H8.reduce((a,h)=>a+__coc.get(k,h),0);
-    const cumNote=__coc.any?`<div class="card"><small>التراكمي بدأ من: علف <b>${NCO(__tot('feedf')+__tot('feedm'))}</b> كجم · بيض كلي <b>${NCO(__tot('eggs'))}</b> · بيض تفريخ <b>${NCO(__tot('hatch'))}</b> — أرقام كل عنبر من «الإدخالات أول مرة»، واللي اتسجل من ${__coc.anchor}.</small></div>`:'';
-    const feedCard=`<div class="card"><b>إجمالي العلف في الأسبوع</b><div class="grid" style="margin-top:8px">${tile('إنتاجي ١ (إناث)',fw.f1)}${tile('إنتاجي ٢ (إناث)',fw.f2)}${tile('الذكور',fw.m)}</div></div>`;
-    return wchips+head+`<div class="card scroll"><table class="rep ${wtab=='r2'?'r2w':'r1w'}" dir="ltr"><thead>${hdr}</thead><tbody>${rows}</tbody></table></div>`+`<div class="wkhint">اسحب الجدول لآخر جهة — عمود <b>البيان</b> ثابت، والصفوف الغامقة هي <b>الإجماليات</b></div>`+cumNote+feedCard;
+    return wchips+head+`<div class="card scroll"><table class="rep ${wtab=='r2'?'r2w':'r1w'}" dir="ltr"><thead>${hdr}</thead><tbody>${rows}</tbody></table></div>`;
   }
   try{const __lk=appLocked();document.body.classList.toggle('locked',__lk);__lkSync();
     const v=$('view');
