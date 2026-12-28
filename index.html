@@ -494,9 +494,6 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 .gchip{display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 4px;font-size:12.5px;font-weight:800;background:#fbf6ea;min-width:0}
 .gchip.has{background:#f6e2b8;border-color:#e3c98a}
 .gchip i{font-style:normal;font-size:9px;color:#8a5b00}
-.sp2l{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;flex:1}
-.sp2l i{font-style:normal;font-size:10px;font-weight:800;color:#41544c;line-height:1.15;white-space:nowrap}
-.sp2l input{width:100%;min-width:0}
 .sp2{display:flex;gap:3px;align-items:flex-end;justify-content:center}
 .genpens{display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;direction:rtl}
 .gpen{flex:0 0 116px;border:1px solid var(--line);border-radius:12px;background:#fbf6ea;padding:6px 5px}
@@ -590,7 +587,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.210000';
+const BUILD='2026-12-28.220000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1463,9 +1460,10 @@ function render(){
           ['House Light',o=>safe(mval(w[0].k,'light',o.n)),'in:light']]]];
       A.forEach(([b,rs])=>{rows+=`<tr class="band"><th class="lbl bname">${b}</th>${cols.map(()=>'<td></td>').join('')}</tr>`;
         rs.forEach(([n,f,cls])=>{ if(cls&&cls.startsWith('in2:')){const k=cls.slice(4);
-            const lb=(k==='temp')?['دنيا','قصوى']:['إناث','ذكور'];
+            const tq=(k==='temp');
             rows+=`<tr><th class="lbl">${n}</th>${per.map((o,i)=>{const fv=mval(w[0].k,k+'#f',o.n),mv=mval(w[0].k,k+'#m',o.n);
-              return `<td><span class="sp2"><label class="sp2l"><i>${lb[0]}</i><input data-m="${k}#f|${o.n}" inputmode="decimal" value="${safe(fv)}" class="cellin"></label><label class="sp2l"><i>${lb[1]}</i><input data-m="${k}#m|${o.n}" inputmode="decimal" value="${safe(mv)}" class="cellin"></label></span></td>`}).join('')}</tr>`}
+              const a=tq?mv:fv,b=tq?fv:mv,pa=tq?'ق':'إ',pb=tq?'د':'ذ';
+              return `<td><span class="sp2"><input data-m="${k}#${tq?'m':'f'}|${o.n}" inputmode="decimal" value="${safe(a)}" placeholder="${pa}" class="cellin"><input data-m="${k}#${tq?'f':'m'}|${o.n}" inputmode="decimal" value="${safe(b)}" placeholder="${pb}" class="cellin"></span></td>`}).join('')}</tr>`}
           else if(cls&&cls.startsWith('in:')){const k=cls.slice(3);
             rows+=`<tr><th class="lbl">${n}</th>${per.map((o,i)=>`<td><input data-m="${k}|${o.n}" inputmode="decimal" value="${safe(mval(w[0].k,k,o.n))}" class="cellin"></td>`).join('')}</tr>`}
           else rows+=row(n,f,cls)})});
@@ -1648,6 +1646,66 @@ function shuffleCounts(vals){
   }
   return a;
 }
+function wtxAlloc2(perSide,rows,D0){   /* per level i (D=D0+i): counts on +D and -D; each side totals perSide, weighted difference zero, counts jittered around a hump */
+  if(rows<=0)return perSide===0?{cp:[],cm:[]}:null;
+  if(perSide<rows)return null;
+  for(let attempt=0;attempt<80;attempt++){
+    const tri=rows*(rows+1)/2;
+    const base=[];
+    for(let i=0;i<rows;i++){
+      let v=Math.round(perSide*(rows-i)/tri);
+      if(v<1)v=1;
+      base.push(v);
+    }
+    let used=base.reduce(function(a,b){return a+b},0);
+    let guard=0;
+    while(used<perSide&&guard++<4000){base[0]++;used++}
+    guard=0;
+    while(used>perSide&&guard++<8000){
+      let i=-1;
+      for(let j=0;j<rows;j++){if(base[j]>1&&(i<0||base[j]>base[i]))i=j}
+      if(i<0)break;
+      base[i]--;used--;
+    }
+    if(used!==perSide)continue;
+    const wob=Math.floor(rows/3);
+    for(let w=0;w<wob;w++){
+      const i=Math.floor(Math.random()*Math.max(1,rows-1));
+      if(base[i]-1>base[i+1]){base[i]--;base[i+1]++}
+    }
+    const cp=base.slice(),cm=base.slice();
+    const moves=1+Math.floor(Math.random()*2);
+    for(let m=0;m<moves;m++){
+      const i=1+Math.floor(Math.random()*Math.max(1,rows-1)),j=1+Math.floor(Math.random()*Math.max(1,rows-1)),t=1;
+      if(Math.random()<0.5){if(cp[i]-t>=1){cp[i]-=t;cm[j]+=t}}
+      else{if(cm[i]-t>=1){cm[i]-=t;cp[j]+=t}}
+    }
+    let S=0;for(let i=0;i<rows;i++)S+=(D0+i)*(cp[i]-cm[i]);
+    let g2=0;
+    while(S!==0&&g2++<400){
+      let moved=false;
+      if(S%2!==0){
+        for(let i=0;i<rows-1&&!moved;i++){
+          if(S>0&&cm[i]>1){cm[i]--;cm[i+1]++;S-=1;moved=true}
+          else if(S<0&&cp[i]>1){cp[i]--;cp[i+1]++;S+=1;moved=true}
+        }
+      }else{
+        for(let i=0;i<rows&&!moved;i++){
+          const D=D0+i;
+          if(S>0&&cp[i]>1){const t=Math.min(cp[i]-1,Math.floor(S/(2*D)));if(t>0){cp[i]-=t;cm[i]+=t;S-=2*D*t;moved=true}}
+          else if(S<0&&cm[i]>1){const t=Math.min(cm[i]-1,Math.floor(-S/(2*D)));if(t>0){cm[i]-=t;cp[i]+=t;S+=2*D*t;moved=true}}
+        }
+      }
+      if(!moved)break;
+    }
+    if(S!==0)continue;
+    let a=0,b=0,ok=true;
+    for(let i=0;i<rows;i++){a+=cp[i];b+=cm[i];if(cp[i]<1||cm[i]<1)ok=false}
+    if(!ok||a!==perSide||b!==perSide)continue;
+    return {cp:cp,cm:cm};
+  }
+  return null;
+}
 function wtxAlloc(total,rows){          /* decreasing profile, exact total, min 1 per row */
   if(rows<=0)return [];
   if(total<rows)return null;
@@ -1703,7 +1761,7 @@ function wtxBuild(W,N,U,K,noHint){
   const Out=N-Nin;
   if(Out<0)return {ok:false,msg:'التجانس والعدد مش متوافقين'};
   if(Out%2!==0)return {ok:false,msg:'التجانس '+U+'% مش ممكن بالظبط مع '+N+' عينة'+hint()};
-  let q=(Out>0)?Math.max(1,Math.round(pairsTotal*0.2)):0;
+  let q=(Out>0)?Math.max(1,Math.min(Math.max(1,pairsTotal-2),Math.round(pairsTotal*((100-U)/100)*2))):0;
   let p=pairsTotal-q;
   if(p<1){p=1;q=pairsTotal-p}
   if(p>maxInPairs){q+=p-maxInPairs;p=maxInPairs}
@@ -1711,18 +1769,47 @@ function wtxBuild(W,N,U,K,noHint){
   if(p+q!==pairsTotal)return {ok:false,msg:'عدد الأوزان كبير على التجانس المطلوب — قلّل عدد الأوزان'+hint()};
   const inSide=(Nin-centreC)/2;
   const outSide=Out/2;
-  const cin=p>0?wtxAlloc(inSide,p):[];
-  const cout=q>0?wtxAlloc(outSide,q):[];
-  if((p>0&&!cin)||(q>0&&!cout))return {ok:false,msg:'عدد الأوزان '+K+' كبير على '+N+' عينة — قلّل عدد الأوزان أو زوّد العينات'};
-  const rows=[];
-  for(let i=0;i<p;i++){const d=step*(i+1);rows.push([W-d,cin[i]]);rows.push([W+d,cin[i]])}
-  for(let j=0;j<q;j++){const d=band+step*(j+1);rows.push([W-d,cout[j]]);rows.push([W+d,cout[j]])}
-  if(centreC>0)rows.push([W,centreC]);
-  rows.sort(function(a,b){return a[0]-b[0]});
+  if(q>0&&outSide>0&&q>outSide){q=outSide;p=pairsTotal-q}
+  if(q>0&&p>maxInPairs){q+=p-maxInPairs;p=maxInPairs}
+  const Dout=band/step+1;
+  const assemble=function(rand){
+    let A={cp:[],cm:[]},B={cp:[],cm:[]};
+    if(p>0){
+      if(rand){const r=wtxAlloc2(inSide,p,1);if(!r)return null;A=r}
+      else{const a=wtxAlloc(inSide,p);if(!a)return null;A={cp:a,cm:a}}
+    }
+    if(q>0){
+      if(rand){const r=wtxAlloc2(outSide,q,Dout);if(!r)return null;B=r}
+      else{const b=wtxAlloc(outSide,q);if(!b)return null;B={cp:b,cm:b}}
+    }
+    const rows=[];
+    for(let i=0;i<p;i++){const d=step*(i+1);rows.push([W-d,A.cm[i]]);rows.push([W+d,A.cp[i]])}
+    for(let j=0;j<q;j++){const d=band+step*(j+1);rows.push([W-d,B.cm[j]]);rows.push([W+d,B.cp[j]])}
+    if(centreC>0)rows.push([W,centreC]);
+    rows.sort(function(a,b){return a[0]-b[0]});
+    return rows;
+  };
+  const exact=function(rows){
+    if(!rows||rows.length!==K)return false;
+    const st=wtxStats(rows);
+    const sum=rows.reduce(function(a,r){return a+r[1]},0);
+    return !!(st&&sum===N&&st.av===W&&Math.round(st.hg)===U);
+  };
+  const good=function(rows){
+    if(!exact(rows))return false;
+    let run=1,maxrun=1,allsame=true;
+    for(let i=1;i<rows.length;i++){
+      if(rows[i][1]===rows[i-1][1]){run++;if(run>maxrun)maxrun=run}else run=1;
+      if(rows[i][1]!==rows[0][1])allsame=false;
+    }
+    return !(maxrun>2||allsame);
+  };
+  let rows=null;
+  for(let t=0;t<50&&!rows;t++){const r=assemble(true);if(good(r))rows=r}
+  if(!rows){const r=assemble(false);if(exact(r))rows=r}
+  if(!rows)return {ok:false,msg:'مش ممكن أطلع نفس الأرقام بالظبط من غير ما أغيّرها'+hint()};
   const st=wtxStats(rows);
-  const sum=rows.reduce(function(a,r){return a+r[1]},0);
-  const okStats=st&&sum===N&&st.av===W&&Math.round(st.hg)===U&&rows.length===K;
-  return {ok:!!okStats,rows:rows,stats:st,sum:sum,msg:okStats?'':('مش ممكن أطلع نفس الأرقام بالظبط من غير ما أغيّرها'+hint())};
+  return {ok:true,rows:rows,stats:st,sum:N,msg:''};
 }
 let GENDIRTY={};
 function wtxGenDlg(){
@@ -1762,8 +1849,14 @@ function wtxGenDlg(){
     const m=document.getElementById('genMsg');
     const val=function(attr,h){const el=document.querySelector('['+attr+'="'+h+'"]');return el?String(el.value||'').replace(/[^0-9.]/g,''):''};
     const filled=L.filter(function(h){return val('data-gw',h)||val('data-gu',h)||val('data-gn',h)||val('data-gk',h)});
-    const target=Object.keys(GENDIRTY).length?L.filter(function(h){return GENDIRTY[h]}):filled;
-    if(!target.length){if(m)m.textContent='املا عنبر واحد على الأقل';return}
+    const target=L.filter(function(h){
+      const w=val('data-gw',h),u=val('data-gu',h),n=val('data-gn',h),k=val('data-gk',h);
+      if(!(w||u||n||k))return false;
+      const g=have[h]||{};
+      const same=String(w)===String(g.w===undefined||g.w===null?'':g.w)&&String(u)===String(g.u===undefined||g.u===null?'':g.u)&&String(n)===String(g.n===undefined||g.n===null?'':g.n)&&String(k)===String(g.k===undefined||g.k===null?'':g.k);
+      return !same;
+    });
+    if(!target.length){if(m)m.textContent='املا عنبر واحد على الأقل — العنابر المتولدة قبل كده مش بتتغير لوحدها';return}
     const male=(sex==='m');
     let done=0,err='',okl=[];
     for(let i=0;i<target.length;i++){
