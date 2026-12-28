@@ -771,7 +771,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.999200';
+const BUILD='2026-12-28.999300';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -6130,11 +6130,16 @@ function devBeat(force){
     const me=devMe();if(!me.id)return;
     try{devClaimOwner()}catch(e){}
     let ctl=devCtlGet(me.id);
-    if(!ctl&&devIsOwner())ctl=devCtlSet(me.id,{a:1,n:me.label});
+    if(devIsOwner()){
+      if(!ctl)ctl=devCtlSet(me.id,{a:1,n:me.label});
+      else if(!ctl.a){ctl=devCtlSet(me.id,{a:1});try{if(typeof render==='function')render();else if(window.__rerender)window.__rerender()}catch(e){}}
+    }
     if(ctl&&ctl.n&&String(ctl.n)!==me.label){me.label=String(ctl.n);devSaveMe(me)}
+    const wasOff=!!window.__devOffNow,wasPend=!!window.__devPendNow,wasKick=!!window.__devKickNow;
     window.__devOffNow=!!(ctl&&ctl.off);
     window.__devPendNow=!(ctl&&ctl.a);
     window.__devKickNow=!!(ctl&&ctl.kick);
+    if(wasOff!==window.__devOffNow||wasPend!==window.__devPendNow||wasKick!==window.__devKickNow){try{if(typeof render==='function')render();else if(window.__rerender)window.__rerender()}catch(e){}}
     if(ctl&&ctl.kick){try{devWipe()}catch(e){};return}
     const now=Date.now();
     if(!force&&now-__devT<60000)return;
@@ -6315,9 +6320,9 @@ function devHash(pw,salt){
 function devIsOwner(){
   try{
     if(devMeMember())return false;
+    if(devEmail()==='s'+(devStation()||'1')+'@reports.app')return true;
     const u=devUid();if(!u)return true;
     if(localStorage.getItem(devOwnerDoc(u))!==null)return true;
-    if(devEmail()==='s'+(devStation()||'1')+'@reports.app')return true;
     return false;
   }catch(e){return true}
 }
@@ -6325,6 +6330,7 @@ function devClaimOwner(){
   try{
     const u=devUid();if(!u)return;
     if(devEmail()!==('s'+(devStation()||'1')+'@reports.app'))return;
+    try{const mk=devMemberDoc(u);if(localStorage.getItem(mk)!==null)localStorage.removeItem(mk)}catch(e){}
     if(localStorage.getItem(devOwnerDoc(u))===null)localStorage.setItem(devOwnerDoc(u),JSON.stringify({t:Date.now()}));
   }catch(e){}
 }
@@ -6355,6 +6361,7 @@ function devMeMember(){
     let id='';try{id=localStorage.getItem('__memId')||''}catch(e){}
     const a=devMembers();
     if(id){for(let i=0;i<a.length;i++){if(a[i].uid===id)return a[i]}}
+    try{if(devEmail()==='s'+(devStation()||'1')+'@reports.app')return null}catch(e){}
     const u=devUid();if(!u)return null;
     for(let i=0;i<a.length;i++){if(a[i].uid===u)return a[i]}
   }catch(e){}
@@ -6489,6 +6496,19 @@ function devOffBanner(){
     return '';
   }catch(e){return ''}
 }
+function devBannerSync(){
+  try{
+    const v=document.getElementById('view');if(!v)return;
+    const el=v.querySelector('.devstop');
+    const want=devOffBanner();
+    if(!want){if(el)el.remove();return}
+    const txt=want.replace(/<[^>]*>/g,'');
+    if(!el){v.insertAdjacentHTML('afterbegin',want);return}
+    if(el.textContent.trim()!==txt.trim())el.outerHTML=want;
+  }catch(e){}
+}
+setInterval(devBannerSync,6000);
+try{window.__devBannerSync=devBannerSync}catch(e){}
 document.addEventListener('change',function(e){
   const t=e.target;if(!t||!t.getAttribute)return;
   const id=t.getAttribute('data-devname');
@@ -7850,6 +7870,7 @@ async function __go(){
         else{const dd=c.doc.data()||{},v=dd.v;
           if(__wtsNewer(k,dd.ts)||(__blank(v)&&__keepLocal(k))){if(__cache.get(k)!==v){__q.set(k,__cache.get(k));clearTimeout(__qt);__qt=setTimeout(__flush,900)}}
           else if(__cache.get(k)!==v){__cache.set(k,v);try{localStorage.setItem(k,v)}catch(e){};ch=true}}});
+      try{if(ch&&window.__devBeat)window.__devBeat(true)}catch(e){}
       if(ch&&window.__rerender)window.__rerender()})}catch(e){console.warn('snap',e)}
   }
   try{__resend()}catch(e){}
