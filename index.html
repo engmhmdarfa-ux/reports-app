@@ -579,7 +579,7 @@ setTimeout(hide,2500);
   <button id="mDay" type="button" data-tab="day"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>يومي</span></button>
   <button id="mWk" type="button" data-tab="week"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h3M13.5 14h3M7.5 17.2h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>أسبوعي</span></button>
   <button id="mMon" type="button" data-tab="month"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4.5" width="16" height="16" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 8.5h8M8 12h8M8 15.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>شهري</span></button>
-  <button id="mWts" type="button" data-tab="wts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M7.5 7.5h6.2a2.6 2.6 0 0 1 0 5.2H9.8a2.6 2.6 0 0 0 0 5.2h6.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>الوزن</span></button>
+  <button id="mEggs" type="button" data-tab="eggs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6c3.2 0 5.9 4.5 5.9 8.6a5.9 5.9 0 0 1-11.8 0c0-4.1 2.7-8.6 5.9-8.6z" fill="none" stroke="currentColor" stroke-width="1.7"/></svg><span>الجمعات</span></button><button id="mWts" type="button" data-tab="wts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v17M7.5 7.5h6.2a2.6 2.6 0 0 1 0 5.2H9.8a2.6 2.6 0 0 0 0 5.2h6.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>الوزن</span></button>
 </nav><div id="sheet"></div><div id="load" hidden><div id="cring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#DCE5E1" stroke-width="7"/><circle id="carc" cx="50" cy="50" r="44" fill="none" stroke="#D0A858" stroke-width="7" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="276.46" transform="rotate(-90 50 50)"/></svg><b id="loadpct">0%</b></div><div id="loadtxt">بيحدّث…</div><div id="loadbar" hidden style="display:none"><i id="loadfill"></i></div><div id="loaddua"></div><div id="loadaya"></div></div><div id="toast" hidden></div><div id="updbar" hidden data-upd role="button"><span class="ic">&#8635;</span><span id="updmsg">في تحديث جديد — دوس التحديث</span></div><div id="exitbar" hidden><span>تخرج من التطبيق؟</span><button class="no" type="button">كمّل</button><button class="go" type="button">خروج</button></div>
 
 <script>
@@ -710,7 +710,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.770000';
+const BUILD='2026-12-28.810000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -775,6 +775,7 @@ function lblOf(k){
     else{if((p[0]=='fco'||p[0]=='fgm')&&(p[2]=='f'||p[2]=='m'))n+=' '+(p[2]=='f'?'إناث':'ذكور');
       if(/^[A-H]$/.test(p[1]||''))tail=p[1];}
     return n+(tail?' — '+tail:'')}
+  if((m=/^r3_egg_([A-H])_([sf])_(\d)$/.exec(k))){return 'جمعات البيض — '+(m[2]==='s'?'سير':'أرضي')+' '+m[1]+' — جمعة '+m[3]}
   if(k.indexOf('r2_')===0){const p=k.slice(3).split('_');const n=R2N[p[0]]||p[0];const ex=[];
     if(/^[A-H]$/.test(p[1]||''))ex.push(p[1]);else if(p[1]=='L58')ex.push('متوسط L58');else if(p[1]=='LCM')ex.push('متوسط LCM');
     return n+(ex.length?' — '+ex.join(' '):'')}
@@ -1459,7 +1460,7 @@ function __ayaRun(){__ayaStop();if(tab!='home'||document.hidden)return;
   __ayaT=setInterval(__ayaTick,10000)}
 document.addEventListener('visibilitychange',function(){try{if(document.hidden)__ayaStop();else if(tab=='home')__ayaRun()}catch(e){}});
 function pendView(){
-  try{$('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',watch:'متابعة وتحليل',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',about:'معلومات عن التطبيق'}[tab]||'تقارير المحطة'}catch(e){}
+  try{$('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',watch:'متابعة وتحليل',eggs:'سجل جمعات البيض',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',about:'معلومات عن التطبيق'}[tab]||'تقارير المحطة'}catch(e){}
   try{if($('age')&&document.activeElement!=$('age'))$('age').value=''}catch(e){}
   try{$('view').innerHTML='<div class="card" style="text-align:center;padding:28px 18px"><div class="spin pspin"></div><b style="display:block;margin-top:14px;font-size:16px">بيفتح بيانات المحطة…</b><small style="display:block;margin-top:6px">لحظة واحدة وكل الأرقام تظهر</small></div>'}catch(e){}
   try{if($('mSave'))$('mSave').hidden=true;if($('mPrint'))$('mPrint').hidden=true}catch(e){}
@@ -1513,8 +1514,8 @@ function render(){
   if(window.__dataPending&&!window.__hasData()){pendView();return}
   const date=$('date').value,d=load(date);
   $('day').textContent=new Date(date+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'});
-  $('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',watch:'متابعة وتحليل',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',about:'معلومات عن التطبيق'}[tab];
-  ['mHome','mData','mDay','mWk','mFind','mMon','mWts'].forEach((id,i)=>{const el=$(id);if(!el)return;const k=['home','data','day','week','find','month','wts'][i];el.classList.toggle('on',k==tab||(k=='week'&&tab=='wk')||(k=='home'&&tab=='hist'))});
+  $('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',watch:'متابعة وتحليل',eggs:'سجل جمعات البيض',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',about:'معلومات عن التطبيق'}[tab];
+  ['mHome','mData','mDay','mWk','mFind','mMon','mEggs','mWts'].forEach((id,i)=>{const el=$(id);if(!el)return;const k=['home','data','day','week','find','month','eggs','wts'][i];el.classList.toggle('on',k==tab||(k=='week'&&tab=='wk')||(k=='home'&&tab=='hist'))});
   if(tab=='data'){
     const a=flocks(),cf=curFl(),ef=(editFl&&cf)?cf:null,vf=k=>safe(ef?(ef[k]||''):'');
     if(!cf||editFl){
@@ -1543,6 +1544,7 @@ function render(){
   if(tab=='db')$('view').innerHTML=dbView();
   if(tab=='wts')$('view').innerHTML=wtsTab();
   if(tab=='watch')$('view').innerHTML=watchTab();
+  if(tab=='eggs')$('view').innerHTML=eggsTab();
   if(tab=='about'){
     const stn=__stName();
     $('view').innerHTML=`<div class="card"><b>تقارير المحطة</b>
@@ -1611,7 +1613,7 @@ function render(){
   document.body.classList.toggle('wide',tab!='home');
   document.body.classList.toggle('daymode',tab=='day'||tab=='week'||tab=='wk'||tab=='wts');
   document.body.classList.toggle('wkmode',tab=='week'||tab=='wk');
-  document.body.classList.toggle('wtsmode',tab=='wts'||tab=='watch');
+  document.body.classList.toggle('wtsmode',tab=='wts'||tab=='watch'||tab=='eggs');
   if((tab=='week'||tab=='wk')&&wtab=='cum'){$('view').innerHTML=cumTab();}
   else if(tab=='week'||tab=='wk'){$('view').innerHTML=wkReport();}
   if(tab=='month'){const md=monthDays(),t=md.map(x=>stats(x.data,L));
@@ -2646,6 +2648,103 @@ function exportCard(){
 }
 function watchTab(){
   return wtsCurve()+vaxCard()+lineCmp(lineProd())+exportCard();
+}
+
+/* ===== سجل جمعات البيض: ٥ جمعات × (سير / أرضي) لكل عنبر A–H ===== */
+const egcKey=(h,tr,i)=>'r3_egg_'+h+'_'+tr+'_'+i;
+function egcTot(d,h,tr){let t=0;for(let i=1;i<=5;i++)t+=num(d[egcKey(h,tr,i)]);return t}
+function egcDir(df){
+  if(df===null||df===undefined)return{n:'',c:'#6E857A'};
+  if(df>0)return{n:'رافع',c:'#1f8a5b'};
+  if(df<0)return{n:'نازل',c:'#E24137'};
+  return{n:'ثابت',c:'#6E857A'};
+}
+function egcDelta(df){
+  if(df===null||df===undefined)return '';
+  if(df===0)return '<span style="color:#6E857A">ثابت</span>';
+  return '<span style="color:'+(df>0?'#1f8a5b':'#E24137')+'">'+(df>0?'+':'−')+Math.abs(df).toLocaleString('en-US')+(df>0?' ▲':' ▼')+'</span>';
+}
+function egcLive(){
+  const inp=document.querySelectorAll('#view [data-egc]');
+  if(!inp.length)return;
+  const v={};
+  inp.forEach(function(el){v[el.getAttribute('data-egc')]=num(el.value)});
+  const tot={};
+  L.forEach(function(h){
+    let s=0,f=0;
+    for(let i=1;i<=5;i++){s+=v[h+'|s|'+i]||0;f+=v[h+'|f|'+i]||0}
+    tot[h]={s:s,f:f,t:s+f};
+    const es=document.querySelector('[data-egctot="'+h+'|s"]');
+    if(es)es.textContent=s?s.toLocaleString('en-US'):'—';
+    const ef=document.querySelector('[data-egctot="'+h+'|f"]');
+    if(ef)ef.textContent=f?f.toLocaleString('en-US'):'—';
+    const ev=document.querySelector('[data-egcv="'+h+'"]');
+    if(ev)ev.textContent=tot[h].t?tot[h].t.toLocaleString('en-US'):'—';
+    const ed=document.querySelector('[data-egcd="'+h+'"]');
+    if(ed){const pv=num(ed.getAttribute('data-prev'));ed.innerHTML=(tot[h].t&&pv)?egcDelta(tot[h].t-pv):''}
+  });
+  const sum=ls=>ls.reduce(function(a,h){return{s:a.s+tot[h].s,f:a.f+tot[h].f,t:a.t+tot[h].t}},{s:0,f:0,t:0});
+  const S={F:sum(F),M:sum(M)};
+  S.T={s:S.F.s+S.M.s,f:S.F.f+S.M.f,t:S.F.t+S.M.t};
+  ['F','M','T'].forEach(function(g){
+    const o=S[g];
+    const a=document.querySelector('[data-egcs="'+g+'|s"]'),b=document.querySelector('[data-egcs="'+g+'|f"]'),c=document.querySelector('[data-egcs="'+g+'|t"]');
+    if(a)a.textContent=o.s?o.s.toLocaleString('en-US'):'0';
+    if(b)b.textContent=o.f?o.f.toLocaleString('en-US'):'0';
+    if(c)c.textContent=o.t?o.t.toLocaleString('en-US'):'0';
+    const dv=document.querySelector('[data-egcdir="'+g+'"]');
+    if(dv){const pv=num(dv.getAttribute('data-prev')),df=o.t?o.t-pv:null,dir=egcDir(o.t?df:null);
+      dv.innerHTML=o.t?('<span style="color:'+dir.c+';font-weight:800">'+(df===0?'ثابت':((df>0?'+':'−')+Math.abs(df).toLocaleString('en-US')+' · '+dir.n))+'</span>'):'—'}
+  });
+}
+document.addEventListener('input',function(e){
+  const t=e.target;
+  if(t&&t.getAttribute&&t.getAttribute('data-egc')){try{egcLive()}catch(x){}}
+});
+function eggsTab(){
+  const date=$('date').value,d=load(date);
+  const pd=iso(new Date(new Date(date+'T12:00').getTime()-864e5)),dp=load(pd);
+  const cell=(h,tr,i)=>`<td class="egci"><input data-k="${egcKey(h,tr,i)}" data-egc="${h}|${tr}|${i}" inputmode="numeric" value="${safe(d[egcKey(h,tr,i)])}" placeholder="—"></td>`;
+  let rows='';
+  L.forEach(function(h){
+    const ts=egcTot(d,h,'s'),tf=egcTot(d,h,'f'),tt=ts+tf;
+    const ps=egcTot(dp,h,'s'),pf=egcTot(dp,h,'f'),pt=ps+pf;
+    const df=(tt&&pt)?tt-pt:null;
+    const fem=F.indexOf(h)>=0;
+    rows+='<tr class="egcr'+(fem?'':' egcm')+'">'
+      +'<th class="lblc">'+h+'<small style="display:block;font-weight:700;color:#6E857A;font-size:9.5px">سير</small></th>'
+      +[1,2,3,4,5].map(function(i){return cell(h,'s',i)}).join('')
+      +'<td class="egctot" data-egctot="'+h+'|s">'+(ts?ts.toLocaleString('en-US'):'—')+'</td>'
+      +'<td rowspan="2" class="egcpen" data-egcpen="'+h+'"><b data-egcv="'+h+'">'+(tt?tt.toLocaleString('en-US'):'—')+'</b>'
+      +'<i data-egcd="'+h+'" data-prev="'+(pt||0)+'">'+((tt&&pt)?egcDelta(tt-pt):'')+'</i></td>'
+      +'</tr>'
+      +'<tr class="egcr'+(fem?'':' egcm')+'">'
+      +'<th class="lblc">'+h+'<small style="display:block;font-weight:700;color:#6E857A;font-size:9.5px">أرضي</small></th>'
+      +[1,2,3,4,5].map(function(i){return cell(h,'f',i)}).join('')
+      +'<td class="egctot" data-egctot="'+h+'|f">'+(tf?tf.toLocaleString('en-US'):'—')+'</td>'
+      +'</tr>';
+  });
+  const sum=ls=>ls.reduce(function(a,h){return{s:a.s+egcTot(d,h,'s'),f:a.f+egcTot(d,h,'f')}},{s:0,f:0});
+  const sumP=ls=>ls.reduce(function(a,h){return{s:a.s+egcTot(dp,h,'s'),f:a.f+egcTot(dp,h,'f')}},{s:0,f:0});
+  const F0=sum(F),M0=sum(M),FP=sumP(F),MP=sumP(M);
+  const line=(lab,o,p,cls)=>'<tr><th class="lblc" style="text-align:right;white-space:nowrap;font-size:11.5px;width:86px">'+lab+'</th>'
+    +'<td data-egcs="'+cls+'|s">'+((o.s||0).toLocaleString('en-US'))+'</td>'
+    +'<td data-egcs="'+cls+'|f">'+((o.f||0).toLocaleString('en-US'))+'</td>'
+    +'<td data-egcs="'+cls+'|t" style="font-weight:800">'+(((o.s+o.f)||0).toLocaleString('en-US'))+'</td>'
+    +'<td data-egcdir="'+cls+'" data-prev="'+(p.s+p.f)+'" style="white-space:nowrap">'+((o.s+o.f)?(function(){
+        const df=(o.s+o.f)-(p.s+p.f),dir=egcDir(df);
+        return '<span style="color:'+dir.c+';font-weight:800">'+(df===0?'ثابت':((df>0?'+':'−')+Math.abs(df).toLocaleString('en-US')+' · '+dir.n))+'</span>'})():'—')+'</td></tr>';
+  return '<div class="card"><div class="wtxhead" style="margin:0 0 6px"><b>'+date+'</b>'
+    +'<span style="font-size:11px;color:#6E857A">5 جمعات في اليوم</span></div>'
+    +'<div class="wkhint" style="margin:0 0 8px">لكل عنبر سير وأرضي · الإجمالي = السير + الأرضي · المقارنة مع '+pd+'</div>'
+    +'<div class="scroll"><table class="egct"><tr><th class="lblc" style="width:44px">العنبر</th>'
+    +'<th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th class="egcth2" style="width:60px">مجموع<br>الجمعات</th><th style="width:56px">الإجمالي</th></tr>'
+    +rows+'</table></div></div>'
+    +'<div class="card"><div class="wtxhead" style="margin:0 0 6px"><b>الإجمالي والمقارنة</b><span style="font-size:11px;color:#6E857A">مقابل أمس '+pd+'</span></div>'
+    +'<div class="scroll"><table class="egct egcsum"><tr><th class="lblc" style="width:86px"></th><th>السير</th><th>الأرضي</th><th>الإجمالي</th><th>مقابل أمس</th></tr>'
+    +line('إناث',F0,FP,'F')+line('ديوك',M0,MP,'M')
+    +line('إجمالي المحطة',{s:F0.s+M0.s,f:F0.f+M0.f},{s:FP.s+MP.s,f:FP.f+MP.f},'T')
+    +'</table></div></div>';
 }
 
 function wtsTab(){
@@ -3743,8 +3842,8 @@ try{if('serviceWorker' in navigator&&location.hostname!=='raw.githubusercontent.
 .hcok:before{content:""}
 /* شريط التنقل الثابت: صغير ومضغوط، ظاهر تحت كل الشاشات */
 #tabbar{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:none;box-sizing:border-box;z-index:150;display:flex;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 10px #21433214;padding:3px 4px calc(3px + env(safe-area-inset-bottom,0px))}
-#tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;background:none;font:inherit;font-size:10px;font-weight:800;color:var(--mute);padding:4px 2px;border-radius:9px;line-height:1.05;min-height:40px}
-#tabbar button svg{width:15px;height:15px;display:block}
+#tabbar button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;background:none;font:inherit;font-size:9.5px;font-weight:800;color:var(--mute);padding:4px 1px;border-radius:9px;line-height:1.05;min-height:40px;white-space:nowrap}
+#tabbar button svg{width:14px;height:14px;display:block;flex:none}
 #tabbar button.on{color:var(--ink);background:var(--brand)}
 @media print{#tabbar{display:none!important}}
 /* loading card shown while the station data is still on its way */
@@ -3772,6 +3871,17 @@ body.wtsmode #genOk,body.wtsmode #pushOk{background:#1f8a5b!important;color:#fff
 body.wtsmode #pushNo{background:#e9f4f0!important;color:#0c1a17!important;border-color:#e4ece9!important}
 /* البيان column: light #eef4ee with dark green text on every daily report sheet, like the weekly one */
 body.daymode table.drep th.lblc,body.daymode .slip table th.lblc,body.daymode table th.lblc{background:#eef4ee!important;color:#0f3a2f!important;border-color:#d5e8e1!important}
+table.egct{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+table.egct th,table.egct td{border:1px solid #E4ECE9;padding:2px;text-align:center}
+table.egct th{background:#eef5f2;color:#0c1a17;font-weight:800;font-size:11px}
+table.egct th.lblc{background:#e9f4f0;font-size:12.5px}
+table.egct td.egci input{width:100%;min-width:0;border:0;background:#f6fbf9;border-radius:6px;text-align:center;font:inherit;font-size:13px;font-weight:700;color:#0c1a17;padding:5px 0}
+table.egct td.egctot{font-weight:800;background:#f7fbfa}
+table.egct td.egcpen{font-weight:800;background:#eef7f2}
+table.egct td.egcpen i{display:block;font-style:normal;font-size:10px;font-weight:800;margin-top:1px}
+table.egct tr.egcm th.lblc{background:#f7f4ea}
+table.egct th.egcth2{font-size:10.5px;line-height:1.15}
+table.egcsum td{font-weight:700}
 .vseg{font-size:11px;font-weight:800;padding:3px 9px;border-radius:8px;background:#eef5f2;color:#0c1a17;border:1px solid #e4ece9}
 .vseg.on{background:#1f8a5b;color:#fff;border-color:#1f8a5b}
 </style>
