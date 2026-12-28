@@ -746,12 +746,13 @@ function __flush(){if(!__col||!__q.size)return;const items=[...__q];__q.clear();
   try{const p=JSON.parse(window.localStorage.getItem('pend')||'[]').filter(function(k){return items.every(function(it){return it[0]!==k})});window.localStorage.setItem('pend',JSON.stringify(p))}catch(e){}})
   .catch(e=>{console.warn('write',e);again()})}catch(e){console.warn('write2',e);again()}}
 function __resend(){try{const p=JSON.parse(window.localStorage.getItem('pend')||'[]');if(!p.length||!__col||!__cache)return;
-  p.forEach(function(k){if(__cache.has(k))__q.set(k,__cache.get(k))});
+  p.forEach(function(k){if(String(k).indexOf('__')===0)return;if(__cache.has(k))__q.set(k,__cache.get(k))});
   if(__q.size){clearTimeout(__qt);__qt=setTimeout(__flush,600)}}catch(e){}}
 function __put(k,v){try{window.localStorage.setItem(k,v)}catch(e){}
   if(String(k).indexOf('dev:')!==0){try{if(window.__devBeat)window.__devBeat(false)}catch(e){}}
   try{if(window.__devTouch&&String(k).indexOf('dev')!==0)window.__devTouch(k)}catch(e){}
   if((window.__devOffNow||window.__devPendNow||window.__devKickNow)&&String(k).indexOf('dev')!==0)return;
+  if(String(k).indexOf('__')===0)return;
   __wtsSet(k,Date.now());
   try{const p=JSON.parse(window.localStorage.getItem('pend')||'[]');if(p.indexOf(k)<0){p.push(k);window.localStorage.setItem('pend',JSON.stringify(p))}}catch(e){}
   if(!__col)return;__q.set(k,v);clearTimeout(__qt);__qt=setTimeout(__flush,700)}
@@ -770,7 +771,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.999000';
+const BUILD='2026-12-28.999200';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -2918,16 +2919,22 @@ function egSaveImg(){
     toast('اتحفظت الصورة في التنزيلات');
   });
 }
+function egShareB64Clean(){
+  let b64='';
+  try{b64=String(egImgShareB64()||'')}catch(e){b64=''}
+  return b64.replace(/^data:[^,]*,/,'').replace(/[\s]+/g,'');
+}
 function egShareImgNow(){
   const cap=egImgCaption();
   if(!(window.AndroidApp&&AndroidApp.shareImage))return false;
+  const nm=egImgShareName(),b64=egShareB64Clean();
+  if(!b64)return false;
   let ok=true;
-  try{ok=AndroidApp.shareImage(egImgShareName(),egImgShareB64(),cap)}catch(e){ok=false}
+  try{ok=AndroidApp.shareImage(b64,nm,cap)}catch(e){ok=false}
   if(ok===false||ok===0||ok==='false'){
     let saved=false;
     try{
-      const b64=egImgShareB64();
-      if(b64&&window.AndroidApp&&AndroidApp.saveBlob){AndroidApp.saveBlob(egImgShareName(),b64);saved=true}
+      if(b64&&window.AndroidApp&&AndroidApp.saveBlob){AndroidApp.saveBlob(nm,b64);saved=true}
     }catch(e){saved=false}
     try{toast(saved?'الصورة اتحفظت في التنزيلات — ابعتها من واتساب':'الصورة مش راضية تتبعت — هفتح واتساب بالنص')}catch(e){}
     try{egOpenWa(cap)}catch(e){}
@@ -6231,6 +6238,23 @@ function devCtlSet(id,patch){
 }
 function devApprovedCount(){const o=devCtlAll();let n=0;Object.keys(o).forEach(function(k){if(o[k]&&o[k].a&&!o[k].off)n++});return n}
 function devNameSlug(n){let h=5381;const s=String(n||'').trim().replace(/\s+/g,' ');for(let i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0}return (h>>>0).toString(36)}
+function __doLogout(){
+  try{
+    try{localStorage.setItem('__loggedOut','1')}catch(e){}
+    try{localStorage.removeItem('__st')}catch(e){}
+    try{localStorage.removeItem('__memId')}catch(e){}
+  }catch(e){}
+  var fin=false;
+  function go(){if(fin)return;fin=true;
+    try{location.replace(location.pathname+location.search)}catch(e){try{location.reload()}catch(x){}}}
+  try{
+    if(__auth&&__auth.currentUser&&__auth.signOut){
+      try{__auth.signOut().then(go).catch(go)}catch(e){go()}
+      setTimeout(go,1500);
+    }else{go()}
+  }catch(e){go()}
+}
+try{window.__doLogout=__doLogout}catch(e){}
 function devMemberEmail(name){return 's'+(devStation()||'1')+'.u'+devNameSlug(name)+'@reports.app'}
 function devSha256(str){
   var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
@@ -6719,11 +6743,21 @@ document.addEventListener('click',function(e){
 
 /* ===== .998000: وضع بدون نت — سطر التعديلات المستنية ===== */
 function offPend(){try{const p=JSON.parse(window.localStorage.getItem('pend')||'[]');return Array.isArray(p)?p.length:0}catch(e){return 0}}
+function offCloudDown(){
+  try{
+    if(navigator.onLine===false)return false;
+    let a=null;try{a=__auth}catch(e){a=null}
+    if(!a)return true;
+    let c=null;try{c=__col}catch(e){c=null}
+    return !c;
+  }catch(e){return false}
+}
 function offLine(){
   try{
-    const n=offPend(),on=(navigator.onLine!==false);
-    if(!n&&on)return '';
+    const n=offPend(),on=(navigator.onLine!==false),down=offCloudDown();
+    if(!n&&on&&!down)return '';
     if(!n&&!on)return '<div class="offline">📴 مفيش نت — أي حاجة بتكتبها بتتحفظ على الجهاز وهترفع لوحدها لما النت يرجع.</div>';
+    if(!n&&down)return '<div class="offline">⚠ التطبيق مش قادر يوصل للسحابة دلوقتي — اللي بتكتبه بيتحفظ على الجهاز وهيرفع لوحده أول ما الاتصال يرجع.</div>';
     const w=n===1?'تعديل واحد':n===2?'تعديلين':(n<=10?n+' تعديلات':n+' تعديل');
     return '<div class="offline">⏳ فيه '+w+' مستني النت — هيرفع لوحده أول ما الشبكة ترجع.</div>';
   }catch(e){return ''}
@@ -7811,7 +7845,7 @@ async function __go(){
       }
     }
     try{__col.onSnapshot(s=>{try{__dataArrived()}catch(e){}let ch=false;
-      s.docChanges().forEach(c=>{const k=c.doc.id;
+      s.docChanges().forEach(c=>{const k=c.doc.id;if(String(k).indexOf('__')===0)return;
         if(c.type==='removed'){if(__cache.delete(k))ch=true}
         else{const dd=c.doc.data()||{},v=dd.v;
           if(__wtsNewer(k,dd.ts)||(__blank(v)&&__keepLocal(k))){if(__cache.get(k)!==v){__q.set(k,__cache.get(k));clearTimeout(__qt);__qt=setTimeout(__flush,900)}}
@@ -7838,7 +7872,13 @@ if(__lm)__lm.addEventListener('click',function(){
 });
 if(!__auth){ (function(){try{const hasData=Object.keys(BK()).some(k=>k.indexOf('day:')===0)||!!localStorage.getItem('flocks');
   if(!hasData){const v=document.getElementById('view');if(v)v.innerHTML='<div class="card"><b>محتاج نت أول مرة</b><small style="display:block;margin-top:8px;line-height:1.9">التطبيق محتاج يتصل بالنت مرة واحدة عشان ينزّل بيانات المحطة. وصّل النت وافتح التطبيق تاني.</small></div>';window.__needNet=1}}catch(e){}})();
-  if(!window.__needNet)__enter(); }
+  if(!window.__needNet){
+    if(localStorage.getItem('__loggedOut')==='1'){
+      __showLogin('سجّلت خروج. اضغط دخول تاني لما تكون جاهز.');
+      const lb0=document.getElementById('lgBtn');
+      if(lb0)lb0.onclick=function(){try{localStorage.removeItem('__loggedOut')}catch(e){};location.reload()};
+    } else __enter();
+  } }
 else{
   const lb=document.getElementById('lgBtn');
   if(lb)lb.addEventListener('click',async function(){
@@ -7851,6 +7891,7 @@ else{
       if(!r.ok){if(msg0)msg0.textContent=(r.err==='nome')?'مفيش حساب بالاسم ده — كلم صاحب المحطة':(r.err==='off')?'حسابك موقوف — كلم صاحب المحطة':'كلمة السر غلط';return}
       lb.disabled=true;if(msg0)msg0.textContent='';
       try{localStorage.setItem('__st',st)}catch(e){}
+      try{localStorage.removeItem('__loggedOut')}catch(e){}
       let u0=null;try{u0=__auth.currentUser}catch(e){}
       if(u0){await __enter();lb.disabled=false;return}
       const spEl=document.getElementById('lgStPw');const sp=spEl?String(spEl.value||''):'';
@@ -7861,6 +7902,7 @@ else{
     }
     try{localStorage.setItem('__st',st)}catch(e){}
     try{localStorage.removeItem('__memId')}catch(e){}
+    try{localStorage.removeItem('__loggedOut')}catch(e){}
     const msg=document.getElementById('lgMsg');
     lb.disabled=true; if(msg)msg.textContent='';
     try{ await __auth.signInWithEmailAndPassword(__EMAILS[st],pw); }
@@ -7884,7 +7926,7 @@ else{
   });
   const pw=document.getElementById('lgPw');
   if(pw)pw.addEventListener('keydown',function(e){if(e.key==='Enter'){const x=document.getElementById('lgBtn');if(x)x.click()}});
-  __auth.onAuthStateChanged(function(u){ if(u){__enter()} else {__showLogin('')} });
+  __auth.onAuthStateChanged(function(u){ if(u){ if(localStorage.getItem('__loggedOut')==='1'){__showLogin('')} else {__enter()} } else {__showLogin('')} });
 
 }
 
@@ -7900,8 +7942,7 @@ else{
     catch(e){ const c=(e&&e.code)||''; if(c==='auth/requires-recent-login'){alert('سجّل خروج وادخل تاني، وبعدين غيّرها')} else alert('مش عارف أغيرها ('+c+')'); }
   };
   if(sb)sb.onclick=function(){
-    if(!__auth){alert('تسجيل الخروج محتاج نت');return}
-    __auth.signOut().then(function(){location.reload()}).catch(function(){location.reload()});
+    __doLogout();
   };
 })();
 /* القايمة بتتقفل لما تدوس برّاها */
