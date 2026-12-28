@@ -1003,7 +1003,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.002500';
+const BUILD='2026-12-29.002600';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -8723,7 +8723,9 @@ function __needNetCheck(){
   }catch(e){}
 }
 /* ===== 2026-12-29.000400: حسابات الأعضاء من السحابة على شاشة الدخول (REST أولاً، وبعدها SDK) ===== */
-var __memFetching=null,__memFetchAt=0,__memFetchErr='';
+var __memFetching=null,__memFetchAt=0,__memFetchErr='',__memSt='';
+function __memPrefix(st){var s=String(st||__memSt||__curSt()||'1');if(!/^[1-8]$/.test(s))s='1';return 'st'+s+':member_'}
+try{(function(){var el=document.getElementById('lgSt');if(!el)return;var v=window.localStorage.getItem('__st');if(/^[1-8]$/.test(v||''))el.value=v;__memSt=el.value;el.addEventListener('change',function(){__memSt=el.value})})()}catch(e){}
 var __MEM_PROJ=(typeof __FBCFG!=='undefined'&&__FBCFG&&__FBCFG.projectId)?__FBCFG.projectId:'reports-app-bebea';
 var __MEM_KEY=(typeof __FBCFG!=='undefined'&&__FBCFG&&__FBCFG.apiKey)?__FBCFG.apiKey:'';
 var __MEM_BASE='projects/'+__MEM_PROJ+'/databases/(default)/documents/kv/';
@@ -9000,6 +9002,7 @@ async function __lgClick(){
   const lb=document.getElementById('lgBtn');
   const msg0=document.getElementById('lgMsg');
   if(window.__lgMember){
+    try{__memSt=String(st||'')}catch(e){}
     const nm=String((document.getElementById('lgName')||{}).value||'').trim();
     if(nm.length<2){if(msg0)msg0.textContent='اكتب اسمك';return}
     if(!String(pw||'').trim()){if(msg0)msg0.textContent='اكتب كلمة السر';return}
@@ -9009,13 +9012,15 @@ async function __lgClick(){
     if(msg0){try{msg0.style.color=''}catch(e){}}
     let r=(window.__MA&&window.__MA.login)?window.__MA.login(nm,pw):{ok:false,err:'nofn'};
     const __fresh=!!(__fr&&__fr.ok);
+    const __empty=!!(__fr&&__fr.ok&&!(Number(__fr.count)||0));
     if(!r.ok){
       const __fe=String((__fr&&__fr.err)||'');
       if(msg0){
-        if(r.err==='nome'){
+        if(__empty){msg0.textContent='مفيش حساب بالاسم ده — كلم صاحب المحطة'}
+        else if(r.err==='nome'){
           if(__fresh)msg0.textContent='مفيش حساب بالاسم ده — كلم صاحب المحطة';
           else if(__fe==='offline'||navigator.onLine===false)msg0.textContent='محتاج نت أول مرة عشان أشوف الحسابات';
-          else msg0.textContent='مش عارف أشوف الحسابات دلوقتي — دوس دخول تاني';
+          else msg0.textContent='مش عارف أشوف الحسابات دلوقتي'+(__fe?' ('+__fe+')':'')+' — دوس دخول تاني';
         }else if(r.err==='off'){ msg0.textContent='حسابك موقوف — كلم صاحب المحطة';
         }else if(r.err==='weak'){ msg0.textContent='حسابك محتاج كلمة سر جديدة — كلم صاحب المحطة';
         }else if(r.err==='nofn'){ msg0.textContent='مش عارف أفتح الحسابات دلوقتي — جرب تاني';
