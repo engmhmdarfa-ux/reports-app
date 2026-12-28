@@ -619,6 +619,8 @@ setTimeout(hide,2500);
 <option value="1">محطة ١</option><option value="2">محطة ٢</option><option value="3">محطة ٣</option><option value="4">محطة ٤</option><option value="5">محطة ٥</option><option value="6">محطة ٦</option><option value="7">محطة ٧</option><option value="8">محطة ٨</option>
 </select>
 <input id="lgPw" type="password" inputmode="text" placeholder="كلمة السر" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center">
+<button id="lgMode" type="button" style="width:100%;margin-top:10px;padding:10px;border-radius:12px;background:#F4FAF7;color:#214332;border:1px solid var(--line);font:inherit;font-weight:800;font-size:13px">دخول بحساب شخصي</button>
+<input id="lgName" type="text" placeholder="اسمك" style="display:none;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center">
 <button id="lgBtn" style="width:100%;margin-top:12px;padding:13px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:16px">دخول</button>
 <div id="lgMsg" style="color:#d61f2b;font-size:13px;margin-top:10px;min-height:18px;text-align:center"></div>
 </div></div>
@@ -767,7 +769,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-28.995000';
+const BUILD='2026-12-28.996000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -6123,6 +6125,7 @@ function devBeat(force){
     __devT=now;
     if(c.kick){try{devWipe()}catch(e){};return}
     const md=devMeta();
+    try{devClaimOwner()}catch(e){}
     try{devOpenTick()}catch(e){}
     const o={label:me.label,last:now,plat:me.plat||'',v:BUILD,model:md.model,os:md.os,bat:__devBat};
     if(c.off)o.off=true;
@@ -6212,8 +6215,75 @@ try{
     },600);
   }
 }catch(e){}
+/* ===== .996000: المالك والحسابات الفردية ===== */
+function devUid(){try{return (firebase.auth().currentUser||{}).uid||''}catch(e){return ''}}
+function devEmail(){try{return String((firebase.auth().currentUser||{}).email||'')}catch(e){return ''}}
+function devOwnerDoc(uid){return 'owner_'+uid}
+function devMemberDoc(uid){return 'member_'+uid}
+function devNameSlug(n){let h=5381;const s=String(n||'').trim().replace(/\s+/g,' ');for(let i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0}return (h>>>0).toString(36)}
+function devMemberEmail(name){return 's'+(devStation()||'1')+'.u'+devNameSlug(name)+'@reports.app'}
+function devIsOwner(){
+  try{
+    const u=devUid();if(!u)return true;
+    if(localStorage.getItem(devOwnerDoc(u))!==null)return true;
+    if(devEmail()==='s'+(devStation()||'1')+'@reports.app')return true;
+    return false;
+  }catch(e){return true}
+}
+function devClaimOwner(){
+  try{
+    const u=devUid();if(!u)return;
+    if(devEmail()!==('s'+(devStation()||'1')+'@reports.app'))return;
+    if(localStorage.getItem(devOwnerDoc(u))===null)localStorage.setItem(devOwnerDoc(u),JSON.stringify({t:Date.now()}));
+  }catch(e){}
+}
+function devMembers(){
+  const out=[];
+  try{const n=localStorage.length;
+    for(let i=0;i<n;i++){
+      const k=localStorage.key(i);if(!k||k.indexOf('member_')!==0)continue;
+      const uid=k.slice(7);let o={};try{o=JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){o={}}
+      out.push({uid:uid,n:String(o.n||uid),e:String(o.e||''),on:o.on!==false,t:num(o.t)||0});
+    }
+  }catch(e){}
+  out.sort(function(a,b){return String(a.n).localeCompare(String(b.n),'ar')});
+  return out;
+}
+function devSetMember(uid,on){
+  try{const k=devMemberDoc(uid);const o=JSON.parse(localStorage.getItem(k)||'{}')||{};o.on=!!on;o.t=Date.now();localStorage.setItem(k,JSON.stringify(o))}catch(e){}
+  render();
+}
+function devDelMember(uid){try{localStorage.removeItem(devMemberDoc(uid))}catch(e){}render()}
+function devMeMember(){
+  try{const u=devUid();if(!u)return null;const raw=localStorage.getItem(devMemberDoc(u));if(raw===null)return null;const o=JSON.parse(raw||'{}')||{};return {uid:u,n:String(o.n||''),on:o.on!==false}}catch(e){return null}
+}
+function devAddMember(name,pw,cb){
+  const nm=String(name||'').trim().replace(/\s+/g,' ');
+  if(nm.length<2){cb(false,'الاسم قصير');return}
+  if(String(pw||'').length<4){cb(false,'كلمة السر قصيرة');return}
+  const list=devMembers();
+  if(list.some(function(m){return m.n===nm})){cb(false,'الاسم ده موجود');return}
+  const email=devMemberEmail(nm);
+  let sec=null;
+  try{sec=firebase.initializeApp(__FBCFG,'mk'+Date.now())}catch(e){}
+  if(!sec){cb(false,'مش عارف أفتح اتصال');return}
+  let au=null;try{au=firebase.app(sec.name).auth()}catch(e){}
+  if(!au){cb(false,'مش عارف أفتح حساب');return}
+  au.createUserWithEmailAndPassword(email,pw).then(function(cred){
+    const uid=(cred&&cred.user)?cred.user.uid:'';
+    try{au.signOut()}catch(e){}
+    try{localStorage.setItem(devMemberDoc(uid),JSON.stringify({n:nm,e:email,on:true,t:Date.now(),by:(devMe().label||'')}))}catch(e){}
+    try{firebase.app(sec.name).delete()}catch(e){}
+    cb(true,'');
+  }).catch(function(e){cb(false,(e&&e.code)||'فشل')});
+}
+function devMeMember(){
+  try{const u=devUid();if(!u)return null;const a=devMembers();for(let i=0;i<a.length;i++){if(a[i].uid===u)return a[i]}}catch(e){}
+  return null;
+}
 function devTab(){
   const list=devAll(),now=Date.now();
+  const owner=devIsOwner();
   const on=list.filter(d=>!d.off&&!d.pend&&now-d.last<DEV_ON);
   const cntW=n=>n===1?'جهاز واحد':n===2?'جهازين':(n<=10?n+' أجهزة':n+' جهاز');
   let h='<div class="card devc"><div class="devn"><b>'+on.length+'</b><span>'+cntW(on.length)+' شغال دلوقتي</span></div>'
@@ -6231,17 +6301,19 @@ function devTab(){
         +(d.pend?'<i class="devpend">مستني موافقتك</i>':'')+'</div>'
         +'<div class="devm"><span class="devlast'+(d.off?'':(now-d.last<DEV_ON?' on':''))+'">'+(d.off?'موقوف':devAgo(d.last))+'</span>'
         +(d.plat?'<i class="devplat">'+(d.plat==='mob'?'موبايل':'كمبيوتر')+'</i>':'')
-        +'<div class="devbtns"><button class="devoffb'+(d.off?' on':'')+'" data-devoff="'+safe(d.id)+'">'+(d.off?'تشغيل':'إيقاف')+'</button>'
+        +(owner?'<div class="devbtns"><button class="devoffb'+(d.off?' on':'')+'" data-devoff="'+safe(d.id)+'">'+(d.off?'تشغيل':'إيقاف')+'</button>'
         +(d.pend?'<button class="devappb" data-devappr="'+safe(d.id)+'">موافقة</button>':'')
-        +'<button class="devkick'+(__devKickId===d.id?' on':'')+'" data-devkick="'+safe(d.id)+'">'+(__devKickId===d.id?'متأكد؟':'اطرد')+'</button></div>'
+        +'<button class="devkick'+(__devKickId===d.id?' on':'')+'" data-devkick="'+safe(d.id)+'">'+(__devKickId===d.id?'متأكد؟':'اطرد')+'</button></div>':'')
       +'</div></div>'}).join('')
     +'</div>';
   const pends=list.filter(d=>d.pend);
   const mx=devMaxInfo(),stn=devStation()||'1';
   let locked=false;try{locked=!!appLocked()}catch(e){}
   h+='<div class="card"><b>حد الأجهزة — محطة '+stn+'</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">الحد ده لكل أجهزة المحطة، بيتحفظ في السحابة، وأي جهاز بيفتح التطبيق بيقراه. الافتراضي 3.</small>'
-    +'<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input data-devmax inputmode="numeric" dir="ltr" value="'+mx.n+'" '+(locked?'disabled ':'')+'style="flex:1;font:inherit;border:1px solid #E4ECE9;border-radius:11px;padding:8px 10px;text-align:center;font-weight:800;color:'+(locked?'#9BB0A7':'#214332')+';background:'+(locked?'#F4FAF7':'#fff')+'"><span style="font-weight:800;color:#6E857A">جهاز</span></div>'
-    +(locked?'<div class="lgnone">البيانات مقفولة — افتح القفل عشان تغيّر الحد.</div>':'')
+    +(owner
+      ?'<div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input data-devmax inputmode="numeric" dir="ltr" value="'+mx.n+'" '+(locked?'disabled ':'')+'style="flex:1;font:inherit;border:1px solid #E4ECE9;border-radius:11px;padding:8px 10px;text-align:center;font-weight:800;color:'+(locked?'#9BB0A7':'#214332')+';background:'+(locked?'#F4FAF7':'#fff')+'"><span style="font-weight:800;color:#6E857A">جهاز</span></div>'
+        +(locked?'<div class="lgnone">البيانات مقفولة — افتح القفل عشان تغيّر الحد.</div>':'')
+      :'<div class="devn" style="margin-top:8px"><b>'+mx.n+'</b><span>جهاز مسموح للمحطة</span></div><div class="lgnone">الحد بيغيّره صاحب المحطة من جهازه.</div>')
     +(mx.by?'<div class="lgnone">آخر تغيير: '+safe(mx.by)+' — '+devAgo(mx.t)+'</div>':'')
     +(pends.length?'<div class="devwarn" style="margin-top:10px">فيه '+pends.length+' جهاز مستني موافقتك فوق.</div>':'')
     +'</div>';
@@ -6265,6 +6337,15 @@ function devTab(){
   const op=devOpens(),oids=Object.keys(op).sort(function(a,b){return String(op[b].last||'').localeCompare(String(op[a].last||''))});
   const today=iso(new Date());
   const todayIds=oids.filter(k=>op[k]&&op[k].last===today);
+  if(owner){
+    const mem=devMembers();
+    h+='<div class="card"><b>الحسابات</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">كل واحد يدخل بحسابه على جهازه من شاشة الدخول (اسم + كلمة سر، من غير إيميل). غيرك بيسجل بيانات بس — الإعدادات والموافقة والطرد ليك إنت.</small>'
+      +(mem.length?mem.map(function(m){
+          return '<div class="lgrow"><span class="lgl">'+safe(m.n)+'</span><span class="lgw">'+(m.on?'شغال':'موقوف')+'</span><span class="lgt"><button class="devoffb'+(m.on?'':' on')+'" data-acc="'+safe(m.uid)+'">'+(m.on?'إيقاف':'تشغيل')+'</button> <button class="devkick" data-accdel="'+safe(m.uid)+'">حذف</button></span></div>'
+        }).join(''):'<div class="lgnone">لسه مفيش حسابات.</div>')
+      +'<div class="accform"><input data-accname placeholder="الاسم" maxlength="24"><input data-accpw type="text" placeholder="كلمة السر" maxlength="24"><button class="print" data-accadd style="margin:0;background:#214332;color:#D0A858">إضافة حساب</button></div>'
+      +'</div>';
+  }
   h+='<div class="card"><b>ربط جهاز جديد</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">صوّر الكود ده بكاميرا الجهاز الجديد — التطبيق هيفتح على المحطة دي لوحده، وتكتب كلمة السر مرة واحدة بس.</small>'
     +( __devShowQr
         ?'<div class="qrbox">'+devQrSvg(devPairURL())+'</div><div class="qrhint">'+safe(devPairURL())+'</div>'
@@ -6298,6 +6379,8 @@ function devHomeLine(){
 function devOffNow(){try{const me=devMe();const c=devRead(me.id)||{};return !!c.off}catch(e){return false}}
 function devOffBanner(){
   try{
+    const mb=devMeMember();
+    if(mb&&!mb.on)return '<div class="devstop">⛔ حسابك موقوف من صاحب المحطة — التعديلات بتتحفظ على الجهاز بس ومش بتطلع للسحابة.</div>';
     const me=devMe();const c=devRead(me.id)||{};
     if(c.pend)return '<div class="devstop">⏳ الجهاز ده مستني موافقة من جهاز تاني — التعديلات بتتحفظ على الجهاز بس لحد ما يتوافق عليه.</div>';
     if(c.off)return '<div class="devstop">⚠ الجهاز ده متوقف من جهاز تاني — التعديلات بتتحفظ على الجهاز بس ومش بتطلع للسحابة.</div>';
@@ -6324,6 +6407,22 @@ document.addEventListener('change',function(e){
 });
 document.addEventListener('click',function(e){
   if(e.target&&e.target.closest&&e.target.closest('[data-devqr]')){__devShowQr=!__devShowQr;render();return}
+  const ac=e.target&&e.target.closest?e.target.closest('[data-acc]'):null;
+  if(ac){const uid=ac.getAttribute('data-acc');const m=devMembers().filter(function(x){return x.uid===uid})[0];if(m)devSetMember(uid,!m.on);return}
+  const ad=e.target&&e.target.closest?e.target.closest('[data-accdel]'):null;
+  if(ad){devDelMember(ad.getAttribute('data-accdel'));try{toast('الحساب اتشال من القايمة')}catch(x){};return}
+  const aa=e.target&&e.target.closest?e.target.closest('[data-accadd]'):null;
+  if(aa){
+    const nEl=document.querySelector('[data-accname]'),pEl=document.querySelector('[data-accpw]');
+    const nm=nEl?nEl.value:'',pw=pEl?pEl.value:'';
+    aa.disabled=true;
+    devAddMember(nm,pw,function(ok,err){
+      aa.disabled=false;
+      if(ok){if(nEl)nEl.value='';if(pEl)pEl.value='';try{toast('الحساب اتعمل')}catch(x){};render()}
+      else{try{toast(err==='auth/email-already-in-use'?'الاسم ده مستخدم قبل كده':'مقدرتش أعمل الحساب — '+err)}catch(x){}}
+    });
+    return;
+  }
   const lr=e.target&&e.target.closest?e.target.closest('[data-devlog]'):null;
   if(lr){
     const i=+lr.getAttribute('data-devlog');
@@ -7388,11 +7487,19 @@ async function __go(){
 }
 /* ---- login ---- */
 const __EMAILS={'1':'s1@reports.app','2':'s2@reports.app','3':'s3@reports.app','4':'s4@reports.app','5':'s5@reports.app','6':'s6@reports.app','7':'s7@reports.app','8':'s8@reports.app'};
+window.__memEmail=function(st,nm){let h=5381;const s=String(nm||'').trim().replace(/\s+/g,' ');for(let i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0}return 's'+st+'.u'+((h>>>0).toString(36))+'@reports.app'};
+window.__lgMember=false;
 let __started=false,__auth=null;
 try{__auth=firebase.auth()}catch(e){}
 function __showLogin(msg){const el=document.getElementById('login');if(!el)return;el.style.display='flex';const m=document.getElementById('lgMsg');if(m)m.textContent=msg||''}
 function __hideLogin(){const el=document.getElementById('login');if(el)el.style.display='none'}
 async function __enter(){ if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)} }
+const __lm=document.getElementById('lgMode');
+if(__lm)__lm.addEventListener('click',function(){
+  window.__lgMember=!window.__lgMember;
+  const n=document.getElementById('lgName');if(n)n.style.display=window.__lgMember?'block':'none';
+  __lm.textContent=window.__lgMember?'دخول بكلمة سر المحطة':'دخول بحساب شخصي';
+});
 if(!__auth){ (function(){try{const hasData=Object.keys(BK()).some(k=>k.indexOf('day:')===0)||!!localStorage.getItem('flocks');
   if(!hasData){const v=document.getElementById('view');if(v)v.innerHTML='<div class="card"><b>محتاج نت أول مرة</b><small style="display:block;margin-top:8px;line-height:1.9">التطبيق محتاج يتصل بالنت مرة واحدة عشان ينزّل بيانات المحطة. وصّل النت وافتح التطبيق تاني.</small></div>';window.__needNet=1}}catch(e){}})();
   if(!window.__needNet)__enter(); }
@@ -7400,6 +7507,15 @@ else{
   const lb=document.getElementById('lgBtn');
   if(lb)lb.addEventListener('click',async function(){
     const st=document.getElementById('lgSt').value, pw=document.getElementById('lgPw').value;
+    if(window.__lgMember){
+      const msg0=document.getElementById('lgMsg');
+      const nm=String((document.getElementById('lgName')||{}).value||'').trim();
+      if(nm.length<2){if(msg0)msg0.textContent='اكتب اسمك';return}
+      lb.disabled=true;if(msg0)msg0.textContent='';
+      try{await __auth.signInWithEmailAndPassword(window.__memEmail(st,nm),pw);try{localStorage.setItem('__st',st)}catch(e){};await __enter()}
+      catch(e){const c0=(e&&e.code)||'';if(msg0)msg0.textContent=(c0==='auth/network-request-failed')?'مفيش نت — جرب تاني':'الاسم أو كلمة السر غلط';lb.disabled=false}
+      return;
+    }
     try{localStorage.setItem('__st',st)}catch(e){}
     const msg=document.getElementById('lgMsg');
     lb.disabled=true; if(msg)msg.textContent='';
@@ -7630,6 +7746,9 @@ table.egct td.egrov{padding:5px 0;font-weight:700;background:#f6fbf9;text-align:
 .devappb{font:inherit;font-size:10.5px;font-weight:800;color:#214332;background:#D0A858;border:1px solid #D0A858;border-radius:8px;padding:3px 8px}
 .devrow.pend{border-color:#F3E4BE}
 .qrbox{background:#fff;border:1px solid #E4ECE9;border-radius:12px;padding:10px;margin-top:10px;max-width:260px;margin-inline:auto}
+.accform{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.accform input{flex:1;min-width:96px;font:inherit;font-size:12px;font-weight:700;border:1px solid #E4ECE9;border-radius:9px;padding:7px 9px;color:#214332;background:#F7FBF9}
+.accform button{flex:0 0 auto;font-size:12px;padding:8px 12px;border-radius:10px}
 .qrhint{font-size:9.5px;font-weight:700;color:#9BB0A7;text-align:center;margin-top:6px;word-break:break-all;direction:ltr}
 .devrow.off{opacity:.62}
 .lgrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #EEF5F2;font-size:11.5px}
