@@ -1346,7 +1346,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.016000';
+const BUILD='2026-12-29.017000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -7373,13 +7373,7 @@ function startTab(){
   var cont=window.__stMode==='cont';
   var d=window.__stDraft||{};
   var v=function(k){return safe(String(d[k]||''))};
-  var ageTxt='—';
-  if(d.date){
-    try{
-      var t0=iso(new Date()),dd0=Math.round((new Date(t0+'T12:00')-new Date(String(d.date)+'T12:00'))/864e5);
-      ageTxt=(isFinite(dd0)&&dd0>=0)?(String(dd0)+' يوم'):'التاريخ في المستقبل';
-    }catch(e){}
-  }
+  var ageTxt=__stAgeText(String(d.date||''));
   var att=' autocomplete="off" oninput="try{window.__stKeep()}catch(e){}"';
   h+='<button class="st-back" data-st="back">‹ رجوع</button>';
   h+='<div class="st-hero" style="padding:16px 16px 14px"><b>'+(cont?'استكمال قطيع':'قطيع جديد')+'</b><small>'+(cont?'النهاردة أول يوم تسجيل. العمر بيتحسب من تاريخ الاستلام، والأيام اللي فاتت تفضل فاضية.':'كل حاجة من الصفر. العمر بيتحسب من تاريخ الاستلام.')+'</small></div>';
@@ -7387,7 +7381,8 @@ function startTab(){
   h+='<div class="st-f"><label>اسم أو رقم المحطة</label><input id="stStation" value="'+v('station')+'" placeholder="مثال: 5 أو محطة النور"'+att+'></div>';
   h+='<div class="st-f"><label>رقم القطيع</label><input id="stNo" inputmode="numeric" value="'+v('no')+'" placeholder="مثال: 123"'+att+'></div>';
   h+='<div class="st-f"><label>تاريخ الاستلام</label><input id="stDate" type="date" value="'+v('date')+'" oninput="try{window.__stKeep()}catch(e){}" onchange="try{window.__stKeep()}catch(e){}"><div class="st-hint">ده اللي بيحدد عمر القطيع، ومش بيتغير بعد كده.</div></div>';
-  h+='<div class="st-age"><span>عمر القطيع النهاردة</span><i id="stAge">'+ageTxt+'</i></div>';
+  h+='<div class="st-f"><label>عمر القطيع بالأسبوع</label><input id="stWk" inputmode="numeric" value="'+v('wk')+'" placeholder="مثال: 22" autocomplete="off" oninput="try{window.__stWkSet()}catch(e){}"><div class="st-hint">اكتب رقم الأسبوع النهاردة — تاريخ الاستلام يتظبط لوحده على أول الأسبوع (السبت).</div></div>';
+  h+='<div class="st-age"><span>الأسبوع / اليوم</span><i id="stAge">'+ageTxt+'</i></div>';
   h+='<div class="st-f"><label>اسم مدير المحطة</label><input id="stMgr" value="'+v('mgr')+'" placeholder="اسم المدير"'+att+'></div>';
   h+='<div class="st-opt2"><b>اختياري — تقدر تسيبهم فاضيين وتضيفهم بعدين</b>'
     +'<div class="st-f"><label>نائب مدير المحطة</label><input id="stDep" value="'+v('dep')+'" placeholder="اسم النائب"'+att+'></div>'
@@ -7396,19 +7391,49 @@ function startTab(){
   h+='<button class="st-save" data-st="save">حفظ وابدأ</button>';
   return h;
 }
+/* 2026-12-29.017000 */
+function __stWkNum(dv){
+  try{
+    if(!dv)return '';
+    var t=satOf(iso(new Date())),s0=satOf(String(dv));
+    var dd=Math.round((new Date(t+'T12:00')-new Date(s0+'T12:00'))/6048e5);
+    var w=dd+1;return w>0?String(w):'';
+  }catch(e){return ''}
+}
+function __stDateFromWk(w){
+  try{var t=satOf(iso(new Date()));var d=new Date(t+'T12:00');d.setDate(d.getDate()-(Number(w)-1)*7);return iso(d)}catch(e){return ''}
+}
+function __stAgeText(dv){
+  try{
+    if(!dv)return '—';
+    var w=__stWkNum(dv);if(!w)return '—';
+    var dn=Number(dyNo(iso(new Date())))||1;
+    var age=(Number(w)-1)*7+dn;
+    return 'الأسبوع '+w+' — اليوم '+age;
+  }catch(e){return '—'}
+}
+window.__stWkSet=function(){
+  try{
+    var el=$('stWk');if(!el)return;
+    var raw=String(el.value||'').replace(/[^0-9]/g,'');
+    var out=$('stAge');
+    if(!raw){if(out)out.textContent=__stAgeText(String(($('stDate')||{}).value||''));return}
+    var n=parseInt(raw,10);if(!n||n<1||n>300){if(out)out.textContent='—';return}
+    var dv=__stDateFromWk(n);
+    if(dv){var de=$('stDate');if(de)de.value=dv}
+    window.__stDraft=window.__stDraft||{};window.__stDraft.date=dv;window.__stDraft.wk=String(n);
+    if(out)out.textContent=__stAgeText(dv);
+  }catch(e){}
+};
 window.__stKeep=function(){
   try{
     var g=function(id){var el=$(id);return el?String(el.value||''):''};
-    window.__stDraft={station:g('stStation'),no:g('stNo'),date:g('stDate'),mgr:g('stMgr'),dep:g('stDep'),eng:g('stEng')};
+    window.__stDraft={station:g('stStation'),no:g('stNo'),date:g('stDate'),wk:g('stWk'),mgr:g('stMgr'),dep:g('stDep'),eng:g('stEng')};
+    var __we=$('stWk'),__wf=__stWkNum(window.__stDraft.date);
+    if(__we&&__wf)__we.value=__wf;
+    if(window.__stDraft)window.__stDraft.wk=String(__wf||window.__stDraft.wk||'');
     var out=$('stAge');
-    if(out){
-      var dv=String(window.__stDraft.date||'');
-      if(!dv){out.textContent='—'}
-      else{
-        var t=iso(new Date()),dd=Math.round((new Date(t+'T12:00')-new Date(dv+'T12:00'))/864e5);
-        out.textContent=(isFinite(dd)&&dd>=0)?(String(dd)+' يوم'):'التاريخ في المستقبل';
-      }
-    }
+    if(out)out.textContent=__stAgeText(String(window.__stDraft.date||''));
   }catch(e){}
 };
 window.__stAge=window.__stKeep;
@@ -7433,7 +7458,7 @@ function __startSave(){
         __put('age:'+sat,String(Math.max(0,dd-back)));
       }catch(e){}
     }
-    var rec={no:no,station:g('stStation','station'),age:age,date:date,mgr:g('stMgr','mgr'),dep:g('stDep','dep'),eng:g('stEng','eng')};
+    var rec={no:no,station:g('stStation','station'),age:age,date:date,wk:__stWkNum(date),mgr:g('stMgr','mgr'),dep:g('stDep','dep'),eng:g('stEng','eng')};
     arr.push(rec);
     __put('flocks',JSON.stringify(arr));
     __put('curFlock',no);
