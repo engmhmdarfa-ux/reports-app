@@ -1401,7 +1401,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.072000';
+const BUILD='2026-12-29.073000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -8461,11 +8461,13 @@ function lvVoiceParse(txt){
   try{
     const today=iso(new Date());
     let t=String(txt||'').replace(/\s+/g,' ').trim();
+    const nn=t.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه');
     let name='';
-    let m=t.match(/اجازه\s+ل\s*([^]+?)\s+من\s/); if(!m)m=t.match(/اجازه\s+ل\s*([^]+)$/);
-    if(m)name=m[1].trim();
-    if(!name){const m2=t.match(/\bل\s*([^]+?)\s+من\s/);if(m2)name=m2[1].trim()}
-    name=name.replace(/^(ال engineer|المهندس|مهندس)\s*/,'').trim();
+    const grab=(re)=>{const m=nn.match(re);if(!m)return '';const off=m[0].indexOf(m[1]);return (off>=0)?t.substr(m.index+off,m[1].length).trim():''};
+    name=grab(/اجازه\s+ل\s*([^]+?)\s+من\s/);
+    if(!name)name=grab(/اجازه\s+ل\s*([^]+)$/);
+    if(!name)name=grab(/\sل\s*([^]+?)\s+من\s/);
+    name=name.replace(/^(المهندس|مهندس)\s*/,'').trim();
     let from=today,to=today,days=0;
     const sm=t.match(/من\s+(?:تاريخ\s+)?([^]+?)\s+(?:مده|مدة|لمده|لمدة|ل\s*\d|$)/);
     if(sm)from=lvVoiceDate(sm[1],today); else {const sm2=t.match(/من\s+(?:تاريخ\s+)?(بكره|بكرة|النهاردة|النهارده|اليوم)/);if(sm2)from=lvVoiceDate(sm2[1],today)}
@@ -8521,7 +8523,7 @@ function lvVoiceCard(){
       +'<div>من: <b>'+safe(lvFmt(v.from))+'</b></div>'
       +'<div>إلى: <b>'+safe(lvFmt(v.to))+'</b></div>'
       +'<div>المدة: <b>'+(v.days===1?'يوم واحد':v.days===2?'يومين':(v.days+' أيام'))+'</b></div>'
-      +'</div>'+pick
+      +'</div>'+(v.name?'':'<div class="lvf" style="margin-top:8px"><span>الاسم</span><input id="lvVName" placeholder="اكتب الاسم" style="width:100%"></div>')+pick
       +'<div class="impacts"><button type="button" class="impb" onclick="window.__lvVoiceOk()">تأكيد</button>'
       +'<button type="button" class="impb sec" onclick="window.__lvVoiceClose()">إلغاء</button></div></div>';
     document.body.appendChild(o);
@@ -8530,7 +8532,9 @@ function lvVoiceCard(){
 window.__lvVoiceOk=function(){try{
   const v=window.__lvVoiceV;if(!v)return;
   const pick=$('lvVPick'),sel=pick?String(pick.value):'__new';
-  const name=(sel&&sel!=='__new')?sel:v.name;
+  let name=(sel&&sel!=='__new')?sel:v.name;
+  if(!name&&$('lvVName'))name=String($('lvVName').value||'').trim();
+  if(name.length<2){try{toast('اكتب الاسم')}catch(e){};return}
   if($('lvPick'))$('lvPick').value=(sel&&sel!=='__new')?sel:'__new';
   if($('lvName'))$('lvName').value=name;
   const chk=$('lvSaveEmp');if(chk)chk.checked=false;
