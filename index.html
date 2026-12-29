@@ -646,9 +646,7 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
   function remember(o){try{var a=lastList();a.push(o);while(a.length>40)a.shift();localStorage.setItem('vlast',JSON.stringify(a))}catch(e){}}
   var el=document.getElementById('spVerse'),er=document.getElementById('spRef'),shown=0;
   function show(t,r,src,n){
-    if(!t)return;
-  const __st=t.dataset&&t.dataset.st;
-  if(__st){if(__st==='new'||__st==='cont'){window.__stMode=__st;window.__stSaved=0;render();return}if(__st==='back'){window.__stMode='';render();return}if(__st==='save'){if(window.__startSave)window.__startSave();return}}if(shown&&src!=='mushaf')return;shown=1;
+    if(!t)return;if(shown&&src!=='mushaf')return;shown=1;
     if(el)el.textContent=t;if(er)er.textContent=r||'';
     window.__vq={t:t,r:r||'',src:src,n:n||0};
   }
@@ -1348,7 +1346,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.015000';
+const BUILD='2026-12-29.016000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -8960,6 +8958,8 @@ function rep2(d,pr){
 }
 
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-dtab],[data-wtab],[data-st],[data-cdel],[data-fm],[data-spk],[data-feed],[data-flsave],[data-flnew],[data-flcancel],[data-flm],[data-line],[data-day],[data-print],[data-save],#prev,#next,#menuBtn,[data-bk],[data-bk2],[data-bk3],[data-upd]');if(!t)return;
+  const __st=t.dataset&&t.dataset.st;
+  if(__st){if(__st==='new'||__st==='cont'){window.__stMode=__st;window.__stSaved=0;render();return}if(__st==='back'){window.__stMode='';render();return}if(__st==='save'){if(window.__startSave)window.__startSave();return}}
   const __cd=e.target&&e.target.closest?e.target.closest('[data-cdel]'):null;
   if(__cd){
     const __c=String(__cd.getAttribute('data-cdel')||'');
