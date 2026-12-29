@@ -543,6 +543,7 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 .b-back{margin-top:6px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--mute);font:inherit;font-size:13.5px;font-weight:800;padding:12px}
 <style>
 /* ---- سجل الأكواد ---- */
+.cl-by{display:block;font-style:normal;text-decoration:none;font-size:9.6px;font-weight:700;color:#8CA396;margin-top:2px}
 .cl-dbg{font-size:10.6px;font-weight:700;color:#8A6A2A;background:#FBF3DF;border:1px solid #E8D9B4;border-radius:10px;padding:7px 10px;margin:0 0 8px;text-align:center}
 .cl-lead{font-size:11.5px;font-weight:700;color:var(--mute);line-height:1.9;padding:0 4px 12px}
 .cl-row{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid #EEF5F2}
@@ -1347,7 +1348,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.014000';
+const BUILD='2026-12-29.015000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -7241,11 +7242,19 @@ function devMemberLogin(name,pw){
 function __codeIdx(){
   try{var a=JSON.parse(window.localStorage.getItem('codesidx')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}
 }
+/* 2026-12-29.015000: الاسم اللي التطبيق بيعرفه للحساب */
+function __codeOwnerName(){
+  try{var f=(typeof curFl==='function')?curFl():null;if(f&&String(f.mgr||'').trim())return String(f.mgr).trim().slice(0,40)}catch(e){}
+  try{var a=String((typeof __acctLabel==='function'?__acctLabel():'')||'').trim();if(a&&a!=='غير متصل')return a.slice(0,40)}catch(e){}
+  try{var m=String(__authEmail()||'');if(m)return String(m.split('@')[0]).slice(0,40)}catch(e){}
+  return '';
+}
+function __myUid(){try{var u=(typeof __authGet==='function')?__authGet():null;return u&&u.currentUser?String(u.currentUser.uid||''):''}catch(e){return ''}}
 function __codeLogAdd(code,nm,vid){
   try{
     var a=__codeIdx();
     if(a.some(function(x){return String(x.c)===String(code)}))return;
-    a.unshift({c:String(code),n:String(nm||''),v:String(vid||''),at:Date.now(),st:'on'});
+    a.unshift({c:String(code),n:String(nm||''),v:String(vid||''),at:Date.now(),st:'on',by:__myUid(),bn:__codeOwnerName()});
     while(a.length>200)a.pop();
     __put('codesidx',JSON.stringify(a));
   }catch(e){}
@@ -7266,8 +7275,10 @@ function codesTab(){
       var lab=s?'شغال':'متشال';
       var cls=s?'on':'off';
       var dt='';try{dt=x.at?new Date(Number(x.at)).toLocaleDateString('en-GB'):'—'}catch(e){}
+      var __mu=__myUid(),__by=String(x.by||''),__bn=String(x.bn||'');
+      var __who=(__by&&__mu&&__by!==__mu)?('مولّد عن طريق المدير'+(__bn?(' '+__bn):'')):'مولّد عن طريقك';
       return '<div class="cl-row"><span class="cl-code">'+safe(String(x.c))+'</span>'
-        +'<div class="cl-nm"><b>'+safe(String(x.n||'بدون اسم'))+'</b><i>'+safe(dt)+'</i></div>'
+        +'<div class="cl-nm"><b>'+safe(String(x.n||'بدون اسم'))+'</b><i>'+safe(dt)+'</i><u class="cl-by">'+safe(__who)+'</u></div>'
         +'<span class="cl-st '+cls+'">'+lab+'</span>'
         +(s?('<button class="cl-kick'+(window.__codeDelPending===x.c?' on':'')+'" data-cdel="'+safe(String(x.c))+'">'+(window.__codeDelPending===x.c?'متأكد؟':'حذف')+'</button>'):'')
         +'</div>';
@@ -7288,7 +7299,12 @@ function __codeStatLoad(__force){
     var au=(typeof __authGet==='function')?__authGet():null;
     var uid=au&&au.currentUser?String(au.currentUser.uid||''):'';
     if(!uid){window.__codeDbg={s:'مش مسجل دخول',n:0,t:now,tm:__nowTm};try{if(tab==='codes')render()}catch(e){};return}
-    __db.collection('codes').where('by','==',uid).get().then(function(q){
+    var __all=true;
+    var __runQ=function(){
+      var __ref=__db.collection('codes');
+      return __all?__ref.get():__ref.where('by','==',uid).get();
+    };
+    __runQ().catch(function(){__all=false;return __runQ()}).then(function(q){
       var a=__codeIdx(),live={},adds=[],changed=false,__got=0;
       q.forEach(function(d){
         var o={};try{o=d.data()||{}}catch(e){o={}}
@@ -7296,7 +7312,8 @@ function __codeStatLoad(__force){
         var c=String(d.id||'');if(!c)return;
         live[c]=true;__got++;
         var have=false;for(var i=0;i<a.length;i++){if(String(a[i].c)===c){have=true;break}}
-        if(!have){adds.push({c:c,n:String(o.n||''),v:String(o.v||''),at:Number(o.at||0),st:'on'});changed=true}
+        if(!have){adds.push({c:c,n:String(o.n||''),v:String(o.v||''),at:Number(o.at||0),st:'on',by:String(o.by||''),bn:String(o.bn||'')});changed=true}
+        else{for(var z=0;z<a.length;z++){if(String(a[z].c)===c){if(!a[z].by&&o.by){a[z].by=String(o.by);changed=true}if(!a[z].bn&&o.bn){a[z].bn=String(o.bn);changed=true}break}}}
       });
       var st={};
       a.forEach(function(x){
@@ -10411,7 +10428,7 @@ function __codeMake(){
     var code='';for(var i=0;i<6;i++)code+=String(Math.floor(Math.random()*10));
     var exp=0;
     var nm='';try{nm=String(prompt('اسم اللي هيستخدم الكود (اختياري)')||'').trim().slice(0,40)}catch(e){nm=''}
-    __db.collection('codes').doc(code).set({v:vid,exp:exp,by:String(au.currentUser.uid||''),vo:own?0:1,n:nm,at:Date.now()}).then(function(){
+    __db.collection('codes').doc(code).set({v:vid,exp:exp,by:String(au.currentUser.uid||''),vo:own?0:1,n:nm,at:Date.now(),bn:__codeOwnerName()}).then(function(){
       /* 2026-12-29.009900: كل كود بيتعمل من الحساب ده بيتسجل في سجله — القايمة بتقرا المستند نفسه وتعرف شغال ولا متشال */
       try{__codeLogAdd(code,nm,vid)}catch(e){}
       try{
