@@ -9538,7 +9538,7 @@ function rep1(d,pr,fix){
     const cell=(k,g)=>anySpk?`<td class="spkc"><div class="spkrow"><i>ج</i><b data-b="${sec}n${k}">${g[0]}</b></div><div class="spkrow"><i>ق</i><b data-b="${sec}o${k}">${g[1]}</b></div></td>`:`<td class="totc" data-s="${sec}_${k}">${g[0]+g[1]}</td>`;
     return cell('D',grp(0,5))+cell('W',grp(6,7))};
   const rowM2=(sec,t,editable)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>mCell(sec,h,editable)).join('')}${dwM(sec)}</tr>`;
-  h+=spkBar+T(headS+rowM2('m','مرحل',false)+rowM2('md','نفوق',true)+rowM2('ms','مباع',true)+rowM2('mr','رصيد',false));
+  h+=spkBar+T(headS+rowM2('m','مرحل',__stageEditable||!!fix)+rowM2('md','نفوق',true)+rowM2('ms','مباع',true)+rowM2('mr','رصيد',false));
   const ftv=feedTotals(d,$('date').value);
   const ftBar=pr?'':`<div class="feedbar"><span>نوع العلف:</span>${[['1','إنتاجي ١'],['2','إنتاجي ٢'],['12','إنتاجي ١ و٢'],['3','انتقالي']].map(([k,n])=>`<button data-feed="${k}" class="${ftv.ft==k?'on':''}">${n}</button>`).join('')}</div>`;
   const empT='<td class="totc"></td><td class="totc"></td><td class="totc"></td><td class="totc"></td>';
