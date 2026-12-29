@@ -1349,7 +1349,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.031000';
+const BUILD='2026-12-29.032000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -2225,14 +2225,15 @@ function render(){
   if(tab=='codes'){$('view').innerHTML=codesTab();}
   if(tab=='start'){$('view').innerHTML=startTab();}
   if(tab=='about'){
-    const stn=__stLabel();
+    /* 2026-12-29.032000 */
+    const stn=__stName();
+    const __ver=(String(BUILD).match(/\.(\d{6})$/)||[])[1]||String(BUILD);
     $('view').innerHTML=`<div class="card"><b>تقارير المحطة</b>
-      <div class="frow"><label>الإصدار</label><b>${BUILD}</b></div>
+      <div class="frow"><label>الإصدار</label><b>.${__ver}</b></div>
       <div class="frow"><label>الحساب السحابي</label><b>${safe(__acctLabel())}</b></div>
-      <div class="frow"><label>المحطة</label><b>${safe(String(stn||'—').replace(/[\u0660-\u0669]/g,function(d){return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d))}))}</b></div>
-      <div class="frow"><label>طريقة الفتح</label><b>${safe(shellLabel())}</b></div>
+      <div class="frow"><label>المحطة</label><b>${safe(String(stn||'—'))}</b></div>
       ${inAppShell()
-        ? `<div class="frow"><label>إشعارات التحديث</label><b>من التطبيق نفسه</b></div>`
+        ? ``
         : `<div class="frow"><label>الإشعارات</label><b>${notifLine()}</b></div>
       <div class="frow"><label>اشتراك التحديثات</label><b>${window.__pushSub?'متسجل':(window.__pushErr?('مش شغال — '+safe(window.__pushErr)):'لسه مش جاهزة')}</b></div>
       ${notifHint()?`<div class="aboutline" style="font-size:12.5px;line-height:1.9;font-weight:600">${notifHint()}</div>`:''}
