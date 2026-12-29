@@ -1349,7 +1349,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.019000';
+const BUILD='2026-12-29.030000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -2184,6 +2184,8 @@ function render(){
   }catch(e){}
   try{if($('date')&&!$('date').value)$('date').value=iso(new Date())}catch(e){}
   if(window.__dataPending&&!window.__hasData()){pendView();return}
+  try{if(!window.__healing&&flocks().length){window.__healing=1;__flockHeal();window.__healing=0}}catch(e){window.__healing=0}
+  try{var __cfA=curFl();if(__cfA&&__cfA.bd){var __k='age:'+satOf(iso(new Date()));var __w=__bdWeek(__cfA.bd);if(__w&&String(window.localStorage.getItem(__k)||'')!==String(__w)){__put(__k,__w)}var __ae=$('age');if(__ae&&__w&&document.activeElement!==__ae)__ae.value=__w}}catch(e){}
   const date=$('date').value,d=load(date);
   $('day').textContent=new Date(date+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'});
   $('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',learn:'تعلم',watch:'متابعة وتحليل',eggs:'سجل جمعات البيض',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',leaves:'إجازات المحطة',devs:'الأجهزة المتصلة',vault:'الأكواد الخاصة بالخزنة',codes:'سجل الأكواد',about:'حول',start:'تسجيل قطيعك'}[tab];
@@ -2194,8 +2196,9 @@ function render(){
       $('view').innerHTML=`<div class="card"><b>${ef?'تعديل بيانات القطيع':'بيانات القطيع'}</b>
         <div class="frow"><label>اسم المحطة</label><input id="fStation" value="${ef?vf('station'):safe(__stLabel())}"></div>
         <div class="frow"><label>قطيع رقم</label><input id="fNo" inputmode="numeric" value="${vf('no')}"></div>
-        <div class="frow"><label>عمر القطيع</label><input id="fAge" inputmode="numeric" placeholder="بالأسابيع" value="${vf('age')}"></div>
-        <div class="frow"><label>تاريخ الاستلام</label><input id="fDate" type="date" value="${vf('date')}"></div>
+        <div class="frow"><label>تاريخ استلام التربية</label><input id="fBd" type="date" value="${vf('bd')}"></div>
+        <div class="frow"><label>عمر القطيع بالأسبوع</label><input id="fAge" inputmode="numeric" value="${(__bdWeek(vf('bd'))||vf('wk'))}"></div>
+        <div class="frow"><label>تاريخ استلام الإنتاج</label><input id="fDate" type="date" value="${vf('date')}"></div>
         <div class="frow"><label>مدير المحطة</label><input id="fMgr" value="${vf('mgr')}"></div>
         <div class="frow"><label>نائب مدير المحطة</label><input id="fDep" value="${vf('dep')}"></div>
         <div class="frow"><label>المهندس الثالث</label><input id="fEng" value="${vf('eng')}"></div>
@@ -2206,7 +2209,7 @@ function render(){
       const row=(k,v)=>`<div class="frow"><label>${k}</label><b>${safe(v||'—')}</b></div>`;
       const sel=a.length>1?`<div class="card"><label>اختار القطيع</label><br><select id="flSel" style="width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--card);color:var(--ink)">${a.map(f=>`<option value="${safe(f.no)}" ${String(f.no)===String(cf.no)?'selected':''}>قطيع ${safe(f.no)} — ${safe(f.station||'')}</option>`).join('')}</select></div>`:'';
       $('view').innerHTML=`<div class="card"><b>بيانات القطيع الحالي</b>
-        ${row('اسم المحطة',cf.station)}${row('قطيع رقم',cf.no)}${row('عمر القطيع',cf.age)}${row('تاريخ الاستلام',cf.date)}${row('مدير المحطة',cf.mgr)}${row('نائب مدير المحطة',cf.dep)}${row('المهندس الثالث',cf.eng)}</div>`
+        ${row('اسم المحطة',cf.station)}${row('قطيع رقم',cf.no)}${row('عمر القطيع',(cf.age!==undefined&&String(cf.age)!=='')?(String(cf.age)+' يوم'):'—')}${row('عمر القطيع بالأسبوع',(__bdWeek(cf.bd)||cf.wk||'')?('الأسبوع '+(__bdWeek(cf.bd)||cf.wk)):'—')}${row('تاريخ استلام التربية',cf.bd)}${row('تاريخ استلام الإنتاج',cf.date)}${row('مدير المحطة',cf.mgr)}${row('نائب مدير المحطة',cf.dep)}${row('المهندس الثالث',cf.eng)}</div>`
         +sel+`<button class="print" data-fledit style="background:var(--ink);color:#fff">تعديل البيانات</button>`
         +`<button class="print" data-flnew style="background:var(--yolk);color:#2a1d03">قطيع جديد</button>`;
     }
@@ -2242,7 +2245,10 @@ function render(){
   const w=week(),age=ageOf(w[0].k);
   if($('wk'))$('wk').style.display=(tab=='eggs'||tab=='devs'||tab=='leaves'||tab=='vault'||tab=='codes')?'none':'';
   $('wk').textContent='الأسبوع: السبت '+w[0].k+' ← الجمعة '+w[6].k+' — رقم الأسبوع '+(wkNo($('date').value)||'—')+' · اليوم رقم '+dyNo($('date').value);
-  if(document.activeElement!=$('age'))$('age').value=age;
+  /* 2026-12-29.030000 */
+  var __ageShow=age;
+  try{var __cfa=curFl();if(__cfa&&__cfa.bd){var __wa=__bdWeek(__cfa.bd);if(__wa)__ageShow=__wa}}catch(e){}
+  if(document.activeElement!=$('age'))$('age').value=__ageShow;
   if(tab=='home'){const s=stats(d,L),t=w.map(x=>stats(x.data,L).total),max=Math.max(...t,1);
     $('view').innerHTML=homeAya()+bkTomorrow()+syncLine()+flHero(d)
       +flHome(age)+homeAdds()
@@ -7387,15 +7393,16 @@ function startTab(){
   var cont=window.__stMode==='cont';
   var d=window.__stDraft||{};
   var v=function(k){return safe(String(d[k]||''))};
-  var ageTxt=__stAgeText(String(d.date||''));
+  var ageTxt=(function(){try{var w=__bdWeek(d.bd);if(!w)return '—';var dd=__bdAge(d.bd);return 'الأسبوع '+w+' — اليوم '+((Number(dd)||0)+1)}catch(e){return '—'}})();
   var att=' autocomplete="off" oninput="try{window.__stKeep()}catch(e){}"';
   h+='<button class="st-back" data-st="back">‹ رجوع</button>';
   h+='<div class="st-hero" style="padding:16px 16px 14px"><b>'+(cont?'استكمال قطيع':'قطيع جديد')+'</b><small>'+(cont?'النهاردة أول يوم تسجيل. العمر بيتحسب من تاريخ الاستلام، والأيام اللي فاتت تفضل فاضية.':'كل حاجة من الصفر. العمر بيتحسب من تاريخ الاستلام.')+'</small></div>';
   h+='<div class="st-card">';
   h+='<div class="st-f"><label>اسم أو رقم المحطة</label><input id="stStation" value="'+v('station')+'" placeholder="مثال: 5 أو محطة النور"'+att+'></div>';
   h+='<div class="st-f"><label>رقم القطيع</label><input id="stNo" inputmode="numeric" value="'+v('no')+'" placeholder="مثال: 123"'+att+'></div>';
-  h+='<div class="st-f"><label>تاريخ الاستلام</label><input id="stDate" type="date" value="'+v('date')+'" oninput="try{window.__stKeep()}catch(e){}" onchange="try{window.__stKeep()}catch(e){}"><div class="st-hint">ده اللي بيحدد عمر القطيع، ومش بيتغير بعد كده.</div></div>';
-  h+='<div class="st-f"><label>عمر القطيع بالأسبوع</label><input id="stWk" inputmode="numeric" value="'+v('wk')+'" placeholder="مثال: 22" autocomplete="off" oninput="try{window.__stWkSet()}catch(e){}"><div class="st-hint">اكتب رقم الأسبوع النهاردة — تاريخ الاستلام يتظبط لوحده على أول الأسبوع (السبت).</div></div>';
+  h+='<div class="st-f"><label>تاريخ استلام التربية</label><input id="stBd" type="date" value="'+v('bd')+'" oninput="try{window.__stKeep()}catch(e){}" onchange="try{window.__stKeep()}catch(e){}"><div class="st-hint">ده أساس عمر القطيع كله.</div></div>';
+  h+='<div class="st-f"><label>تاريخ استلام الإنتاج</label><input id="stDate" type="date" value="'+v('date')+'" oninput="try{window.__stKeep()}catch(e){}" onchange="try{window.__stKeep()}catch(e){}"><div class="st-hint">للعرض والسجل بس — مش بيدخل في حساب العمر.</div></div>';
+  h+='<div class="st-f"><label>عمر القطيع بالأسبوع</label><input id="stWk" inputmode="numeric" value="'+v('wk')+'" placeholder="مثال: 22" autocomplete="off" oninput="try{window.__stWkSet()}catch(e){}"><div class="st-hint">بيتحسب لوحده من تاريخ استلام التربية. لو غيّرته، تاريخ التربية يتظبط عليه.</div></div>';
   h+='<div class="st-age"><span>الأسبوع / اليوم</span><i id="stAge">'+ageTxt+'</i></div>';
   h+='<div class="st-f"><label>اسم مدير المحطة</label><input id="stMgr" value="'+v('mgr')+'" placeholder="اسم المدير"'+att+'></div>';
   h+='<div class="st-opt2"><b>اختياري — تقدر تسيبهم فاضيين وتضيفهم بعدين</b>'
@@ -7406,6 +7413,36 @@ function startTab(){
   return h;
 }
 /* 2026-12-29.017000 */
+/* 2026-12-29.023000 */
+function __bdAge(bd){
+  try{if(!bd)return null;var t=iso(new Date());var dd=Math.round((new Date(t+'T12:00')-new Date(String(bd)+'T12:00'))/864e5);if(!isFinite(dd))return null;return dd<0?0:dd}catch(e){return null}
+}
+function __bdWeek(bd){
+  try{if(!bd)return '';var dd=__bdAge(bd);if(dd===null)return '';return String(Math.floor(dd/7)+1)}catch(e){return ''}
+}
+function __bdFromWeek(w){
+  try{var n=parseInt(String(w).replace(/[^0-9]/g,''),10);if(!n||n<1)return '';var t=new Date(iso(new Date())+'T12:00');t.setDate(t.getDate()-(n-1)*7);return iso(t)}catch(e){return ''}
+}
+function __bdWeekAt(bd,sat){
+  try{var dd=Math.round((new Date(sat+'T12:00')-new Date(String(bd)+'T12:00'))/864e5);if(!isFinite(dd)||dd<0)dd=0;return String(Math.floor(dd/7)+1)}catch(e){return ''}
+}
+function __flockHeal(){
+  try{
+    var a0=flocks();if(!a0.length)return false;
+    var t0=iso(new Date()),ch=false;
+    a0.forEach(function(f){
+      if(!f)return;
+      if(!f.bd){var w=String(f.wk||'').replace(/[^0-9]/g,'');if(w){var b=__bdFromWeek(w);if(b){f.bd=b;ch=true}}}
+      if(f.bd){var d2=__bdAge(f.bd);if(d2!==null&&String(f.age||'')!==String(d2)){f.age=String(d2);ch=true}
+        var w2=__bdWeek(f.bd);if(w2&&String(f.wk||'')!==String(w2)){f.wk=String(w2);ch=true}}
+    });
+    if(ch){__put('flocks',JSON.stringify(a0));try{__cache.set('flocks',JSON.stringify(a0))}catch(e){}
+      var cf0=curFl();
+      if(cf0&&cf0.bd){try{__put('age:'+satOf(t0),__bdWeek(cf0.bd))}catch(e){}}
+    }
+    return ch;
+  }catch(e){return false}
+}
 function __stWkNum(dv){
   try{
     if(!dv)return '';
@@ -7433,41 +7470,39 @@ window.__stWkSet=function(){
     var out=$('stAge');
     if(!raw){if(out)out.textContent=__stAgeText(String(($('stDate')||{}).value||''));return}
     var n=parseInt(raw,10);if(!n||n<1||n>300){if(out)out.textContent='—';return}
-    var dv=__stDateFromWk(n);
-    if(dv){var de=$('stDate');if(de)de.value=dv}
-    window.__stDraft=window.__stDraft||{};window.__stDraft.date=dv;window.__stDraft.wk=String(n);window.__stLast='wk';
+    var dv=__bdFromWeek(n);
+    if(dv){var de=$('stBd');if(de)de.value=dv}
+    window.__stDraft=window.__stDraft||{};window.__stDraft.bd=dv;window.__stDraft.wk=String(n);window.__stLast='wk';
     if(out)out.textContent=__stAgeText(dv);
   }catch(e){}
 };
 window.__stKeep=function(){
   try{
     var g=function(id){var el=$(id);return el?String(el.value||''):''};
-    window.__stDraft={station:g('stStation'),no:g('stNo'),date:g('stDate'),wk:g('stWk'),mgr:g('stMgr'),dep:g('stDep'),eng:g('stEng')};
+    window.__stDraft={station:g('stStation'),no:g('stNo'),bd:g('stBd'),date:g('stDate'),wk:g('stWk'),mgr:g('stMgr'),dep:g('stDep'),eng:g('stEng')};
     window.__stLast='date';
-    var __we=$('stWk'),__wf=__stWkNum(window.__stDraft.date);
+    var __we=$('stWk'),__wf=__bdWeek(window.__stDraft.bd);
     if(__we&&__wf)__we.value=__wf;
     if(window.__stDraft)window.__stDraft.wk=String(__wf||window.__stDraft.wk||'');
     var out=$('stAge');
-    if(out)out.textContent=__stAgeText(String(window.__stDraft.date||''));
+    if(out){try{var __w=__bdWeek(window.__stDraft.bd);var __dd=__bdAge(window.__stDraft.bd);out.textContent=__w?('الأسبوع '+__w+' — اليوم '+((Number(__dd)||0)+1)):'—'}catch(e){out.textContent='—'}}
   }catch(e){}
 };
 window.__stAge=window.__stKeep;
 function __startSave(){
   try{
-    /* 2026-12-29.019000 */
-    var __rawD=(function(){var e=$('stDate');return e?String(e.value||''):''})();
-    var __rawW=(function(){var e=$('stWk');return e?String(e.value||''):''})();
-    if(__rawD&&__rawW){
-      var __wD=__stWkNum(__rawD);
-      if(__wD&&String(__wD)!==String(__rawW)){
-        try{toast('فيه تعارض: تاريخ الاستلام '+__rawD+' = الأسبوع '+__wD+'، وخانة الأسبوع فيها '+__rawW+' — صحّح واحد منهم')}catch(e){}
-        return;
-      }
+    /* 2026-12-29.023000 */
+    var __rawW=(function(){var e=$('stWk');return e?String(e.value||'').replace(/[^0-9]/g,''):''})();
+    if(__rawW&&String(window.__stLast)==='wk'){
+      var __bdW=__bdFromWeek(__rawW);
+      if(__bdW){var __be=$('stBd');if(__be)__be.value=__bdW}
     }
     try{window.__stKeep()}catch(e){}
     var d=window.__stDraft||{};
     var g=function(id,key){var el=$(id);if(el&&String(el.value||'')!=='')return String(el.value||'').trim();return String(d[key]||'').trim()};
     var no=g('stNo','no');if(!no){try{toast('اكتب رقم القطيع')}catch(e){}return}
+    var bd=g('stBd','bd');
+    if(!bd){try{toast('اكتب تاريخ استلام التربية')}catch(e){};return}
     var date=g('stDate','date');
     /* 2026-12-29.018000 */
     var __wkF=g('stWk','wk');
@@ -7485,18 +7520,12 @@ function __startSave(){
     var arr=flocks();
     if(arr.some(function(f){return String(f.no)===String(no)})){try{toast('رقم القطيع ده موجود بالفعل')}catch(e){}return}
     var today=iso(new Date()),age='';
-    if(date){
-      var dd=Math.round((new Date(today+'T12:00')-new Date(date+'T12:00'))/864e5);
-      if(!isFinite(dd)||dd<0)dd=0;
+    if(bd){
+      var dd=__bdAge(bd);if(dd===null)dd=0;
       age=String(dd);
-      try{
-        var sat=satOf(today);
-        var back=Math.round((new Date(today+'T12:00')-new Date(sat+'T12:00'))/864e5);
-        if(!isFinite(back)||back<0)back=0;
-        __put('age:'+sat,String(Math.max(0,dd-back)));
-      }catch(e){}
+      try{__put('age:'+satOf(today),__bdWeek(bd))}catch(e){}
     }
-    var rec={no:no,station:g('stStation','station'),age:age,date:date,wk:__stWkNum(date),mgr:g('stMgr','mgr'),dep:g('stDep','dep'),eng:g('stEng','eng')};
+    var rec={no:no,station:g('stStation','station'),age:age,bd:bd,date:date,wk:__bdWeek(bd),mgr:g('stMgr','mgr'),dep:g('stDep','dep'),eng:g('stEng','eng')};
     arr.push(rec);
     __put('flocks',JSON.stringify(arr));
     __put('curFlock',no);
@@ -9065,9 +9094,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
     const no=g('fNo');if(!no){toast('اكتب رقم القطيع');return}
     const arr=flocks();
     const __fD=g('fDate');
-    const __fAge=(function(){try{if(!__fD)return g('fAge');const t=iso(new Date());const dd=Math.round((new Date(t+'T12:00')-new Date(__fD+'T12:00'))/864e5);return String(isFinite(dd)&&dd>=0?dd:0)}catch(e){return g('fAge')}})();
-    const rec={no,station:g('fStation'),age:__fAge,date:__fD,wk:(function(){try{return __stWkNum(__fD)}catch(e){return ''}})(),mgr:g('fMgr'),dep:g('fDep'),eng:g('fEng')};
-    try{if(__fD){var __sat=satOf(iso(new Date()));var __bk=Math.round((new Date(iso(new Date())+'T12:00')-new Date(__sat+'T12:00'))/864e5);if(!isFinite(__bk)||__bk<0)__bk=0;localStorage.setItem('age:'+__sat,String(Math.max(0,Number(__fAge)-__bk)))}}catch(e){}
+    let __bd=g('fBd');
+    const __wkF=g('fAge');
+    if(__wkF&&(!__bd||String(__bdWeek(__bd))!==String(__wkF))){const __b2=__bdFromWeek(__wkF);if(__b2)__bd=__b2}
+    const __ageD=(__bd?String(__bdAge(__bd)||0):'');
+    const rec={no,station:g('fStation'),age:__ageD,bd:__bd,date:__fD,wk:(__bd?__bdWeek(__bd):''),mgr:g('fMgr'),dep:g('fDep'),eng:g('fEng')};
+    try{if(__bd)__put('age:'+satOf(iso(new Date())),__bdWeek(__bd))}catch(e){}
     const edIdx=editFl&&editNo!=null?arr.findIndex(f=>String(f.no)===String(editNo)):-1;
     if(edIdx>=0){
       if(String(no)!==String(editNo)&&arr.some((f,j)=>j!==edIdx&&String(f.no)===String(no))){toast('رقم القطيع ده موجود بالفعل');return}
@@ -9360,7 +9392,7 @@ function notifFire(build){
     if(!build||!notifSupported()||notifPerm()!=='granted')return;
     if(!('serviceWorker' in navigator))return;
     let done='';try{done=localStorage.getItem('notifDone')||''}catch(e){}
-    if(done===build)return;
+    if(done===String(build))return;
     navigator.serviceWorker.ready.then(function(r){
       if(!r||!r.showNotification)return;
       r.showNotification('تحديث جديد لتقارير المحطة',{body:'فيه نسخة جديدة جاهزة — افتح التطبيق ودوس «تحديث»',tag:'upd-'+build,icon:'icon-192.png',badge:'icon-192.png',data:{url:'./'}});
@@ -9382,7 +9414,9 @@ async function fetchRemote(){
     return b?{build:b}:null;
   }catch(x){return null}
 }
-function isNewer(rm){return !!rm&&!!rm.build&&rm.build>BUILD}
+/* 2026-12-29.026000 */
+function __bnum(v){try{var m=String(v||'').match(/(\d{6})\s*$/);return m?Number(m[1]):0}catch(e){return 0}}
+function isNewer(rm){return !!rm&&!!rm.build&&__bnum(rm.build)>__bnum(BUILD)}
 async function checkUpd(){
   try{var __D=[
     'اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا',
@@ -9489,7 +9523,7 @@ function getSig(){try{return localStorage.getItem('filesSig')}catch(e){return nu
 async function silentCheck(){
   const msg=$('updmsg'),bar=$('updbar');
   let exp=null;try{exp=sessionStorage.getItem('expB')}catch(x){}
-  if(exp&&exp>BUILD){if(msg)msg.textContent='التحديث مفتحش — دوس تاني';if(bar)bar.hidden=false;return}
+  if(exp&&__bnum(exp)>__bnum(BUILD)){if(msg)msg.textContent='التحديث مفتحش — دوس تاني';if(bar)bar.hidden=false;return}
   if(exp){try{sessionStorage.removeItem('expB')}catch(x){}}
   const rm=await fetchRemote();
   var __uc=document.getElementById('updChip');
