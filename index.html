@@ -1058,9 +1058,10 @@ function __fix5Eligible(){
 function __fix5Restore(){
   try{
     if(!__fix5Eligible())return false;
+    /* 2026-12-29.008000: the marker is the first and final word — one restore per device, ever */
+    if(String(window.localStorage.getItem('__fix5'))==='1')return false;
     var o=__fix5Parse();if(!o)return false;
     var ks=__fix5Keys(o);if(!ks.length)return false;
-    if(__fix5Have(o,ks)){try{window.localStorage.setItem('__fix5','1')}catch(e){};return false}
     var g1=window.__blockWrites,g2=window.__loaded,g3=window.__devOffNow,g4=window.__devPendNow,g5=window.__devKickNow;
     window.__blockWrites=0;window.__loaded=1;window.__devOffNow=false;window.__devPendNow=false;window.__devKickNow=false;
     var n=0;
@@ -1241,7 +1242,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).replace(/[\u0660-\u0669\u06f0-\u06f9]/g,function(c){const n=c.charCodeAt(0);return String(n>=0x06f0?n-0x06f0:n-0x0660)})}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.007900';
+const BUILD='2026-12-29.008000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
