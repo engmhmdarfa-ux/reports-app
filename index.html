@@ -1242,7 +1242,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).replace(/[\u0660-\u0669\u06f0-\u06f9]/g,function(c){const n=c.charCodeAt(0);return String(n>=0x06f0?n-0x06f0:n-0x0660)})}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.008100';
+const BUILD='2026-12-29.008200';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -2100,7 +2100,7 @@ function render(){
     const stn=__stName();
     $('view').innerHTML=`<div class="card"><b>تقارير المحطة</b>
       <div class="frow"><label>الإصدار</label><b>${BUILD}</b></div>
-      <div class="frow"><label>الحساب السحابي</label><b>${(function(){try{var u=__authGet()&&__authGet().currentUser;return u?(String(u.email||'')):'غير متصل'}catch(e){return 'غير متصل'}})()}</b></div>
+      <div class="frow"><label>الحساب السحابي</label><b>${safe(__acctLabel())}</b></div>
       <div class="frow"><label>المحطة</label><b>${safe(String(stn||'—').replace(/[\u0660-\u0669]/g,function(d){return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d))}))}</b></div>
       <div class="frow"><label>طريقة الفتح</label><b>${safe(shellLabel())}</b></div>       <button class="print" onclick="try{window.__codeMake()}catch(e){}" style="margin-top:10px">توليد كود لجهاز جديد</button>
       ${inAppShell()
@@ -9220,9 +9220,10 @@ function __idFix(){
     }
   }catch(e){}
 }
-async function __enter(){ try{__idFix()}catch(e){}; try{var __vu=(typeof __authGet==='function')?__authGet():null;var __vm=__vu&&__vu.currentUser?String(__vu.currentUser.email||''):'';var __vl=__vm?String(__vm.split('@')[0]).split('.')[0]:'';if(__vl&&/^v/.test(__vl)){localStorage.setItem('__vault',__vl);if(!/^[1-8]$/.test(localStorage.getItem('__st')||''))localStorage.setItem('__st',__OWNER_ST)}else if(__vm){localStorage.removeItem('__vault')}}catch(e){}; try{var __sv=localStorage.getItem('__st');if(/^[1-8]$/.test(__sv||''))localStorage.setItem('__stLock',__sv)}catch(e){}; try{localStorage.removeItem('__loggedOut')}catch(e){}; try{if(__fix5Restore())return}catch(e){}; try{__ownSeed()}catch(e){}; if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)}
+async function __enter(){ try{__idFix()}catch(e){}; try{var __vu=(typeof __authGet==='function')?__authGet():null;var __vm=__vu&&__vu.currentUser?String(__vu.currentUser.email||''):'';var __vl=__vm?String(__vm.split('@')[0]).split('.')[0]:'';if(__vl&&/^v/.test(__vl)){localStorage.setItem('__vault',__vl);if(!/^[1-8]$/.test(localStorage.getItem('__st')||''))localStorage.setItem('__st',__OWNER_ST)}else if(__vm){localStorage.removeItem('__vault')}}catch(e){}; try{var __sv=localStorage.getItem('__st');if(/^[1-8]$/.test(__sv||''))localStorage.setItem('__stLock',__sv)}catch(e){}; try{localStorage.removeItem('__loggedOut')}catch(e){}; try{if(__fix5Restore())return}catch(e){}; try{__ownSeed()}catch(e){}; try{__aliasSeed()}catch(e){}; if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)}
   try{if(__fix5Restore())return}catch(e){}
   try{__ownSeed()}catch(e){}
+  try{__aliasSeed()}catch(e){}
   try{if(!__col&&typeof __fbInit==='function')__fbInit()}catch(e){}
   try{if(typeof __resend==='function')__resend()}catch(e){} }
 const __lm=document.getElementById('lgMode');
@@ -9602,7 +9603,7 @@ function __lgWhoShow(){
     var el=document.getElementById('lgWho');if(!el)return;
     var u=(typeof __authGet==='function')?__authGet():null;
     var em=u&&u.currentUser?String(u.currentUser.email||''):'';
-    el.textContent=em?('إنت داخل بحساب: '+em):'';
+    el.textContent=em?('إنت داخل بحساب: '+__acctLabel()):'';
   }catch(e){}
 }
 async function __lgClick(){
@@ -9615,16 +9616,23 @@ async function __lgClick(){
   if(!au||!au.signInWithEmailAndPassword){__lgMsgSet('محتاج نت عشان تدخل');return}
   if(lb)lb.disabled=true;
   __lgMsgSet('بتأكد…',1);
-  try{ await au.signInWithEmailAndPassword(em,pw) }
-  catch(e){
-    var c=String((e&&e.code)||'');
-    __lgMsgSet(c==='auth/network-request-failed'?'النت قطع — جرّب تاني':'الإيميل أو كلمة السر غلط');
+  var __tries=[em];
+  try{ var __al=await __aliasLookup(em); if(__al&&__al.toLowerCase()!==em)__tries.push(__al.toLowerCase()) }catch(e){}
+  var __okIn=false,__lastC='';
+  for(var __ti=0;__ti<__tries.length;__ti++){
+    try{ await au.signInWithEmailAndPassword(__tries[__ti],pw); __okIn=true; break }
+    catch(e){ __lastC=String((e&&e.code)||'') }
+  }
+  if(!__okIn){
+    __lgMsgSet(__lastC==='auth/network-request-failed'?'النت قطع — جرّب تاني':'الإيميل أو كلمة السر غلط');
     if(lb)lb.disabled=false;
     return;
   }
-  /* المحطة من الإيميل، بنفس طريقة __vid() */
+  var __real=String((au.currentUser&&au.currentUser.email)||'').toLowerCase();
+  if(__real&&__real!==em)__aliasMapSet(__real,em);
+  /* المحطة من الإيميل اللي دخل فعلاً، بنفس طريقة __vid() */
   try{
-    var local=String(em.split('@')[0]);
+    var local=String((__real||em).split('@')[0]);
     var pre=String(local.split('.')[0]);
     var m=pre.match(/^s([1-8])$/);
     if(m){
@@ -9650,6 +9658,113 @@ function __codeJoinFields(){
   var p=(document.getElementById('lgCodePw')||{}).value;
   try{__codeJoin(String(c||''),String(p||''))}catch(e){}
 }
+
+/* ===== 2026-12-29.008200: اسم دخول مريح — alias/<sha256(addr)> → {e: auth email} ===== */
+var __ALIAS_SEED_ADDR='eng.mhmdarfa@gmail.com';
+var __ALIAS_SEED_AUTH='s5.rmy8e4lcj@reports.app';
+function __aliasKey(addr){try{return __sha256Hex(String(addr||'').trim().toLowerCase())}catch(e){return ''}}
+function __aliasMap(){try{var o=JSON.parse(localStorage.getItem('__aliasMap')||'{}');return (o&&typeof o==='object')?o:{}}catch(e){return {}}}
+function __aliasMapSet(authMail,friendly){
+  try{
+    var m=__aliasMap(),k=String(authMail||'').toLowerCase();
+    if(!k)return;
+    if(friendly)m[k]=String(friendly);else delete m[k];
+    localStorage.setItem('__aliasMap',JSON.stringify(m));
+  }catch(e){}
+}
+function __acctLabel(){
+  try{
+    var u=(typeof __authGet==='function')?__authGet():null;
+    var em=u&&u.currentUser?String(u.currentUser.email||''):'';
+    if(!em)return 'غير متصل';
+    var m=__aliasMap();
+    return m[em.toLowerCase()]||em;
+  }catch(e){return 'غير متصل'}
+}
+async function __aliasLookup(addr){
+  try{
+    var h=__aliasKey(addr);if(!h)return '';
+    var db=null;try{db=__db}catch(e){db=window.__db}
+    if(!db)return '';
+    var d=await db.collection('alias').doc(h).get();
+    if(d&&d.exists){var o=d.data()||{};if(o.e)return String(o.e)}
+  }catch(e){}
+  return '';
+}
+async function __aliasSeed(){
+  try{
+    var au=(typeof __authGet==='function')?__authGet():null;
+    var me=au&&au.currentUser?String(au.currentUser.email||'').toLowerCase():'';
+    if(!me||me!==__ALIAS_SEED_AUTH)return false;
+    if(!window.__loaded)return false;
+    var db=null;try{db=__db}catch(e){db=window.__db}
+    if(!db)return false;
+    var h=__aliasKey(__ALIAS_SEED_ADDR);if(!h)return false;
+    var ref=db.collection('alias').doc(h);
+    var d=null;try{d=await ref.get()}catch(e){return false}
+    if(d&&d.exists){
+      var have=String((d.data()||{}).e||'');
+      if(have!==__ALIAS_SEED_AUTH)return false;
+    }else{
+      try{await ref.set({e:__ALIAS_SEED_AUTH})}catch(e){return false}
+      var d2=null;try{d2=await ref.get()}catch(e){return false}
+      if(String((d2&&d2.exists?(d2.data()||{}).e:'')||'')!==__ALIAS_SEED_AUTH)return false;
+    }
+    __aliasMapSet(__ALIAS_SEED_AUTH,__ALIAS_SEED_ADDR);
+    return true;
+  }catch(e){return false}
+}
+function __sha256Hex(str){
+    var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var bytes=[];
+    for(var i=0;i<str.length;i++){
+      var c=str.charCodeAt(i);
+      if(c<128)bytes.push(c);
+      else if(c<2048){bytes.push(192|(c>>6),128|(c&63))}
+      else if(c<0xd800||c>=0xe000){bytes.push(224|(c>>12),128|((c>>6)&63),128|(c&63))}
+      else{var c2=str.charCodeAt(++i);var cp=0x10000+(((c&0x3ff)<<10)|(c2&0x3ff));
+        bytes.push(240|(cp>>18),128|((cp>>12)&63),128|((cp>>6)&63),128|(cp&63))}
+    }
+    var l=bytes.length*8;
+    bytes.push(128);
+    while(bytes.length%64!==56)bytes.push(0);
+    var hi=Math.floor(l/4294967296),lo=l>>>0;
+    bytes.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);
+    function rr(v,n){return (v>>>n)|(v<<(32-n))}
+    for(var off=0;off<bytes.length;off+=64){
+      var w=new Array(64);
+      for(var t=0;t<16;t++)w[t]=((bytes[off+t*4]<<24)|(bytes[off+t*4+1]<<16)|(bytes[off+t*4+2]<<8)|bytes[off+t*4+3])|0;
+      for(var t2=16;t2<64;t2++){
+        var s0=rr(w[t2-15],7)^rr(w[t2-15],18)^(w[t2-15]>>>3);
+        var s1=rr(w[t2-2],17)^rr(w[t2-2],19)^(w[t2-2]>>>10);
+        w[t2]=(w[t2-16]+s0+w[t2-7]+s1)|0;
+      }
+      var a=H[0],b=H[1],c3=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+      for(var t3=0;t3<64;t3++){
+        var S1=rr(e,6)^rr(e,11)^rr(e,25);
+        var ch=(e&f)^((~e)&g);
+        var t1=(h+S1+ch+K[t3]+w[t3])|0;
+        var S0=rr(a,2)^rr(a,13)^rr(a,22);
+        var mj=(a&b)^(a&c3)^(b&c3);
+        var t22=(S0+mj)|0;
+        h=g;g=f;f=e;e=(d+t1)|0;d=c3;c3=b;b=a;a=(t1+t22)|0;
+      }
+      H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c3)|0;H[3]=(H[3]+d)|0;
+      H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+    }
+    var out='';
+    for(var i2=0;i2<8;i2++){var v=H[i2]>>>0;out+=('00000000'+v.toString(16)).slice(-8)}
+    return out;
+  }
+try{window.__sha256Hex=__sha256Hex}catch(e){}
 /* ===== 2026-12-29.006600: دخول جهاز جديد بكود ===== */
 function __codeMake(){
   try{
@@ -9746,7 +9861,7 @@ function __setupLogin(){
 try{window.__setupLogin=__setupLogin}catch(e){}
 __setupLogin();
 /* ===== 2026-12-29.007700: the one-shot restore must not depend on which __enter() call wins the boot race ===== */
-try{(function(){var __f5n=0;var __f5t=setInterval(function(){__f5n++;try{if(__fix5Restore()){clearInterval(__f5t);return}}catch(e){}try{__ownSeed()}catch(e){}if(__f5n>=8)clearInterval(__f5t)},1200)})()}catch(e){}
+try{(function(){var __f5n=0;var __f5t=setInterval(function(){__f5n++;try{if(__fix5Restore()){clearInterval(__f5t);return}}catch(e){}try{__ownSeed()}catch(e){}try{__aliasSeed()}catch(e){}if(__f5n>=8)clearInterval(__f5t)},1200)})()}catch(e){}
 /* ===== .999900: تغيير كلمة السر — تسجيل دخول بالباسورد الحالية قبل التغيير ===== */
 function __pwErr(e,what){
   const c=String((e&&e.code)||'');
