@@ -1404,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.106000';
+const BUILD='2026-12-29.107000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -1672,8 +1672,8 @@ function monForm(mode){
       return any?String(s):'';
     };
     const __arrYM=(function(){try{const f=curFl();return (f&&f.date)?String(f.date).slice(0,7):''}catch(e){return ''}})();
-    const __initIn=function(fem,ls){try{if(!__arrYM||monYM()!==__arrYM)return '';const g=loadInit();let t=0,any=false;
-      ls.forEach(function(l){const k=(fem?'f_':'m_')+l;if(__has(g[k])){t+=num(g[k]);any=true}});return any?String(t):''}catch(e){return ''}};
+    const __initIn=function(fem,ls){try{if(!__arrYM||monYM()!==__arrYM)return '0';const g=loadInit();let t=0;
+      ls.forEach(function(l){const k=(fem?'f_':'m_')+l;if(__has(g[k])){t+=num(g[k])}});return String(t)}catch(e){return '0'}};
     const __dailyMort=function(fem,ls){let t=0,any=false;const pre=fem?'r1_fd_':'r1_md_';
       __fdays.forEach(function(k){let d={};try{d=load(k)}catch(e){return}
         ls.forEach(function(l){if(__has(d[pre+l])){t+=num(d[pre+l]);any=true}})});return any?String(t):''};
