@@ -1404,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.096000';
+const BUILD='2026-12-29.097000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2563,7 +2563,7 @@ function render(){
         perDayKg:days?feedWeek/days:0,
         totalFeedPerHen:init?cumFeed/init:0};
     });
-    const head=`<div class="card"><div class="dhead">${wtab=='r1'?'Weekly Production Report 1':'Weekly Production Report 2'}<small>Week ${age||'—'}</small><small>${w[0].k} → ${w[6].k}</small></div></div>`;
+    const head=`<div class="card"><div class="dhead">${wtab=='r1'?'Weekly Production Report 1':'Weekly Production Report 2'}<small>Week ${age||'—'}</small><small><span dir="ltr" style="unicode-bidi:isolate;display:inline-block">${w[0].k} → ${w[6].k}</span></small></div></div>`;
     const nf=v=>v?Math.round(v).toLocaleString('en-US'):'';
     const d1=v=>v?v.toFixed(1):'';
     const inp=(k,n,fmt)=>`<tr><th class="lbl">${n}</th>${per.map((o,i)=>`<td><input data-m="${k}|${o.n}" inputmode="decimal" value="${safe(mval(w[0].k,k,o.n))}" class="cellin"></td>`).join('')}</tr>`;
@@ -9013,7 +9013,7 @@ function wtsTab(){
   const ent=`<div class="card">`
     +`<div style="display:flex;gap:8px;align-items:center">`
     +`<button class="print" data-wtsgo="1" style="margin:0;flex:1;padding:8px 2px;background:var(--bg);color:var(--ink);font-size:10.5px;white-space:nowrap">◀ الجاي</button>`
-    +`<div style="flex:2;text-align:center;font-size:12.5px;line-height:1.6"><b>${sat} → ${iso(new Date(new Date(sat+'T12:00').getTime()+6*864e5))}</b><br><small style="color:#6E857A">أسبوع ${wk||'—'}</small></div>`
+    +`<div style="flex:2;text-align:center;font-size:12.5px;line-height:1.6"><b><span dir="ltr" style="unicode-bidi:isolate;display:inline-block">${sat} → ${iso(new Date(new Date(sat+'T12:00').getTime()+6*864e5))}</span></b><br><small style="color:#6E857A">أسبوع ${wk||'—'}</small></div>`
     +`<button class="print" data-wtsgo="-1" style="margin:0;flex:1;padding:8px 2px;background:var(--bg);color:var(--ink);font-size:10.5px;white-space:nowrap">اللي فات ▶</button>`
     +`</div></div>`;
   const seg=`<div class="wtxseg">`
@@ -9057,7 +9057,7 @@ function wtsTabOld(){
   const ent=`<div class="card"><b>الأوزان الأسبوعية</b>`
     +`<div style="display:flex;gap:8px;align-items:center;margin-top:10px">`
     +`<button class="print" data-wtsgo="1" style="margin:0;flex:1;padding:8px;background:var(--bg);color:var(--ink)">الأسبوع الجاي ◀</button>`
-    +`<div style="flex:2;text-align:center;font-size:12.5px;line-height:1.6"><b>${sat} → ${iso(new Date(new Date(sat+'T12:00').getTime()+6*864e5))}</b><br><small style="color:#6E857A">أسبوع ${wkNo(sat)||'—'}</small></div>`
+    +`<div style="flex:2;text-align:center;font-size:12.5px;line-height:1.6"><b><span dir="ltr" style="unicode-bidi:isolate;display:inline-block">${sat} → ${iso(new Date(new Date(sat+'T12:00').getTime()+6*864e5))}</span></b><br><small style="color:#6E857A">أسبوع ${wkNo(sat)||'—'}</small></div>`
     +`<button class="print" data-wtsgo="-1" style="margin:0;flex:1;padding:8px;background:var(--bg);color:var(--ink)">▶ الأسبوع اللي فات</button>`
     +`</div></div>`;
   const entry=`<div class="card scroll"><table class="drep"><tr><th class="lblc">العنبر</th><th>الأوزان (جم) — اكتبهم مفصولين بمسافة</th></tr>`
