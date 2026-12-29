@@ -1312,7 +1312,7 @@ if (typeof window !== 'undefined') window.REFS = REFS;
       + '<div class="rfs-frow"><label>السنة</label><input data-f="y" inputmode="numeric" placeholder="2026"></div>'
       + '<div class="rfs-frow"><label>الرابط — اختياري</label><input data-f="u" inputmode="url" dir="ltr" placeholder="https://"></div>'
       + '<div class="rfs-frow"><label>ملخص سطر</label><textarea data-f="s" rows="2" placeholder="المرجع ده بيفيد في إيه"></textarea></div>'
-      + '<div class="rfs-actions"><button class="rfs-btn p" data-save>حفظ المرجع</button><button class="rfs-btn s" data-cancel>إلغاء</button></div>'
+      + '<div class="rfs-actions"><button class="rfs-btn p" data-rfssave>حفظ المرجع</button><button class="rfs-btn s" data-cancel>إلغاء</button></div>'
       + '</div>';
   }
   function mySection(){
@@ -1365,7 +1365,7 @@ if (typeof window !== 'undefined') window.REFS = REFS;
       if (!confirm('تحذف المرجع ده؟')) return;
       var arr = mine(); arr.splice(i, 1); saveMine(arr); render(); return;
     }
-    if (t.closest('[data-save]')) {
+    if (t.closest('[data-rfssave]')) {
       var f = {}, ok = true;
       ['t','p','y','u','s'].forEach(function(k){
         var el = root.querySelector('[data-f="' + k + '"]');
