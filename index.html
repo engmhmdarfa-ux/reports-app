@@ -617,16 +617,16 @@ setTimeout(hide,2500);
 <div id="login" style="display:none;position:fixed;inset:0;z-index:999;background:var(--bg);align-items:center;justify-content:center;padding:18px">
 <div class="card" style="width:100%;max-width:360px">
 <h2 style="font-size:20px;margin-bottom:4px">تسجيل الدخول</h2>
-<small id="lgSub">دخول المالك — كلمة سر المحطة</small>
-<select id="lgSt" style="width:100%;margin-top:14px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink)">
-<option value="1">محطة ١</option><option value="2">محطة ٢</option><option value="3">محطة ٣</option><option value="4">محطة ٤</option><option value="5">محطة ٥</option><option value="6">محطة ٦</option><option value="7">محطة ٧</option><option value="8">محطة ٨</option>
-</select>
-<input id="lgPw" type="password" inputmode="text" placeholder="كلمة السر" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center">
-<button id="lgMode" type="button" style="width:100%;margin-top:10px;padding:10px;border-radius:12px;background:#F4FAF7;color:#214332;border:1px solid var(--line);font:inherit;font-weight:800;font-size:13px">دخول بحساب شخصي</button>
-<input id="lgName" type="text" placeholder="اسمك" style="display:none;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center">
-<input id="lgStPw" type="password" placeholder="كلمة سر المحطة (مرة واحدة)" style="display:none;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center">
-<button id="lgBtn" style="width:100%;margin-top:12px;padding:13px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:16px">دخول كمالك المحطة</button>
-<div id="lgMsg" style="color:#d61f2b;font-size:13px;margin-top:10px;min-height:18px;text-align:center"></div><div style="text-align:center;margin-top:6px"><a href="#" id="lgCode" style="font-size:12.5px;color:#6E857A">عندي كود — جهاز جديد</a></div>
+<small id="lgSub">بالإيميل أو بالكود</small>
+<input id="lgEmail" type="email" inputmode="email" autocomplete="username" dir="ltr" placeholder="الإيميل" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center;margin-top:14px">
+<input id="lgPw" type="password" autocomplete="current-password" placeholder="كلمة السر" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center">
+<button id="lgBtn" type="button" style="width:100%;margin-top:12px;padding:13px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:16px">دخول المالك</button>
+<div style="text-align:center;margin:16px 0 2px;font-size:12px;font-weight:700;color:#6E857A">أو عندك كود؟</div>
+<input id="lgCodeVal" type="text" inputmode="numeric" maxlength="6" dir="ltr" placeholder="الكود (٦ أرقام)" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center">
+<input id="lgCodePw" type="password" placeholder="كلمة سر الحساب (٦ حروف على الأقل)" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center">
+<button id="lgCodeBtn" type="button" style="width:100%;margin-top:10px;padding:12px;border-radius:14px;background:#F4FAF7;color:#214332;border:1px solid var(--line);font:inherit;font-weight:800;font-size:15px">دخول بالكود</button>
+<div id="lgMsg" style="color:#d61f2b;font-size:13px;margin-top:10px;min-height:18px;text-align:center"></div>
+<div id="lgWho" style="text-align:center;font-size:12px;color:#6E857A;margin-top:6px;min-height:16px"></div>
 </div></div>
 <main id="view"></main>
 <nav id="tabbar" aria-label="التنقل">
@@ -1242,7 +1242,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).replace(/[\u0660-\u0669\u06f0-\u06f9]/g,function(c){const n=c.charCodeAt(0);return String(n>=0x06f0?n-0x06f0:n-0x0660)})}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.008000';
+const BUILD='2026-12-29.008100';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -9210,7 +9210,7 @@ async function __spwOffline(st,pw,msg){
   try{const lb=document.getElementById('lgBtn');if(lb)lb.disabled=false}catch(e){}
   return false;
 }
-function __showLogin(msg){const el=document.getElementById('login');if(!el)return;el.style.display='flex';const m=document.getElementById('lgMsg');if(m)m.textContent=msg||'';try{__memWarm()}catch(e){}}
+function __showLogin(msg){const el=document.getElementById('login');if(!el)return;el.style.display='flex';const m=document.getElementById('lgMsg');if(m)m.textContent=msg||'';try{__lgWhoShow()}catch(e){};try{__memWarm()}catch(e){}}
 function __hideLogin(){const el=document.getElementById('login');if(el)el.style.display='none'}
 function __idFix(){
   try{
@@ -9585,141 +9585,70 @@ function __pvMark(uid){
   }catch(e){}
 }
 
+async /* ===== 2026-12-29.008100: صفحة الدخول — إيميل وكلمة سر للمالك، وكود وكلمة سر لغيره ===== */
+function __lgNormEmail(v){
+  var s=String(v||'').trim().toLowerCase().replace(/\s+/g,'');
+  if(!s)return '';
+  if(s.indexOf('@')<0)s+='@reports.app';
+  return s;
+}
+function __lgMsgSet(t,warn){
+  var m=document.getElementById('lgMsg');if(!m)return;
+  m.textContent=t||'';
+  try{m.style.color=warn?'#B4791F':''}catch(e){}
+}
+function __lgWhoShow(){
+  try{
+    var el=document.getElementById('lgWho');if(!el)return;
+    var u=(typeof __authGet==='function')?__authGet():null;
+    var em=u&&u.currentUser?String(u.currentUser.email||''):'';
+    el.textContent=em?('إنت داخل بحساب: '+em):'';
+  }catch(e){}
+}
 async function __lgClick(){
-  const au=__authGet();
-  const st=document.getElementById('lgSt').value, pw=document.getElementById('lgPw').value;
-  const lb=document.getElementById('lgBtn');
-  const msg0=document.getElementById('lgMsg');
-  if(window.__lgMember){
-    try{__memSt=String(st||'')}catch(e){}
-    const nm=String((document.getElementById('lgName')||{}).value||'').trim();
-    if(nm.length<2){if(msg0)msg0.textContent='اكتب اسمك';return}
-    if(!String(pw||'').trim()){if(msg0)msg0.textContent='اكتب كلمة السر';return}
-    let __fr=null;
-    if(msg0){msg0.textContent='بدور على حسابك…';try{msg0.style.color='#6E857A'}catch(e){}}
-    try{ __fr=await __memFetch() }catch(e){ __fr={ok:false,err:'err'} }
-    if(msg0){try{msg0.style.color=''}catch(e){}}
-    let r=(window.__MA&&window.__MA.login)?window.__MA.login(nm,pw):{ok:false,err:'nofn'};
-    const __fresh=!!(__fr&&__fr.ok);
-    const __empty=!!(__fr&&__fr.ok&&!(Number(__fr.count)||0));
-    if(!r.ok){
-      const __fe=String((__fr&&__fr.err)||'');
-      if(msg0){
-        if(__empty){msg0.textContent='مفيش حساب بالاسم ده — كلم صاحب المحطة'}
-        else if(r.err==='nome'){
-          if(__fresh)msg0.textContent='مفيش حساب بالاسم ده — كلم صاحب المحطة';
-          else if(__fe==='offline'||navigator.onLine===false)msg0.textContent='محتاج نت أول مرة عشان أشوف الحسابات';
-          else msg0.textContent='مش عارف أشوف الحسابات دلوقتي'+(__fe?' ('+__fe+')':'')+' — دوس دخول تاني';
-        }else if(r.err==='off'){ msg0.textContent='حسابك موقوف — كلم صاحب المحطة';
-        }else if(r.err==='weak'){ msg0.textContent='حسابك محتاج كلمة سر جديدة — كلم صاحب المحطة';
-        }else if(r.err==='nofn'){ msg0.textContent='مش عارف أفتح الحسابات دلوقتي — جرب تاني';
-        }else{ msg0.textContent=__fresh?'كلمة السر غلط':'كلمة السر غلط — ومش عارف أراجع السحابة دلوقتي، ولو صاحب المحطة غيّرها على جهاز تاني جرّب تاني لما النت يرجع'; }
-      }
-      if(!__fresh){try{console.warn('member fetch failed:',__fe)}catch(e){}}
-      lb.disabled=false;return;
-    }
-    if(!__fresh){
-      const __pk=nm+'|'+pw;
-      if(window.__offConfirm!==__pk){
-        window.__offConfirm=__pk;
-        if(msg0){msg0.textContent='مش عارف أراجع السحابة دلوقتي — لو صاحب المحطة غيّر كلمة السر على جهاز تاني مش هعرف. دوس «دخول» تاني عشان تكمّل';try{msg0.style.color='#B4791F'}catch(e){}}
-        lb.disabled=false;return;
-      }
-    }
-    window.__offConfirm='';
-
-    lb.disabled=true;if(msg0)msg0.textContent='';
-    try{__pvMark(localStorage.getItem('__memId'))}catch(e){}
-    try{localStorage.removeItem('__vault')}catch(e){}
-    try{localStorage.setItem('__st',st)}catch(e){}
-    try{window.__stGuard&&window.__stGuard()}catch(e){}
-    try{localStorage.removeItem('__ownerSt')}catch(e){}
-    try{localStorage.removeItem('__loggedOut')}catch(e){}
-    /* ===== 2026-12-29.004300: كل عضو ليه حساب سحابي، بيتعمل أول دخول بكلمة سره ===== */
-    try{
-      var __diag={au:!!au, hasR:!!(r&&r.m&&r.m.id), mail:'', ok:0, e:'', e2:''};
-      if(au&&au.signInWithEmailAndPassword&&r&&r.m&&r.m.id){
-        var __memMail='s'+st+'.u'+String(r.m.id)+'@reports.app';
-        __diag.mail=__memMail;
-        var __fbPw=String(r.m.h||'');
-        if(__fbPw.length<6)__fbPw='r'+__fbPw+'#0123456789';
-        var __realPw=String(pw||'');
-        var __okIn=false;
-        /* 2026-12-29.005200: كلمة سر الحساب السحابي بقت كلمة السر الحقيقية، مش الهاش */
-        try{ await au.signInWithEmailAndPassword(__memMail,__realPw); __okIn=true }
-        catch(e0){
-          var __c0=String((e0&&e0.code)||'');
-          try{
-            await au.signInWithEmailAndPassword(__memMail,__fbPw); __okIn=true;
-            try{ if(au.currentUser&&__realPw.length>=6) await au.currentUser.updatePassword(__realPw) }catch(e3){}
-          }catch(e1){
-            var __c1=String((e1&&e1.code)||'');
-            __diag.e=__c1;
-            if(__c1==='auth/user-not-found'||__c1==='auth/invalid-credential'||__c1==='auth/invalid-login-credentials'){
-              try{ await au.createUserWithEmailAndPassword(__memMail,__realPw); __okIn=true }catch(e2){ __diag.e2=String((e2&&e2.code)||'') }
-            }
-          }
-        }
-        __diag.ok=__okIn?1:0;
-        try{window.__memAuthOK=__okIn?1:0}catch(e){}
-      }
-      try{ if(__col)__coll().doc('authchk').set({v:JSON.stringify(__diag),ts:Date.now()}).catch(function(){}) }catch(e){}
-    }catch(e){}
-    try{location.replace(location.pathname+location.search);return}catch(e){}
-    try{await __enter()}catch(e){}
-    try{__pvMark(localStorage.getItem('__memId'))}catch(e){}
-    lb.disabled=false;
+  var lb=document.getElementById('lgBtn');
+  var em=__lgNormEmail((document.getElementById('lgEmail')||{}).value);
+  var pw=String((document.getElementById('lgPw')||{}).value||'');
+  if(!em||em.indexOf('@')<1){__lgMsgSet('اكتب الإيميل');return}
+  if(!pw){__lgMsgSet('اكتب كلمة السر');return}
+  var au=__authGet();
+  if(!au||!au.signInWithEmailAndPassword){__lgMsgSet('محتاج نت عشان تدخل');return}
+  if(lb)lb.disabled=true;
+  __lgMsgSet('بتأكد…',1);
+  try{ await au.signInWithEmailAndPassword(em,pw) }
+  catch(e){
+    var c=String((e&&e.code)||'');
+    __lgMsgSet(c==='auth/network-request-failed'?'النت قطع — جرّب تاني':'الإيميل أو كلمة السر غلط');
+    if(lb)lb.disabled=false;
     return;
   }
-  try{localStorage.removeItem('__vault')}catch(e){}
-  try{localStorage.setItem('__st',st)}catch(e){}
-  try{window.__stGuard&&window.__stGuard()}catch(e){}
-  try{localStorage.removeItem('__memId')}catch(e){}
-  lb.disabled=true; if(msg0)msg0.textContent='';
-  try{localStorage.removeItem('__ownerSt')}catch(e){}
-  if(msg0){msg0.textContent='بتأكد من كلمة السر…';try{msg0.style.color='#6E857A'}catch(e){}}
-  const __oc=await __spwVerify(st,pw);
-  if(msg0){try{msg0.style.color=''}catch(e){}}
-  if(__oc==='bad'){ if(msg0)msg0.textContent='كلمة السر غلط'; lb.disabled=false; return; }
-  if(__oc==='unknown'){ if(msg0)msg0.textContent='محتاج نت أول مرة عشان أتأكد من كلمة السر — دوس دخول تاني'; lb.disabled=false; return; }
-  if(__oc==='first'){
-    if(String(pw||'').length<6){ if(msg0)msg0.textContent='كلمة سر المحطة لازم ٦ حروف على الأقل'; lb.disabled=false; return; }
-    __spwStore(st,pw);
-    if(msg0)msg0.textContent='أول مرة للمحطة دي — كلمة السر دي بقت باسورد المحطة';
-  }
-  try{localStorage.setItem('__ownerSt',String(st))}catch(e){}
-  try{localStorage.removeItem('__loggedOut')}catch(e){}
+  /* المحطة من الإيميل، بنفس طريقة __vid() */
   try{
-    if(au&&au.signInWithEmailAndPassword){
-      /* 2026-12-29.006200: كلمة سر المالك لازم تبقى ٦ حروف على الأقل عند جوجل، ولو الحساب القديم اتقفل
-         بنعمل حساب مالك جديد للمحطة بدل ما يفضل من غير اتصال */
-      var __opw=String(pw||'');if(__opw.length<6)__opw=(__opw+'#reports').slice(0,6);
-      var __omail='';
-      try{__omail=String(localStorage.getItem('__ownerMail')||'')}catch(e){}
-      if(!__omail)__omail=__EMAILS[st];
-      var __okO=false;
-      try{ await au.signInWithEmailAndPassword(__omail,__opw); __okO=true }
-      catch(e1){
-        var __c1=String((e1&&e1.code)||'');
-        if(__c1!=='auth/network-request-failed'){
-          try{ await au.createUserWithEmailAndPassword(__omail,__opw); __okO=true }catch(e2){}
-          if(!__okO){
-            try{
-              __omail='s'+st+'.r'+Date.now().toString(36)+'@reports.app';
-              await au.createUserWithEmailAndPassword(__omail,__opw); __okO=true;
-              try{localStorage.setItem('__ownerMail',__omail)}catch(e){}
-            }catch(e3){}
-          }
-        }
-      }
-      try{window.__ownerAuthOK=__okO?1:0}catch(e){}
-      if(!__okO&&msg0){msg0.textContent='كلمة سر المحطة صح، بس جوجل رفض فتح الحساب السحابي — جرّب تدخل تاني، ولو فضلت المشكلة قوللي';try{msg0.style.color='#B4791F'}catch(e){}}
+    var local=String(em.split('@')[0]);
+    var pre=String(local.split('.')[0]);
+    var m=pre.match(/^s([1-8])$/);
+    if(m){
+      localStorage.setItem('__st',m[1]);
+      localStorage.removeItem('__vault');
+      if(local.indexOf('.')<0)localStorage.setItem('__ownerSt',m[1]); else localStorage.removeItem('__ownerSt');
+    }else if(/^v/.test(pre)){
+      localStorage.setItem('__vault',pre);
+      if(!/^[1-8]$/.test(localStorage.getItem('__st')||''))localStorage.setItem('__st',__OWNER_ST);
+      localStorage.removeItem('__ownerSt');
     }
   }catch(e){}
-  try{ if(window.__MA&&window.__MA.spwSave)window.__MA.spwSave(st,pw) }catch(e){}
-  await __enter();
-  lb.disabled=false;
-  lb.disabled=false;
+  try{localStorage.removeItem('__loggedOut')}catch(e){}
+  try{localStorage.removeItem('__memId')}catch(e){}
+  __lgWhoShow();
+  __lgMsgSet('تم الدخول — بفتح التطبيق…',1);
+  try{location.replace(location.pathname+location.search);return}catch(e){}
+  try{await __enter()}catch(e){}
+  if(lb)lb.disabled=false;
+}
+function __codeJoinFields(){
+  var c=(document.getElementById('lgCodeVal')||{}).value;
+  var p=(document.getElementById('lgCodePw')||{}).value;
+  try{__codeJoin(String(c||''),String(p||''))}catch(e){}
 }
 /* ===== 2026-12-29.006600: دخول جهاز جديد بكود ===== */
 function __codeMake(){
@@ -9740,15 +9669,23 @@ function __codeMake(){
     });
   }catch(e){try{alert('حصل خطأ')}catch(x){}}
 }
-function __codeJoin(){
+function __codeJoin(aCode,aPw){
   try{
-    var code=prompt('اكتب الكود اللي جالك (٦ أرقام)');
-    if(code===null)return;
-    code=String(code).replace(/[^0-9]/g,'');
-    if(code.length!==6){alert('الكود ٦ أرقام');return}
-    var pw=prompt('اختار كلمة سر للحساب (٦ حروف على الأقل)');
-    if(pw===null)return;
-    if(String(pw).length<6){alert('لازم ٦ حروف على الأقل');return}
+    var code,pw;
+    if(aCode!==undefined&&aCode!==null){
+      code=String(aCode||'').replace(/[^0-9]/g,'');
+      pw=String(aPw||'');
+      if(code.length!==6){__lgMsgSet('الكود ٦ أرقام');return}
+      if(pw.length<6){__lgMsgSet('كلمة السر ٦ حروف على الأقل');return}
+    }else{
+      code=prompt('اكتب الكود اللي جالك (٦ أرقام)');
+      if(code===null)return;
+      code=String(code).replace(/[^0-9]/g,'');
+      if(code.length!==6){alert('الكود ٦ أرقام');return}
+      pw=prompt('اختار كلمة سر للحساب (٦ حروف على الأقل)');
+      if(pw===null)return;
+      if(String(pw).length<6){alert('لازم ٦ حروف على الأقل');return}
+    }
     var msg=document.getElementById('lgMsg');
     if(msg){msg.textContent='بتأكد من الكود…';try{msg.style.color='#6E857A'}catch(e){}}
     __db.collection('codes').doc(code).get().then(function(d){
@@ -9791,6 +9728,10 @@ function __setupLogin(){
   const lb=document.getElementById('lgBtn');
   if(lb&&!lb.__lgBound){lb.__lgBound=1;lb.addEventListener('click',function(){try{__lgClick()}catch(e){}})}
   const lc=document.getElementById('lgCode');if(lc&&!lc.__bound){lc.__bound=1;lc.addEventListener('click',function(e){e.preventDefault();try{__codeJoin()}catch(x){}})}
+  const cb=document.getElementById('lgCodeBtn');if(cb&&!cb.__bound){cb.__bound=1;cb.addEventListener('click',function(e){e.preventDefault();try{__codeJoinFields()}catch(x){}})}
+  const cp=document.getElementById('lgCodePw');if(cp&&!cp.__k2){cp.__k2=1;cp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();try{__codeJoinFields()}catch(x){}}})}
+  const ce=document.getElementById('lgCodeVal');if(ce&&!ce.__k2){ce.__k2=1;ce.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();try{document.getElementById('lgCodePw').focus()}catch(x){}}})}
+  const em0=document.getElementById('lgEmail');if(em0&&!em0.__k2){em0.__k2=1;em0.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();try{document.getElementById('lgPw').focus()}catch(x){}}})}
   const pwEl=document.getElementById('lgPw');
   if(pwEl&&!pwEl.__lgKey){pwEl.__lgKey=1;pwEl.addEventListener('keydown',function(e){if(e.key==='Enter'){const x=document.getElementById('lgBtn');if(x)x.click()}})}
   const au=__authGet();
