@@ -1404,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.101000';
+const BUILD='2026-12-29.102000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -9123,7 +9123,7 @@ function wkNo(dk){try{if(__preArr(dk))return '';return ageOf(satOf(dk))||''}catc
 const __ageAnchor=()=>{try{const fl=curFl();const b=(fl&&fl.bd)?String(fl.bd):'';const d=(fl&&fl.date)?String(fl.date):'';return b||d}catch(e){return ''}};
 const ageDaysOf=dk=>{try{if(!dk)return '';const a=__ageAnchor();if(!a)return '';
   const dd=Math.round((new Date(String(dk)+'T12:00')-new Date(a+'T12:00'))/864e5);
-  if(!isFinite(dd)||dd<0)return '';return String(dd+1)}catch(e){return ''}};
+  if(!isFinite(dd)||dd<0)return '';return String(dd)}catch(e){return ''}};
 function dyNo(dk){try{return ((new Date(dk+'T12:00').getDay()+1)%7)+1}catch(e){return ''}}
 function repHead(d,pr,title,sub){
   const cf0=curFl();
