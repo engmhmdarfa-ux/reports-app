@@ -1404,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.080000';
+const BUILD='2026-12-29.081000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2473,7 +2473,7 @@ function render(){
     let body='';
     if(dtab=='slip')body=slip(d);
     else if(dtab=='init')body=initTab();
-    else if(dtab=='d1')body=rep1(birdRoll($('date').value),false,!!DBFIX.on||__openFirstDay($('date').value));
+    else if(dtab=='d1')body=rep1(birdRoll($('date').value),false,!!DBFIX.on||__openDay($('date').value));
     else if(dtab=='d2')body=rep2(d,false);
     $('view').innerHTML=`<div class="chips">${dtabs.map(([k,n])=>`<button data-dtab="${k}" class="${k==dtab?'on':''}">${n}</button>`).join('')}</div><div id="repBody">`+body+(dtab==='d2'?noteCard():'')+`</div>`+(dtab==='d1'?__repShareBtn('تقرير يومي ١'):dtab==='d2'?__repShareBtn('تقرير يومي ٢'):dtab==='slip'?__repShareBtn('القسيمة','ابعت صورة القسيمة على واتساب'):'');}
   try{__ayaRun()}catch(e){}
@@ -9165,7 +9165,9 @@ const FMKEY2='flockMode';
 const __allModes=()=>{try{return JSON.parse(localStorage.getItem(FMKEY2))||{}}catch(e){return{}}};
 const flockMode=()=>{const m=__allModes()[__initKey()];return m==='cont'?'cont':'new'};
 /* 2026-12-29.079000: يوم الاستكمال (تاريخ الاستلام) مفتوح بالكامل أوتوماتيك */
-const __openFirstDay=dk=>{try{return flockMode()==='cont'&&isFirstDay(dk)}catch(e){return false}};
+/* 2026-12-29.081000: في وضع الاستكمال كل يوم من تاريخ الاستلام لحد النهاردة مفتوح للتعديل */
+const __openDay=dk=>{try{if(flockMode()!=='cont')return false;const fl=curFl();const arr=(fl&&fl.date)?String(fl.date):'';if(!arr||!dk)return false;const t=iso(new Date());return dk>=arr&&dk<=t}catch(e){return false}};
+const __openFirstDay=__openDay;
 const setFlockMode=m=>{const a=__allModes();a[__initKey()]=(m==='cont'?'cont':'new');try{localStorage.setItem(FMKEY2,JSON.stringify(a))}catch(e){}};
 const TYPEKEY='birdTypes';
 const __allTypes=()=>{try{return JSON.parse(localStorage.getItem(TYPEKEY))||{}}catch(e){return{}}};
@@ -9363,7 +9365,7 @@ function feedRoll(dk){
   return d;
 }
 function refreshBirds(){
-  try{const dk=$('date').value;birdRoll(dk);const d=feedRoll(dk);if(!DBFIX.on&&!__openFirstDay(dk))rollForward(dk);
+  try{const dk=$('date').value;birdRoll(dk);const d=feedRoll(dk);if(!DBFIX.on)rollForward(dk);
     document.querySelectorAll('[data-b]').forEach(el=>{el.textContent=d['r1_'+el.dataset.b]||''});
     document.querySelectorAll('[data-s]').forEach(el=>{const p=String(el.dataset.s).split('_'),sec=p[0],w=p[1];
       const i0=(w==='T'||w==='D')?0:6,i1=(w==='T')?7:(w==='D'?5:7);let s=0;for(let i=i0;i<=i1;i++)s+=num(d['r1_'+sec+'_'+H8[i]]);
@@ -9596,7 +9598,7 @@ function rep1(d,pr,fix){
   const __contMode=(flockMode()==='cont');
   const __firstDay=isFirstDay($('date').value);
   const __inEditable=(!__contMode&&__firstDay);
-  const __stageEditable=(__contMode&&__firstDay);
+  const __stageEditable=(__contMode&&__openDay($('date').value));
   const rowStage=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>((__stageEditable||fix)&&sec==='f')?`<td class="t"><input data-k="r1_${sec}_${h}" value="${safe(d['r1_'+sec+'_'+h])}" inputmode="decimal"></td>`:`<td class="t" data-b="${sec}_${h}">${safe(d['r1_'+sec+'_'+h])}</td>`).join('')}${dw(sec)}</tr>`;
   const rowInit=`<tr><th class="lblc">عدد الطيور عند الاستلام</th>${H8.map(h=>pr?`<td>${safe(gi['f_'+h]||'')} / ${safe(gi['m_'+h]||'')}</td>`:`<td class="split"><span class="sp"><input data-init="f_${h}" value="${safe(gi['f_'+h]||'')}" inputmode="decimal"><input data-init="m_${h}" value="${safe(gi['m_'+h]||'')}" inputmode="decimal"></span></td>`).join('')}</tr>`;
   const ty=loadTypes();
