@@ -537,6 +537,9 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 .b-empty b{display:block;font-size:12px;font-weight:800;color:var(--ink)}
 .b-empty small{display:block;margin-top:3px;font-size:10.8px;color:#9BB0A7;font-weight:600;line-height:1.85}
 .b-note{font-size:10.8px;font-weight:700;color:#9BB0A7;line-height:1.9;padding:14px 4px 0}
+.b-wipe{width:100%;margin-top:12px;background:var(--card);border:1px solid #E7C9C9;color:#8A2020;border-radius:14px;font:inherit;font-size:12.5px;font-weight:800;padding:11px}
+.b-wipe.on{background:#8A2020;border-color:#8A2020;color:#fff}
+.b-wmsg{text-align:center;font-size:10.8px;font-weight:700;color:#8A2020;line-height:1.8;padding:6px 4px 0}
 .b-back{margin-top:6px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--mute);font:inherit;font-size:13.5px;font-weight:800;padding:12px}
 </style></head><body dir="rtl">
 <script>
@@ -1044,6 +1047,8 @@ try{
 }catch(e){}
 
 function __vaultMigrate(){
+  /* 2026-12-29.009400: متقفل عن قصد — كان بينسخ st1: جوه الخزنة، وده اللي كان بيدخّل بيانات المحطة جوه الخزائن */
+  return;
   try{
     if(!__RAWSTORE)return;
     if(!__isVaultAcct())return;
@@ -1274,7 +1279,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.009300';
+const BUILD='2026-12-29.009500';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -7173,6 +7178,11 @@ function vaultTab(){
     h+='<div class="b-bar"><b>كود جديد</b><button class="b-pill" onclick="try{window.__codeMake()}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>توليد كود</button></div>'
       +'<div class="b-empty"><b>الكود بيدخل صاحبه على بياناته هو</b><small>مش على بيانات محطتك، وكلمة سرّه لوحده.</small></div>';
   }
+  if(__in&&__vaultOwner()){
+    h+='<button class="b-wipe'+(window.__wipePending?' on':'')+'" onclick="try{window.__vaultWipeTap()}catch(e){}">'
+      +(window.__wipeBusy?'بيمسح…':(window.__wipePending?'متأكد؟ الحذف نهائي':'مسح بيانات الخزنة'))+'</button>';
+    if(window.__wipeMsg)h+='<div class="b-wmsg">'+safe(String(window.__wipeMsg))+'</div>';
+  }
   h+='<div class="b-note">'+(__in?'لو حذفت واحد، حسابه يتقفل ومش هيفتح التطبيق ولا يقرا البيانات. هيرجع بكود جديد منك.':'الكود بيظهرلك هنا، وانت اللي بتديه لمين تحب.').replace('</','&lt;/')+'</div>';
   h+='<button class="b-back" data-tab="home">رجوع</button>';
   return h;
@@ -9122,6 +9132,98 @@ window.__rerender=function(){try{
   render()}catch(e){console.warn('rr',e)}};
 document.addEventListener('focusout',function(){if(window.__pending){window.__pending=false;setTimeout(function(){try{render()}catch(e){}},400)}});
 };
+/* 2026-12-29.009400: لو السحابة بقت فاضية لخزنة، بنمسح نسختها القديمة من الجهاز — بدل ما نرفعها تاني أو نعرضها */
+function __vaultLocalPurge(){
+  try{
+    var vp=String(__vaultPrefix()||''),tag=String(__srcTag()||'');
+    if(!vp||!tag||tag!==vp)return 0;
+    var ks=[];for(var i=0;i<window.localStorage.length;i++){var k=window.localStorage.key(i);if(k)ks.push(k)}
+    var dead=[];
+    for(var j=0;j<ks.length;j++){
+      var kk=ks[j];
+      if(/^st[1-8]:/.test(kk))continue;
+      if(kk.indexOf('__src:')===0)continue;
+      if(/^v[a-z0-9]+:/.test(kk)){if(kk.indexOf(vp)===0)dead.push(kk);continue}
+      if(__isDataKey(kk)&&String(__srcOf(kk)||'')===tag)dead.push(kk);
+    }
+    for(var m=0;m<dead.length;m++){
+      var d=dead[m];
+      try{__cache.delete(d)}catch(e){}
+      try{window.localStorage.removeItem(d)}catch(e){}
+      try{window.localStorage.removeItem('__src:'+d)}catch(e){}
+    }
+    try{var o=__wtsGet();dead.forEach(function(d){delete o[d]});window.localStorage.setItem('__wts',JSON.stringify(o))}catch(e){}
+    try{var p=JSON.parse(window.localStorage.getItem('pend')||'[]');p=p.filter(function(k){return dead.indexOf(String(k))<0});window.localStorage.setItem('pend',JSON.stringify(p))}catch(e){}
+    try{if(String(__srcOf('uids')||'')===tag){__cache.delete('uids');window.localStorage.removeItem('uids');window.localStorage.removeItem('__src:uids')}}catch(e){}
+    return dead.length;
+  }catch(e){return 0}
+}
+function __vaultStalePurge(__n){
+  try{
+    if(!__isVaultAcct())return false;
+    if(window.__cloudState!=='ok')return false;
+    if(window.__wipeBusy)return false;
+    if(__q&&__q.size)return false;
+    if(Number(__n)!==0)return false;
+    var vp=String(__vaultPrefix()||''),tag=String(__srcTag()||'');
+    if(!vp||!tag||tag!==vp)return false;
+    var n=__vaultLocalPurge();
+    try{window.__vaultPurged=n}catch(e){}
+    return n>0;
+  }catch(e){return false}
+}
+/* 2026-12-29.009500: مسح بيانات الخزنة — السحابة الأول، وبعد ما نتأكد إنها فاضية نمسح الجهاز. لو فشل أي جزء، الجهاز مايتلمسش */
+function __vaultWipe(){
+  return new Promise(function(res){
+    try{
+      if(!__isVaultAcct())return res({ok:false,msg:'ده مش حساب خزنة'});
+      if(!__db)return res({ok:false,msg:'مفيش اتصال بالسحابة — جرّب تاني'});
+      var col=__db.collection('kv_'+__vid());
+      col.get().then(function(snap){
+        var refs=[];snap.forEach(function(d){refs.push(d.ref)});
+        var i=0;
+        var step=function(){
+          if(i>=refs.length)return Promise.resolve(true);
+          var b=__db.batch(),n=0;
+          while(i<refs.length&&n<200){b.delete(refs[i]);i++;n++}
+          return b.commit().then(step).catch(function(e){console.warn('wipe',e);return false});
+        };
+        return step().then(function(ok){
+          if(!ok)return res({ok:false,msg:'السحابة رفضت المسح — بياناتك زي ما هي'});
+          return col.get().then(function(s2){
+            if(s2.size)return res({ok:false,msg:'لسه فيه بيانات في السحابة — ممسحتش حاجة على الجهاز'});
+            var n=__vaultLocalPurge();
+            try{window.__cloudState='ok';window.__loaded=1}catch(e){}
+            res({ok:true,count:refs.length,local:n});
+          }).catch(function(){res({ok:false,msg:'مش عارف أتأكد من السحابة — ممسحتش حاجة على الجهاز'})});
+        });
+      }).catch(function(e){console.warn('wipe2',e);res({ok:false,msg:'مفيش اتصال بالسحابة — جرّب تاني'})});
+    }catch(e){res({ok:false,msg:'حصلت مشكلة — جرّب تاني'})}
+  });
+}
+window.__vaultWipe=__vaultWipe;
+window.__vaultWipeTap=function(){
+  try{
+    if(!__isVaultAcct()||!__vaultOwner())return;
+    if(window.__wipeBusy)return;
+    if(!window.__wipePending){
+      window.__wipePending=1;window.__wipeMsg='';
+      try{render()}catch(e){}
+      clearTimeout(window.__wipeT);
+      window.__wipeT=setTimeout(function(){window.__wipePending=0;try{render()}catch(e){}},6000);
+      try{toast('دوس تاني عشان تتأكد')}catch(e){}
+      return;
+    }
+    window.__wipePending=0;clearTimeout(window.__wipeT);
+    window.__wipeBusy=1;window.__wipeMsg='بيمسح بيانات الخزنة…';try{render()}catch(e){}
+    __vaultWipe().then(function(r){
+      window.__wipeBusy=0;
+      if(r&&r.ok){window.__wipeMsg='اتمسحت بيانات الخزنة';try{toast('اتمسحت بيانات الخزنة')}catch(e){}}
+      else{window.__wipeMsg=(r&&r.msg)?String(r.msg):'مقدرتش أمسح — جرّب تاني'}
+      try{render()}catch(e){}
+    }).catch(function(){window.__wipeBusy=0;window.__wipeMsg='مقدرتش أمسح — جرّب تاني';try{render()}catch(e){}});
+  }catch(e){}
+};
 async function __go(){
   if(__col)window.__syncOK=1;
   try{__idFix()}catch(e){}
@@ -9141,6 +9243,8 @@ async function __go(){
       if(__push.length){__push.forEach(k=>{if(__cache.has(k))__q.set(__sk(k),__cache.get(k))});clearTimeout(__qt);__qt=setTimeout(__flush,900)}
     }catch(e){console.warn('load',e);window.__cloudState='fail';try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){}}
     try{window.__loaded=(window.__cloudState==='ok'||__hasData()||__isVaultAcct())?1:0}catch(e){window.__loaded=1}
+    /* 2026-12-29.009400: قبل أي رسم أو رفع — لو السحابة فاضية للخزنة دي، امسح نسختها القديمة من الجهاز */
+    try{__vaultStalePurge(__n)}catch(e){}
     try{__memSync()}catch(e){}
     __dataArrived();
     try{window.__gateDone=1;clearTimeout(window.__gateT);if(window.__gate)window.__gate()}catch(e){}
