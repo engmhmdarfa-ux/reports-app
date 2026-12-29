@@ -1404,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.081000';
+const BUILD='2026-12-29.082000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -9112,8 +9112,11 @@ function sheet(){const d0=load($('date').value),d=BRKROWS?brkApply(d0):d0,cols=[
 
 const H8=['A','B','C','D','E','F','G','H'];
 const cellIn=(k,d,pr,cls)=>pr?`<td class="${cls||''}">${safe(d[k])}</td>`:`<td class="${cls||''}"><input data-k="${k}" value="${safe(d[k])}" inputmode="decimal"></td>`;
-function wkNo(dk){try{return ageOf(satOf(dk))||''}catch(e){return ''}}
-const ageDaysOf=dk=>{const w=num(wkNo(dk)),d=num(dyNo(dk));return w?String((w-1)*7+d):''};
+/* 2026-12-29.082000: العمر بيتحسب من تاريخ الاستلام للتاريخ المعروض — وقبل الاستلام يظهر «—» */
+const __arrOf=()=>{try{const fl=curFl();return (fl&&fl.date)?String(fl.date):''}catch(e){return''}};
+const __preArr=dk=>{try{const a=__arrOf();return !!(a&&dk&&String(dk)<a)}catch(e){return false}};
+function wkNo(dk){try{if(__preArr(dk))return '';return ageOf(satOf(dk))||''}catch(e){return ''}}
+const ageDaysOf=dk=>{try{if(__preArr(dk))return '';const w=num(wkNo(dk)),d=num(dyNo(dk));return (w>0)?String((w-1)*7+d):''}catch(e){return ''}};
 function dyNo(dk){try{return ((new Date(dk+'T12:00').getDay()+1)%7)+1}catch(e){return ''}}
 function repHead(d,pr,title,sub){
   const cf0=curFl();
@@ -9261,6 +9264,7 @@ function birdRoll(dk){
   });
   const __ad=ageDaysOf(dk);
   if(__ad)H8.forEach(h=>{if(String(d['r1_days_'+h]||'')!==__ad){d['r1_days_'+h]=__ad;ch=true}});
+  else H8.forEach(h=>{if(__has(d['r1_days_'+h])){d['r1_days_'+h]='';ch=true}});
   if(ch){try{localStorage.setItem('day:'+dk,JSON.stringify(d))}catch(e){}}
   return d;
 }
@@ -9621,7 +9625,7 @@ function rep1(d,pr,fix){
   const tF=[ty.ff,ty.fm].filter(Boolean).join(' / '), tM=[ty.mf,ty.mm].filter(Boolean).join(' / ');
   const rowType=`<tr><th class="lblc">نوع الطيور</th>${H8.map((h,i)=>`<td>${safe(i<6?tF:tM)}</td>`).join('')}<td class="totc"></td><td class="totc"></td></tr>`;
   const __ageD=ageDaysOf($('date').value);
-  const ageRow=`<tr><th class="lblc">العمر باليوم</th>${H8.map(h=>`<td class="t">${safe(d['r1_days_'+h]||__ageD)}</td>`).join('')}<td class="totc"></td><td class="totc"></td></tr>`;
+  const ageRow=`<tr><th class="lblc">العمر باليوم</th>${H8.map(h=>`<td class="t">${safe(d['r1_days_'+h]||__ageD||'—')}</td>`).join('')}<td class="totc"></td><td class="totc"></td></tr>`;
   const penRow='<tr><th class="lblc">رقم العنبر</th>'+H8.map(function(h){return '<td class="t">'+h+'</td>'}).join('')+'<td class="totc"></td><td class="totc"></td></tr>';
   h+=T(headS+penRow+rowType+ageRow);
   h+=T(headS+rowStage('f','مرحل')+rowS('fd','نفوق')+rowS('fs','مباع')+rowCalc('fr','رصيد'));
