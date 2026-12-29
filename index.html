@@ -1404,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.105000';
+const BUILD='2026-12-29.106000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -1671,20 +1671,30 @@ function monForm(mode){
         pres.forEach(function(p){ls.forEach(function(l){if(__has(d[p+l])){s+=num(d[p+l]);any=true}})})});
       return any?String(s):'';
     };
+    const __arrYM=(function(){try{const f=curFl();return (f&&f.date)?String(f.date).slice(0,7):''}catch(e){return ''}})();
+    const __initIn=function(fem,ls){try{if(!__arrYM||monYM()!==__arrYM)return '';const g=loadInit();let t=0,any=false;
+      ls.forEach(function(l){const k=(fem?'f_':'m_')+l;if(__has(g[k])){t+=num(g[k]);any=true}});return any?String(t):''}catch(e){return ''}};
+    const __dailyMort=function(fem,ls){let t=0,any=false;const pre=fem?'r1_fd_':'r1_md_';
+      __fdays.forEach(function(k){let d={};try{d=load(k)}catch(e){return}
+        ls.forEach(function(l){if(__has(d[pre+l])){t+=num(d[pre+l]);any=true}})});return any?String(t):''};
     for(let i=0;i<4;i++){
       const ls=(i<2?L6:L2),fem=(i%2===0);
       __op.push(daySum(first,fem?['r1_f_']:['r1_m_'],ls));
-      __inb.push(monSum(fem?['r1_fn_','r1_fo_']:['r1_mn_','r1_mo_'],ls));
+      __inb.push(__initIn(fem,ls));
       __sold.push(monSum(fem?['r1_fs_']:['r1_ms_'],ls));
       __cl.push(daySum(last,fem?['r1_fr_']:['r1_mr_'],ls));
     }
   })();
-  const __mort=[],__pct=[],__z=['','','',''];
+  const __mort=[],__pct=[],__z=['','','',''],__mdiff=[];
   for(let i=0;i<4;i++){
     if(__op[i]===''||__cl[i]===''){__mort.push('');__pct.push('');continue}
-    const mv=num(__op[i])+num(__inb[i])-num(__sold[i])-num(__cl[i]);
+    const ls=(i<2?L6:L2),fem=(i%2===0);
+    const eq=num(__op[i])+num(__inb[i])-num(__sold[i])-num(__cl[i]);
+    const daily=__dailyMort(fem,ls);
+    const mv=(daily!=='')?num(daily):eq;
     __mort.push(String(mv));
     __pct.push(num(__op[i])>0?(mv/num(__op[i])*100).toFixed(1):'');
+    if(daily!==''&&Math.abs(num(daily)-eq)>0.5)__mdiff.push('النافق المسجّل يوميًا في العمود '+(i+1)+' = '+daily+'، لكن المعادلة (أول + وارد − مباع − آخر) بتطلع '+eq+' — الرقم المعروض هو مجموع اليومي.');
   }
   /* 2026-12-29.043000: قسم البيض — البيض المخصب الفعلى = مجموع «صالح للتفريخ» (ok<h>) على أيام الشهر */
   const __egg=(function(){
@@ -1715,6 +1725,7 @@ function monForm(mode){
       if(__mort[i]!==''&&num(__mort[i])<0)__warn.push('عدد النافق طلع بالسالب — رصيد آخر الشهر أكبر من أوله، ومفيش وارد مسجل للشهر ده — خط '+(__lb[i]||('عمود '+(i+1)))+'.');
     }
     if(__egg[0]===''&&__egg[1]==='')__warn.push('البيض المخصب ناقص — مفيش بيانات بيض مسجلة في الشهر.');
+    try{__mdiff.forEach(function(w){__warn.push(w)})}catch(e){}
   })();
   const __warnHtml=__warn.length?('<div class="card monwarn"><b>⚠ تنبيه على أرقام الشهر</b><ul>'+__warn.map(function(w){return '<li>'+safe(w)+'</li>'}).join('')+'</ul></div>'):'';
   const roEgg=i=>'<input data-mon="e_'+i+'" value="'+safe(__egg[i])+'" readonly tabindex="-1" inputmode="decimal">';
