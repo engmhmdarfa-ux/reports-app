@@ -1404,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.094000';
+const BUILD='2026-12-29.095000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2160,7 +2160,7 @@ function dbCommit(){
   if(!DBFIX.on)return;
   const D=DBFIX.date,rows=DBFIX.lastRows||[];
   DBFIX={on:false,date:'',snap:null,lastRows:[]};
-  try{birdRoll(D);rollForward(D)}catch(e){}
+  try{rollForward(D)}catch(e){}
   try{toast('تم التصحيح')}catch(e){}
   render();
   dbModal(rows,'done',D);
@@ -2480,7 +2480,7 @@ function render(){
     let body='';
     if(dtab=='slip')body=slip(d);
     else if(dtab=='init')body=initTab();
-    else if(dtab=='d1')body=rep1(birdRoll($('date').value),false,!!DBFIX.on||__openDay($('date').value));
+    else if(dtab=='d1')body=rep1(DBFIX.on?load($('date').value):birdRoll($('date').value),false,!!DBFIX.on||__openDay($('date').value));
     else if(dtab=='d2')body=rep2(d,false);
     $('view').innerHTML=`<div class="chips">${dtabs.map(([k,n])=>`<button data-dtab="${k}" class="${k==dtab?'on':''}">${n}</button>`).join('')}</div>`+__openBar()+`<div id="repBody">`+body+(dtab==='d2'?noteCard():'')+`</div>`+(dtab==='d1'?__repShareBtn('تقرير يومي ١'):dtab==='d2'?__repShareBtn('تقرير يومي ٢'):dtab==='slip'?__repShareBtn('القسيمة','ابعت صورة القسيمة على واتساب'):'');}
   try{__ayaRun()}catch(e){}
@@ -9580,7 +9580,7 @@ window.__secImpApply=function(){try{
   window.__impClose();render();
 }catch(e){}};
 function rep1(d,pr,fix){
-  try{d=feedRoll($('date').value)||d}catch(e){}
+  try{if(!fix)d=feedRoll($('date').value)||d}catch(e){}
   const sumPart=(sec,a,b)=>{let s=0;for(let i=a;i<=b;i++)s+=num(d['r1_'+sec+'_'+H8[i]]);return s};
   const dw=(sec)=>`<td class="totc" data-s="${sec}_D">${sumPart(sec,0,5)}</td><td class="totc" data-s="${sec}_W">${sumPart(sec,6,7)}</td>`;
   const rowS=(sec,t,calc)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>cellIn('r1_'+sec+'_'+h,d,pr)).join('')}${calc===false?'<td class="totc"></td><td class="totc"></td>':dw(sec)}</tr>`;
@@ -9594,7 +9594,7 @@ function rep1(d,pr,fix){
   try{h+=egPenLine(d)}catch(e){}
 
   const gi=loadInit();
-  const rowCalc=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>`<td class="t" data-b="${sec}_${h}">${safe(d['r1_'+sec+'_'+h])}</td>`).join('')}${dw(sec)}</tr>`;
+  const rowCalc=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>fix?`<td class="t"><input data-k="r1_${sec}_${h}" value="${safe(d['r1_'+sec+'_'+h])}" inputmode="decimal"></td>`:`<td class="t" data-b="${sec}_${h}">${safe(d['r1_'+sec+'_'+h])}</td>`).join('')}${dw(sec)}</tr>`;
   const __contMode=(flockMode()==='cont');
   const __firstDay=isFirstDay($('date').value);
   const __inEditable=(!__contMode&&__firstDay);
@@ -9621,7 +9621,7 @@ function rep1(d,pr,fix){
     const cell=(k,g)=>(anySpk&&__spkSec(sec))?`<td class="spkc"><div class="spkrow"><i>ج</i><b data-b="${sec}n${k}">${g[0]}</b></div><div class="spkrow"><i>ق</i><b data-b="${sec}o${k}">${g[1]}</b></div></td>`:`<td class="totc" data-s="${sec}_${k}">${g[0]+g[1]}</td>`;
     return cell('D',grp(0,5))+cell('W',grp(6,7))};
   const rowM2=(sec,t,editable)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>mCell(sec,h,editable)).join('')}${dwM(sec)}</tr>`;
-  h+=spkBar+T(headS+rowM2('m','مرحل',__stageEditable||!!fix)+rowM2('md','نفوق',true)+rowM2('ms','مباع',true)+rowM2('mr','رصيد',false));
+  h+=spkBar+T(headS+rowM2('m','مرحل',__stageEditable||!!fix)+rowM2('md','نفوق',true)+rowM2('ms','مباع',true)+rowM2('mr','رصيد',!!fix));
   h+=secBar(pr,'birds')+secBar(pr,'mort')+secBar(pr,'cull');
   const ftv=feedTotals(d,$('date').value);
   const ftBar=pr?'':`<div class="feedbar"><span>نوع العلف:</span>${[['1','إنتاجي ١'],['2','إنتاجي ٢'],['12','إنتاجي ١ و٢'],['3','انتقالي']].map(([k,n])=>`<button data-feed="${k}" class="${ftv.ft==k?'on':''}">${n}</button>`).join('')}</div>`;
@@ -9645,8 +9645,8 @@ function rep1(d,pr,fix){
     +rowStock('مرحل','frg',(x)=>__feedStageOpen(x)||!!fix)
     +rowStock('داخل','fdk',true)
     +(spk('A')||spk('G')?`<tr><th class="lblc">علف سباكينج</th>${H8.map(h=>spk(h)?(pr?`<td class="t">${safe(d['r1_fsp_'+h])}</td>`:`<td class="t"><input class="spfi" data-k="r1_fsp_${h}" value="${safe(d['r1_fsp_'+h])}" inputmode="decimal"></td>`):'<td class="t"></td>').join('')}${empT}</tr>`:'')
-    +`<tr><th class="lblc">إستهلاك</th>${splitCells('fco')}${T3.map(x=>`<td class="totc" data-b="fcn_${x}">${safe(d['r1_fcn_'+x])}</td>`).join('')}</tr>`
-    +rowStock('رصيد','frb',false)
+    +`<tr><th class="lblc">إستهلاك</th>${splitCells('fco')}${T3.map(x=>fix?`<td class="totc"><input data-k="r1_fcn_${x}" value="${safe(d['r1_fcn_'+x])}" inputmode="decimal" style="width:100%"></td>`:`<td class="totc" data-b="fcn_${x}">${safe(d['r1_fcn_'+x])}</td>`).join('')}</tr>`
+    +rowStock('رصيد','frb',!!fix)
     +`<tr><th class="lblc">جرام / طائر</th>${splitCells('fgm')}${empT}</tr>`);
   h+=secBar(pr,'feed');
   /* 2026-12-29.055000: صفوف لتر/ملء/حرارة اتشالت من العرض بس — الحقول القديمة زي ما هي في التخزين */
