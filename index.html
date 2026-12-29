@@ -125,6 +125,26 @@ td .spfi{min-width:0!important;width:100%!important;max-width:100%;display:block
 .scroll table.rep .sp2{gap:2px;padding:0}
 .scroll table.rep .sp2 input.cellin{width:32px!important;min-width:0!important;padding:1px 0!important;font-size:8.5px!important}
 table.rep .ftname{display:block;font-size:9.5px;font-weight:800;color:#214332;line-height:1.5;white-space:normal}
+.phbar{display:flex;gap:8px;align-items:center;margin:8px 0 2px}
+.phbtn{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:5px 11px;font:inherit;font-size:12px;font-weight:800}
+.phthumb{margin:8px 0 10px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.phthumb img{width:100%;height:90px;object-fit:cover;display:block}
+.phov{position:fixed;inset:0;background:#000c;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+.phov img{max-width:100%;max-height:76vh;border-radius:12px}
+.phdel{background:#fff;color:#b3261e;border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:800}
+.impov{position:fixed;inset:0;background:#000a;z-index:99998;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto}
+.impbox{background:var(--card);border-radius:16px;padding:14px;width:100%;max-width:900px}
+.impbox textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:13px;background:var(--bg);color:var(--ink);direction:ltr;text-align:left}
+.impacts{display:flex;gap:8px;margin-top:10px}
+.impb{flex:1;background:var(--brand);color:#fff;border:0;border-radius:10px;padding:9px;font:inherit;font-weight:800}
+.impb.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.imprev{margin-top:12px;overflow:auto}
+.imprev table{width:100%;border-collapse:collapse;font-size:11px}
+.imprev th,.imprev td{border:1px solid var(--line);padding:2px;text-align:center}
+.imprev th.rw{font-size:10px;font-weight:800;background:var(--bg);white-space:nowrap;padding:3px 5px}
+.imprev input{width:46px;border:0;background:transparent;font:inherit;font-size:11px;text-align:center;color:var(--ink)}
+.imprev tr.warn th.rw{background:#fde7e5;color:#b3261e}
+.impwarn{color:#b3261e;font-weight:800;font-size:12px;margin-top:8px;line-height:1.8}
 .scroll th.lblc,.scroll th.lbl,.scroll th.bandc{background:var(--card)!important;z-index:9!important;box-shadow:2px 0 0 var(--line)}
 .scroll th.bandc{background:var(--bg)!important}
 .scroll table th.lblc{max-width:78px;white-space:normal;font-size:9px;padding:2px 2px;line-height:1.1}
@@ -1381,7 +1401,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.069000';
+const BUILD='2026-12-29.070000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2454,6 +2474,7 @@ function render(){
     else if(dtab=='d2')body=rep2(d,false);
     $('view').innerHTML=`<div class="chips">${dtabs.map(([k,n])=>`<button data-dtab="${k}" class="${k==dtab?'on':''}">${n}</button>`).join('')}</div><div id="repBody">`+body+(dtab==='d2'?noteCard():'')+`</div>`+(dtab==='d1'?__repShareBtn('تقرير يومي ١'):dtab==='d2'?__repShareBtn('تقرير يومي ٢'):dtab==='slip'?__repShareBtn('القسيمة','ابعت صورة القسيمة على واتساب'):'');}
   try{__ayaRun()}catch(e){}
+  try{if(tab=='day'&&dtab=='d1')setTimeout(function(){try{window.__phShow()}catch(e){}},0)}catch(e){}
   try{__hdRun()}catch(e){}
   if(tab=='leaves'){$('view').innerHTML=leaveTab();}
   if(tab=='devs'){$('view').innerHTML=devTab();}
@@ -9193,6 +9214,33 @@ function initTab(){
     +`<tr><th class="lblc">خط الديوك</th><td><input data-type="mf" value="${safe(ty.mf||'')}"></td><td><input data-type="mm" value="${safe(ty.mm||'')}"></td></tr></table></div>`
     +`<div class="card"><small>الأرقام دي بتحطها مرة واحدة أول ما القطيع يوصل. المرحل بيكمّل منها لوحده بعد كده، وإنت مش هتكتبها تاني. ونوع الطيور بيتكتب لوحده في الجداول.</small></div>`;
 }
+
+/* ===== 2026-12-29.070000: صورة التقرير اليومي ===== */
+const PHDB=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('reportsPhotos',1);r.onupgradeneeded=function(){try{r.result.createObjectStore('p')}catch(e){}};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}});
+const phGet=k=>PHDB().then(db=>new Promise(res=>{try{const q=db.transaction('p','readonly').objectStore('p').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})).catch(()=>null);
+const phPut=(k,v)=>PHDB().then(db=>new Promise(res=>{try{const t=db.transaction('p','readwrite');t.objectStore('p').put(v,k);t.oncomplete=()=>res(1);t.onerror=()=>res(0)}catch(e){res(0)}})).catch(()=>0);
+const phDel=k=>PHDB().then(db=>new Promise(res=>{try{const t=db.transaction('p','readwrite');t.objectStore('p').delete(k);t.oncomplete=()=>res(1);t.onerror=()=>res(0)}catch(e){res(0)}})).catch(()=>0);
+function phBarHtml(pr){if(pr)return '';
+  return '<div class="phbar"><button type="button" class="phbtn" onclick="window.__phPick()">صوّر التقرير</button>'
+    +'<input type="file" accept="image/*" capture="environment" id="phIn" hidden onchange="window.__phTake(this)"></div><div id="phBox"></div>'}
+window.__phPick=function(){try{document.getElementById('phIn').click()}catch(e){}};
+window.__phTake=function(inp){try{const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=function(){try{const sc=Math.min(1,1400/img.width),w=Math.round(img.width*sc),h=Math.round(img.height*sc);
+    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+    phPut('dayphoto:'+$('date').value,c.toDataURL('image/jpeg',0.72)).then(function(){window.__phShow()})}catch(e){}};
+  img.onerror=function(){try{URL.revokeObjectURL(url)}catch(e){}};img.src=url}catch(e){}};
+window.__phShow=function(){const box=document.getElementById('phBox');if(!box)return;
+  phGet('dayphoto:'+$('date').value).then(function(v){if(!v){box.innerHTML='';return}
+    box.innerHTML='<div class="phthumb" onclick="window.__phView()"><img src="'+v+'" alt=""></div>'})};
+window.__phView=function(){phGet('dayphoto:'+$('date').value).then(function(v){if(!v)return;
+  const o=document.createElement('div');o.id='phOv';o.className='phov';
+  o.onclick=function(ev){if(ev.target===o)window.__phClose()};
+  o.innerHTML='<img src="'+v+'"><button type="button" class="phdel" onclick="window.__phDel()">حذف الصورة</button>';
+  document.body.appendChild(o)})};
+window.__phClose=function(){const o=document.getElementById('phOv');if(o)o.remove()};
+window.__phDel=function(){phDel('dayphoto:'+$('date').value).then(function(){window.__phClose();window.__phShow()})};
+
 function rep1(d,pr,fix){
   try{d=feedRoll($('date').value)||d}catch(e){}
   const sumPart=(sec,a,b)=>{let s=0;for(let i=a;i<=b;i++)s+=num(d['r1_'+sec+'_'+H8[i]]);return s};
@@ -9252,6 +9300,7 @@ function rep1(d,pr,fix){
     return true};
   const rowStock=(t,k,editable)=>{const ed=x=>(typeof editable==='function'?editable(x):editable);
     return `<tr><th class="lblc">${t}</th>${blank8}${T3.map(x=>ed(x)?cellIn('r1_'+k+'_'+x,d,pr):`<td class="totc" data-b="${k}_${x}">${safe(d['r1_'+k+'_'+x])}</td>`).join('')}</tr>`};
+  h+=phBarHtml(pr);
   h+=ftBar+T(`<tr><th rowspan="2" class="lblc">البيان</th><th colspan="8" style="text-align:right;padding-right:10px">العنابر</th><th colspan="4">الإجمالي</th></tr><tr>${H8.map(x=>`<th>${x}</th>`).join('')}<th>إنتاجي ١</th><th>إنتاجي ٢</th><th>ذكور</th><th>انتقالي</th></tr>`
     +`<tr><th class="lblc">نوع</th><td colspan="8">${ftv.ft==='1'?'إنتاجي ١':(ftv.ft==='2'?'إنتاجي ٢':(ftv.ft==='3'?'انتقالي':'إنتاجي ١ و٢'))}</td>${empT}</tr>`
     +rowStock('مرحل','frg',(x)=>__feedStageOpen(x))
