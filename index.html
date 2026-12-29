@@ -1245,7 +1245,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).replace(/[\u0660-\u0669\u06f0-\u06f9]/g,function(c){const n=c.charCodeAt(0);return String(n>=0x06f0?n-0x06f0:n-0x0660)})}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.008500';
+const BUILD='2026-12-29.008600';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -6952,12 +6952,18 @@ function __doLogout(){
   var fin=false;
   function go(){if(fin)return;fin=true;
     try{location.replace(location.pathname+location.search)}catch(e){try{location.reload()}catch(x){}}}
+  /* 2026-12-29.008600: الخروج مايعتمدش على وجود currentUser — بننادي signOut على نفس الهاندل اللي التطبيق بيستخدمه */
+  var __au=null;
+  try{__au=(typeof __authGet==='function')?__authGet():__auth}catch(e){__au=__auth}
+  var __done=false;
   try{
-    if(__auth&&__auth.currentUser&&__auth.signOut){
-      try{__auth.signOut().then(go).catch(go)}catch(e){go()}
-      setTimeout(go,1500);
+    if(__au&&typeof __au.signOut==='function'){
+      var __p=__au.signOut();
+      if(__p&&typeof __p.then==='function'){__p.then(function(){__done=true;go()}).catch(function(){__done=true;go()})}
+      else{__done=true;go()}
     }else{go()}
   }catch(e){go()}
+  setTimeout(function(){if(!__done)go()},2500);
 }
 try{window.__doLogout=__doLogout}catch(e){}
 function devMemberEmail(name){return 's'+(devStation()||'1')+'.u'+devNameSlug(name)+'@reports.app'}
