@@ -1244,8 +1244,14 @@ const __LS=new Proxy({},{
 });
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).replace(/[\u0660-\u0669\u06f0-\u06f9]/g,function(c){const n=c.charCodeAt(0);return String(n>=0x06f0?n-0x06f0:n-0x0660)})}catch(e){return ''}}
+function __stLabel(){
+  try{
+    if(typeof __isVaultAcct==='function'&&__isVaultAcct())return 'خزنتك';
+    return __stName();
+  }catch(e){try{return __stName()}catch(x){return ''}}
+}
 const __app=function(localStorage){
-const BUILD='2026-12-29.008700';
+const BUILD='2026-12-29.008800';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1730,7 +1736,7 @@ function wkSum(){
       +`<div class="card"><button class="print" data-dbhome style="margin-top:0;background:var(--ink);color:#fff">رجوع</button></div>`;
   }
   let h=`<div class="card"><b style="font-size:17px;display:block">ملخص الأسبوع</b>`
-   +`<small style="display:block;margin-top:6px;line-height:1.9;color:#4a5f57">${__stName()||''} · هذا الأسبوع ${A.days[0]} → ${A.days[6]}<br>مقابل الأسبوع اللي فات ${B.days[0]} → ${B.days[6]}</small></div>`;
+   +`<small style="display:block;margin-top:6px;line-height:1.9;color:#4a5f57">${__stLabel()||''} · هذا الأسبوع ${A.days[0]} → ${A.days[6]}<br>مقابل الأسبوع اللي فات ${B.days[0]} → ${B.days[6]}</small></div>`;
   if(!A.nDays)h+=`<div class="card"><small style="line-height:1.9;color:#a03">مفيش بيانات في الأسبوع الحالي — الأرقام اللي تحت كلها «—».</small></div>`;
   h+=`<div class="card scroll"><table class="drep wksumt"><tr><th class="lblc">البيان</th><th>هذا الأسبوع</th><th>اللي فات</th></tr>`
    +band('الأيام')
@@ -2073,7 +2079,7 @@ function render(){
     const a=flocks(),cf=curFl(),ef=(editFl&&cf)?cf:null,vf=k=>safe(ef?(ef[k]||''):'');
     if(!cf||editFl){
       $('view').innerHTML=`<div class="card"><b>${ef?'تعديل بيانات القطيع':'بيانات القطيع'}</b>
-        <div class="frow"><label>اسم المحطة</label><input id="fStation" value="${ef?vf('station'):safe(__stName())}"></div>
+        <div class="frow"><label>اسم المحطة</label><input id="fStation" value="${ef?vf('station'):safe(__stLabel())}"></div>
         <div class="frow"><label>قطيع رقم</label><input id="fNo" inputmode="numeric" value="${vf('no')}"></div>
         <div class="frow"><label>عمر القطيع</label><input id="fAge" inputmode="numeric" placeholder="بالأسابيع" value="${vf('age')}"></div>
         <div class="frow"><label>تاريخ الاستلام</label><input id="fDate" type="date" value="${vf('date')}"></div>
@@ -2100,7 +2106,7 @@ function render(){
   if(tab=='watch')$('view').innerHTML=watchTab();
   if(tab=='eggs')$('view').innerHTML=eggsTab();
   if(tab=='about'){
-    const stn=__stName();
+    const stn=__stLabel();
     $('view').innerHTML=`<div class="card"><b>تقارير المحطة</b>
       <div class="frow"><label>الإصدار</label><b>${BUILD}</b></div>
       <div class="frow"><label>الحساب السحابي</label><b>${safe(__acctLabel())}</b></div>
@@ -3368,7 +3374,7 @@ function egSummary(){
   const ptot=sm(dp,L,'s')+sm(dp,L,'f');
   const df=tot-ptot,dir=egcDir(tot?df:null);
   let day='';try{day=new Date(date+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})}catch(e){}
-  let st='';try{st=__stName()}catch(e){}
+  let st='';try{st=__stLabel()}catch(e){}
   const L2=[];
   L2.push('تقارير المحطة'+(st?' — '+st:''));
   L2.push('جمعات البيض — '+date+(day?' ('+day+')':''));
@@ -3629,7 +3635,7 @@ function egImgCanvas(){
   let st='',mg='';
   try{const cf=curFl();if(cf){st=cf.station||'';mg=cf.mgr||''}}catch(e){}
   if(/^0+$/.test(String(st).trim()))st='';
-  if(!st){try{st=__stName()}catch(e){}}
+  if(!st){try{st=__stLabel()}catch(e){}}
   if(/^[0-9]+$/.test(String(st)))st='محطة '+String(st).split('').map(function(ch){return '٠١٢٣٤٥٦٧٨٩'[+ch]}).join('');
   if(!mg)mg='المهندس محمد السعيد عرفه';
 
@@ -8224,7 +8230,7 @@ const ageDaysOf=dk=>{const w=num(wkNo(dk)),d=num(dyNo(dk));return w?String((w-1)
 function dyNo(dk){try{return ((new Date(dk+'T12:00').getDay()+1)%7)+1}catch(e){return ''}}
 function repHead(d,pr,title,sub){
   const cf0=curFl();
-  const st=(k,lb)=>{if(cf0)return k==='flock'?`قطيع رقم ${safe(cf0.no)}`:`${safe(cf0.station)||"—"}`;const def=(k==='station'&&__stName())?__stName():(d[k]||'');return pr?`${lb} ${safe(def)||'…'}`:`${lb} <input data-k="${k}" value="${safe(def)}">`};
+  const st=(k,lb)=>{if(cf0)return k==='flock'?`قطيع رقم ${safe(cf0.no)}`:`${safe(cf0.station)||"—"}`;const def=(k==='station'&&__stLabel())?__stLabel():(d[k]||'');return pr?`${lb} ${safe(def)||'…'}`:`${lb} <input data-k="${k}" value="${safe(def)}">`};
   return `<div class="card"><div class="dhead">${title}<br><small>${st('station','محطة رقم')} &nbsp; ${st('flock','قطيع رقم')}</small><br><small>اليوم: ${new Date($('date').value+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})} الموافق ${$('date').value}</small><br><small>الأسبوع ${wkNo($('date').value)||'—'} &nbsp;·&nbsp; اليوم رقم ${dyNo($('date').value)}</small></div>`;
 }
 function feedTotals(d,dk){
@@ -8488,7 +8494,7 @@ function initTab(){
   const sumOf=(key,ls)=>ls.reduce((acc,h)=>acc+num(gi[key+'_'+h]),0);
   const row=(key,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>`<td><input data-init="${key}_${h}" value="${safe(gi[key+'_'+h]||'')}" inputmode="decimal"></td>`).join('')}<td class="totc">${sumOf(key,['A','B','C','D','E','F'])||''}</td><td class="totc">${sumOf(key,['G','H'])||''}</td></tr>`;
   const fm=feedMode(),fmd=flockMode();
-  return `<div class="card"><div class="dhead">الإدخالات أول مرة<br><small>${__stName()||''} — ${new Date(dk+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})} ${dk}</small></div></div>`
+  return `<div class="card"><div class="dhead">الإدخالات أول مرة<br><small>${__stLabel()||''} — ${new Date(dk+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})} ${dk}</small></div></div>`
     +`<div class="card"><b>نوع القطيع</b><div style="margin-top:10px"><button data-flm="new" style="display:block;width:100%;margin-bottom:8px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:${fmd=='new'?'var(--yolk)':'var(--card)'};color:${fmd=='new'?'#214332':'var(--ink)'}">قطيع جديد</button><button data-flm="cont" style="display:block;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:${fmd=='cont'?'var(--yolk)':'var(--card)'};color:${fmd=='cont'?'#214332':'var(--ink)'}">استكمال على القطيع الحالي</button></div><small style="display:block;margin-top:10px">${fmd=='cont'?'استكمال: أرقام الاستلام بتظهر في التقرير الأسبوعي بس، والمرحل في التقرير اليومي بتكتبه إنت والايام اللي بعدها بتكمل منه.':'قطيع جديد: أرقام الاستلام بتبدأ منها المرحل في التقرير اليومي أول يوم.'}</small></div>`
     +`<div class="card"><b>مرحلة العلف</b><div style="margin-top:10px"><button data-fm="batch" style="display:block;width:100%;margin-bottom:8px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:${fm=='batch'?'var(--yolk)':'var(--card)'};color:${fm=='batch'?'#214332':'var(--ink)'}">مرحلة الدفعات العلفية</button><button data-fm="stable" style="display:block;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:700;background:${fm=='stable'?'var(--yolk)':'var(--card)'};color:${fm=='stable'?'#214332':'var(--ink)'}">مرحلة ثبات العلف</button></div>`
     +`<small style="display:block;margin-top:10px">${fm=='stable'?'العلف بيتكتب مرة واحدة يوم السبت وبيتنسخ على كل أيام الأسبوع.':'بتدخل علف كل يوم في تقرير يومي ١.'}</small></div>`
@@ -9735,13 +9741,21 @@ async function __bossSeed(){
     var au=(typeof __authGet==='function')?__authGet():null;
     var u=au&&au.currentUser;if(!u)return false;
     var uid=String(u.uid||'');if(!uid)return false;
-    if(!__vOwnHas(__vid()))return false;
     var db=null;try{db=__db}catch(e){}
     if(!db)return false;
     var ref=db.collection('kv_'+__vid()).doc('boss');
     var d=null;try{d=await ref.get()}catch(e){return false}
-    if(d&&d.exists)return true;
+    if(d&&d.exists){
+      /* 2026-12-29.008800: الخزنة ليها صاحب — بنسجّل العلامة محلياً بس لو هو نفسه */
+      if(String((d.data()||{}).uid||'')===uid){try{__vOwnMark(__vid(),uid)}catch(e){}}
+      return false;
+    }
+    /* أول واحد يفتح الخزنة هو صاحبها: بيكتب boss، ويتأكد إنه اتكتب، وبعدها يسجّل العلامة */
     try{await ref.set({uid:uid})}catch(e){return false}
+    var d2=null;try{d2=await ref.get()}catch(e){return false}
+    if(String((d2&&d2.exists?(d2.data()||{}).uid:'')||'')!==uid)return false;
+    try{__vOwnMark(__vid(),uid)}catch(e){}
+    try{if(window.__rerender)window.__rerender()}catch(e){}
     return true;
   }catch(e){return false}
 }
