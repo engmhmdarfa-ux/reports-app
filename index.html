@@ -1381,7 +1381,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.067000';
+const BUILD='2026-12-29.068000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2387,7 +2387,7 @@ function render(){
     const __cloudOn=(function(){try{var u=(typeof __authGet==='function')?__authGet():null;return !!(u&&u.currentUser&&String(u.currentUser.email||''))}catch(e){return false}})();
     $('view').innerHTML=`<div class="card"><b>تقارير المحطة</b>
       <div class="frow"><label>الإصدار</label><b>.${__ver}</b></div>
-      ${(typeof window!=='undefined'&&window.AndroidApp)?`<div class="frow"><label>تحديث التطبيق</label><button type="button" data-apkupd style="background:var(--yolk);color:#214332;border:0;border-radius:10px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:800">تحديث التطبيق</button></div>`:''}
+      ${(typeof window!=='undefined'&&window.AndroidApp)?`<div class="frow"><label>تحديث التطبيق</label><button type="button" data-apkupd id="apkUpdBtn" style="align-self:flex-start;width:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:5px 11px;font:inherit;font-size:12px;font-weight:800">تحديث التطبيق</button></div>`:''}
       <div class="frow"><label>الحساب السحابي</label><b>${__cloudOn?'متصل بحساب':'غير متصل بحساب'}</b></div>
       <div class="frow"><label>المحطة</label><b>${safe(String(stn||'—'))}</b></div>
       ${inAppShell()
@@ -9298,7 +9298,14 @@ function rep2(d,pr){
 }
 
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-dtab],[data-wtab],[data-st],[data-cdel],[data-fm],[data-spk],[data-feed],[data-flsave],[data-flnew],[data-flcancel],[data-flm],[data-line],[data-day],[data-print],[data-save],#prev,#next,#menuBtn,[data-bk],[data-bk2],[data-bk3],[data-upd],[data-apkupd]');if(!t)return;
-  if(t.dataset&&t.dataset.apkupd!==undefined){try{if(window.AndroidApp&&typeof window.AndroidApp.checkUpdate==='function'){window.AndroidApp.checkUpdate();return}}catch(x){}try{location.href='https://engmhmdarfa-ux.github.io/reports-app/apk/reports-app.apk'}catch(x){}return}
+  if(t.dataset&&t.dataset.apkupd!==undefined){
+    const __APKURL='https://engmhmdarfa-ux.github.io/reports-app/apk/reports-app.apk';
+    try{t.textContent='بنزّل…'}catch(x){}
+    setTimeout(function(){try{t.textContent='تحديث التطبيق'}catch(x){}},2000);
+    try{if(window.AndroidApp&&typeof window.AndroidApp.checkUpdate==='function'){window.AndroidApp.checkUpdate();return}}catch(x){}
+    try{if(window.AndroidApp&&typeof window.AndroidApp.openUrl==='function'){window.AndroidApp.openUrl(__APKURL);return}}catch(x){}
+    try{location.href=__APKURL}catch(x){}
+    return}
   const __st=t.dataset&&t.dataset.st;
   if(__st){if(__st==='new'||__st==='cont'){window.__stMode=__st;window.__stSaved=0;render();return}if(__st==='back'){window.__stMode='';render();return}if(__st==='save'){if(window.__startSave)window.__startSave();return}}
   const __cd=e.target&&e.target.closest?e.target.closest('[data-cdel]'):null;
