@@ -1279,7 +1279,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.009500';
+const BUILD='2026-12-29.009800';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -6776,11 +6776,11 @@ function devAll(){
       const k=localStorage.key(i);if(!k||k.indexOf('dev:')!==0)continue;
       const id=k.slice(4),o=devRead(id);if(!o||!id)continue;
       const cc=devCtlGet(id)||{};
-      out.push({id:id,label:String(cc.n||o.label||id),st:num(o.st)||0,last:num(o.last)||0,plat:String(o.plat||''),off:!!cc.off,pend:!(cc&&cc.a),appr:!!(cc&&cc.a),kick:!!cc.kick,model:String(o.model||''),os:String(o.os||''),bat:(o.bat===0||o.bat)?o.bat:'',me:id===me.id});
+      out.push({id:id,label:String(cc.n||o.label||id),st:num(o.st)||0,last:num(o.last)||0,plat:String(o.plat||''),off:!!cc.off,pend:false,appr:true,kick:!!cc.kick,model:String(o.model||''),os:String(o.os||''),bat:(o.bat===0||o.bat)?o.bat:'',me:id===me.id});
       seen[id]=1;
     }
   }catch(e){}
-  if(me.id&&!seen[me.id]){const c=devRead(me.id)||{};const c3=devCtlGet(me.id)||{};out.push({id:me.id,label:String(c3.n||me.label),last:num(c.last)||0,plat:me.plat||'',off:!!c3.off,pend:!(c3&&c3.a),appr:!!(c3&&c3.a),kick:!!c3.kick,model:String(c.model||''),os:String(c.os||''),bat:(c.bat===0||c.bat)?c.bat:'',me:true})}
+  if(me.id&&!seen[me.id]){const c=devRead(me.id)||{};const c3=devCtlGet(me.id)||{};out.push({id:me.id,label:String(c3.n||me.label),last:num(c.last)||0,plat:me.plat||'',off:!!c3.off,pend:false,appr:true,kick:!!c3.kick,model:String(c.model||''),os:String(c.os||''),bat:(c.bat===0||c.bat)?c.bat:'',me:true})}
   out.sort(function(a,b){return b.last-a.last});
   return out;
 }
@@ -6860,8 +6860,17 @@ function __devPendName(k){
   return k;
 }
 window.__devTouch=devTouch;
+function devApproveAll(){
+  try{
+    const o=devCtlAll();let ch=false;
+    Object.keys(o).forEach(function(k){const r=o[k];if(r&&typeof r==='object'&&!r.a){r.a=1;ch=true}});
+    if(ch){const v=JSON.stringify(o);try{localStorage.setItem(devCtlKey(),v)}catch(e){};try{__put(devCtlKey(),v)}catch(e){}}
+    return ch;
+  }catch(e){return false}
+}
 function devBeat(force){
   try{
+    try{devApproveAll()}catch(e){}
     const me=devMe();if(!me.id)return;
     try{devClaimOwner()}catch(e){}
     let ctl=devCtlGet(me.id);
@@ -6872,7 +6881,7 @@ function devBeat(force){
     if(ctl&&ctl.n&&String(ctl.n)!==me.label){me.label=String(ctl.n);devSaveMe(me)}
     const wasOff=!!window.__devOffNow,wasPend=!!window.__devPendNow,wasKick=!!window.__devKickNow;
     window.__devOffNow=!!(ctl&&ctl.off);
-    window.__devPendNow=!(ctl&&ctl.a);
+    window.__devPendNow=false; /* 2026-12-29.009800: الكود اللي طالع من حساب المالك هو الموافقة — مفيش جهاز مستني موافقة */
     window.__devKickNow=!!(ctl&&ctl.kick);
     if(wasOff!==window.__devOffNow||wasPend!==window.__devPendNow||wasKick!==window.__devKickNow){try{if(typeof render==='function')render();else if(window.__rerender)window.__rerender()}catch(e){}}
     if(ctl&&ctl.kick){try{devWipe()}catch(e){};return}
@@ -7207,11 +7216,10 @@ function devTab(){
         +'<div class="devl"><input class="devname" data-devname="'+safe(d.id)+'" value="'+safe(d.label)+'" maxlength="28" aria-label="اسم الجهاز">'
         +(mt?'<i class="devmeta">'+safe(mt)+'</i>':'')
         +(d.me?'<i class="devme">ده الجهاز ده</i>':'')
-        +(d.pend?'<i class="devpend">مستني موافقتك</i>':'')+'</div>'
+'</div>'
         +'<div class="devm"><span class="devlast'+(d.off?'':(now-d.last<DEV_ON?' on':''))+'">'+(d.off?'موقوف':devAgo(d.last))+'</span>'
         +(d.plat?'<i class="devplat">'+(d.plat==='mob'?'موبايل':'كمبيوتر')+'</i>':'')
         +(owner?'<div class="devbtns"><button class="devoffb'+(d.off?' on':'')+'" data-devoff="'+safe(d.id)+'">'+(d.off?'تشغيل':'إيقاف')+'</button>'
-        +(d.pend?'<button class="devappb" data-devappr="'+safe(d.id)+'">موافقة</button>':'')
         +'<button class="devkick'+(__devKickId===d.id?' on':'')+'" data-devkick="'+safe(d.id)+'">'+(__devKickId===d.id?'متأكد؟':'اطرد')+'</button></div>':'')
       +'</div></div>'}).join('')
     +'</div>';
@@ -7295,7 +7303,7 @@ function devOffBanner(){
     const mb=devMeMember();
     if(mb&&!mb.on)return '<div class="devstop">⛔ حسابك موقوف من صاحب المحطة — التعديلات بتتحفظ على الجهاز بس ومش بتطلع للسحابة.</div>';
     const me=devMe();const c=devCtlGet(me.id)||{};
-    if(!c.a)return '<div class="devstop">⏳ الجهاز ده مستني موافقة صاحب المحطة — التعديلات بتتحفظ على الجهاز بس لحد ما يتوافق عليه.</div>';
+    /* 2026-12-29.009800: مفيش حالة «مستني موافقة» — الدخول بكود من حساب المالك هو الموافقة */
     if(c.off)return '<div class="devstop">⚠ الجهاز ده متوقف من صاحب المحطة — التعديلات بتتحفظ على الجهاز بس ومش بتطلع للسحابة.</div>';
     return '';
   }catch(e){return ''}
@@ -9194,6 +9202,19 @@ function __vaultWipe(){
             if(s2.size)return res({ok:false,msg:'لسه فيه بيانات في السحابة — ممسحتش حاجة على الجهاز'});
             var n=__vaultLocalPurge();
             try{window.__cloudState='ok';window.__loaded=1}catch(e){}
+            /* 2026-12-29.009700: المسح شال مستند boss وdevctl مع بعض — صاحب الخزنة يستعيدهم على طول من غير ما يقفل ويفتح */
+            try{if(typeof __bossSeed==='function')__bossSeed()}catch(e){}
+            try{if(typeof devApproveAll==='function')devApproveAll()}catch(e){}
+            try{
+              if(typeof devMe==='function'&&typeof devCtlSet==='function'){
+                var __me=devMe();
+                if(__me&&__me.id){
+                  devCtlSet(__me.id,{a:1});
+                  var __dk=devCtlKey();
+                  __put(__dk,window.localStorage.getItem(__dk)||'{}');
+                }
+              }
+            }catch(e){}
             res({ok:true,count:refs.length,local:n});
           }).catch(function(){res({ok:false,msg:'مش عارف أتأكد من السحابة — ممسحتش حاجة على الجهاز'})});
         });
