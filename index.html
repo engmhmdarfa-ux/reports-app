@@ -1073,7 +1073,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.004900';
+const BUILD='2026-12-29.005000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -8786,7 +8786,7 @@ async function __go(){
       }
     }
     try{__coll().onSnapshot(s=>{try{__dataArrived()}catch(e){}let ch=false;
-      s.docChanges().forEach(c=>{const __phys=__lk(c.doc.id);if(String(__phys).indexOf('__')===0)return;const k=__unsk(__phys);if(k===null)return;
+      s.docChanges().forEach(c=>{const __phys=__lk(c.doc.id);const k=__unsk(__phys);if(k===null)return;if(String(k).indexOf('__')===0)return;
         if(c.type==='removed'){if(__cache.delete(k))ch=true;if(String(k).indexOf('member_')===0){try{__pvCheck(String(k).slice(7),null,true)}catch(e){}}}
         else{const dd=c.doc.data()||{},v=dd.v;try{if(String(k).indexOf('member_')===0)__pvCheck(String(k).slice(7),v)}catch(e){}
           if(__wtsNewer(k,dd.ts)||(__blank(v)&&__keepLocal(k))){if(__cache.get(k)!==v){__q.set(__sk(k),__cache.get(k));clearTimeout(__qt);__qt=setTimeout(__flush,900)}}
