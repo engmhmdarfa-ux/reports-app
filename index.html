@@ -1073,7 +1073,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.005400';
+const BUILD='2026-12-29.005500';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -7466,15 +7466,18 @@ function empDel(id){
   try{empSave(empAll().filter(function(e){return e.id!==id}))}catch(e){}
 }
 function bkTomorrow(){
-  const rs=lvReturning();
-  if(!rs.length)return '';
-  const names=rs.map(function(r){return String(r.n||'').trim()}).filter(Boolean);
-  if(!names.length)return '';
-  const shown=names.slice(0,3);
-  let h='<div class="card bkcard">'+shown.map(function(n){
-    return '<div class="bkline"><b>'+safe(n)+'</b> هيرجع بكره</div>';
-  }).join('');
-  if(names.length>3)h+='<div class="bkmore">و'+(names.length-3)+' كمان</div>';
+  const nTd=lvBackToday().map(function(r){return String(r.n||'').trim()}).filter(Boolean);
+  const nTm=lvReturning().map(function(r){return String(r.n||'').trim()}).filter(Boolean);
+  if(!nTd.length&&!nTm.length)return '';
+  let h='<div class="card bkcard">';
+  if(nTd.length){
+    h+=nTd.slice(0,3).map(function(n){return '<div class="bkline"><b>'+safe(n)+'</b> رجع النهاردة</div>'}).join('');
+    if(nTd.length>3)h+='<div class="bkmore">و'+(nTd.length-3)+' كمان</div>';
+  }
+  if(nTm.length){
+    h+=nTm.slice(0,3).map(function(n){return '<div class="bkline"><b>'+safe(n)+'</b> هيرجع بكره</div>'}).join('');
+    if(nTm.length>3)h+='<div class="bkmore">و'+(nTm.length-3)+' كمان</div>';
+  }
   return h+'</div>';
 }
 function empMeta(e){
