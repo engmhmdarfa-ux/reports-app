@@ -1404,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.091000';
+const BUILD='2026-12-29.092000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2077,7 +2077,8 @@ function dbHome(){
 function dbList(){
   const ds=dbDays();
   if(!ds.length)return `<div class="card"><b>تصحيح بيانات يوم</b><small style="display:block;margin-top:8px">مفيش أيام فيها بيانات لسه.</small></div><div class="card"><button class="print" data-tab="db" style="margin-top:0;background:var(--ink);color:#fff">رجوع</button></div>`;
-  return `<div class="card"><b>تصحيح بيانات يوم</b><small style="display:block;margin-top:6px">اختار اليوم اللي عايز تصلحه — الأحدث الأول.</small></div>`
+  return `<div class="card"><b>تصحيح بيانات يوم</b><small style="display:block;margin-top:6px">اختار اليوم اللي عايز تصلحه — الأحدث الأول.</small>`
+   +`<div style="display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap"><input type="date" id="dbFixDate" value="${dbToday()}" style="padding:7px 9px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:12px;background:var(--card);color:var(--ink)"><button type="button" class="print" data-dbopenfix style="margin:0;padding:7px 12px;font-size:12px;background:var(--yolk);color:#2a1d03">افتح اليوم</button></div></div>`
    +`<div class="card scroll"><table class="drep"><tr><th class="lblc">اليوم</th><th>التاريخ</th><th>أسبوع</th><th>فتح</th></tr>`
    + ds.map(k=>{const wd=new Date(k+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'});
        return `<tr><th class="lblc">${wd}</th><td>${k}</td><td>${wkNo(k)||'—'}</td><td><button class="print" data-dbopen="${k}" style="margin:0;padding:6px 10px;font-size:12px;background:var(--yolk);color:#2a1d03">فتح</button></td></tr>`}).join('')
@@ -2157,6 +2158,7 @@ function dbCommit(){
   if(!DBFIX.on)return;
   const D=DBFIX.date,rows=DBFIX.lastRows||[];
   DBFIX={on:false,date:'',snap:null,lastRows:[]};
+  try{birdRoll(D);rollForward(D)}catch(e){}
   try{toast('تم التصحيح')}catch(e){}
   render();
   dbModal(rows,'done',D);
@@ -2190,7 +2192,7 @@ document.addEventListener('click',function(e){
       if(el&&wtxInd(h,el.value)){render()}else{try{toast('اكتب وزن الأول')}catch(x){}}return}
     if(xs.dataset.wtxundo!==undefined){wtxIndUndo(xs.dataset.wtxundo);render();return}
   }
-  const t=e.target&&e.target.closest?e.target.closest('[data-dblist],[data-wksum],[data-dbhome],[data-devs],[data-dbopen],[data-dbreview],[data-dbcancel],[data-dbcommit],[data-dbclose]'):null;
+  const t=e.target&&e.target.closest?e.target.closest('[data-dblist],[data-wksum],[data-dbhome],[data-devs],[data-dbopen],[data-dbopenfix],[data-dbreview],[data-dbcancel],[data-dbcommit],[data-dbclose]'):null;
   if(!t)return;
   const d=t.dataset;
   if((d.dblist!==undefined||d.dbopen!==undefined||d.dbreview!==undefined||d.dbcommit!==undefined)&&appLocked()){
@@ -2200,6 +2202,7 @@ document.addEventListener('click',function(e){
   if(d.dbhome!==undefined){DBSHOW='home';render();try{window.scrollTo(0,0)}catch(x){}return}
   if(d.devs!==undefined){tab='devs';render();try{window.scrollTo(0,0)}catch(x){}return}
   if(d.dbopen!==undefined){dbOpen(d.dbopen);return}
+  if(d.dbopenfix!==undefined){const el=document.getElementById('dbFixDate');const v=el?String(el.value||''):'';if(!v){try{toast('اختار التاريخ')}catch(x){};return}dbOpen(v);return}
   if(d.dbreview!==undefined){dbReview();return}
   if(d.dbcommit!==undefined){dbCommit();return}
   if(d.dbcancel!==undefined){dbCancel();return}
