@@ -710,9 +710,58 @@ function __vOwnHas(v){
     return s===id;
   }catch(e){return false}
 }
+/* ===== 2026-12-29.007800: قائمة أصحاب من حسابات الأعضاء ===== */
+function __mbrId(){
+  try{
+    var u=(typeof __authGet==='function')?__authGet():null;
+    var m=u&&u.currentUser?String(u.currentUser.email||''):'';
+    if(!m)return '';
+    var l=String(m.split('@')[0]);
+    var i=l.indexOf('.');
+    return i<0?'':l.slice(i+1);
+  }catch(e){return ''}
+}
+function __ownMbrRaw(){
+  try{if(typeof __cache!=='undefined'&&__cache.has('ownmbr'))return __cache.get('ownmbr')}catch(e){}
+  try{return window.localStorage.getItem('ownmbr')}catch(e){return null}
+}
+function __ownMbrList(){
+  try{
+    var raw=__ownMbrRaw();
+    if(raw===null||raw===undefined||String(raw)==='')return [];
+    var a=JSON.parse(raw);
+    if(!a||typeof a!=='object'||typeof a.length!=='number')return [];
+    return a.map(function(x){return String(x)});
+  }catch(e){return []}
+}
+function __ownMbr(){
+  try{
+    if(__isVaultAcct())return false;
+    var id=__mbrId();if(!id)return false;
+    var a=__ownMbrList();
+    for(var i=0;i<a.length;i++){if(a[i]===id)return true}
+    return false;
+  }catch(e){return false}
+}
+function __ownSeed(){
+  try{
+    if(__isVaultAcct())return false;
+    if(String(__curSt()||'')!=='5')return false;
+    if(!window.__loaded)return false;
+    var cur=__ownMbrRaw();
+    if(cur!==null&&cur!==undefined&&String(cur)!=='')return false;
+    var v='["rmy8e4lcj"]';
+    try{if(typeof __put==='function')__put('ownmbr',v);else window.localStorage.setItem('ownmbr',v)}catch(e){}
+    try{if(typeof __cache!=='undefined')__cache.set('ownmbr',v)}catch(e){}
+    if(String(__ownMbrRaw()||'')!==v)return false;
+    try{if(window.__rerender)window.__rerender()}catch(e){}
+    return true;
+  }catch(e){return false}
+}
 function __vaultOwner(){
   try{
     if(__ownerAcct())return true;
+    if(__ownMbr())return true;
     return __vOwnHas(__vid());
   }catch(e){return false}
 }
@@ -1192,7 +1241,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).replace(/[\u0660-\u0669\u06f0-\u06f9]/g,function(c){const n=c.charCodeAt(0);return String(n>=0x06f0?n-0x06f0:n-0x0660)})}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.007700';
+const BUILD='2026-12-29.007800';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -9169,8 +9218,9 @@ function __idFix(){
     }
   }catch(e){}
 }
-async function __enter(){ try{__idFix()}catch(e){}; try{var __vu=(typeof __authGet==='function')?__authGet():null;var __vm=__vu&&__vu.currentUser?String(__vu.currentUser.email||''):'';var __vl=__vm?String(__vm.split('@')[0]).split('.')[0]:'';if(__vl&&/^v/.test(__vl)){localStorage.setItem('__vault',__vl);if(!/^[1-8]$/.test(localStorage.getItem('__st')||''))localStorage.setItem('__st',__OWNER_ST)}else if(__vm){localStorage.removeItem('__vault')}}catch(e){}; try{var __sv=localStorage.getItem('__st');if(/^[1-8]$/.test(__sv||''))localStorage.setItem('__stLock',__sv)}catch(e){}; try{localStorage.removeItem('__loggedOut')}catch(e){}; try{if(__fix5Restore())return}catch(e){}; if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)}
+async function __enter(){ try{__idFix()}catch(e){}; try{var __vu=(typeof __authGet==='function')?__authGet():null;var __vm=__vu&&__vu.currentUser?String(__vu.currentUser.email||''):'';var __vl=__vm?String(__vm.split('@')[0]).split('.')[0]:'';if(__vl&&/^v/.test(__vl)){localStorage.setItem('__vault',__vl);if(!/^[1-8]$/.test(localStorage.getItem('__st')||''))localStorage.setItem('__st',__OWNER_ST)}else if(__vm){localStorage.removeItem('__vault')}}catch(e){}; try{var __sv=localStorage.getItem('__st');if(/^[1-8]$/.test(__sv||''))localStorage.setItem('__stLock',__sv)}catch(e){}; try{localStorage.removeItem('__loggedOut')}catch(e){}; try{if(__fix5Restore())return}catch(e){}; try{__ownSeed()}catch(e){}; if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)}
   try{if(__fix5Restore())return}catch(e){}
+  try{__ownSeed()}catch(e){}
   try{if(!__col&&typeof __fbInit==='function')__fbInit()}catch(e){}
   try{if(typeof __resend==='function')__resend()}catch(e){} }
 const __lm=document.getElementById('lgMode');
@@ -9753,7 +9803,7 @@ function __setupLogin(){
 try{window.__setupLogin=__setupLogin}catch(e){}
 __setupLogin();
 /* ===== 2026-12-29.007700: the one-shot restore must not depend on which __enter() call wins the boot race ===== */
-try{(function(){var __f5n=0;var __f5t=setInterval(function(){__f5n++;try{if(__fix5Restore()){clearInterval(__f5t);return}}catch(e){}if(__f5n>=8)clearInterval(__f5t)},1200)})()}catch(e){}
+try{(function(){var __f5n=0;var __f5t=setInterval(function(){__f5n++;try{if(__fix5Restore()){clearInterval(__f5t);return}}catch(e){}try{__ownSeed()}catch(e){}if(__f5n>=8)clearInterval(__f5t)},1200)})()}catch(e){}
 /* ===== .999900: تغيير كلمة السر — تسجيل دخول بالباسورد الحالية قبل التغيير ===== */
 function __pwErr(e,what){
   const c=String((e&&e.code)||'');
