@@ -1350,7 +1350,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.040000';
+const BUILD='2026-12-29.041000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1587,7 +1587,7 @@ function monForm(mode){
     const __cfS=curFl();
     const __noS=__cfS?String(__cfS.no||''):'';
     const __stS=__cfS?String(__cfS.station||''):'';
-    const __c5='<colgroup><col style="width:112px">'+'<col style="width:62px">'.repeat(4)+'</colgroup>';
+    const __c5='<colgroup><col style="width:94px">'+'<col>'.repeat(4)+'</colgroup>';
     return '<div class="card slip monslip">'
      +'<div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div>'
      +'<h3>تقرير شهري</h3>'
@@ -1595,9 +1595,9 @@ function monForm(mode){
      +'<h3>أولاً : الدواجن</h3>'
      +'<div class="scroll"><table>'+__c5+'<tr><th class="lblc">البيان</th>'+monLbls().map(c=>'<th>'+c+'</th>').join('')+'</tr>'+birdRows+'</table></div>'
      +'<h3>ثانياً : البيض</h3>'
-     +'<div class="scroll"><table><colgroup><col style="width:130px"><col style="width:104px"><col style="width:104px"></colgroup><tr><th class="lblc">البيان</th><th>خط الإناث</th><th>خط الذكور</th></tr><tr>'+LBL('البيض المخصب الفعلى')+'<td>'+inp('e_0')+'</td><td>'+inp('e_1')+'</td></tr></table></div>'
+     +'<div class="scroll"><table><colgroup><col style="width:110px"><col><col></colgroup><tr><th class="lblc">البيان</th><th>خط الإناث</th><th>خط الذكور</th></tr><tr>'+LBL('البيض المخصب الفعلى')+'<td>'+inp('e_0')+'</td><td>'+inp('e_1')+'</td></tr></table></div>'
      +'<h3>ثالثاً : العلف</h3>'
-     +'<div class="scroll"><table><colgroup><col style="width:112px"><col style="width:54px"><col style="width:88px"><col style="width:78px"><col style="width:88px"><col style="width:88px"><col style="width:108px"></colgroup><tr><th class="lblc">'+MONFCOLS[0]+'</th>'+MONFCOLS.slice(1).map(c=>'<th>'+c+'</th>').join('')+'</tr>'+feedRows+totRow+'</table></div>'
+     +'<div class="scroll"><table><colgroup><col style="width:92px"><col style="width:42px"><col><col><col><col><col></colgroup><tr><th class="lblc">'+MONFCOLS[0]+'</th>'+MONFCOLS.slice(1).map(c=>'<th>'+c+'</th>').join('')+'</tr>'+feedRows+totRow+'</table></div>'
      +'</div>';
   }
   return '<div class="monpaper">'
@@ -10748,11 +10748,11 @@ try{if('serviceWorker' in navigator&&location.hostname!=='raw.githubusercontent.
 .monslip h3{background:#214332;color:#fff;margin:0;padding:5px 14px 9px;font-size:15px}
 .monslip p{background:#D0A858;color:#2a1d03;margin:0;padding:6px 14px;font-size:11px;font-weight:800}
 .monslip .scroll{padding:8px}
-.monslip table{font-size:12px}
-.monslip table th{background:#214332;color:#fff;font-weight:800;font-size:10.5px;padding:3px 2px;line-height:1.15}
-.monslip table th.lblc{background:#eef4ee!important;color:#0f3a2f!important;border-color:#d5e8e1!important;text-align:right;font-size:10.5px;padding:2px 5px;max-width:104px;white-space:normal;line-height:1.2}
+.monslip table{font-size:12px;min-width:0!important;table-layout:fixed}
+.monslip table th{background:#214332;color:#fff;font-weight:800;font-size:9.5px;padding:3px 2px;line-height:1.15}
+.monslip table th.lblc{background:#eef4ee!important;color:#0f3a2f!important;border-color:#d5e8e1!important;text-align:right;font-size:9px;font-weight:800;padding:2px 4px;max-width:94px;white-space:normal;word-break:normal;line-height:1.18;letter-spacing:0}
 .monslip table td{border-color:#D5E2DD;padding:2px}
-.monslip table td input{width:100%;height:25px;border:1.5px solid #214332;border-radius:6px;background:#fff;text-align:center;font:inherit;font-size:12px;font-weight:700;color:#214332;padding:0}
+.monslip table td input{width:100%;height:22px;border:1.5px solid #214332;border-radius:6px;background:#fff;text-align:center;font:inherit;font-size:11px;font-weight:700;color:#214332;padding:0}
 .monslip table td input.autof{color:#4a6b63}
 </style>
 <style id="monprint">
