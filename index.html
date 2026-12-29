@@ -1404,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.093000';
+const BUILD='2026-12-29.094000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -9642,7 +9642,7 @@ function rep1(d,pr,fix){
     return `<tr><th class="lblc">${t}</th>${blank8}${T3.map(x=>ed(x)?cellIn('r1_'+k+'_'+x,d,pr):`<td class="totc" data-b="${k}_${x}">${safe(d['r1_'+k+'_'+x])}</td>`).join('')}</tr>`};
   h+=ftBar+T(`<tr><th rowspan="2" class="lblc">البيان</th><th colspan="8" style="text-align:right;padding-right:10px">العنابر</th><th colspan="4">الإجمالي</th></tr><tr>${H8.map(x=>`<th>${x}</th>`).join('')}<th>إنتاجي ١</th><th>إنتاجي ٢</th><th>ذكور</th><th>انتقالي</th></tr>`
     +`<tr><th class="lblc">نوع</th><td colspan="8">${ftv.ft==='1'?'إنتاجي ١':(ftv.ft==='2'?'إنتاجي ٢':(ftv.ft==='3'?'انتقالي':'إنتاجي ١ و٢'))}</td>${empT}</tr>`
-    +rowStock('مرحل','frg',(x)=>__feedStageOpen(x))
+    +rowStock('مرحل','frg',(x)=>__feedStageOpen(x)||!!fix)
     +rowStock('داخل','fdk',true)
     +(spk('A')||spk('G')?`<tr><th class="lblc">علف سباكينج</th>${H8.map(h=>spk(h)?(pr?`<td class="t">${safe(d['r1_fsp_'+h])}</td>`:`<td class="t"><input class="spfi" data-k="r1_fsp_${h}" value="${safe(d['r1_fsp_'+h])}" inputmode="decimal"></td>`):'<td class="t"></td>').join('')}${empT}</tr>`:'')
     +`<tr><th class="lblc">إستهلاك</th>${splitCells('fco')}${T3.map(x=>`<td class="totc" data-b="fcn_${x}">${safe(d['r1_fcn_'+x])}</td>`).join('')}</tr>`
