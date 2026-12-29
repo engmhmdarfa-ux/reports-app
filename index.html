@@ -1073,7 +1073,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.005000';
+const BUILD='2026-12-29.005100';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -8937,7 +8937,7 @@ function __idFix(){
     }
   }catch(e){}
 }
-async function __enter(){ try{__idFix()}catch(e){}; try{localStorage.removeItem('__loggedOut')}catch(e){}; if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)}
+async function __enter(){ try{__idFix()}catch(e){}; try{var __sv=localStorage.getItem('__st');if(/^[1-8]$/.test(__sv||''))localStorage.setItem('__stLock',__sv)}catch(e){}; try{localStorage.removeItem('__loggedOut')}catch(e){}; if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)}
   try{if(!__col&&typeof __fbInit==='function')__fbInit()}catch(e){}
   try{if(typeof __resend==='function')__resend()}catch(e){} }
 const __lm=document.getElementById('lgMode');
@@ -8961,7 +8961,37 @@ function __needNetCheck(){
 /* ===== 2026-12-29.000400: حسابات الأعضاء من السحابة على شاشة الدخول (REST أولاً، وبعدها SDK) ===== */
 var __memFetching=null,__memFetchAt=0,__memFetchErr='',__memSt='';
 function __memPrefix(st){var s=String(st||__memSt||__curSt()||'1');if(!/^[1-8]$/.test(s))s='1';return 'st'+s+':member_'}
-try{(function(){var el=document.getElementById('lgSt');if(!el)return;var v=window.localStorage.getItem('__st');if(/^[1-8]$/.test(v||''))el.value=v;__memSt=el.value;el.addEventListener('change',function(){__memSt=el.value})})()}catch(e){}
+try{(function(){
+  var el=document.getElementById('lgSt');if(!el)return;
+  var AR={'1':'١','2':'٢','3':'٣','4':'٤','5':'٥','6':'٦','7':'٧','8':'٨'};
+  function paint(){
+    var lk='';try{lk=String(localStorage.getItem('__stLock')||'')}catch(e){}
+    var lab=document.getElementById('lgStLab');
+    if(/^[1-8]$/.test(lk)){
+      el.value=lk;el.style.display='none';
+      if(!lab){
+        lab=document.createElement('div');lab.id='lgStLab';
+        lab.style.cssText='margin-top:14px;text-align:center;font-size:15px;color:var(--ink)';
+        el.parentNode.insertBefore(lab,el.nextSibling);
+      }
+      lab.innerHTML='';
+      var s1=document.createElement('span');s1.textContent='محطة '+(AR[lk]||lk);lab.appendChild(s1);
+      var a=document.createElement('a');a.href='#';a.textContent='تغيير المحطة';
+      a.style.cssText='display:block;margin-top:6px;font-size:12px;color:#6E857A';
+      a.addEventListener('click',function(ev){ev.preventDefault();try{localStorage.removeItem('__stLock')}catch(e){};try{location.reload()}catch(e){}});
+      lab.appendChild(a);
+    }else{
+      el.style.display='';
+      if(lab)lab.style.display='none';
+    }
+  }
+  paint();
+  try{window.__lgStPaint=paint}catch(e){}
+  var lk0='';try{lk0=String(localStorage.getItem('__stLock')||'')}catch(e){}
+  if(!/^[1-8]$/.test(lk0)){var v=window.localStorage.getItem('__st');if(/^[1-8]$/.test(v||''))el.value=v;}
+  __memSt=el.value;
+  el.addEventListener('change',function(){__memSt=el.value})
+})()}catch(e){}
 var __MEM_PROJ=(typeof __FBCFG!=='undefined'&&__FBCFG&&__FBCFG.projectId)?__FBCFG.projectId:'reports-app-bebea';
 var __MEM_KEY=(typeof __FBCFG!=='undefined'&&__FBCFG&&__FBCFG.apiKey)?__FBCFG.apiKey:'';
 var __MEM_BASE='projects/'+__MEM_PROJ+'/databases/(default)/documents/kv/';
