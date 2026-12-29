@@ -1404,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.098000';
+const BUILD='2026-12-29.099000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -1428,6 +1428,7 @@ function week(){const d=new Date($('date').value+'T12:00');d.setDate(d.getDate()
   return[...Array(7)].map(()=>{const k=iso(d),n=d.toLocaleDateString('ar-EG',{weekday:'long'});d.setDate(d.getDate()+1);return{k,n,data:load(k)}})}
 const satOf=k=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()-(d.getDay()+1)%7);return iso(d)};
 function satForWeek(n){
+  try{const __f=curFl();if(__f&&__f.bd){const s0=satOf(String(__f.bd));if(s0)return iso(new Date(new Date(s0+'T12:00').getTime()+(Math.max(1,n)-1)*6048e5))}}catch(e){}
   const ks=Object.keys(localStorage).filter(k=>k.indexOf('age:')===0&&num(localStorage[k]));
   if(!ks.length){const fl=curFl();if(fl&&fl.date){const s0=satOf(fl.date),a0=ageOf(s0);if(a0!=='')ks.push('age:'+s0)}}
   if(!ks.length)return '';
@@ -2502,7 +2503,7 @@ function render(){
   function wkReport(){
     const wchips=weekChips();
     if(WKFIND&&!weekHasData(WKFIND.sat))return wchips+`<div class="card"><b>الأسبوع ${WKFIND.n}</b><small style="display:block;margin-top:8px;line-height:1.9">مفيش أي بيانات مسجلة في الأسبوع ده — من السبت ${WKFIND.sat} إلى الجمعة ${iso(new Date(new Date(WKFIND.sat+'T12:00').getTime()+6*864e5))}.</small><button class="print" data-wkback style="margin-top:12px;background:var(--ink);color:#fff">رجوع</button></div>`;
-    const ageN=num(age)||num(__ageShow)||num($('age').value)||0;
+    const ageN=num(__ageShow)||num(age)||num($('age').value)||0;
     const __co=cumOpenV();
     const cols=[...F.map(l=>[l,[l],'f']),['م.إناث',F,'f'],...M.map(l=>[l,[l],'m']),['م.ذكور',M,'m']];
     const per=cols.map(([n,ls,g],i)=>{
@@ -2563,7 +2564,7 @@ function render(){
         perDayKg:days?feedWeek/days:0,
         totalFeedPerHen:init?cumFeed/init:0};
     });
-    const head=`<div class="card"><div class="dhead">${wtab=='r1'?'Weekly Production Report 1':'Weekly Production Report 2'}<small>Week ${age||'—'}</small><small><span dir="ltr" style="unicode-bidi:isolate;display:inline-block">${w[0].k} → ${w[6].k}</span></small></div></div>`;
+    const head=`<div class="card"><div class="dhead">${wtab=='r1'?'Weekly Production Report 1':'Weekly Production Report 2'}<small>Week ${(__ageShow||age||'—')}</small><small><span dir="ltr" style="unicode-bidi:isolate;display:inline-block">${w[0].k} → ${w[6].k}</span></small></div></div>`;
     const nf=v=>v?Math.round(v).toLocaleString('en-US'):'';
     const d1=v=>v?v.toFixed(1):'';
     const inp=(k,n,fmt)=>`<tr><th class="lbl">${n}</th>${per.map((o,i)=>`<td><input data-m="${k}|${o.n}" inputmode="decimal" value="${safe(mval(w[0].k,k,o.n))}" class="cellin"></td>`).join('')}</tr>`;
