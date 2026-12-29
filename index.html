@@ -520,7 +520,7 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 .genadd{width:100%;border:1px dashed #c9b47a;background:#FDF6E4;color:#6B5320;border-radius:9px;font:inherit;font-weight:800;font-size:11.5px;padding:6px 4px;margin-bottom:6px}
 .gmini{border:1px solid var(--line);background:#FDF6E4;border-radius:9px;font:inherit;font-size:11px;font-weight:800;padding:4px 8px;color:var(--ink)}
 .wtxgen{padding:8px 14px;border-radius:20px;border:1px solid #CBD9D4;background:#e7f4ee;color:#214332;font:inherit;font-weight:800;font-size:12.5px}
-<style>
+</style><style>
 /* ---- شاشة الأكواد الخاصة بالخزنة ---- */
 .vt-hero{display:flex;gap:12px;align-items:flex-start;background:var(--brand);border:1px solid var(--brandDark);border-radius:22px;padding:14px;margin-bottom:12px}
 .vt-ico{flex:none;width:42px;height:42px;border-radius:14px;background:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px #0f3a2f22}
@@ -805,14 +805,16 @@ function __fid(id){
   id=String(id);var st=__curSt();
   if(id==='spw:s'+st)return 'spw';
   if(id==='mbrs:s'+st)return 'mbrs';
+  if(id==='spw:'+String(__vid()))return 'spw';
+  if(id==='mbrs:'+String(__vid()))return 'mbrs';
   var p=__stPrefix();
   if(id.indexOf(p)===0)return id.slice(p.length);
   return id;
 }
 function __lk(id){
   id=String(id);
-  if(id==='spw')return 'spw:s'+__curSt();
-  if(id==='mbrs')return 'mbrs:s'+__curSt();
+  if(id==='spw')return __isVaultAcct()?('spw:'+String(__vid())):('spw:s'+__curSt());
+  if(id==='mbrs')return __isVaultAcct()?('mbrs:'+String(__vid())):('mbrs:s'+__curSt());
   return __stPrefix()+id;
 }
 function __sk(k){k=String(k);if(!__isDataKey(k))return k;return __stPrefix()+k}
@@ -822,7 +824,7 @@ function __unsk(p){
   if(p.indexOf(pre)===0&&p.length>pre.length)return p.slice(pre.length);
   if(/^st[1-8]:/.test(p))return null;
   if(/^v[a-z0-9]+:/.test(p))return null;
-  if(__isDataKey(p))return (__curSt()===__myOwnerSt())?p:null;
+  if(__isDataKey(p))return __isVaultAcct()?null:((__curSt()===__myOwnerSt())?p:null);
   return p;
 }
 /* ===== 2026-12-29.003600: تنضيف بيانات المحطة القديمة من الجهاز ===== */
@@ -1119,6 +1121,7 @@ function __srcOf(k){try{return __RAWSTORE?__RAWSTORE.getItem('__src:'+k):null}ca
 function __keepLocalKey(k){
   if(!__isDataKey(k))return true;
   var s=__srcOf(k);
+  if(__isVaultAcct())return !!s&&s===__srcTag();
   if(!s)return true;
   if(s===__srcTag()||s===__curSt())return true;
   if(/^[1-8]$/.test(String(s)))return false;
@@ -1126,6 +1129,8 @@ function __keepLocalKey(k){
 }
 function __hydrate(){try{var ks=[];for(let i=0;i<window.localStorage.length;i++){var k=window.localStorage.key(i);if(k)ks.push(k)}
 for(var j=0;j<ks.length;j++){var kk=ks[j];if(kk.indexOf('__src:')===0)continue;
+  if(__isVaultAcct()&&/^st[1-8]:/.test(kk))continue;
+  if(__isVaultAcct()&&/^v[a-z0-9]+:/.test(kk)&&kk.indexOf(String(__vaultPrefix()||' '))!==0)continue;
   if(!__keepLocalKey(kk)){try{window.localStorage.removeItem(kk)}catch(e){};try{window.localStorage.removeItem('__src:'+kk)}catch(e){};continue}
   if(!__cache.has(kk))__cache.set(kk,window.localStorage.getItem(kk))}}catch(e){}}
 function __hasData(){try{const ks=[...__cache.keys()];for(let i=0;i<ks.length;i++){const k=ks[i];if(k.indexOf('day:')===0||k.indexOf('age:')===0||k==='flocks')return true}}catch(e){}return false}
@@ -1283,7 +1288,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.009000';
+const BUILD='2026-12-29.009100';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -9438,9 +9443,14 @@ function __memSync(){
       var o={};try{o=JSON.parse(raw)||{}}catch(e){continue}
       if(!o.h||!o.s)continue;
       var rst=String(o.st||'');
-      if(rst&&rst!==st)continue;
-      if(!rst&&st!==__myOwnerSt())continue;
-      out.push({id:k.slice(7),v:raw,st:st});
+      if(__isVaultAcct()){
+        var src=String(__srcOf(k)||'');
+        if(src!==String(__srcTag()||''))continue;
+      }else{
+        if(rst&&rst!==st)continue;
+        if(!rst&&st!==__myOwnerSt())continue;
+      }
+      out.push({id:k.slice(7),v:raw,st:(__isVaultAcct()?String(__srcTag()||''):st)});
     }
     __db.collection('kv_'+__vid()).doc('mbrs').set({v:JSON.stringify(out),ts:Date.now()}).catch(function(){});
   }catch(e){}
@@ -9583,7 +9593,7 @@ function __spwCloudGet(st){
       try{
         if(!__col&&typeof __fbInit==='function')__fbInit();
         if(!__col){fin({state:'err'});return}
-        __db.collection('kv_st'+st).doc('spw').get().then(function(d){
+        (__isVaultAcct()?__coll():__db.collection('kv_st'+st)).doc('spw').get().then(function(d){
           clearTimeout(tm);
           if(!d||!d.exists){fin({state:'none'});return}
           var v=null;try{v=(d.data()||{}).v}catch(e){}
@@ -9594,7 +9604,8 @@ function __spwCloudGet(st){
       }catch(e){clearTimeout(tm);fin({state:'err'})}
     };
     try{
-      var url='https://firestore.googleapis.com/v1/projects/'+__MEM_PROJ+'/databases/(default)/documents/kv/spw:s'+st+'?key='+__MEM_KEY;
+      var url='https://firestore.googleapis.com/v1/projects/'+__MEM_PROJ+'/databases/(default)/documents/kv/'+(__isVaultAcct()?('_'+__vid()):('spw:s'+st))+'?key='+__MEM_KEY;
+      if(__isVaultAcct()){viaSdk();return}
       fetch(url).then(function(r){
         if(r.status===404){clearTimeout(tm);fin({state:'none'});return null}
         if(!r.ok)throw new Error('http'+r.status);
@@ -9767,6 +9778,7 @@ function __codeJoinFields(){
 /* ===== 2026-12-29.008400: أعضاء الخزنة وحذف مهندس ===== */
 function __uidsMap(){
   try{
+    if(__isVaultAcct()){var __us=String(__srcOf('uids')||'');if(__us!==String(__srcTag()||''))return {}}
     var raw=null;
     try{if(typeof __cache!=='undefined'&&__cache.has('uids'))raw=__cache.get('uids')}catch(e){}
     if(raw===null||raw===undefined)raw=window.localStorage.getItem('uids');
@@ -10056,7 +10068,7 @@ function __codeJoin(aCode,aPw){
         try{localStorage.removeItem('__loggedOut')}catch(e){}
             try{location.replace(location.pathname+location.search)}catch(e){}
           }).catch(function(){
-            if(msg)msg.textContent='الكود مستعمل قبل كده — اطلب كود جديد';
+            if(msg)msg.textContent='كلمة السر غلط — الكود ده مستعمل بكلمة سر تانية';
           });
           return;
         }
