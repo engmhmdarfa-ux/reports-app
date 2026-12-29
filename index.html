@@ -663,6 +663,22 @@ function __isDataKey(k){
   if(k==='learnDay'||k==='learnSeen'||k==='learnTime')return false;
   return true;
 }
+/* ===== 2026-12-29.004900: كل محطة في مكان تخزين منفصل ===== */
+function __coll(){try{return __db?__db.collection('kv_st'+__curSt()):__col}catch(e){return __col}}
+function __fid(id){
+  id=String(id);var st=__curSt();
+  if(id==='spw:s'+st)return 'spw';
+  if(id==='mbrs:s'+st)return 'mbrs';
+  var p='st'+st+':';
+  if(id.indexOf(p)===0)return id.slice(p.length);
+  return id;
+}
+function __lk(id){
+  id=String(id);
+  if(id==='spw')return 'spw:s'+__curSt();
+  if(id==='mbrs')return 'mbrs:s'+__curSt();
+  return 'st'+__curSt()+':'+id;
+}
 function __sk(k){k=String(k);if(!__isDataKey(k))return k;return 'st'+__curSt()+':'+k}
 function __unsk(p){
   p=String(p);var m=/^st([1-8]):(.+)$/.exec(p);
@@ -1015,7 +1031,7 @@ let __started=false,__auth=null,__authWired=0;
 function __fbInit(){
   try{if(typeof __setupLogin==='function')__setupLogin()}catch(e){}
   if(__col)return;
-  try{firebase.initializeApp(__FBCFG);__db=firebase.firestore();__col=__db.collection('kv')}catch(e){console.warn('fb',e)}
+  try{firebase.initializeApp(__FBCFG);__db=firebase.firestore();__col=__db.collection('kv_st'+__curSt())}catch(e){console.warn('fb',e)}
   if(!__col)return;
   try{__resend()}catch(e){}
   if(window.__booted&&!window.__syncOK&&!window.__fbRe){window.__fbRe=1;try{__go()}catch(e){}}
@@ -1025,7 +1041,7 @@ else{document.addEventListener('DOMContentLoaded',__fbInit);window.addEventListe
 const __q=new Map();let __qt=null;
 function __flush(){if(!__col||!__q.size)return;const items=[...__q];__q.clear();
   const again=()=>{items.forEach(it=>{if(!__q.has(it[0]))__q.set(it[0],it[1])});clearTimeout(__qt);__qt=setTimeout(__flush,5000)};
-  try{const b=__db.batch();items.forEach(it=>{b.set(__col.doc(it[0]),{v:it[1],ts:Date.now()})});
+  try{const b=__db.batch();items.forEach(it=>{b.set(__coll().doc(__fid(it[0])),{v:it[1],ts:Date.now()})});
   b.commit().then(function(){window.__upOk=true;window.__cloudState='ok';try{window.localStorage.setItem('syncAt',String(Date.now()));if(window.__syncLineUpd)window.__syncLineUpd()}catch(e){}
   try{const p=JSON.parse(window.localStorage.getItem('pend')||'[]').filter(function(k){return items.every(function(it){return it[0]!==k})});window.localStorage.setItem('pend',JSON.stringify(p))}catch(e){};try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){}})
   .catch(e=>{console.warn('write',e);window.__cloudState='fail';try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){};again()})}catch(e){console.warn('write2',e);window.__cloudState='fail';try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){};again()}}
@@ -1047,7 +1063,7 @@ const __LS=new Proxy({},{
     if(p==='getItem')return function(k){k=String(k);return __cache.has(k)?__cache.get(k):null};
     if(p==='setItem')return function(k,v){k=String(k);v=String(v);if(window.__blockWrites&&__isDataKey(k))return;if(__col&&!window.__loaded&&__isDataKey(k))return;try{if(window.__devOld)window.__devOld(k,__cache.has(k)?__cache.get(k):null)}catch(e){};__cache.set(k,v);__put(k,v)};
     if(p==='removeItem')return function(k){k=String(k);__cache.delete(k);try{window.localStorage.removeItem(k)}catch(e){};try{window.localStorage.removeItem('__src:'+k)}catch(e){}
-      if(__col&&String(k).indexOf('member_')!==0)__col.doc(__sk(k)).delete().catch(function(){})};
+      if(__col&&String(k).indexOf('member_')!==0)__coll().doc(__fid(__sk(k))).delete().catch(function(){})};
     if(p==='key')return function(i){const a=[...__cache.keys()];return i<a.length?a[i]:null};
     if(p==='length')return __cache.size;
     return __cache.has(p)?__cache.get(p):undefined},
@@ -1057,7 +1073,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.004800';
+const BUILD='2026-12-29.004900';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -3328,7 +3344,7 @@ function egRestoreDay(){
   if(added){done();return}
   try{
     if(typeof __col!=='undefined'&&__col){
-      __col.doc(__sk('day:'+dt)).get().then(function(d){
+      __coll().doc(__fid(__sk('day:'+dt))).get().then(function(d){
         let o=null;try{o=JSON.parse((d&&d.data()||{}).v)}catch(e){}
         take(o);done();
       }).catch(function(){done()});
@@ -6780,7 +6796,7 @@ function devSetMemberPw(uid,pw){
   }catch(e){return false}
 }
 function devDelMember(uid){
-  try{if(__col)__col.doc(__sk(devMemberDoc(uid))).delete().catch(function(){})}catch(e){}
+  try{if(__col)__coll().doc(__fid(__sk(devMemberDoc(uid)))).delete().catch(function(){})}catch(e){}
   try{localStorage.removeItem(devMemberDoc(uid))}catch(e){}
   try{if(localStorage.getItem('__memId')===uid)localStorage.removeItem('__memId')}catch(e){}
   render();
@@ -8500,7 +8516,7 @@ function pushSave(sub){
   try{
     const d=pushDocFor(sub);
     if(!d)return '';
-    if(__col){try{__col.doc(d.id).set({v:d.payload,ts:Date.now()}).catch(function(){})}catch(e){}}
+    if(__col){try{__coll().doc(__fid(d.id)).set({v:d.payload,ts:Date.now()}).catch(function(){})}catch(e){}}
     return d.id;
   }catch(e){return ''}
 }
@@ -8530,7 +8546,7 @@ function pushOff(){
     return navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(s){
       if(!s)return;
       const d=pushDocFor(s);
-      if(d&&__col){try{__col.doc(d.id).delete().catch(function(){})}catch(e){}}
+      if(d&&__col){try{__coll().doc(__fid(d.id)).delete().catch(function(){})}catch(e){}}
       return s.unsubscribe();
     }).then(function(){window.__pushSub='';window.__pushErr='';try{toast('إشعارات التحديث اتقفلت')}catch(e){}}).catch(function(){});
   }catch(e){return Promise.resolve()}
@@ -8755,7 +8771,7 @@ async function __go(){
   }catch(e){}
   if(__col){
     let __n=0;
-    try{const s=await __col.get();__n=s.size;window.__cloudState='ok';try{window.localStorage.setItem('syncAt',String(Date.now()));if(window.__syncLineUpd)window.__syncLineUpd()}catch(e){};try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){};const __push=[];
+    try{const s=await __coll().get();__n=s.size;window.__cloudState='ok';try{window.localStorage.setItem('syncAt',String(Date.now()));if(window.__syncLineUpd)window.__syncLineUpd()}catch(e){};try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){};const __push=[];
       s.forEach(d=>{const __phys=String(d.id||'');if(__phys.indexOf('__')===0)return;const k=__unsk(__phys);if(k===null)return;const dd=d.data()||{};if(__wtsNewer(k,dd.ts)||(__blank(dd.v)&&__keepLocal(k)))__push.push(k);else{__cache.set(k,dd.v);if(dd.v!==undefined){try{window.localStorage.setItem(k,dd.v);if(__isDataKey(k))window.localStorage.setItem('__src:'+k,__curSt())}catch(e){}}}});
       if(__push.length){__push.forEach(k=>{if(__cache.has(k))__q.set(__sk(k),__cache.get(k))});clearTimeout(__qt);__qt=setTimeout(__flush,900)}
     }catch(e){console.warn('load',e);window.__cloudState='fail';try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){}}
@@ -8766,11 +8782,11 @@ async function __go(){
     if(__n===0&&__cache.size>0){
       const keys=[...__cache.keys()].filter(function(k){return k!=='__dev'&&k.indexOf('__bk')!==0});
       for(let i=0;i<keys.length;i+=400){
-        try{const b=__db.batch();keys.slice(i,i+400).forEach(k=>{b.set(__col.doc(__sk(k)),{v:__cache.get(k),ts:Date.now()})});await b.commit()}catch(e){console.warn('seed',e)}
+        try{const b=__db.batch();keys.slice(i,i+400).forEach(k=>{b.set(__coll().doc(__fid(__sk(k))),{v:__cache.get(k),ts:Date.now()})});await b.commit()}catch(e){console.warn('seed',e)}
       }
     }
-    try{__col.onSnapshot(s=>{try{__dataArrived()}catch(e){}let ch=false;
-      s.docChanges().forEach(c=>{const __phys=c.doc.id;if(String(__phys).indexOf('__')===0)return;const k=__unsk(__phys);if(k===null)return;
+    try{__coll().onSnapshot(s=>{try{__dataArrived()}catch(e){}let ch=false;
+      s.docChanges().forEach(c=>{const __phys=__lk(c.doc.id);if(String(__phys).indexOf('__')===0)return;const k=__unsk(__phys);if(k===null)return;
         if(c.type==='removed'){if(__cache.delete(k))ch=true;if(String(k).indexOf('member_')===0){try{__pvCheck(String(k).slice(7),null,true)}catch(e){}}}
         else{const dd=c.doc.data()||{},v=dd.v;try{if(String(k).indexOf('member_')===0)__pvCheck(String(k).slice(7),v)}catch(e){}
           if(__wtsNewer(k,dd.ts)||(__blank(v)&&__keepLocal(k))){if(__cache.get(k)!==v){__q.set(__sk(k),__cache.get(k));clearTimeout(__qt);__qt=setTimeout(__flush,900)}}
@@ -9006,14 +9022,14 @@ function __memSync(){
       if(!rst&&st!==__OWNER_ST)continue;
       out.push({id:k.slice(7),v:raw,st:st});
     }
-    __col.doc('mbrs:s'+st).set({v:JSON.stringify(out),ts:Date.now()}).catch(function(){});
+    __db.collection('kv_st'+st).doc('mbrs').set({v:JSON.stringify(out),ts:Date.now()}).catch(function(){});
   }catch(e){}
 }
 function __memDocTry(){
   return new Promise(function(res){
     try{
       if(!__col)return res(null);
-      __col.doc('mbrs:s'+__curSt()).get().then(function(d){
+      __coll().doc('mbrs').get().then(function(d){
         if(!d||!d.exists)return res(null);
         var v=null;try{v=(d.data()||{}).v}catch(e){}
         var list=null;try{list=JSON.parse(v)}catch(e){}
@@ -9081,7 +9097,7 @@ function __memSdk(ms){
       try{if(!__col&&typeof __fbInit==='function')__fbInit()}catch(e){}
       if(__col){
         try{
-          __col.get().then(function(snap){
+          __coll().get().then(function(snap){
             var list=[];
             snap.forEach(function(d){
               var id=String(d.id||'');
@@ -9147,7 +9163,7 @@ function __spwCloudGet(st){
       try{
         if(!__col&&typeof __fbInit==='function')__fbInit();
         if(!__col){fin({state:'err'});return}
-        __col.doc('spw:s'+st).get().then(function(d){
+        __db.collection('kv_st'+st).doc('spw').get().then(function(d){
           clearTimeout(tm);
           if(!d||!d.exists){fin({state:'none'});return}
           var v=null;try{v=(d.data()||{}).v}catch(e){}
@@ -9323,7 +9339,7 @@ async function __lgClick(){
         __diag.ok=__okIn?1:0;
         try{window.__memAuthOK=__okIn?1:0}catch(e){}
       }
-      try{ if(__col)__col.doc('authchk').set({v:JSON.stringify(__diag),ts:Date.now()}).catch(function(){}) }catch(e){}
+      try{ if(__col)__coll().doc('authchk').set({v:JSON.stringify(__diag),ts:Date.now()}).catch(function(){}) }catch(e){}
     }catch(e){}
     try{location.replace(location.pathname+location.search);return}catch(e){}
     try{await __enter()}catch(e){}
