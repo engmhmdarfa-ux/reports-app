@@ -1401,7 +1401,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.078000';
+const BUILD='2026-12-29.079000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2470,7 +2470,7 @@ function render(){
     let body='';
     if(dtab=='slip')body=slip(d);
     else if(dtab=='init')body=initTab();
-    else if(dtab=='d1')body=rep1(birdRoll($('date').value),false,!!DBFIX.on);
+    else if(dtab=='d1')body=rep1(birdRoll($('date').value),false,!!DBFIX.on||__openFirstDay($('date').value));
     else if(dtab=='d2')body=rep2(d,false);
     $('view').innerHTML=`<div class="chips">${dtabs.map(([k,n])=>`<button data-dtab="${k}" class="${k==dtab?'on':''}">${n}</button>`).join('')}</div><div id="repBody">`+body+(dtab==='d2'?noteCard():'')+`</div>`+(dtab==='d1'?__repShareBtn('تقرير يومي ١'):dtab==='d2'?__repShareBtn('تقرير يومي ٢'):dtab==='slip'?__repShareBtn('القسيمة','ابعت صورة القسيمة على واتساب'):'');}
   try{__ayaRun()}catch(e){}
@@ -9161,6 +9161,8 @@ function setFeedMode(m){try{localStorage.setItem(FMKEY(),m)}catch(e){}
 const FMKEY2='flockMode';
 const __allModes=()=>{try{return JSON.parse(localStorage.getItem(FMKEY2))||{}}catch(e){return{}}};
 const flockMode=()=>{const m=__allModes()[__initKey()];return m==='cont'?'cont':'new'};
+/* 2026-12-29.079000: يوم الاستكمال (تاريخ الاستلام) مفتوح بالكامل أوتوماتيك */
+const __openFirstDay=dk=>{try{return flockMode()==='cont'&&isFirstDay(dk)}catch(e){return false}};
 const setFlockMode=m=>{const a=__allModes();a[__initKey()]=(m==='cont'?'cont':'new');try{localStorage.setItem(FMKEY2,JSON.stringify(a))}catch(e){}};
 const TYPEKEY='birdTypes';
 const __allTypes=()=>{try{return JSON.parse(localStorage.getItem(TYPEKEY))||{}}catch(e){return{}}};
@@ -9358,7 +9360,7 @@ function feedRoll(dk){
   return d;
 }
 function refreshBirds(){
-  try{const dk=$('date').value;birdRoll(dk);const d=feedRoll(dk);if(!DBFIX.on)rollForward(dk);
+  try{const dk=$('date').value;birdRoll(dk);const d=feedRoll(dk);if(!DBFIX.on&&!__openFirstDay(dk))rollForward(dk);
     document.querySelectorAll('[data-b]').forEach(el=>{el.textContent=d['r1_'+el.dataset.b]||''});
     document.querySelectorAll('[data-s]').forEach(el=>{const p=String(el.dataset.s).split('_'),sec=p[0],w=p[1];
       const i0=(w==='T'||w==='D')?0:6,i1=(w==='T')?7:(w==='D'?5:7);let s=0;for(let i=i0;i<=i1;i++)s+=num(d['r1_'+sec+'_'+H8[i]]);
@@ -9399,10 +9401,10 @@ function initTab(){
       <div style="display:flex;gap:6px;margin-top:6px"><label style="flex:1;font-size:11px;font-weight:700">بروتين ٪<input data-fnt="${eff}" data-fnp="1" value="${n.p}" inputmode="decimal" style="width:100%;margin-top:3px;padding:5px;border-radius:8px;border:1px solid var(--line);font:inherit;font-size:12px"></label>
       <label style="flex:1;font-size:11px;font-weight:700">طاقة<input data-fnt="${eff}" data-fnk="1" value="${n.k}" inputmode="decimal" style="width:100%;margin-top:3px;padding:5px;border-radius:8px;border:1px solid var(--line);font:inherit;font-size:12px"></label></div></div>`};
   const fm=feedMode(),fmd=flockMode();
-  const __sm=sel=>'padding:6px 9px;border-radius:10px;border:0;font:inherit;font-size:12px;font-weight:700;flex:1 1 0;min-width:0;white-space:nowrap;text-align:center;background:'+(sel?'var(--ink)':'var(--bg)')+';color:'+(sel?'#fff':'var(--ink)');
+  const __sm=sel=>'display:inline-block;padding:6px 11px;border-radius:10px;border:0;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;background:'+(sel?'var(--ink)':'var(--bg)')+';color:'+(sel?'#fff':'var(--ink)');
   return `<div class="card"><div class="dhead">الإدخالات أول مرة<br><small>${__stLabel()||''} — ${new Date(dk+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})} ${dk}</small></div></div>`
-    +`<div class="card"><b>نوع القطيع</b><div style="display:flex;gap:6px;margin-top:8px"><button data-flm="new" style="${__sm(fmd=='new')}">قطيع جديد</button><button data-flm="cont" style="${__sm(fmd=='cont')}">استكمال على القطيع الحالي</button></div><small style="display:block;margin-top:10px">${fmd=='cont'?'استكمال: أرقام الاستلام بتظهر في التقرير الأسبوعي بس، والمرحل في التقرير اليومي بتكتبه إنت والايام اللي بعدها بتكمل منه.':'قطيع جديد: أرقام الاستلام بتبدأ منها المرحل في التقرير اليومي أول يوم.'}</small></div>`
-    +`<div class="card"><b>مرحلة العلف</b><div style="display:flex;gap:6px;margin-top:8px"><button data-fm="batch" style="${__sm(fm=='batch')}">مرحلة الدفعات العلفية</button><button data-fm="stable" style="${__sm(fm=='stable')}">مرحلة ثبات العلف</button></div>`
+    +`<div class="card"><b>نوع القطيع</b><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center"><button data-flm="new" style="${__sm(fmd=='new')}">قطيع جديد</button><button data-flm="cont" style="${__sm(fmd=='cont')}">استكمال على القطيع الحالي</button></div><small style="display:block;margin-top:10px">${fmd=='cont'?'استكمال: أرقام الاستلام بتظهر في التقرير الأسبوعي بس، والمرحل في التقرير اليومي بتكتبه إنت والايام اللي بعدها بتكمل منه.':'قطيع جديد: أرقام الاستلام بتبدأ منها المرحل في التقرير اليومي أول يوم.'}</small></div>`
+    +`<div class="card"><b>مرحلة العلف</b><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center"><button data-fm="batch" style="${__sm(fm=='batch')}">مرحلة الدفعات العلفية</button><button data-fm="stable" style="${__sm(fm=='stable')}">مرحلة ثبات العلف</button></div>`
     +`<small style="display:block;margin-top:10px">${fm=='stable'?'العلف بيتكتب مرة واحدة يوم السبت وبيتنسخ على كل أيام الأسبوع.':'بتدخل علف كل يوم في تقرير يومي ١.'}</small></div>`
     +`<div class="card"><b>نوع العلف لكل خط</b><div style="display:flex;gap:8px;margin-top:10px">${__ftBox('f','إناث')}${__ftBox('m','ذكور')}</div><small style="display:block;margin-top:8px;line-height:1.9">البروتين والطاقة بيتحسبوا بيهم في التقرير الأسبوعي. «إنتاجي ١ و٢» = إنتاجي ٢ للإناث وإنتاجي ١ للذكور. لو مش متسجلين، الافتراضي ١٤٪ و٢٨٦٠.</small></div>`
     +`<div class="card scroll"><table class="drep">${head}${row('f','عدد الطيور عند الاستلام — إناث')}${row('m','عدد الطيور عند الاستلام — ذكور')}</table></div>`
