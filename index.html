@@ -1350,7 +1350,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.045000';
+const BUILD='2026-12-29.046000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1614,11 +1614,11 @@ function monForm(mode){
     }catch(e){return ['','']}
   })();
   /* 2026-12-29.044000: الخانة المقفولة بتظهر كخانة مش input (على الشاشة) */
-  const cellVal=(key,val)=>__scr?('<td class="monval" data-monval="'+key+'">'+safe(val)+'</td>'):('<td><input data-mon="'+key+'" value="'+safe(val)+'" readonly tabindex="-1" inputmode="decimal"></td>');
-  const roEgg=i=>__scr?cellVal('e_'+i,__egg[i]):('<input data-mon="e_'+i+'" value="'+safe(__egg[i])+'" readonly tabindex="-1" inputmode="decimal">');
+  const cellVal=(key,val)=>('<td><input data-mon="'+key+'" value="'+safe(val)+'" readonly tabindex="-1" inputmode="decimal"></td>');
+  const roEgg=i=>'<input data-mon="e_'+i+'" value="'+safe(__egg[i])+'" readonly tabindex="-1" inputmode="decimal">';
   const autoOf=r=>r===0?__op:(r===1?__inb:(r===2?__z:(r===3?__mort:(r===4?__pct:(r===5?__z:(r===6?__z:(r===7?__z:(r===8?__sold:(r===9?__cl:null)))))))));
   const birdRows=MONROWS.map((n,r)=>'<tr>'+LBL(n)+MONCOLS.map((c,i)=>{const ar=autoOf(r)||[];const v=(ar[i]===undefined?'':ar[i]);return cellVal('b'+r+'_'+i,v)}).join('')+'</tr>').join('');
-  const feedRows=MONFEEDS.map((n,r)=>{const src=MONSRC[r];const cIn=c=>{const a=__fauto(src,c);return '<td>'+inp('f'+src+'_'+c,'',a,!!a)+'</td>'};const cRo=c=>{const a=__fauto(src,c);return __scr?cellVal('f'+src+'_'+c,a):('<td>'+inp('f'+src+'_'+c,'',a,!!a)+'</td>')};return '<tr>'+LBL(n)+'<td>كيلو</td>'+cIn(2)+cIn(3)+cRo(4)+cRo(5)+'<td>'+inp('f'+src+'_6','blin')+'</td></tr>'}).join('');
+  const feedRows=MONFEEDS.map((n,r)=>{const src=MONSRC[r];const cIn=c=>{const a=__fauto(src,c);return '<td>'+inp('f'+src+'_'+c,'',a,!!a)+'</td>'};const cRo=c=>{const a=__fauto(src,c);return '<td><input data-mon="f'+src+'_'+c+'" value="'+safe(a)+'" readonly tabindex="-1" inputmode="decimal"></td>'};return '<tr>'+LBL(n)+'<td>كيلو</td>'+cIn(2)+cIn(3)+cRo(4)+cRo(5)+'<td>'+inp('f'+src+'_6','blin')+'</td></tr>'}).join('');
   const totRow=(__scr?('<tr>'+'<th class="lblc" colspan="2">الإجمالى</th>'):('<tr class="mtot"><td class="bl" colspan="2">الإجمالى</td>'))+[2,3,4,5].map(c=>'<td id="monTot'+c+'">'+totOf(c)+'</td>').join('')+'<td></td></tr>';
   if(__scr){
     const __cfS=curFl();
@@ -10775,9 +10775,9 @@ try{if('serviceWorker' in navigator&&location.hostname!=='raw.githubusercontent.
 .monslip table td{border-color:#D5E2DD;padding:2px}
 .monslip table td input{width:100%;height:22px;border:1.5px solid #214332;border-radius:6px;background:#fff;text-align:center;font:inherit;font-size:11px;font-weight:700;color:#214332;padding:0}
 .monslip table td input.autof{color:#4a6b63}
-.monslip table td.monval{background:#EFE9D6;border-radius:6px;color:#20402F;font-weight:800;font-size:11px;text-align:center;padding:3px 1px;line-height:1.1}
-.monslip table td{padding:2px 2px;overflow:hidden}
+.monslip table td{padding:2px 2px}
 .monslip table td input{box-sizing:border-box;max-width:100%;min-width:0}
+.monslip table td input[readonly]{background:#fff}
 .monslip table.monfeed th{font-size:7.4px;line-height:1.08;padding:3px 1px}
 /* 2026-12-29.045000: زرارين التقرير الشهري — فاتحين صغيرين في صف واحد */
 .monacts{display:flex;gap:8px;margin-top:10px;align-items:stretch}
