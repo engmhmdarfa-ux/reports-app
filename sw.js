@@ -34,7 +34,8 @@ self.addEventListener('fetch',e=>{
     if(nav){
       /* v4 (2026-12-29.062000): كل فتحة للتطبيق بتيجي من الكاش — حتى لو الرابط فيه ?v=… أو أي باراميتر.
          الشبكة بتتجاب بس لما الزرار بتاع «تحديث» يطلب صراحةً ?upd=1، وساعتها بنستبدل الكاش بالنسخة الجديدة. */
-      const UPD=/[?&]upd=1(&|$)/.test(u.search);
+      /* بندعم كمان ?v=… القديم: النسخ القديمة من التطبيق (اللي لسه بتستخدم ?v=) تقدر تاخد التحديث برضه */
+      const UPD=/[?&](upd=1|v=\d+)(&|$)/.test(u.search);
       if(UPD){
         e.respondWith(fetch(u.href,{cache:'no-store'}).then(r=>{
           const c=r.clone();caches.open(V).then(x=>x.put('index.html',c));return r;
