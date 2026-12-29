@@ -1,7 +1,15 @@
 const V='reports-app-shell-v3';
 const SHELL=['./','index.html','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
+  /* 2026-12-29.062000: تحديث الـSW مينفعش يجيب نسخة جديدة من التطبيق لوحده —
+     بنحفظ index.html بس لو الكاش لسه فاضي (أول تثبيت)، وغير كده الكاش بيفضل زي ما هو لحد ما المستخدم يدوس «تحديث». */
+  e.waitUntil(caches.open(V).then(async c=>{
+    const has=await c.match('index.html');
+    for(const u of SHELL){
+      if((u==='index.html'||u==='./')&&has) continue;
+      await c.add(u).catch(()=>{});
+    }
+  }).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
   e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
@@ -24,9 +32,10 @@ self.addEventListener('fetch',e=>{
     if(BYPASS.test(u.pathname)){e.respondWith(fetch(req,{cache:'no-store'}));return;}
     const nav=req.mode==='navigate'||/\/$|index\.html$/.test(u.pathname);
     if(nav){
-      /* v3: التطبيق بيفتح من الكاش (cache-first) — مفيش تحديث تلقائي.
-         التحديث بيحصل بس لما المستخدم يدوس «تحديث»: الزرار بيعمل reload برابط فيه ?v=… وهنا بنجيب من الشبكة ونحدّث الكاش. */
-      if(u.search){
+      /* v4 (2026-12-29.062000): كل فتحة للتطبيق بتيجي من الكاش — حتى لو الرابط فيه ?v=… أو أي باراميتر.
+         الشبكة بتتجاب بس لما الزرار بتاع «تحديث» يطلب صراحةً ?upd=1، وساعتها بنستبدل الكاش بالنسخة الجديدة. */
+      const UPD=/[?&]upd=1(&|$)/.test(u.search);
+      if(UPD){
         e.respondWith(fetch(u.href,{cache:'no-store'}).then(r=>{
           const c=r.clone();caches.open(V).then(x=>x.put('index.html',c));return r;
         }).catch(()=>caches.match('index.html').then(r=>r||caches.match('./'))));
