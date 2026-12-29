@@ -1381,7 +1381,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.068000';
+const BUILD='2026-12-29.069000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -9303,8 +9303,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
     try{t.textContent='بنزّل…'}catch(x){}
     setTimeout(function(){try{t.textContent='تحديث التطبيق'}catch(x){}},2000);
     try{if(window.AndroidApp&&typeof window.AndroidApp.checkUpdate==='function'){window.AndroidApp.checkUpdate();return}}catch(x){}
+    /* 2026-12-29.069000: التنزيل المباشر قبل openUrl — الـWebView بيمررها لـDownloadListener في الشل */
+    try{location.href=__APKURL;return}catch(x){}
     try{if(window.AndroidApp&&typeof window.AndroidApp.openUrl==='function'){window.AndroidApp.openUrl(__APKURL);return}}catch(x){}
-    try{location.href=__APKURL}catch(x){}
     return}
   const __st=t.dataset&&t.dataset.st;
   if(__st){if(__st==='new'||__st==='cont'){window.__stMode=__st;window.__stSaved=0;render();return}if(__st==='back'){window.__stMode='';render();return}if(__st==='save'){if(window.__startSave)window.__startSave();return}}
