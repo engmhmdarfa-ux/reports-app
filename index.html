@@ -1404,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.100000';
+const BUILD='2026-12-29.101000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -9116,7 +9116,8 @@ const H8=['A','B','C','D','E','F','G','H'];
 const cellIn=(k,d,pr,cls)=>pr?`<td class="${cls||''}">${safe(d[k])}</td>`:`<td class="${cls||''}"><input data-k="${k}" value="${safe(d[k])}" inputmode="decimal"></td>`;
 /* 2026-12-29.082000: العمر بيتحسب من تاريخ الاستلام للتاريخ المعروض — وقبل الاستلام يظهر «—» */
 const __arrOf=()=>{try{const fl=curFl();return (fl&&fl.date)?String(fl.date):''}catch(e){return''}};
-const __wkOf=dk=>{try{const f=curFl();if(f&&f.bd){const v=__bdWeekAt(String(f.bd),satOf(dk));if(v)return v}return wkNo(dk)||''}catch(e){return ''}};
+const __wkOf=dk=>{try{const f=curFl();const a0=__ageAnchor();if(a0&&dk){const dd=Math.round((new Date(String(dk)+'T12:00')-new Date(a0+'T12:00'))/864e5);
+  if(isFinite(dd))return dd<0?'':String(Math.floor(dd/7)+1)}return wkNo(dk)||''}catch(e){return ''}};
 const __preArr=dk=>{try{const a=__ageAnchor();return !!(a&&dk&&String(dk)<a)}catch(e){return false}};
 function wkNo(dk){try{if(__preArr(dk))return '';return ageOf(satOf(dk))||''}catch(e){return ''}}
 const __ageAnchor=()=>{try{const fl=curFl();const b=(fl&&fl.bd)?String(fl.bd):'';const d=(fl&&fl.date)?String(fl.date):'';return b||d}catch(e){return ''}};
