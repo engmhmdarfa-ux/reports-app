@@ -730,23 +730,26 @@ function __unsk(p){
 function __stGuard(){
   try{
     if(!__RAWSTORE)return;
+    if(__isVaultAcct())return;
     var cur=__curSt(),last=null,cln=null;
     try{last=__RAWSTORE.getItem('__stLast')}catch(e){}
     try{cln=__RAWSTORE.getItem('__cln1')}catch(e){}
-    var wipe=false;
-    if(last&&last!==cur)wipe=true;
-    if(cur!==__myOwnerSt()&&cln!==cur)wipe=true;
-    if(wipe){
+    var left='';
+    if(last&&last!==cur)left=String(last);
+    else if(cur!==__myOwnerSt()&&cln!==cur)left=String(cln||'');
+    if(left&&left!==cur){
+      var pref='st'+left+':';
       var ks=[];for(var i=0;i<__RAWSTORE.length;i++){var k=__RAWSTORE.key(i);if(k)ks.push(k)}
       for(var j=0;j<ks.length;j++){var kk=ks[j];
         if(kk.indexOf('__')===0)continue;
-        if(__isDataKey(kk)||/^st[1-8]:/.test(kk)){try{__RAWSTORE.removeItem(kk)}catch(e){}}
+        if(kk.indexOf(pref)===0){try{__RAWSTORE.removeItem(kk)}catch(e){}continue}
+        if(left===__OWNER_ST&&__isDataKey(kk)&&!/^st[1-8]:/.test(kk)){try{__RAWSTORE.removeItem(kk)}catch(e){}}
       }
       try{__cache.clear()}catch(e){}
       try{window.__blockWrites=1}catch(e){}
       try{window.__needReload=1}catch(e){}
-      try{__RAWSTORE.setItem('__cln1',cur)}catch(e){}
     }
+    try{__RAWSTORE.setItem('__cln1',cur)}catch(e){}
     try{__RAWSTORE.setItem('__stLast',cur)}catch(e){}
   }catch(e){}
 }
@@ -1114,7 +1117,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.007100';
+const BUILD='2026-12-29.007200';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
