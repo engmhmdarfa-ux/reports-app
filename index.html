@@ -1349,7 +1349,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.030000';
+const BUILD='2026-12-29.031000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -7415,7 +7415,8 @@ function startTab(){
 /* 2026-12-29.017000 */
 /* 2026-12-29.023000 */
 function __bdAge(bd){
-  try{if(!bd)return null;var t=iso(new Date());var dd=Math.round((new Date(t+'T12:00')-new Date(String(bd)+'T12:00'))/864e5);if(!isFinite(dd))return null;return dd<0?0:dd}catch(e){return null}
+  /* 2026-12-29.031000 */
+  try{if(!bd)return null;var t=iso(new Date());var dd=Math.round((new Date(t+'T12:00')-new Date(String(bd)+'T12:00'))/864e5);if(!isFinite(dd))return null;if(dd<0)dd=0;var w=Math.floor(dd/7)+1;var dn=Number(dyNo(t))||1;return (w-1)*7+dn}catch(e){return null}
 }
 function __bdWeek(bd){
   try{if(!bd)return '';var dd=__bdAge(bd);if(dd===null)return '';return String(Math.floor(dd/7)+1)}catch(e){return ''}
