@@ -1085,7 +1085,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.006300';
+const BUILD='2026-12-29.006400';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -9157,7 +9157,24 @@ function __memFlat(f){
     return JSON.stringify({n:String(g('n')||''),h:String(g('h')),s:String(g('s')||''),on:b('on'),t:i('t'),by:String(g('by')||''),pv:i('pv')});
   }catch(e){return null}
 }
+var __RECOVER_MEMBERS=[{"id": "member_mmy7giny8qu2e", "v": "{\"n\":\"mmm\",\"h\":\"02c9bbc7ceb355e7cb022a037ddbb7bd509f883b0e96180f6958b0aaca9eb331\",\"s\":\"1cf12dbdab6c3ede3acae324efe47f0b\",\"on\":true,\"t\":1798482193443,\"by\":\"مهندس : محمد السعيد عرفة\",\"pv\":3}", "st": "5"}, {"id": "member_mmy7kc4oy2cdl", "v": "{\"n\":\"م محمود صالح\",\"h\":\"43c03bccbc7c293a564065d9aa0affd3a8aae48c86bfafc70af8fe88e36cf2be\",\"s\":\"bbe754f1b7a2882c19d9f11eddca5a98\",\"on\":true,\"t\":1798479631067,\"by\":\"مهندس : محمد السعيد عرفة\",\"pv\":1}", "st": "5"}];
+function __memRepair(){
+  try{
+    var st=__curSt();
+    __RECOVER_MEMBERS.forEach(function(rec){
+      try{
+        var k='member_'+String(rec.id).slice(7);
+        var cur=window.localStorage.getItem(k);
+        if(!cur||cur===''||cur==='{}'){
+          var o=JSON.parse(rec.v);o.st=st;
+          window.localStorage.setItem(k,JSON.stringify(o));
+        }
+      }catch(e){}
+    });
+  }catch(e){}
+}
 function __memSync(){
+  try{__memRepair();}catch(e){}
   try{
     if(!__col)return;
     var st=__curSt(),out=[],n=window.localStorage.length;
