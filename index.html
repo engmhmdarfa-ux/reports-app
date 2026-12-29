@@ -439,7 +439,7 @@ table.mon tr.mtot td{background:#f2eee2;height:25px}
 }
 </style>
 <style id="pgsize"></style>
-<style>@media (max-width:520px){.slip .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.slip table{min-width:660px;table-layout:auto}.slip th,.slip td{height:42px;padding:2px 5px;font-size:13px;white-space:nowrap}.slip th{font-size:11px;line-height:1.2;white-space:normal;padding:4px 5px}.spkc{padding:0!important}.spkc .spkrow{display:flex;align-items:center;gap:3px;padding:4px 3px;line-height:1.25;min-height:24px}.spkc{position:relative}.spkc:before{content:'';position:absolute;inset:0;background:linear-gradient(to bottom left,transparent 49.2%,rgba(33,67,50,.28) 49.2%,rgba(33,67,50,.28) 50.8%,transparent 50.8%);pointer-events:none}.spkc .spkrow+.spkrow{border-top:1px dashed var(--line)}.spkc .spkrow i{font-size:9px;font-style:normal;color:var(--mute);width:12px;text-align:center;font-weight:700}.spkc .spkrow input,.spkc .spkrow b{width:100%;min-width:0;border:0;background:none;font:inherit;font-size:13px;text-align:center;font-weight:700}
+<style>@media (max-width:520px){.slip .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.slip table{min-width:660px;table-layout:auto}.slip th,.slip td{height:42px;padding:2px 5px;font-size:13px;white-space:nowrap}.slip th{font-size:11px;line-height:1.2;white-space:normal;padding:4px 5px}.spkc{padding:0!important}.spkc .spkrow{display:flex;align-items:center;gap:3px;padding:4px 3px;line-height:1.25;min-height:24px}.spkcell{padding:0!important;position:relative}.spkcell .spk2{display:grid;grid-template-rows:1fr 1fr;position:relative}.spkcell .spkl{display:flex;align-items:center;gap:2px;justify-content:center}.spkcell .spkl i{font-size:8px;font-style:normal;color:var(--mute);font-weight:800;line-height:1}.spkcell .spk2 input,.spkcell .spk2 b{width:100%;min-width:0;border:0;background:none;font:inherit;font-size:12px;text-align:center;padding:2px 0;font-weight:700}.spkcell .spkl+.spkl{border-top:1px solid rgba(33,67,50,.18)}.spkc .spkrow+.spkrow{border-top:1px dashed var(--line)}.spkc .spkrow i{font-size:9px;font-style:normal;color:var(--mute);width:12px;text-align:center;font-weight:700}.spkc .spkrow input,.spkc .spkrow b{width:100%;min-width:0;border:0;background:none;font:inherit;font-size:13px;text-align:center;font-weight:700}
 .slip th.lblc{position:sticky;right:0;z-index:3;background:var(--card);min-width:52px;font-size:10.5px;line-height:1.15;white-space:normal;padding:0 3px;box-shadow:inset -1px 0 0 var(--line)}.slip tr.t th.lblc,.slip tr.red th.lblc{background:var(--bg)}.slip tr:first-child th.lblc{z-index:5}.slip td input{font-size:13px;min-width:52px;padding:0 3px;height:100%}.slip .t,.slip .red{font-weight:800}}
 /* weekly production chart - design 1: actual trend vs standard */
 .w1card .w1big{font-size:33px;font-weight:800;line-height:1.02;color:var(--ink);text-align:center;margin:3px 0 5px;letter-spacing:-.6px}
@@ -1404,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.087000';
+const BUILD='2026-12-29.088000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -9606,13 +9606,13 @@ function rep1(d,pr,fix){
   h+=T(headS+rowStage('f','مرحل')+rowS('fd','نفوق')+rowS('fs','مباع')+rowCalc('fr','رصيد'));
   const spk=h=>spkOn(d,h,$('date').value);
   const spkBar=pr?'':`<div class="feedbar"><span>استلام سبايكينج:</span>${['A','G'].map(h=>`<button data-spk="${h}" class="${spk(h)?'on':''}">عنبر ${h}</button>`).join('')}<small style="font-size:9px;color:var(--mute)">ج = جديدة · ق = قديمة</small></div>`;
-  const mCell=(sec,h,editable)=>spk(h)
-    ? `<td class="spkc"><div class="spkrow"><i>ج</i>${(editable||fix||(sec==='m'&&!__has(d['r1_mn_'+h])))?`<input data-k="r1_${sec}n_${h}" value="${safe(d['r1_'+sec+'n_'+h])}" inputmode="decimal">`:`<b data-b="${sec}n_${h}">${safe(d['r1_'+sec+'n_'+h])}</b>`}</div><div class="spkrow"><i>ق</i>${(editable||fix||(sec==='m'&&!__has(d['r1_mo_'+h])))?`<input data-k="r1_${sec}o_${h}" value="${safe(d['r1_'+sec+'o_'+h])}" inputmode="decimal">`:`<b data-b="${sec}o_${h}">${safe(d['r1_'+sec+'o_'+h])}</b>`}</div></td>`
+  const mCell=(sec,h,editable)=>(sec==='m'&&spk(h))
+    ? `<td class="spkcell"><span class="spk2"><span class="spkl"><i>ج</i><input data-k="r1_${sec}n_${h}" value="${safe(d['r1_'+sec+'n_'+h])}" inputmode="decimal"></span><span class="spkl"><i>ق</i><input data-k="r1_${sec}o_${h}" value="${safe(d['r1_'+sec+'o_'+h])}" inputmode="decimal"></span></span></td>`
     : (editable?cellIn('r1_'+sec+'_'+h,d,pr):`<td class="t" data-b="${sec}_${h}">${safe(d['r1_'+sec+'_'+h])}</td>`);
   const anySpk=spk('A')||spk('G');
-  const boxOf=(sec,h)=>spk(h)?[num(d['r1_'+sec+'n_'+h]),num(d['r1_'+sec+'o_'+h])]:[0,num(d['r1_'+sec+'_'+h])];
+  const boxOf=(sec,h)=>(sec==='m'&&spk(h))?[num(d['r1_'+sec+'n_'+h]),num(d['r1_'+sec+'o_'+h])]:[0,num(d['r1_'+sec+'_'+h])];
   const dwM=(sec)=>{const grp=(a,b)=>{let nn=0,oo=0;for(let i=a;i<=b;i++){const v=boxOf(sec,H8[i]);nn+=v[0];oo+=v[1]}return [nn,oo]};
-    const cell=(k,g)=>anySpk?`<td class="spkc"><div class="spkrow"><i>ج</i><b data-b="${sec}n${k}">${g[0]}</b></div><div class="spkrow"><i>ق</i><b data-b="${sec}o${k}">${g[1]}</b></div></td>`:`<td class="totc" data-s="${sec}_${k}">${g[0]+g[1]}</td>`;
+    const cell=(k,g)=>(anySpk&&sec==='m')?`<td class="spkcell"><span class="spk2"><b data-b="${sec}n${k}">${g[0]}</b><b data-b="${sec}o${k}">${g[1]}</b></span></td>`:`<td class="totc" data-s="${sec}_${k}">${g[0]+g[1]}</td>`;
     return cell('D',grp(0,5))+cell('W',grp(6,7))};
   const rowM2=(sec,t,editable)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>mCell(sec,h,editable)).join('')}${dwM(sec)}</tr>`;
   h+=spkBar+T(headS+rowM2('m','مرحل',__stageEditable||!!fix)+rowM2('md','نفوق',true)+rowM2('ms','مباع',true)+rowM2('mr','رصيد',false));
