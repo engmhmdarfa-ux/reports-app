@@ -1005,9 +1005,17 @@ function __repImgCanvas(node,scale){
       try{document.body.removeChild(host)}catch(e){}
       host=null;
       if(!html){res(null);return}
-      var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'">'
+      /* 2026-12-29.051000: تنضيف XML + تشخيص + إعادة محاولة من غير الستايل */
+      var __san=function(t){return String(t||'').replace(/&(?!#[0-9]+;|#x[0-9a-fA-F]+;|amp;|lt;|gt;|quot;|apos;)/g,'&amp;')};
+      var __mk=function(useCss){
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'">'
         +'<foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" dir="rtl" style="background:#F5F7F6;width:'+W+'px">'
-        +'<style>'+css+'</style>'+html+'</div></foreignObject></svg>';
+        +(useCss?('<style><![CDATA['+String(css||'').split(']]>').join(']]]]><![CDATA[>')+']]></style>'):'')+__san(html)+'</div></foreignObject></svg>';
+      };
+      var svg=__mk(true);
+      try{var __pe=new DOMParser().parseFromString(svg,'image/svg+xml').querySelector('parsererror');if(__pe){window.__repSvgErr='parse: '+String(__pe.textContent||'').slice(0,160)}}catch(e){}
+      if(W*scale>7000||H*scale>7000){scale=Math.max(1,Math.min(scale,7000/Math.max(W,H)))}
+      window.__repSvgLen=svg.length;
       var img=new Image();
       img.onload=function(){
         try{
@@ -1018,7 +1026,10 @@ function __repImgCanvas(node,scale){
           res(c);
         }catch(e){res(null)}
       };
-      img.onerror=function(){res(null)};
+      var __tried=false;
+      img.onerror=function(){
+        if(!__tried){__tried=true;try{var s2=__mk(false);window.__repSvgLen=s2.length;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s2);return}catch(e){}}
+        window.__repSvgErr=window.__repSvgErr||'img.onerror';res(null)};
       img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
     }catch(e){
       try{if(host&&host.parentNode)host.parentNode.removeChild(host)}catch(x){}
@@ -1049,51 +1060,63 @@ function __repSaveThenWa(c,nm,cap){
   try{toast(saved?'الصورة اتحفظت في التنزيلات — بفتح واتساب عشان تبعتها':'بفتح واتساب')}catch(e){}
   __repOpenWa(cap);
 }
+/* 2026-12-29.050000: مشاركة صورة التقرير — Web Share API Level 2 + رسالة خطأ ثابتة (مش توست) */
+function __dispMode(){try{return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)?'standalone PWA':(navigator.standalone?'standalone (iOS)':'متصفح')}catch(e){return 'غير معروف'}}
+function __sharePanel(title,body,acts){
+  try{var o=document.getElementById('sharePanel');if(o&&o.parentNode)o.parentNode.removeChild(o)}catch(e){}
+  var d=document.createElement('div');d.id='sharePanel';
+  d.style.cssText='position:fixed;left:10px;right:10px;bottom:86px;z-index:99998;background:#fff;border:2px solid #214332;border-radius:16px;padding:14px;box-shadow:0 14px 34px #0003;direction:rtl;max-height:70vh;overflow:auto';
+  var h='<div style="font-weight:800;font-size:13.5px;color:#214332;line-height:1.6;margin-bottom:8px">'+title+'</div>';
+  h+='<div style="font-size:11.5px;line-height:1.9;color:#3c554b;white-space:pre-wrap;margin-bottom:12px">'+body+'</div>';
+  h+='<div style="display:flex;gap:8px;flex-wrap:wrap">';
+  (acts||[]).forEach(function(a,i){h+='<button type="button" data-share-act="'+i+'" style="flex:1 1 40%;padding:10px;border-radius:12px;border:1.5px solid #214332;background:'+(a.pri?'#214332':'#fff')+';color:'+(a.pri?'#fff':'#214332')+';font:inherit;font-size:12px;font-weight:800">'+a.t+'</button>'});
+  h+='<button type="button" data-share-close="1" style="flex:1 1 100%;padding:9px;border-radius:12px;border:1.5px solid #c9d5cf;background:#f3f6f4;color:#456;font:inherit;font-size:12px;font-weight:800">قفل الرسالة</button></div>';
+  d.innerHTML=h;document.body.appendChild(d);
+  d.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('[data-share-act]'):null;
+    if(b){var a=(acts||[])[+b.getAttribute('data-share-act')];try{if(a&&a.f)a.f()}catch(x){};return}
+    if(e.target&&e.target.closest&&e.target.closest('[data-share-close]')){try{d.parentNode.removeChild(d)}catch(x){}}
+  });
+  return d;
+}
+function __saveBlob(b,nm){try{var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();setTimeout(function(){try{a.remove()}catch(e){};try{URL.revokeObjectURL(u)}catch(e){}},4000);return true}catch(e){return false}}
+function __repBuildImage(){
+  var node=document.getElementById('repBody')||document.getElementById('view');
+  try{if(typeof window.__repPaper==='function'){var ph=window.__repPaper();if(ph){var pn=document.createElement('div');pn.className='monpaper';pn.innerHTML=ph;node=pn}}}catch(e){}
+  return __repImgCanvas(node,2).then(function(c){
+    if(!c)throw new Error('الصورة طلعت فاضية (canvas رجع null)');
+    return new Promise(function(res,rej){try{c.toBlob(function(b){b?res(b):rej(new Error('toBlob رجع فاضي'))},'image/png')}catch(e){rej(e)}});
+  });
+}
+function __repPrep(){
+  try{__repBuildImage().then(function(b){window.__repCache={blob:b,at:Date.now()}}).catch(function(e){window.__repCache={err:String((e&&e.name||'')+': '+(e&&e.message||e))}})}catch(e){}
+}
 function __repShare(cap){
   cap=String(cap||'');
-  var node=document.getElementById('repBody')||document.getElementById('view');
-  try{ if(typeof window.__repPaper==='function'){var __ph=window.__repPaper();if(__ph){var __pn=document.createElement('div');__pn.className='monpaper';__pn.innerHTML=__ph;node=__pn;}}}catch(e){}
-  __repImgCanvas(node,2).then(function(c){
-    if(!c){try{toast('مش عارف أطلع صورة التقرير')}catch(e){};return}
+  var mode=__dispMode();
+  var sup='share: '+(navigator.share?'موجود':'مش موجود')+' · canShare: '+(navigator.canShare?'موجود':'مش موجود')+' · التشغيل: '+mode;
+  var c=window.__repCache;
+  var p=(c&&c.blob&&(Date.now()-(c.at||0)<20000))?Promise.resolve(c.blob):__repBuildImage().then(function(b){window.__repCache={blob:b,at:Date.now()};return b});
+  p.then(function(blob){
     var nm=__repName();
-    /* 1) the Android app bridge — same path the جمعات button uses */
-    try{
-      if(window.AndroidApp&&AndroidApp.shareImage){
-        var b64='';
-        try{b64=String(c.toDataURL('image/jpeg',0.92)||'')}catch(e){b64=''}
-        b64=b64.replace(/^data:[^,]*,/,'').replace(/[\s]+/g,'');
-        if(b64){
-          var ok=true;
-          try{ok=AndroidApp.shareImage(b64,nm,cap)}catch(e){ok=false}
-          if(!(ok===false||ok===0||ok==='false'))return;
-          var saved=false;
-          try{if(window.AndroidApp&&AndroidApp.saveBlob){AndroidApp.saveBlob(nm,b64);saved=true}}catch(e){saved=false}
-          try{toast(saved?'الصورة اتحفظت في التنزيلات — بفتح واتساب عشان تبعتها':'بفتح واتساب عشان تبعتها')}catch(e){}
-          __repOpenWa(cap);
-          return;
-        }
-      }
-    }catch(e){}
-    /* 2) the system share sheet with the image file */
-    try{
-      if(c.toBlob){
-        c.toBlob(function(b){
-          if(b){
-            try{
-              var f=new File([b],nm,{type:'image/jpeg'});
-              if(navigator.canShare&&navigator.share&&navigator.canShare({files:[f]})){
-                navigator.share({files:[f],text:cap}).catch(function(){__repOpenWa(cap)});
-                return;
-              }
-            }catch(e){}
-          }
-          __repSaveThenWa(c,nm,cap);
-        },'image/jpeg',0.92);
-        return;
-      }
-    }catch(e){}
-    /* 3) last resort: save the file, then open WhatsApp with the caption */
-    __repSaveThenWa(c,nm,cap);
+    var f=null;try{f=new File([blob],nm,{type:'image/png'})}catch(e){}
+    if(!f){var e3=new Error('مش قادر أعمل File من الصورة');e3.name='FileError';throw e3}
+    if(!navigator.share){var e4=new Error('navigator.share مش موجود في التشغيل ده');e4.name='NotSupportedError';throw e4}
+    var can=false;try{can=navigator.canShare?navigator.canShare({files:[f]}):false}catch(e){can=false}
+    if(!can){var e5=new Error('canShare رجع false — مش بيدعم مشاركة ملفات');e5.name='NotSupportedError';throw e5}
+    return navigator.share({files:[f],title:'تقرير شهري',text:cap}).then(function(){
+      try{var o=document.getElementById('sharePanel');if(o&&o.parentNode)o.parentNode.removeChild(o)}catch(e){}
+    });
+  }).catch(function(err){
+    if(err&&err.name==='AbortError')return;
+    var nm2=__repName();
+    var blob=window.__repCache&&window.__repCache.blob;
+    var saved=false;if(blob)saved=__saveBlob(blob,nm2);
+    var reason=(err&&err.name?err.name:'خطأ')+(err&&err.message?(' — '+err.message):'');
+    var acts=[];
+    if(blob)acts.push({t:'حفظ الصورة تاني',f:function(){__saveBlob(blob,nm2);try{toast('الصورة اتحفظت في التنزيلات')}catch(e){}}});
+    acts.push({t:'افتح واتساب',pri:1,f:function(){__repOpenWa(cap)}});
+    try{__sharePanel(saved?('الصورة اتحفظت في التنزيلات — افتح واتساب وابعتها'):'مقدرتش أشارك الصورة ولا أحفظها','السبب: '+reason+'\n'+sup,acts)}catch(e2){try{__sharePanel('مشكلة في المشاركة',String((err&&err.name||'')+': '+(err&&err.message||err)+' / '+((e2&&e2.message)||'')),[])}catch(e3){}}
   });
 }
 try{
@@ -1101,12 +1124,13 @@ try{
     var t=e.target&&e.target.closest?e.target.closest('[data-repshare]'):null;
     if(!t)return;
     var lb=String(t.getAttribute('data-repshare')||'');
-    try{toast('بجهّز صورة التقرير…')}catch(x){}
     var dt='';try{var __de=document.getElementById('date');dt=String((__de&&__de.value)||'')}catch(x){}
-    try{__repShare(lb+(dt?' — '+dt:''))}catch(err){try{toast('مش عارف أطلع صورة التقرير')}catch(x){}}
+    try{toast('بجهّز صورة التقرير…')}catch(x){}
+    try{__repShare(lb+(dt?' — '+dt:''))}catch(err){
+      try{__sharePanel('مشكلة في زرار المشاركة',String((err&&err.name||'')+': '+(err&&err.message||err)),[])}catch(x){}
+    }
   });
 }catch(e){}
-
 function __vaultMigrate(){
   /* 2026-12-29.009400: متقفل عن قصد — كان بينسخ st1: جوه الخزنة، وده اللي كان بيدخّل بيانات المحطة جوه الخزائن */
   return;
@@ -1351,7 +1375,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.049000';
+const BUILD='2026-12-29.051000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&]v=\d+/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2440,7 +2464,7 @@ function render(){
     $('view').innerHTML=`<div id="repBody">${monForm('screen')}</div>`
       +`<div class="monacts"><button type="button" class="monact" data-print>طباعة التقرير الشهري</button>`
       +`<button type="button" class="monact" data-repshare="التقرير الشهري">ابعت صورة التقرير الشهري على واتساب</button></div>`;
-    setTimeout(monTot,0)}
+    setTimeout(monTot,0);setTimeout(function(){try{__repPrep()}catch(e){}},1500)}
   function wkReport(){
     const wchips=weekChips();
     if(WKFIND&&!weekHasData(WKFIND.sat))return wchips+`<div class="card"><b>الأسبوع ${WKFIND.n}</b><small style="display:block;margin-top:8px;line-height:1.9">مفيش أي بيانات مسجلة في الأسبوع ده — من السبت ${WKFIND.sat} إلى الجمعة ${iso(new Date(new Date(WKFIND.sat+'T12:00').getTime()+6*864e5))}.</small><button class="print" data-wkback style="margin-top:12px;background:var(--ink);color:#fff">رجوع</button></div>`;
