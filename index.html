@@ -758,6 +758,9 @@ function __ownSeed(){
     return true;
   }catch(e){return false}
 }
+function __mainOwner(){
+  try{return !!(__ownerAcct()||__ownMbr())}catch(e){return false}
+}
 function __vaultOwner(){
   try{
     if(__ownerAcct())return true;
@@ -1242,7 +1245,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).replace(/[\u0660-\u0669\u06f0-\u06f9]/g,function(c){const n=c.charCodeAt(0);return String(n>=0x06f0?n-0x06f0:n-0x0660)})}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.008400';
+const BUILD='2026-12-29.008500';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -2058,8 +2061,8 @@ function histTab(){
   <div style="margin:12px 0 22px;text-align:center"><button data-histgo style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">افتح تقرير اليوم ده</button></div>`;
 }
 function render(){
-  try{var __dg=document.querySelector('button[data-tab="devs"]');if(__dg)__dg.style.display=__vaultOwner()?'':'none'}catch(e){}
-  try{if(tab==='devs'&&!__vaultOwner())tab='home'}catch(e){}
+  try{var __dg=document.querySelector('button[data-tab="devs"]');if(__dg)__dg.style.display=__mainOwner()?'':'none'}catch(e){}
+  try{if(tab==='devs'&&!__mainOwner())tab='home'}catch(e){}
   try{if($('date')&&!$('date').value)$('date').value=iso(new Date())}catch(e){}
   if(window.__dataPending&&!window.__hasData()){pendView();return}
   const date=$('date').value,d=load(date);
@@ -2109,7 +2112,7 @@ function render(){
       <div class="frow"><label>اشتراك التحديثات</label><b>${window.__pushSub?'متسجل':(window.__pushErr?('مش شغال — '+safe(window.__pushErr)):'لسه مش جاهزة')}</b></div>
       ${notifHint()?`<div class="aboutline" style="font-size:12.5px;line-height:1.9;font-weight:600">${notifHint()}</div>`:''}
       ${notifBtn()}`}
-      <button class="print" data-tab="home" style="background:var(--ink);color:#fff">رجوع</button></div>`;
+      <button class="print" data-tab="home" style="background:var(--ink);color:#fff">رجوع</button></div>${(__isVaultAcct()&&__vaultOwner())?(function(){var __um=__uidsMap(),__uk=Object.keys(__um);return '<div class="card" style="margin-top:12px"><b>المهندسين على الخزنة</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">أي واحد تحذفه، حسابه يتقفل ومايقدرش يفتح التطبيق ولا يقرا البيانات. هيرجع بكود جديد منك.</small>'+(__uk.length?__uk.map(function(u){return '<div class="devrow"><div class="devl"><span class="devname" style="font-weight:700">'+safe(String(__um[u]||u))+'</span><i class="devmeta">'+safe(String(u).slice(0,10))+'</i></div><div class="devm"><button class="devkick'+(window.__kickUidPending===u?' on':'')+'" data-kickuid="'+safe(u)+'">'+(window.__kickUidPending===u?'متأكد؟':'حذف')+'</button></div></div>'}).join(''):'<div class="lgnone">مفيش مهندسين على الخزنة لسه.</div>')+'</div>';})():''}`;
   }
   if($('mSave'))$('mSave').hidden=!(tab=='day');
   if($('mPrint'))$('mPrint').hidden=!(tab=='day'||tab=='wk'||tab=='week'||tab=='month');
@@ -7016,7 +7019,7 @@ function devHash(pw,salt){
 }
 function devIsOwner(){
   try{
-    if(__ownMbr())return true;
+    if(__mainOwner())return true;
     if(devMeMember())return false;
     if(devEmail()==='s'+(devStation()||'1')+'@reports.app')return true;
     try{const __os=localStorage.getItem('__ownerSt');if(__os&&String(__os)===String(devStation()||'1'))return true}catch(e){}
@@ -7111,7 +7114,7 @@ function devMemberLogin(name,pw){
   return {ok:true,m:m};
 }
 function devTab(){
-  if(!__vaultOwner())return '';
+  if(!__mainOwner())return '';
   const __all=devAll(),now=Date.now();
   const __cur=devStation()||'1';
   const list=__all.filter(function(d){var __s=String(d.st||'');if(__s)return __s===__cur;return __cur===__myOwnerSt()});
@@ -7142,14 +7145,6 @@ function devTab(){
     +__all.map(function(d){return '<div class="devrow"><div class="devl"><span class="devname" style="font-weight:700">'+safe(d.label)+'</span><i class="devmeta">محطة '+safe(String(d.st||'؟'))+'</i></div>'
       +'<div class="devm"><span class="devlast">'+devAgo(d.last)+'</span></div></div>'}).join('')
     +'</div>';
-  if(__isVaultAcct()&&__vaultOwner()){
-    const __um=__uidsMap(),__uk=Object.keys(__um);
-    h+='<div class="card"><b>المهندسين على الخزنة</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">أي واحد تحذفه، حسابه يتقفل ومايقدرش يفتح التطبيق ولا يقرا البيانات. هيرجع بكود جديد منك.</small>'
-      +(__uk.length?__uk.map(function(u){return '<div class="devrow"><div class="devl"><span class="devname" style="font-weight:700">'+safe(String(__um[u]||u))+'</span><i class="devmeta">'+safe(String(u).slice(0,10))+'</i></div>'
-        +'<div class="devm"><button class="devkick'+(window.__kickUidPending===u?' on':'')+'" data-kickuid="'+safe(u)+'">'+(window.__kickUidPending===u?'متأكد؟':'حذف')+'</button></div></div>'}).join('')
-        :'<div class="lgnone">مفيش مهندسين على الخزنة لسه.</div>')
-      +'</div>';
-  }
   const pends=list.filter(d=>d.pend);
   const mx=devMaxInfo(),stn=devStation()||'1';
   let locked=false;try{locked=!!appLocked()}catch(e){}
