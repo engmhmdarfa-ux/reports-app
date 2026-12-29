@@ -648,6 +648,8 @@ const __cache=new Map();
 /* ===== 2026-12-29.001200: كل محطة ليها بياناتها لوحدها ===== */
 var __OWNER_ST='5';
 function __curSt(){try{var v=window.localStorage.getItem('__st');return /^[1-8]$/.test(v||'')?v:'1'}catch(e){return '1'}}
+function __isVaultAcct(){try{if(window.localStorage.getItem('__vault')==='1')return true;var v=String(__vid()||'');return /^v/.test(v)}catch(e){return false}}
+function __myOwnerSt(){try{return __isVaultAcct()?__curSt():__OWNER_ST}catch(e){return __OWNER_ST}}
 function __isDataKey(k){
   k=String(k||'');if(!k)return false;
   if(/^st[1-8]:/.test(k))return false;
@@ -721,7 +723,7 @@ function __sk(k){k=String(k);if(!__isDataKey(k))return k;return 'st'+__curSt()+'
 function __unsk(p){
   p=String(p);var m=/^st([1-8]):(.+)$/.exec(p);
   if(m){if(m[1]!==__curSt())return null;return m[2]}
-  if(__isDataKey(p))return (__curSt()===__OWNER_ST)?p:null;
+  if(__isDataKey(p))return (__curSt()===__myOwnerSt())?p:null;
   return p;
 }
 /* ===== 2026-12-29.003600: تنضيف بيانات المحطة القديمة من الجهاز ===== */
@@ -733,7 +735,7 @@ function __stGuard(){
     try{cln=__RAWSTORE.getItem('__cln1')}catch(e){}
     var wipe=false;
     if(last&&last!==cur)wipe=true;
-    if(cur!==__OWNER_ST&&cln!==cur)wipe=true;
+    if(cur!==__myOwnerSt()&&cln!==cur)wipe=true;
     if(wipe){
       var ks=[];for(var i=0;i<__RAWSTORE.length;i++){var k=__RAWSTORE.key(i);if(k)ks.push(k)}
       for(var j=0;j<ks.length;j++){var kk=ks[j];
@@ -753,6 +755,7 @@ var __RAWSTORE=(function(){try{return window.localStorage}catch(e){return null}}
 function __migrate(){
   try{
     if(!__RAWSTORE)return;
+    if(__isVaultAcct())return;
     if(__RAWSTORE.getItem('__mig1')===__OWNER_ST)return;
     var pre='st'+__OWNER_ST+':';
     var keys=[];
@@ -772,7 +775,7 @@ __migrate();
   if(!__RAWSTORE)return;
   var shim={
     getItem:function(k){k=String(k);var v=__RAWSTORE.getItem(__sk(k));
-      if(v===null&&__isDataKey(k)&&String(k).indexOf('member_')!==0&&__curSt()===__OWNER_ST){try{v=__RAWSTORE.getItem(k)}catch(e){}}
+      if(v===null&&__isDataKey(k)&&String(k).indexOf('member_')!==0&&__curSt()===__myOwnerSt()){try{v=__RAWSTORE.getItem(k)}catch(e){}}
       return v},
     setItem:function(k,v){__RAWSTORE.setItem(__sk(k),String(v))},
     removeItem:function(k){__RAWSTORE.removeItem(__sk(k))},
@@ -784,7 +787,7 @@ __migrate();
         var p=__RAWSTORE.key(i);if(!p)continue;
         var m=/^st([1-8]):(.+)$/.exec(p);
         if(m){if(m[1]===cur&&!seen[m[2]]){seen[m[2]]=1;out.push(m[2])}continue}
-        if(__isDataKey(p)){if(cur===__OWNER_ST&&String(p).indexOf('member_')!==0&&!seen[p]){seen[p]=1;out.push(p)}continue}
+        if(__isDataKey(p)){if(cur===__myOwnerSt()&&String(p).indexOf('member_')!==0&&!seen[p]){seen[p]=1;out.push(p)}continue}
         out.push(p);
       }
       return out}
@@ -956,7 +959,7 @@ function __keepLocalKey(k){
   if(!__isDataKey(k))return true;
   var s=__srcOf(k);
   if(s)return s===__curSt();
-  return __curSt()===__OWNER_ST;
+  return __curSt()===__myOwnerSt();
 }
 function __hydrate(){try{var ks=[];for(let i=0;i<window.localStorage.length;i++){var k=window.localStorage.key(i);if(k)ks.push(k)}
 for(var j=0;j<ks.length;j++){var kk=ks[j];if(kk.indexOf('__src:')===0)continue;
@@ -1111,7 +1114,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.007000';
+const BUILD='2026-12-29.007100';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -6810,6 +6813,7 @@ function devNameSlug(n){let h=5381;const s=String(n||'').trim().replace(/\s+/g,'
 function __doLogout(){
   try{
     try{localStorage.setItem('__loggedOut','1')}catch(e){}
+    try{localStorage.removeItem('__vault')}catch(e){}
     try{localStorage.removeItem('__st')}catch(e){}
     try{localStorage.removeItem('__memId')}catch(e){}
     try{localStorage.removeItem('__ownerSt')}catch(e){}
@@ -6981,7 +6985,7 @@ function devTab(){
   if(!__vaultOwner())return '';
   const __all=devAll(),now=Date.now();
   const __cur=devStation()||'1';
-  const list=__all.filter(function(d){var __s=String(d.st||'');if(__s)return __s===__cur;return __cur===__OWNER_ST});
+  const list=__all.filter(function(d){var __s=String(d.st||'');if(__s)return __s===__cur;return __cur===__myOwnerSt()});
   const owner=devIsOwner();
   const on=list.filter(d=>!d.off&&!d.pend&&now-d.last<DEV_ON);
   const cntW=n=>n===1?'جهاز واحد':n===2?'جهازين':(n<=10?n+' أجهزة':n+' جهاز');
@@ -9086,7 +9090,7 @@ function __idFix(){
     }
   }catch(e){}
 }
-async function __enter(){ try{__idFix()}catch(e){}; try{var __sv=localStorage.getItem('__st');if(/^[1-8]$/.test(__sv||''))localStorage.setItem('__stLock',__sv)}catch(e){}; try{localStorage.removeItem('__loggedOut')}catch(e){}; if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)}
+async function __enter(){ try{__idFix()}catch(e){}; try{var __vu=(typeof __authGet==='function')?__authGet():null;var __vm=__vu&&__vu.currentUser?String(__vu.currentUser.email||''):'';if(__vm&&/^v/i.test(__vm))localStorage.setItem('__vault','1')}catch(e){}; try{var __sv=localStorage.getItem('__st');if(/^[1-8]$/.test(__sv||''))localStorage.setItem('__stLock',__sv)}catch(e){}; try{localStorage.removeItem('__loggedOut')}catch(e){}; if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)}
   try{if(!__col&&typeof __fbInit==='function')__fbInit()}catch(e){}
   try{if(typeof __resend==='function')__resend()}catch(e){} }
 const __lm=document.getElementById('lgMode');
@@ -9198,7 +9202,7 @@ function __memSync(){
       if(!o.h||!o.s)continue;
       var rst=String(o.st||'');
       if(rst&&rst!==st)continue;
-      if(!rst&&st!==__OWNER_ST)continue;
+      if(!rst&&st!==__myOwnerSt())continue;
       out.push({id:k.slice(7),v:raw,st:st});
     }
     __db.collection('kv_'+__vid()).doc('mbrs').set({v:JSON.stringify(out),ts:Date.now()}).catch(function(){});
@@ -9494,6 +9498,7 @@ async function __lgClick(){
 
     lb.disabled=true;if(msg0)msg0.textContent='';
     try{__pvMark(localStorage.getItem('__memId'))}catch(e){}
+    try{localStorage.removeItem('__vault')}catch(e){}
     try{localStorage.setItem('__st',st)}catch(e){}
     try{window.__stGuard&&window.__stGuard()}catch(e){}
     try{localStorage.removeItem('__ownerSt')}catch(e){}
@@ -9534,6 +9539,7 @@ async function __lgClick(){
     lb.disabled=false;
     return;
   }
+  try{localStorage.removeItem('__vault')}catch(e){}
   try{localStorage.setItem('__st',st)}catch(e){}
   try{window.__stGuard&&window.__stGuard()}catch(e){}
   try{localStorage.removeItem('__memId')}catch(e){}
@@ -9622,6 +9628,7 @@ function __codeJoin(){
       if(!au||!au.createUserWithEmailAndPassword){if(msg)msg.textContent='مش عارف أفتح حساب دلوقتي';return}
       au.createUserWithEmailAndPassword(mail,String(pw)).then(function(){
         if(Number(o.vo||0)===1)__vOwnMark('v'+String(o.v),(au.currentUser||{}).uid);
+        try{localStorage.setItem('__vault','1')}catch(e){}
         try{localStorage.removeItem('__loggedOut')}catch(e){}
         try{location.replace(location.pathname+location.search)}catch(e){}
       }).catch(function(e){
@@ -9629,7 +9636,8 @@ function __codeJoin(){
         if(c==='auth/email-already-in-use'){
           au.signInWithEmailAndPassword(mail,String(pw)).then(function(){
             if(Number(o.vo||0)===1)__vOwnMark('v'+String(o.v),(au.currentUser||{}).uid);
-            try{localStorage.removeItem('__loggedOut')}catch(e){}
+            try{localStorage.setItem('__vault','1')}catch(e){}
+        try{localStorage.removeItem('__loggedOut')}catch(e){}
             try{location.replace(location.pathname+location.search)}catch(e){}
           }).catch(function(){
             if(msg)msg.textContent='الكود مستعمل قبل كده — اطلب كود جديد';
