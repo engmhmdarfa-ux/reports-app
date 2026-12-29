@@ -1401,7 +1401,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.074000';
+const BUILD='2026-12-29.075000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -8410,6 +8410,39 @@ function __emRoles(cur){
   if(c&&a.indexOf(c)<0)a.push(c);
   return a;
 }
+
+/* ===== 2026-12-29.075000: مايك عام يكتب في خانة — بيستخدم نفس جسر listen ===== */
+window.__voiceFor=function(id){
+  const put=function(txt){const el=document.getElementById(id);if(!el)return;
+    el.value=String(txt||'').trim().replace(/\s+/g,' ');
+    try{el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){}
+    try{el.focus()}catch(e){}};
+  try{
+    if(window.AndroidApp&&typeof window.AndroidApp.listen==='function'){
+      const cb='__vCb'+Date.now();
+      window[cb]=function(txt){try{delete window[cb]}catch(e){}
+        const s=String(txt||'');
+        if(!s||s.indexOf('__ERR__:')===0){window.__voiceType(id);return}
+        put(s)};
+      window.AndroidApp.listen(cb);return;
+    }
+  }catch(e){}
+  window.__voiceType(id);
+};
+window.__voiceType=function(id){
+  window.__vTarget=id;
+  const o=document.createElement('div');o.id='vTypeOv';o.className='impov';
+  o.innerHTML='<div class="impbox"><b>اكتب الاسم</b><textarea id="vTypeTa" style="min-height:70px"></textarea>'
+    +'<div class="impacts"><button type="button" class="impb" onclick="window.__voiceTypeGo()">تم</button>'
+    +'<button type="button" class="impb sec" onclick="window.__voiceTypeClose()">إلغاء</button></div></div>';
+  document.body.appendChild(o)};
+window.__voiceTypeClose=function(){const o=document.getElementById('vTypeOv');if(o)o.remove()};
+window.__voiceTypeGo=function(){
+  const ta=document.getElementById('vTypeTa'),t=ta?ta.value:'';
+  const id=window.__vTarget;window.__voiceTypeClose();
+  const el=document.getElementById(id);
+  if(el){el.value=String(t||'').trim().replace(/\s+/g,' ');
+    try{el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));el.focus()}catch(e){}}};
 function empTab(){
   const emps=lvEmpsSorted();
   const ed=__empEdit?(emps.filter(function(e){return e.id===__empEdit})[0]||{}):{};
@@ -8417,7 +8450,7 @@ function empTab(){
     +'<button class="lvback" data-lvmgback type="button">رجوع للإجازات</button></div>'
     +'<small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">ضيف أسماء المهندسين والعمال مرة واحدة، وبعد كده تختار الاسم من القايمة وقت ما تسجّل إجازة.</small>'
     +'<div class="lvform">'
-    +'<label class="lvf"><span>الاسم</span><input id="emName" placeholder="اسم المهندس أو العامل" value="'+safe(String(ed.n||''))+'"></label>'
+    +'<label class="lvf"><span>الاسم</span><span style="display:flex;gap:6px;align-items:center"><input id="emName" placeholder="اسم المهندس أو العامل" value="'+safe(String(ed.n||''))+'" style="flex:1;min-width:0"><button type="button" class="lvmgb" onclick="window.__voiceFor(\'emName\')" style="flex:0 0 auto">🎤</button></span></label>'
     +'<label class="lvf"><span>الصفة (اختياري)</span><select id="emRole" class="lvs">'
       +__emRoles(String(ed.r||'')).map(function(r){return '<option value="'+r+'"'+(String(ed.r||'')===r?' selected':'')+'>'+(r||'بدون')+'</option>'}).join('')
     +'</select></label>'
