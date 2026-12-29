@@ -543,6 +543,7 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 .b-back{margin-top:6px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--mute);font:inherit;font-size:13.5px;font-weight:800;padding:12px}
 <style>
 /* ---- سجل الأكواد ---- */
+.cl-dbg{font-size:10.6px;font-weight:700;color:#8A6A2A;background:#FBF3DF;border:1px solid #E8D9B4;border-radius:10px;padding:7px 10px;margin:0 0 8px;text-align:center}
 .cl-lead{font-size:11.5px;font-weight:700;color:var(--mute);line-height:1.9;padding:0 4px 12px}
 .cl-row{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid #EEF5F2}
 .cl-code{flex:none;font-size:15px;font-weight:800;color:var(--ink);letter-spacing:1.5px;direction:ltr;font-variant-numeric:tabular-nums;background:var(--brand);border:1px solid var(--brandDark);border-radius:10px;padding:5px 9px}
@@ -1304,7 +1305,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.012000';
+const BUILD='2026-12-29.013000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -7211,6 +7212,8 @@ function codesTab(){
   var st=window.__codeStat||{};
   var h='';
   h+='<div class="cl-lead">كل كود اتعمل من حسابك بيتسجل هنا. الحالة بتتقري من السحابة: «شغال» يعني الكود لسه بيفتح، و«متشال» يعني اتقفل ومحدش يقدر يدخل بيه.</div>';
+  var __dg=window.__codeDbg||{};
+  h+='<div class="cl-dbg">السحابة: <b>'+safe(String(__dg.s||'لسه ماقرأتش'))+'</b>'+(typeof __dg.n==='number'?(' · '+__dg.n+' كود'):'')+(__dg.tm?(' · '+String(__dg.tm)):'')+'</div>';
   if(!a.length){
     h+='<div class="cl-empty"><b>مفيش أكواد لسه</b><small>أول كود تعمله من الحساب ده هيظهر هنا بكوده واسم صاحبه وتاريخه.</small></div>';
   }else{
@@ -7236,17 +7239,18 @@ function __codeStatLoad(__force){
     var now=Date.now();
     if(!__force&&now-(Number(window.__codeStatT)||0)<20000)return;
     window.__codeStatT=now;
-    if(!__db)return;
+    var __nowTm=new Date().toLocaleTimeString('en-GB').slice(0,5);
+    if(!__db){window.__codeDbg={s:'مفيش اتصال بالسحابة',n:0,t:now,tm:__nowTm};try{if(tab==='codes')render()}catch(e){};return}
     var au=(typeof __authGet==='function')?__authGet():null;
     var uid=au&&au.currentUser?String(au.currentUser.uid||''):'';
-    if(!uid)return;
+    if(!uid){window.__codeDbg={s:'مش مسجل دخول',n:0,t:now,tm:__nowTm};try{if(tab==='codes')render()}catch(e){};return}
     __db.collection('codes').where('by','==',uid).get().then(function(q){
-      var a=__codeIdx(),live={},adds=[],changed=false;
+      var a=__codeIdx(),live={},adds=[],changed=false,__got=0;
       q.forEach(function(d){
         var o={};try{o=d.data()||{}}catch(e){o={}}
         if(!String(o.by||''))return;
         var c=String(d.id||'');if(!c)return;
-        live[c]=true;
+        live[c]=true;__got++;
         var have=false;for(var i=0;i<a.length;i++){if(String(a[i].c)===c){have=true;break}}
         if(!have){adds.push({c:c,n:String(o.n||''),v:String(o.v||''),at:Number(o.at||0),st:'on'});changed=true}
       });
@@ -7257,9 +7261,10 @@ function __codeStatLoad(__force){
       });
       for(var j=0;j<adds.length;j++){a.unshift(adds[j]);st[adds[j].c]=true}
       window.__codeStat=st;
+      window.__codeDbg={s:'ok',n:__got,t:Date.now(),tm:__nowTm};
       if(changed){try{__put('codesidx',JSON.stringify(a))}catch(e){}}
       try{if(tab==='codes')render()}catch(e){}
-    }).catch(function(){/* permission-denied أو مفيش نت: نكمل بالكاش المحلي من غير أي رسالة */});
+    }).catch(function(e){/* permission-denied أو مفيش نت: نكمل بالكاش المحلي من غير أي رسالة */try{window.__codeDbg={s:String((e&&e.code)||'فشل القراءة'),n:0,t:Date.now(),tm:__nowTm}}catch(x){};try{if(tab==='codes')render()}catch(x){}});
   }catch(e){}
 }
 function __codeDel(code){
