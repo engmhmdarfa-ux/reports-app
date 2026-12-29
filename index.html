@@ -1073,7 +1073,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.005700';
+const BUILD='2026-12-29.005800';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1780,9 +1780,13 @@ function hcArrow(d,unit){
 function homeCards(w,age){
   const lw=hcWeek(-1);
   const te=hcEggs(w),le=hcEggs(lw),tm=hcMort(w),lm=hcMort(lw),tp=hcProd(w),lp=hcProd(lw);
+  const sumL=function(ww,ls){return ww.reduce(function(a,x){return a+stats(x.data,ls).total},0)};
+  const teF=sumL(w,F),leF=sumL(lw,F),teM=sumL(w,M),leM=sumL(lw,M);
   const fmtP=v=>v?v.toFixed(1)+'%':'—';
   let h='<div class="card hc"><small class="hct">مقارنة الأسبوع</small>';
   h+='<div class="hcrow"><span>إجمالي البيض</span><b>'+hcNum(te)+'</b>'+hcArrow(te-le)+'</div>';
+  h+='<div class="hcrow"><span>خط الإناث (A–F)</span><b>'+hcNum(teF)+'</b>'+hcArrow(teF-leF)+'</div>';
+  h+='<div class="hcrow"><span>خط الذكور (G–H)</span><b>'+hcNum(teM)+'</b>'+hcArrow(teM-leM)+'</div>';
   h+='<div class="hcrow"><span>النفوق</span><b>'+hcNum(tm)+'</b>'+hcArrow(tm-lm)+'</div>';
   h+='<div class="hcrow"><span>نسبة الإنتاج</span><b>'+fmtP(tp)+'</b>'+hcArrow(tp&&lp?tp-lp:0,' نقطة')+'</div>';
   h+='<div class="hcnote">الأسبوع ده مقابل الأسبوع اللي فات</div></div>';
