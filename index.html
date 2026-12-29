@@ -1121,17 +1121,17 @@ function __srcOf(k){try{return __RAWSTORE?__RAWSTORE.getItem('__src:'+k):null}ca
 function __keepLocalKey(k){
   if(!__isDataKey(k))return true;
   var s=__srcOf(k);
-  if(__isVaultAcct())return !!s&&s===__srcTag();
+  var tag=String(__srcTag()||'');
+  /* الخزنة: بس اللي هي كتبته. المحطة: بس اللي عليها علامتها هي، أو القديم اللي مالوش علامة. */
+  if(__isVaultAcct())return !!s&&String(s)===tag;
   if(!s)return true;
-  if(s===__srcTag()||s===__curSt())return true;
-  if(/^[1-8]$/.test(String(s)))return false;
-  return true;
+  return String(s)===String(__curSt())||String(s)===tag;
 }
 function __hydrate(){try{var ks=[];for(let i=0;i<window.localStorage.length;i++){var k=window.localStorage.key(i);if(k)ks.push(k)}
 for(var j=0;j<ks.length;j++){var kk=ks[j];if(kk.indexOf('__src:')===0)continue;
-  if(__isVaultAcct()&&/^st[1-8]:/.test(kk))continue;
-  if(__isVaultAcct()&&/^v[a-z0-9]+:/.test(kk)&&kk.indexOf(String(__vaultPrefix()||' '))!==0)continue;
-  if(!__keepLocalKey(kk)){try{window.localStorage.removeItem(kk)}catch(e){};try{window.localStorage.removeItem('__src:'+kk)}catch(e){};continue}
+  if(/^st[1-8]:/.test(kk))continue;
+  if(/^v[a-z0-9]+:/.test(kk)){var __vp=String(__vaultPrefix()||'');if(!__vp||kk.indexOf(__vp)!==0)continue}
+  if(!__keepLocalKey(kk))continue;
   if(!__cache.has(kk))__cache.set(kk,window.localStorage.getItem(kk))}}catch(e){}}
 function __hasData(){try{const ks=[...__cache.keys()];for(let i=0;i<ks.length;i++){const k=ks[i];if(k.indexOf('day:')===0||k.indexOf('age:')===0||k==='flocks')return true}}catch(e){}return false}
 __hydrate();
@@ -1288,7 +1288,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.009100';
+const BUILD='2026-12-29.009200';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
