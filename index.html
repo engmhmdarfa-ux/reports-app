@@ -1349,7 +1349,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.034000';
+const BUILD='2026-12-29.035000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -2226,7 +2226,10 @@ function render(){
   if(tab=='start'){$('view').innerHTML=startTab();}
   if(tab=='about'){
     /* 2026-12-29.032000 */
-    const stn=__stName();
+    /* 2026-12-29.035000: نفس مصدر الهيدر بالظبط — حقل station في بيانات القطيع، مفيش fallback */
+    const __cfAbout=curFl();
+    const __stRaw=(__cfAbout&&String(__cfAbout.station||'').trim())?String(__cfAbout.station).trim():'';
+    const stn=__stRaw?(/^محطة/.test(__stRaw)?__stRaw:('محطة '+__stRaw)):'';
     const __ver=(String(BUILD).match(/\.(\d{6})$/)||[])[1]||String(BUILD);
     /* 2026-12-29.033000: الحساب السحابي بيوري الحالة بس، مش الإيميل */
     const __cloudOn=(function(){try{var u=(typeof __authGet==='function')?__authGet():null;return !!(u&&u.currentUser&&String(u.currentUser.email||''))}catch(e){return false}})();
