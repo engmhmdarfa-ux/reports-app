@@ -1404,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.099000';
+const BUILD='2026-12-29.100000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2432,9 +2432,7 @@ function render(){
   try{if(WKFIND&&satOf($('date').value)!==WKFIND.sat)WKFIND=null}catch(e){}
   const w=week(),age=ageOf(w[0].k);
   if($('wk'))$('wk').style.display=(tab=='eggs'||tab=='devs'||tab=='leaves'||tab=='vault'||tab=='codes')?'none':'';
-  try{var __cfw=curFl();if(__cfw&&__cfw.bd){var __wv=__bdWeekAt(__cfw.bd,satOf($('date').value));if(__wv)window.__wkShown=__wv}}catch(e){}
-  $('wk').textContent='الأسبوع: السبت '+w[0].k+' ← الجمعة '+w[6].k+' — رقم الأسبوع '+(window.__wkShown||wkNo($('date').value)||'—')+' · اليوم رقم '+dyNo($('date').value);
-  window.__wkShown=null;
+  $('wk').textContent='الأسبوع: السبت '+w[0].k+' ← الجمعة '+w[6].k+' — رقم الأسبوع '+(__wkOf($('date').value)||'—')+' · اليوم رقم '+dyNo($('date').value);
   /* 2026-12-29.030000 */
   var __ageShow=age;
   try{var __cfa=curFl();if(__cfa&&__cfa.bd){var __wa=__bdWeekAt(__cfa.bd,satOf($('date').value));if(__wa)__ageShow=__wa}}catch(e){}
@@ -2564,7 +2562,7 @@ function render(){
         perDayKg:days?feedWeek/days:0,
         totalFeedPerHen:init?cumFeed/init:0};
     });
-    const head=`<div class="card"><div class="dhead">${wtab=='r1'?'Weekly Production Report 1':'Weekly Production Report 2'}<small>Week ${(__ageShow||age||'—')}</small><small><span dir="ltr" style="unicode-bidi:isolate;display:inline-block">${w[0].k} → ${w[6].k}</span></small></div></div>`;
+    const head=`<div class="card"><div class="dhead">${wtab=='r1'?'Weekly Production Report 1':'Weekly Production Report 2'}<small>Week ${__wkOf($('date').value)||__ageShow||age||'—'}</small><small><span dir="ltr" style="unicode-bidi:isolate;display:inline-block">${w[0].k} → ${w[6].k}</span></small></div></div>`;
     const nf=v=>v?Math.round(v).toLocaleString('en-US'):'';
     const d1=v=>v?v.toFixed(1):'';
     const inp=(k,n,fmt)=>`<tr><th class="lbl">${n}</th>${per.map((o,i)=>`<td><input data-m="${k}|${o.n}" inputmode="decimal" value="${safe(mval(w[0].k,k,o.n))}" class="cellin"></td>`).join('')}</tr>`;
@@ -9118,6 +9116,7 @@ const H8=['A','B','C','D','E','F','G','H'];
 const cellIn=(k,d,pr,cls)=>pr?`<td class="${cls||''}">${safe(d[k])}</td>`:`<td class="${cls||''}"><input data-k="${k}" value="${safe(d[k])}" inputmode="decimal"></td>`;
 /* 2026-12-29.082000: العمر بيتحسب من تاريخ الاستلام للتاريخ المعروض — وقبل الاستلام يظهر «—» */
 const __arrOf=()=>{try{const fl=curFl();return (fl&&fl.date)?String(fl.date):''}catch(e){return''}};
+const __wkOf=dk=>{try{const f=curFl();if(f&&f.bd){const v=__bdWeekAt(String(f.bd),satOf(dk));if(v)return v}return wkNo(dk)||''}catch(e){return ''}};
 const __preArr=dk=>{try{const a=__ageAnchor();return !!(a&&dk&&String(dk)<a)}catch(e){return false}};
 function wkNo(dk){try{if(__preArr(dk))return '';return ageOf(satOf(dk))||''}catch(e){return ''}}
 const __ageAnchor=()=>{try{const fl=curFl();const b=(fl&&fl.bd)?String(fl.bd):'';const d=(fl&&fl.date)?String(fl.date):'';return b||d}catch(e){return ''}};
@@ -9128,7 +9127,7 @@ function dyNo(dk){try{return ((new Date(dk+'T12:00').getDay()+1)%7)+1}catch(e){r
 function repHead(d,pr,title,sub){
   const cf0=curFl();
   const st=(k,lb)=>{if(cf0)return k==='flock'?`قطيع رقم ${safe(cf0.no)}`:`${safe(cf0.station)||"—"}`;const def=(k==='station'&&__stLabel())?__stLabel():(d[k]||'');return pr?`${lb} ${safe(def)||'…'}`:`${lb} <input data-k="${k}" value="${safe(def)}">`};
-  return `<div class="card"><div class="dhead">${title}<br><small>${st('station','محطة رقم')} &nbsp; ${st('flock','قطيع رقم')}</small><br><small>اليوم: ${new Date($('date').value+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})} الموافق ${$('date').value}</small><br><small>الأسبوع ${wkNo($('date').value)||'—'} &nbsp;·&nbsp; اليوم رقم ${dyNo($('date').value)}</small></div>`;
+  return `<div class="card"><div class="dhead">${title}<br><small>${st('station','محطة رقم')} &nbsp; ${st('flock','قطيع رقم')}</small><br><small>اليوم: ${new Date($('date').value+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})} الموافق ${$('date').value}</small><br><small>الأسبوع ${__wkOf($('date').value)||'—'} &nbsp;·&nbsp; اليوم رقم ${dyNo($('date').value)}</small></div>`;
 }
 function feedTotals(d,dk){
   const ft=d.r1_feed||'1';let f1=0,f2=0,m=0,tr=0;
