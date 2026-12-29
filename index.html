@@ -2589,7 +2589,7 @@ function render(){
         return `<span class="sp2"><input data-m="${k}#f|${o.n}" inputmode="decimal" value="${safe(a)}" class="cellin" readonly><input data-m="${k}#m|${o.n}" inputmode="decimal" value="${safe(b)}" class="cellin" readonly></span>`};
       const calc=(k,o,v)=>o.g=='m'?pc(k,o,'',v):pc(k,o,v,'');
       const stF=std('f',ageN)||[],stM=std('m',ageN)||[];
-      const __ftd0=ftOfDay(load(w[0].k)),__np=fnOf(ftSide(__ftd0.f,'f')),__nm=fnOf(ftSide(__ftd0.m,'m'));
+      const __ftd0=ftOfWeek(w),__np=fnOf(ftSide(__ftd0.f,'f')),__nm=fnOf(ftSide(__ftd0.m,'m'));
       const d0=v=>(v===undefined||v===null||v==='')?'':Number(v).toFixed(1);
       const stdRow=(k,idx)=>o=>{const v=(o.g=='m'?stM:stF)[idx];return pc(k,o,(v!==undefined&&v!==null&&String(v)!==''&&+v>0)?d0(v):'—','');};
       const n0=v=>v?String(Math.round(v)):'';
@@ -8913,6 +8913,7 @@ const fnSet=(t,k,v)=>{const a=__allFn(),key=String(t||'1'),cur=a[key]||{};cur[k]
 const ftSide=(t,side)=>String(t)==='12'?(side==='m'?'1':'2'):String(t||'1');
 const ftOfDay=(d)=>{const f=String((d&&d.r1_ftf)||''),m=String((d&&d.r1_ftm)||''),lg=String((d&&d.r1_feed)||'');
   return{f:f||lg||'1',m:m||lg||'1'}};
+const ftOfWeek=(wk)=>{for(let i=wk.length-1;i>=0;i--){const d=load(wk[i].k);if(d&&(String(d.r1_ftf||'')||String(d.r1_ftm||'')))return{f:String(d.r1_ftf||'1'),m:String(d.r1_ftm||'1')}}for(let i=wk.length-1;i>=0;i--){const d=load(wk[i].k);if(d&&String(d.r1_feed||''))return ftOfDay(d)}return{f:'1',m:'1'}};
 function setFt(side,t){const key=side==='m'?'r1_ftm':'r1_ftf',other=side==='m'?'r1_ftf':'r1_ftm';
   const auto=String(t)==='12'?(side==='m'?'2':'1'):null;
   const dk=$('date').value,days=feedStable()?week().map(x=>x.k):[dk];
