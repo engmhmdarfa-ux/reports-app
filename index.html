@@ -669,13 +669,20 @@ const __cache=new Map();
 /* ===== 2026-12-29.001200: كل محطة ليها بياناتها لوحدها ===== */
 var __OWNER_ST='5';
 function __curSt(){try{var v=window.localStorage.getItem('__st');return /^[1-8]$/.test(v||'')?v:__OWNER_ST}catch(e){return __OWNER_ST}}
-function __isVaultAcct(){try{var f=window.localStorage.getItem('__vault');if(f&&f!=='0')return true;var v=String(__vid()||'');return /^v/.test(v)}catch(e){return false}}
+function __authEmail(){try{var u=(typeof __authGet==='function')?__authGet():null;return u&&u.currentUser?String(u.currentUser.email||''):''}catch(e){return ''}}
+/* 2026-12-29.010000: علامة الخزنة ماتتحسبش غير لو الحساب الحالي هو صاحبها فعلاً */
+function __isVaultAcct(){try{var f=String(window.localStorage.getItem('__vault')||'');var em=String(__authEmail()||'');var lc=em?String(em.split('@')[0]).split('.')[0]:'';if(f&&f!=='0'&&f!=='1'){if(!em)return true;return lc===f}if(em)return /^v/.test(lc)}catch(e){}return false}
 function __vaultPrefix(){
   try{
     var f=String(window.localStorage.getItem('__vault')||'');
-    if(f&&f!=='0'&&f!=='1')return f+':';
-    var v=String(__vid()||'');
-    if(/^v/.test(v))return v+':';
+    var em=String(__authEmail()||'');
+    var lc=em?String(em.split('@')[0]).split('.')[0]:'';
+    if(f&&f!=='0'&&f!=='1'){
+      if(!em)return f+':';
+      if(lc===f)return f+':';
+      try{window.localStorage.removeItem('__vault')}catch(e){}
+    }
+    if(em&&/^v/.test(lc))return lc+':';
   }catch(e){}
   return '';
 }
@@ -1231,7 +1238,7 @@ let __started=false,__auth=null,__authWired=0;
 function __fbInit(){
   try{if(typeof __setupLogin==='function')__setupLogin()}catch(e){}
   if(__col)return;
-  try{firebase.initializeApp(__FBCFG);__db=firebase.firestore();__col=__db.collection('kv_st'+__curSt())}catch(e){console.warn('fb',e)}
+  try{firebase.initializeApp(__FBCFG);__db=firebase.firestore();var __ae=String(__authEmail()||'');__col=__ae?__db.collection('kv_'+__vid()):null}catch(e){console.warn('fb',e)}
   if(!__col)return;
   try{__resend()}catch(e){}
   if(window.__booted&&!window.__syncOK&&!window.__fbRe){window.__fbRe=1;try{__go()}catch(e){}}
@@ -1253,10 +1260,11 @@ function __put(k,v){if(String(k).indexOf('member_')===0){clearTimeout(__memSyncT
 if(window.__blockWrites&&__isDataKey(k))return;if(__col&&!window.__loaded&&__isDataKey(k))return;try{window.localStorage.setItem(k,v)}catch(e){}if(__isDataKey(k)){try{window.localStorage.setItem('__src:'+k,__srcTag())}catch(e){}}
   if(String(k).indexOf('dev:')!==0){try{if(window.__devBeat)window.__devBeat(false)}catch(e){}}
   try{if(window.__devTouch&&String(k).indexOf('dev')!==0)window.__devTouch(k)}catch(e){}
-  if((window.__devOffNow||window.__devPendNow||window.__devKickNow)&&String(k).indexOf('dev')!==0)return;
   if(String(k).indexOf('__')===0)return;
+  /* 2026-12-29.010000: التسجيل في pend والـwts قبل أي بوابة — عشان مايفضلش أي بيانات محلية من غير رفع */
   __wtsSet(k,Date.now());
   try{const p=JSON.parse(window.localStorage.getItem('pend')||'[]');if(p.indexOf(k)<0){p.push(k);window.localStorage.setItem('pend',JSON.stringify(p))}}catch(e){}
+  if((window.__devOffNow||window.__devKickNow)&&String(k).indexOf('dev')!==0)return;
   if(!__col)return;__q.set(__sk(k),v);clearTimeout(__qt);__qt=setTimeout(__flush,700)}
 const __LS=new Proxy({},{
   get:function(t,p){
@@ -9152,7 +9160,7 @@ function __vaultLocalPurge(){
       if(/^st[1-8]:/.test(kk))continue;
       if(kk.indexOf('__src:')===0)continue;
       if(/^v[a-z0-9]+:/.test(kk)){if(kk.indexOf(vp)===0)dead.push(kk);continue}
-      if(__isDataKey(kk)&&String(__srcOf(kk)||'')===tag)dead.push(kk);
+      /* 2026-12-29.010000: ممنوع لمس أي مفتاح غير مبدوء ببادئة الخزنة — حتى لو علامته بادئة الخزنة */
     }
     for(var m=0;m<dead.length;m++){
       var d=dead[m];
@@ -9186,7 +9194,17 @@ function __vaultWipe(){
     try{
       if(!__isVaultAcct())return res({ok:false,msg:'ده مش حساب خزنة'});
       if(!__db)return res({ok:false,msg:'مفيش اتصال بالسحابة — جرّب تاني'});
-      var col=__db.collection('kv_'+__vid());
+      /* 2026-12-29.010000: ممنوع أي مسح قبل التأكد من الحساب ومن إن المجموعة دي خزنة فعلًا */
+      if(!String(__authEmail()||''))return res({ok:false,msg:'استنى ثانية — لسه بنتأكد من حسابك'});
+      var __vp=String(__vaultPrefix()||'').replace(/:$/,'');
+      var __vd=String(__vid()||'');
+      if(!/^v/.test(__vd)||!__vp||__vd!==__vp)return res({ok:false,msg:'مش متأكدين إن ده حساب الخزنة — ممسحتش حاجة'});
+      var col=__db.collection('kv_'+__vd);
+      col.doc('boss').get().then(function(bd){
+        if(!bd||!bd.exists||!String((bd.data()||{}).uid||''))return false;
+        return true;
+      }).catch(function(){return null}).then(function(ok){
+        if(ok!==true){return res({ok:false,msg:'المجموعة دي مش متأكدين إنها خزنة — ممسحتش حاجة'})}
       col.get().then(function(snap){
         var refs=[];snap.forEach(function(d){refs.push(d.ref)});
         var i=0;
@@ -9219,6 +9237,7 @@ function __vaultWipe(){
           }).catch(function(){res({ok:false,msg:'مش عارف أتأكد من السحابة — ممسحتش حاجة على الجهاز'})});
         });
       }).catch(function(e){console.warn('wipe2',e);res({ok:false,msg:'مفيش اتصال بالسحابة — جرّب تاني'})});
+      });
     }catch(e){res({ok:false,msg:'حصلت مشكلة — جرّب تاني'})}
   });
 }
