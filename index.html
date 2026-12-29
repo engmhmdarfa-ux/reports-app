@@ -626,7 +626,7 @@ setTimeout(hide,2500);
 <input id="lgName" type="text" placeholder="اسمك" style="display:none;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center">
 <input id="lgStPw" type="password" placeholder="كلمة سر المحطة (مرة واحدة)" style="display:none;width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center">
 <button id="lgBtn" style="width:100%;margin-top:12px;padding:13px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:16px">دخول كمالك المحطة</button>
-<div id="lgMsg" style="color:#d61f2b;font-size:13px;margin-top:10px;min-height:18px;text-align:center"></div>
+<div id="lgMsg" style="color:#d61f2b;font-size:13px;margin-top:10px;min-height:18px;text-align:center"></div><div style="text-align:center;margin-top:6px"><a href="#" id="lgCode" style="font-size:12.5px;color:#6E857A">عندي كود — جهاز جديد</a></div>
 </div></div>
 <main id="view"></main>
 <nav id="tabbar" aria-label="التنقل">
@@ -1085,7 +1085,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.006500';
+const BUILD='2026-12-29.006600';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1943,7 +1943,7 @@ function render(){
       <div class="frow"><label>الإصدار</label><b>${BUILD}</b></div>
       <div class="frow"><label>الحساب السحابي</label><b>${(function(){try{var u=__authGet()&&__authGet().currentUser;return u?(String(u.email||'')):'غير متصل'}catch(e){return 'غير متصل'}})()}</b></div>
       <div class="frow"><label>المحطة</label><b>${safe(String(stn||'—').replace(/[\u0660-\u0669]/g,function(d){return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d))}))}</b></div>
-      <div class="frow"><label>طريقة الفتح</label><b>${safe(shellLabel())}</b></div>
+      <div class="frow"><label>طريقة الفتح</label><b>${safe(shellLabel())}</b></div>       <button class="print" onclick="try{window.__codeMake()}catch(e){}" style="margin-top:10px">توليد كود لجهاز جديد</button>
       ${inAppShell()
         ? `<div class="frow"><label>إشعارات التحديث</label><b>من التطبيق نفسه</b></div>`
         : `<div class="frow"><label>الإشعارات</label><b>${notifLine()}</b></div>
@@ -9554,10 +9554,69 @@ async function __lgClick(){
   lb.disabled=false;
   lb.disabled=false;
 }
+/* ===== 2026-12-29.006600: دخول جهاز جديد بكود ===== */
+function __codeMake(){
+  try{
+    var au=__authGet();
+    if(!au||!au.currentUser){try{alert('لازم تكون مسجل دخول الأول')}catch(e){}return}
+    var vid='v'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+    var code='';for(var i=0;i<6;i++)code+=String(Math.floor(Math.random()*10));
+    var exp=Date.now()+30*60*1000;
+    __db.collection('codes').doc(code).set({v:vid,exp:exp,by:String(au.currentUser.uid||'')}).then(function(){
+      try{
+        alert('كود الجهاز الجديد: '+code+'\n\nصالح نص ساعة. ابعته للشخص، وهو يكتبه في شاشة الدخول عند «عندي كود».');
+      }catch(e){}
+    }).catch(function(e){
+      try{alert('مش عارف أعمل الكود دلوقتي — '+(e&&e.code?e.code:''))}catch(x){}
+    });
+  }catch(e){try{alert('حصل خطأ')}catch(x){}}
+}
+function __codeJoin(){
+  try{
+    var code=prompt('اكتب الكود اللي جالك (٦ أرقام)');
+    if(code===null)return;
+    code=String(code).replace(/[^0-9]/g,'');
+    if(code.length!==6){alert('الكود ٦ أرقام');return}
+    var pw=prompt('اختار كلمة سر للحساب (٦ حروف على الأقل)');
+    if(pw===null)return;
+    if(String(pw).length<6){alert('لازم ٦ حروف على الأقل');return}
+    var msg=document.getElementById('lgMsg');
+    if(msg){msg.textContent='بتأكد من الكود…';try{msg.style.color='#6E857A'}catch(e){}}
+    __db.collection('codes').doc(code).get().then(function(d){
+      if(!d||!d.exists){if(msg)msg.textContent='الكود غلط أو انتهت صلاحيته';return}
+      var o=d.data()||{};
+      if(!o.v){if(msg)msg.textContent='الكود مش سليم';return}
+      if(Number(o.exp||0)&&Date.now()>Number(o.exp)){if(msg)msg.textContent='الكود انتهت صلاحيته — اطلب كود جديد';return}
+      var mail='v'+String(o.v)+'@reports.app';
+      var au=__authGet();
+      if(!au||!au.createUserWithEmailAndPassword){if(msg)msg.textContent='مش عارف أفتح حساب دلوقتي';return}
+      au.createUserWithEmailAndPassword(mail,String(pw)).then(function(){
+        try{localStorage.removeItem('__loggedOut')}catch(e){}
+        try{location.replace(location.pathname+location.search)}catch(e){}
+      }).catch(function(e){
+        var c=String((e&&e.code)||'');
+        if(c==='auth/email-already-in-use'){
+          au.signInWithEmailAndPassword(mail,String(pw)).then(function(){
+            try{localStorage.removeItem('__loggedOut')}catch(e){}
+            try{location.replace(location.pathname+location.search)}catch(e){}
+          }).catch(function(){
+            if(msg)msg.textContent='الكود مستعمل قبل كده — اطلب كود جديد';
+          });
+          return;
+        }
+        if(msg)msg.textContent='مش عارف أفتح الحساب — جرّب تاني';
+      });
+    }).catch(function(){
+      if(msg)msg.textContent='مش عارف أقرا الكود — اتأكد من النت';
+    });
+  }catch(e){}
+}
+window.__codeMake=__codeMake;window.__codeJoin=__codeJoin;
 function __setupLogin(){
   __needNetCheck();
   const lb=document.getElementById('lgBtn');
   if(lb&&!lb.__lgBound){lb.__lgBound=1;lb.addEventListener('click',function(){try{__lgClick()}catch(e){}})}
+  const lc=document.getElementById('lgCode');if(lc&&!lc.__bound){lc.__bound=1;lc.addEventListener('click',function(e){e.preventDefault();try{__codeJoin()}catch(x){}})}
   const pwEl=document.getElementById('lgPw');
   if(pwEl&&!pwEl.__lgKey){pwEl.__lgKey=1;pwEl.addEventListener('keydown',function(e){if(e.key==='Enter'){const x=document.getElementById('lgBtn');if(x)x.click()}})}
   const au=__authGet();
