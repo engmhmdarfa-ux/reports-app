@@ -439,7 +439,7 @@ table.mon tr.mtot td{background:#f2eee2;height:25px}
 }
 </style>
 <style id="pgsize"></style>
-<style>@media (max-width:520px){.slip .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.slip table{min-width:660px;table-layout:auto}.slip th,.slip td{height:42px;padding:2px 5px;font-size:13px;white-space:nowrap}.slip th{font-size:11px;line-height:1.2;white-space:normal;padding:4px 5px}.spkc{padding:0!important}.spkc .spkrow{display:flex;align-items:center;gap:3px;padding:4px 3px;line-height:1.25;min-height:24px}.spkc .spkrow+.spkrow{border-top:1px dashed var(--line)}.spkc .spkrow i{font-size:9px;font-style:normal;color:var(--mute);width:12px;text-align:center;font-weight:700}.spkc .spkrow input,.spkc .spkrow b{width:100%;min-width:0;border:0;background:none;font:inherit;font-size:13px;text-align:center;font-weight:700}
+<style>@media (max-width:520px){.slip .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.slip table{min-width:660px;table-layout:auto}.slip th,.slip td{height:42px;padding:2px 5px;font-size:13px;white-space:nowrap}.slip th{font-size:11px;line-height:1.2;white-space:normal;padding:4px 5px}.spkc{padding:0!important}.spkc .spkrow{display:flex;align-items:center;gap:3px;padding:4px 3px;line-height:1.25;min-height:24px}.spkc{position:relative}.spkc:before{content:'';position:absolute;inset:0;background:linear-gradient(to bottom left,transparent 49.2%,rgba(33,67,50,.28) 49.2%,rgba(33,67,50,.28) 50.8%,transparent 50.8%);pointer-events:none}.spkc .spkrow+.spkrow{border-top:1px dashed var(--line)}.spkc .spkrow i{font-size:9px;font-style:normal;color:var(--mute);width:12px;text-align:center;font-weight:700}.spkc .spkrow input,.spkc .spkrow b{width:100%;min-width:0;border:0;background:none;font:inherit;font-size:13px;text-align:center;font-weight:700}
 .slip th.lblc{position:sticky;right:0;z-index:3;background:var(--card);min-width:52px;font-size:10.5px;line-height:1.15;white-space:normal;padding:0 3px;box-shadow:inset -1px 0 0 var(--line)}.slip tr.t th.lblc,.slip tr.red th.lblc{background:var(--bg)}.slip tr:first-child th.lblc{z-index:5}.slip td input{font-size:13px;min-width:52px;padding:0 3px;height:100%}.slip .t,.slip .red{font-weight:800}}
 /* weekly production chart - design 1: actual trend vs standard */
 .w1card .w1big{font-size:33px;font-weight:800;line-height:1.02;color:var(--ink);text-align:center;margin:3px 0 5px;letter-spacing:-.6px}
@@ -1404,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.084000';
+const BUILD='2026-12-29.085000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -9265,7 +9265,10 @@ function birdRoll(dk){
     const mn=num(d['r1_mn_'+h]),mo=num(d['r1_mo_'+h]),mnd=num(d['r1_mdn_'+h]),mod=num(d['r1_mdo_'+h]),tot=mn+mo;
     const setk=(k,v)=>{if(String(d[k]||'')!==String(v)){d[k]=String(v);ch=true}};
     const msn=num(d['r1_msn_'+h]),mso=num(d['r1_mso_'+h]);
-    setk('r1_m_'+h,tot);setk('r1_mr_'+h,tot-mnd-mod-msn-mso);setk('r1_mrn_'+h,mn-mnd);setk('r1_mro_'+h,mo-mod);
+    if(!spkOn(d,h,dk)){setk('r1_m_'+h,tot);setk('r1_mr_'+h,tot-mnd-mod-msn-mso)}
+    else{const bm0=__has(d['r1_m_'+h])?num(d['r1_m_'+h]):null;
+      if(bm0!==null)setk('r1_mr_'+h,bm0-num(d['r1_md_'+h])-num(d['r1_ms_'+h]))}
+    setk('r1_mrn_'+h,mn-mnd);setk('r1_mro_'+h,mo-mod);
   });
   const __ad=ageDaysOf(dk);
   if(__ad)H8.forEach(h=>{if(String(d['r1_days_'+h]||'')!==__ad){d['r1_days_'+h]=__ad;ch=true}});
@@ -9278,40 +9281,7 @@ function rollForward(from){
     Object.keys(BK()).map(k=>k.replace(/^day:/,'')).filter(x=>x>from&&x<=t).sort().forEach(x=>birdRoll(x));
   }catch(e){}
 }
-function spkSplitAsk(dk,h,dd){
-  const old=document.getElementById('spkModal');if(old)old.remove();
-  const tot=num(dd['r1_m_'+h]);
-  const m=document.createElement('div');m.id='spkModal';m.dataset.dk=dk;m.dataset.h=h;
-  m.style.cssText='position:fixed;inset:0;background:rgba(6,35,28,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px';
-  m.innerHTML='<div style="background:var(--card);border-radius:16px;max-width:340px;width:100%;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:start">'
-   +'<b style="display:block;font-size:15px">تقسيم ذكور العنبر '+h+'</b>'
-   +'<div style="font-size:12.5px;line-height:1.9;color:var(--mute);margin-top:6px">عندك <b style="color:#214332">'+tot+'</b> ذكور مرحل في اليوم ده. اكتب الجديد والقديم — مجموعهم لازم يطلع '+tot+'.</div>'
-   +'<div style="display:flex;gap:10px;margin-top:12px">'
-   +'<label style="flex:1;font-size:12px;font-weight:800">جديد<input id="spkN" inputmode="numeric" value="0" style="width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--line);font:inherit;text-align:center"></label>'
-   +'<label style="flex:1;font-size:12px;font-weight:800">قديم<input id="spkO" inputmode="numeric" value="'+tot+'" style="width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--line);font:inherit;text-align:center"></label>'
-   +'</div><div id="spkMsg" style="color:#E24137;font-size:12px;font-weight:800;margin-top:8px;min-height:16px"></div>'
-   +'<div style="display:flex;gap:10px;margin-top:4px"><button data-spkok style="flex:1;padding:12px;border-radius:12px;border:0;background:var(--yolk);color:#2a1d03;font-weight:800;font-size:14px">تأكيد</button><button data-spkno style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:14px">إلغاء</button></div></div>';
-  document.body.appendChild(m);
-}
-document.addEventListener('click',function(e){
-  if(!e.target||!e.target.closest)return;
-  const ok=e.target.closest('[data-spkok]'),no=e.target.closest('[data-spkno]');
-  if(!ok&&!no)return;
-  const m=document.getElementById('spkModal');if(!m)return;
-  if(no){m.remove();return}
-  const dk=m.dataset.dk,h=m.dataset.h,dd=load(dk),tot=num(dd['r1_m_'+h]);
-  const n=num(document.getElementById('spkN').value),o=num(document.getElementById('spkO').value);
-  const msg=document.getElementById('spkMsg');
-  if(n+o!==tot){if(msg)msg.textContent='المجموع لازم يطلع '+tot;return}
-  dd['r1_mn_'+h]=String(n);dd['r1_mo_'+h]=String(o);
-  dd['u1_mn_'+h]='1';dd['u1_mo_'+h]='1';
-  delete dd['s1_mn_'+h];delete dd['s1_mo_'+h];
-  dd['r1_spk_'+h]='1';
-  ['mdn','mdo','msn','mso'].forEach(function(p){if(!__has(dd['u1_'+p+'_'+h]))dd['s1_'+p+'_'+h]='1'});
-  try{localStorage.setItem('day:'+dk,JSON.stringify(dd))}catch(x){}
-  birdRoll(dk);m.remove();render();
-  try{toast('اتقسم: '+n+' جديد و'+o+' قديم')}catch(x){}
-});
+
 function reRollDay(dk){
   const d=load(dk);
   H8.forEach(h=>{['r1_f_','r1_m_','r1_fr_','r1_mr_','s1_f_','s1_m_'].forEach(p=>{try{delete d[p+h]}catch(e){}})});
@@ -9752,7 +9722,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
     return}
   if(t.dataset.flm){setFlockMode(t.dataset.flm);render();return}
   if(t.dataset.spk){const dk=$('date').value,dd=load(dk),h=t.dataset.spk;const on=spkOn(dd,h,dk);
-    if(!on&&__has(dd['r1_m_'+h])&&!__has(dd['r1_mn_'+h])){spkSplitAsk(dk,h,dd);return}
     dd['r1_spk_'+h]=on?'0':'1';
     if(!on){['mn','mo','mdn','mdo','msn','mso'].forEach(function(p){if(!__has(dd['u1_'+p+'_'+h]))dd['s1_'+p+'_'+h]='1'})}
     try{localStorage.setItem('day:'+dk,JSON.stringify(dd))}catch(e){}birdRoll(dk);render();return}
