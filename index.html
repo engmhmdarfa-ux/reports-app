@@ -1350,7 +1350,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.044000';
+const BUILD='2026-12-29.045000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -2390,8 +2390,8 @@ function render(){
   if(tab=='month'){
     /* 2026-12-29.042000: الفورم + زرار الطباعة + صورة واتساب بس — بلوك «ملخص الشهر» وكل اللي تحته اتشال */
     $('view').innerHTML=`<div id="repBody">${monForm('screen')}</div>`
-      +`<div class="card"><button class="print" data-print style="margin-top:0">طباعة التقرير الشهري</button></div>`
-      +__repShareBtn('التقرير الشهري','ابعت صورة التقرير الشهري على واتساب');
+      +`<div class="monacts"><button class="monact" data-print>طباعة التقرير الشهري</button>`
+      +`<button class="monact" data-repshare="التقرير الشهري">ابعت صورة التقرير الشهري على واتساب</button></div>`;
     setTimeout(monTot,0)}
   function wkReport(){
     const wchips=weekChips();
@@ -10779,6 +10779,11 @@ try{if('serviceWorker' in navigator&&location.hostname!=='raw.githubusercontent.
 .monslip table td{padding:2px 2px;overflow:hidden}
 .monslip table td input{box-sizing:border-box;max-width:100%;min-width:0}
 .monslip table.monfeed th{font-size:7.4px;line-height:1.08;padding:3px 1px}
+/* 2026-12-29.045000: زرارين التقرير الشهري — فاتحين صغيرين في صف واحد */
+.monacts{display:flex;gap:8px;margin-top:10px;align-items:stretch}
+.monact{flex:1 1 0;min-width:0;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:12px;padding:6px 8px;font:inherit;font-size:10.5px;font-weight:800;line-height:1.2;white-space:normal;word-break:normal;text-align:center;cursor:pointer}
+.monact:active{background:#21433214}
+@media(max-width:330px){.monacts{flex-wrap:wrap}.monact{flex:1 1 100%}}
 </style>
 <style id="monprint">
 @media print{html,body{background:#fff!important}body>#sheet{background:#fff!important}#sheet .monpaper{background:#fff!important;box-shadow:none!important;border:0!important;margin:0!important;padding:0!important}#sheet .monpaper table{page-break-inside:avoid}
