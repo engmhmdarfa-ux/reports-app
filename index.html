@@ -1054,7 +1054,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.004600';
+const BUILD='2026-12-29.004700';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -6798,7 +6798,7 @@ function devAddMember(name,pw,cb){
   const nm=String(name||'').trim().replace(/\s+/g,' ');
   if(nm.length<2){cb(false,'الاسم قصير');return}
   if(!String(pw||'').trim()){cb(false,'اكتب كلمة سر للحساب');return}
-  if(String(pw||'').length<4){cb(false,'كلمة السر قصيرة');return}
+  if(String(pw||'').length<6){cb(false,'كلمة السر لازم ٦ حروف على الأقل');return}
   const list=devMembers();
   if(list.some(function(m){return m.n===nm})){cb(false,'الاسم ده موجود');return}
   const id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -6998,9 +6998,9 @@ document.addEventListener('click',function(e){
     const uid=ps.getAttribute('data-accpwset');
     const m=devMembers().filter(function(x){return x.uid===uid})[0];
     if(!m)return;
-    const np=prompt('كلمة السر الجديدة لـ '+m.n+' (٤ حروف على الأقل)');
+    const np=prompt('كلمة السر الجديدة لـ '+m.n+' (٦ حروف على الأقل)');
     if(np===null)return;
-    if(String(np).trim().length<4){try{toast('كلمة السر قصيرة')}catch(x){};return}
+    if(String(np).trim().length<6){try{toast('كلمة السر لازم ٦ حروف على الأقل')}catch(x){};return}
     if(devSetMemberPw(uid,np)){try{toast('كلمة السر اتغيرت')}catch(x){};render()}
     else{try{toast('مش عارف أغيّر كلمة السر')}catch(x){}}
     return;
@@ -9306,6 +9306,7 @@ async function __lgClick(){
   if(__oc==='bad'){ if(msg0)msg0.textContent='كلمة السر غلط'; lb.disabled=false; return; }
   if(__oc==='unknown'){ if(msg0)msg0.textContent='محتاج نت أول مرة عشان أتأكد من كلمة السر — دوس دخول تاني'; lb.disabled=false; return; }
   if(__oc==='first'){
+    if(String(pw||'').length<6){ if(msg0)msg0.textContent='كلمة سر المحطة لازم ٦ حروف على الأقل'; lb.disabled=false; return; }
     __spwStore(st,pw);
     if(msg0)msg0.textContent='أول مرة للمحطة دي — كلمة السر دي بقت باسورد المحطة';
   }
