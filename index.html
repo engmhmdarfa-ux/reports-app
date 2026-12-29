@@ -1349,7 +1349,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.036000';
+const BUILD='2026-12-29.037000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1516,6 +1516,13 @@ function monStation(){
     return raw||'—';
   }catch(e){return '—'}
 }
+function __monStName(){
+  /* 2026-12-29.037000: نفس مصدر الهيدر */
+  try{var f=curFl();var raw=(f&&String(f.station||'').trim())?__lat(String(f.station).trim()):'';if(!raw)return 'محطة —';return /^محطة/.test(raw)?raw:('محطة '+raw)}catch(e){return 'محطة —'}
+}
+function __monFlockNo(){
+  try{var f=curFl();var n=(f&&String(f.no||'').trim())?String(f.no).trim():'';return n?('قطيع '+n):'قطيع —'}catch(e){return 'قطيع —'}
+}
 function monTot(){[2,3,4,5].forEach(ci=>{let s=0,any=false;for(let i=0;i<6;i++){const inpEl=document.querySelector('[data-mon="f'+i+'_'+ci+'"]');const v=num(inpEl?inpEl.value:monAll()['f'+i+'_'+ci]);if(v){s+=v;any=true}}const el=$('monTot'+ci);if(el)el.textContent=any?s.toLocaleString('en-US'):''})}
 function monEdgeDay(last){
   try{
@@ -1582,7 +1589,7 @@ function monForm(){
    +'<div class="msec">ثانياً : البيض</div>'
    +'<table class="mon"><colgroup><col style="width:40%"><col style="width:30%"><col style="width:30%"></colgroup><thead><tr><th>البيان</th><th>خط الإناث</th><th>خط الذكور</th></tr></thead><tbody><tr><td class="bl">البيض المخصب الفعلى</td><td>'+inp('e_0')+'</td><td>'+inp('e_1')+'</td></tr></tbody></table>'
    +'<div class="msec">ثالثاً : العلف</div>'
-   +'<table class="mon"><colgroup><col style="width:14%"><col style="width:9%"><col style="width:13%"><col style="width:12%"><col style="width:13%"><col style="width:13%"><col style="width:26%"></colgroup><thead><tr>'+MONFCOLS.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+feedRows+totRow+'</tbody></table>'
+   +'<table class="mon monfeed"><colgroup><col style="width:14%"><col style="width:9%"><col style="width:13%"><col style="width:12%"><col style="width:13%"><col style="width:13%"><col style="width:26%"></colgroup><thead><tr>'+MONFCOLS.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+feedRows+totRow+'</tbody></table>'
    +'<div class="msig"><div><div class="mt">مدير المحطة</div><div class="ln"><span>التوقيع :</span><i></i></div></div><div><div class="mt">مدير المزارع</div><div class="ln"><span>التوقيع :</span><i></i></div></div></div>'
    +'<div class="mfoot">هذه الوثيقة ملكية خاصة وسرية لمجموعة شركات دواجن الوطنية</div>'
    +'</div>';
@@ -2325,7 +2332,8 @@ function render(){
     const g={};md.forEach((x,i)=>{const k=satOf(x.k);(g[k]=g[k]||[]).push({...x,st:t[i]})});
     const wks=Object.keys(g).sort().map(k=>{const a=g[k],tt=a.reduce((s,x)=>s+x.st.total,0),oo=a.reduce((s,x)=>s+x.st.ok,0),bb=a.reduce((s,x)=>s+sum(x.data,'birds',L),0);
       return{from:a[0].k,to:a[a.length-1].k,total:tt,ok:oo,prod:bb&&tt?(tt/bb*100).toFixed(1)+'%':'—',hatch:tt?(oo/tt*100).toFixed(1)+'%':'—'}});
-    $('view').innerHTML=`<div class="card scroll monwrap"><div id="repBody">${monForm()}</div></div>`
+    $('view').innerHTML=`<div class="card monhead"><b>تقرير شهري</b><div class="mhl"><span>${safe(__monStName())}</span><span>${safe(__monFlockNo())}</span></div></div>`
+      +`<div class="card scroll monwrap"><div id="repBody">${monForm()}</div></div>`
       +`<div class="card"><button class="print" data-print style="margin-top:0">طباعة التقرير الشهري</button></div>`
       +__repShareBtn('التقرير الشهري','ابعت صورة التقرير الشهري على واتساب')
       +`<div class="card"><b>ملخص الشهر</b><br><small>حسابات التطبيق — مش جزء من الفورم</small></div>`
@@ -10682,6 +10690,32 @@ document.addEventListener('click',function(e){
 window.addEventListener('online',function(){try{__resend()}catch(e){}});
 try{if('serviceWorker' in navigator&&location.hostname!=='raw.githubusercontent.com'&&(location.protocol==='https:'||location.hostname==='127.0.0.1'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(function(){})}}catch(e){}
 </script>
+<style id="monscreen">
+/* 2026-12-29.037000: شكل التقرير الشهري على الشاشة بشكل التطبيق — الطباعة والفورم الورقي زي ما هما */
+@media screen{
+  #view .monwrap{padding:0;background:transparent;border:0;box-shadow:none;border-radius:0;overflow:visible}
+  #view .monpaper{background:transparent;border:0;padding:0;color:var(--ink)}
+  #view .mh,#view .mcode,#view .mtitle,#view .msig,#view .mfoot{display:none!important}
+  #view .msec{display:block;font-size:15px;font-weight:800;color:var(--ink);margin:14px 0 8px;padding:0 4px}
+  #view .msec i{display:none}
+  #view table.mon{background:var(--card);border:1px solid var(--line);border-radius:18px;border-collapse:separate;border-spacing:0;overflow:hidden}
+  #view table.mon th,#view table.mon td{border:0;border-bottom:1px solid var(--line);border-left:1px solid var(--line);height:34px;font-size:12.5px;font-weight:700;color:var(--ink);padding:2px 3px}
+  #view table.mon th{background:var(--brand);font-size:12px;font-weight:800}
+  #view table.mon tr>*:first-child{border-left:0}
+  #view table.mon tbody tr:last-child td,#view table.mon tbody tr:last-child th{border-bottom:0}
+  #view table.mon td.bl{background:var(--bg);text-align:right;padding:0 8px;font-size:12.5px}
+  #view table.mon input{height:30px;font-size:13px;color:var(--ink);border-radius:8px}
+  #view table.mon input:focus{background:var(--brand);outline:0}
+  #view table.mon input.autof{color:var(--mute)}
+  #view table.mon tr.mtot td{background:var(--brand);font-weight:800;border-bottom:0}
+  #view table.monfeed th,#view table.monfeed td{font-size:11px;padding:1px 2px;height:30px}
+  #view table.monfeed td.bl{font-size:11px;padding:0 5px}
+  #view table.monfeed input{font-size:11.5px}
+  #view .monhead b{display:block;font-size:20px;line-height:1.5;font-weight:800;color:var(--ink)}
+  #view .monhead .mhl{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  #view .monhead .mhl span{background:var(--brand);color:var(--ink);border-radius:12px;padding:5px 12px;font-size:13px;font-weight:800}
+}
+</style>
 <style id="monprint">
 @media print{html,body{background:#fff!important}body>#sheet{background:#fff!important}#sheet .monpaper{background:#fff!important;box-shadow:none!important;border:0!important;margin:0!important;padding:0!important}#sheet .monpaper table{page-break-inside:avoid}}
 /* ---- تحديث جاهز: شيب جنب التاريخ في الهيدر (الخيار ٨) ---- */
