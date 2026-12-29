@@ -1085,7 +1085,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.006600';
+const BUILD='2026-12-29.006700';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -9561,10 +9561,10 @@ function __codeMake(){
     if(!au||!au.currentUser){try{alert('لازم تكون مسجل دخول الأول')}catch(e){}return}
     var vid='v'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
     var code='';for(var i=0;i<6;i++)code+=String(Math.floor(Math.random()*10));
-    var exp=Date.now()+30*60*1000;
+    var exp=0;
     __db.collection('codes').doc(code).set({v:vid,exp:exp,by:String(au.currentUser.uid||'')}).then(function(){
       try{
-        alert('كود الجهاز الجديد: '+code+'\n\nصالح نص ساعة. ابعته للشخص، وهو يكتبه في شاشة الدخول عند «عندي كود».');
+        alert('كود الجهاز الجديد: '+code+'\n\nالكود شغال على طول، فاحتفظ بيه. الدخول تاني على الجهاز ده بنفس الكود + كلمة السر.');
       }catch(e){}
     }).catch(function(e){
       try{alert('مش عارف أعمل الكود دلوقتي — '+(e&&e.code?e.code:''))}catch(x){}
@@ -9586,7 +9586,6 @@ function __codeJoin(){
       if(!d||!d.exists){if(msg)msg.textContent='الكود غلط أو انتهت صلاحيته';return}
       var o=d.data()||{};
       if(!o.v){if(msg)msg.textContent='الكود مش سليم';return}
-      if(Number(o.exp||0)&&Date.now()>Number(o.exp)){if(msg)msg.textContent='الكود انتهت صلاحيته — اطلب كود جديد';return}
       var mail='v'+String(o.v)+'@reports.app';
       var au=__authGet();
       if(!au||!au.createUserWithEmailAndPassword){if(msg)msg.textContent='مش عارف أفتح حساب دلوقتي';return}
