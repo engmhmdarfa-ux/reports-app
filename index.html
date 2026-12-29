@@ -1404,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.085000';
+const BUILD='2026-12-29.086000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -9377,6 +9377,7 @@ document.addEventListener('input',function(e){
   if(t.dataset.wtxw!==undefined&&t.dataset.wtxw!==''){wtxSet(t.dataset.wtxw,+t.dataset.i,'w',t.value);window.__pending=true;return}
   if(t.dataset.wtxc!==undefined&&t.dataset.wtxc!==''){wtxSet(t.dataset.wtxc,+t.dataset.i,'c',t.value);window.__pending=true;return}
   if(t.dataset.nxtrt){const sat=satOf($('date').value);const nx=iso(new Date(new Date(sat+'T12:00').getTime()+7*864e5));try{wtsWrite('nxTrt:'+nx,t.value)}catch(e){}return}
+  if(t.dataset&&t.dataset.rspk){const g=loadInit();g['mspk_'+t.dataset.rspk]=String(t.value)==='1'?'1':'0';g._date=$('date').value;saveInit(g);render();return}
   if(t.dataset.init){const g=loadInit();g[t.dataset.init]=t.value;g._date=$('date').value;saveInit(g);setTimeout(refreshBirds,0);return}
   if(t.dataset.type){const o=loadTypes();o[t.dataset.type]=t.value;saveTypes(o);return}
   if(t.dataset.cum){if(cumLocked())return;const o=loadCumOpen();o[t.dataset.cum]=t.value;saveCumOpen(o);
@@ -9595,7 +9596,17 @@ function rep1(d,pr,fix){
   const __inEditable=(!__contMode&&__firstDay);
   const __stageEditable=(__contMode&&__openDay($('date').value));
   const rowStage=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>((__stageEditable||fix)&&sec==='f')?`<td class="t"><input data-k="r1_${sec}_${h}" value="${safe(d['r1_'+sec+'_'+h])}" inputmode="decimal"></td>`:`<td class="t" data-b="${sec}_${h}">${safe(d['r1_'+sec+'_'+h])}</td>`).join('')}${dw(sec)}</tr>`;
-  const rowInit=`<tr><th class="lblc">عدد الطيور عند الاستلام</th>${H8.map(h=>pr?`<td>${safe(gi['f_'+h]||'')} / ${safe(gi['m_'+h]||'')}</td>`:`<td class="split"><span class="sp"><input data-init="f_${h}" value="${safe(gi['f_'+h]||'')}" inputmode="decimal"><input data-init="m_${h}" value="${safe(gi['m_'+h]||'')}" inputmode="decimal"></span></td>`).join('')}</tr>`;
+  const __rspk=h=>{try{return String(gi['mspk_'+h]||'')==='1'}catch(e){return false}};
+  const __rsel=h=>`<select data-rspk="${h}" style="font:inherit;font-size:9px;padding:0 2px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%;max-width:74px;margin-top:2px"><option value="0"${__rspk(h)?'':' selected'}>عادي</option><option value="1"${__rspk(h)?' selected':''}>سبايكينج</option></select>`;
+  const rowInit=`<tr><th class="lblc">عدد الطيور عند الاستلام</th>${H8.map(h=>{
+    if(pr)return `<td>${safe(gi['f_'+h]||'')} / ${safe(gi['m_'+h]||'')}${__rspk(h)?' ('+safe(gi['mcn_'+h]||'')+'/'+safe(gi['mco_'+h]||'')+')':''}</td>`;
+    const fInp=`<input data-init="f_${h}" value="${safe(gi['f_'+h]||'')}" inputmode="decimal">`;
+    const spkOn=(h==='A'||h==='G')&&__rspk(h);
+    const mSide=spkOn
+      ?`<span class="spkc"><div class="spkrow"><i>ج</i><input data-init="mcn_${h}" value="${safe(gi['mcn_'+h]||'')}" inputmode="decimal"></div><div class="spkrow"><i>ق</i><input data-init="mco_${h}" value="${safe(gi['mco_'+h]||'')}" inputmode="decimal"></div></span>`
+      :`<input data-init="m_${h}" value="${safe(gi['m_'+h]||'')}" inputmode="decimal">`;
+    const sel=(h==='A'||h==='G')?__rsel(h):'';
+    return `<td class="split"><span class="sp">${fInp}${mSide}</span>${sel}</td>`}).join('')}</tr>`;
   const ty=loadTypes();
   const tF=[ty.ff,ty.fm].filter(Boolean).join(' / '), tM=[ty.mf,ty.mm].filter(Boolean).join(' / ');
   const rowType=`<tr><th class="lblc">نوع الطيور</th>${H8.map((h,i)=>`<td>${safe(i<6?tF:tM)}</td>`).join('')}<td class="totc"></td><td class="totc"></td></tr>`;
@@ -9605,14 +9616,15 @@ function rep1(d,pr,fix){
   h+=T(headS+penRow+rowType+ageRow);
   h+=T(headS+rowStage('f','مرحل')+rowS('fd','نفوق')+rowS('fs','مباع')+rowCalc('fr','رصيد'));
   const spk=h=>spkOn(d,h,$('date').value);
-  const spkBar=pr?'':`<div class="feedbar"><span>استلام سبايكينج:</span>${['A','G'].map(h=>`<button data-spk="${h}" class="${spk(h)?'on':''}">عنبر ${h}</button>`).join('')}<small style="font-size:9px;color:var(--mute)">ج = جديدة · ق = قديمة</small></div>`;
-  const mCell=(sec,h,editable)=>spk(h)
+  const spkM=h=>false;
+  const spkBar='';
+  const mCell=(sec,h,editable)=>spkM(h)
     ? `<td class="spkc"><div class="spkrow"><i>ج</i>${(editable||fix||(sec==='m'&&!__has(d['r1_mn_'+h])))?`<input data-k="r1_${sec}n_${h}" value="${safe(d['r1_'+sec+'n_'+h])}" inputmode="decimal">`:`<b data-b="${sec}n_${h}">${safe(d['r1_'+sec+'n_'+h])}</b>`}</div><div class="spkrow"><i>ق</i>${(editable||fix||(sec==='m'&&!__has(d['r1_mo_'+h])))?`<input data-k="r1_${sec}o_${h}" value="${safe(d['r1_'+sec+'o_'+h])}" inputmode="decimal">`:`<b data-b="${sec}o_${h}">${safe(d['r1_'+sec+'o_'+h])}</b>`}</div></td>`
     : (editable?cellIn('r1_'+sec+'_'+h,d,pr):`<td class="t" data-b="${sec}_${h}">${safe(d['r1_'+sec+'_'+h])}</td>`);
-  const anySpk=spk('A')||spk('G');
-  const boxOf=(sec,h)=>spk(h)?[num(d['r1_'+sec+'n_'+h]),num(d['r1_'+sec+'o_'+h])]:[0,num(d['r1_'+sec+'_'+h])];
+  const anySpk=false;
+  const boxOf=(sec,h)=>spkM(h)?[num(d['r1_'+sec+'n_'+h]),num(d['r1_'+sec+'o_'+h])]:[0,num(d['r1_'+sec+'_'+h])];
   const dwM=(sec)=>{const grp=(a,b)=>{let nn=0,oo=0;for(let i=a;i<=b;i++){const v=boxOf(sec,H8[i]);nn+=v[0];oo+=v[1]}return [nn,oo]};
-    const cell=(k,g)=>anySpk?`<td class="spkc"><div class="spkrow"><i>ج</i><b data-b="${sec}n${k}">${g[0]}</b></div><div class="spkrow"><i>ق</i><b data-b="${sec}o${k}">${g[1]}</b></div></td>`:`<td class="totc" data-s="${sec}_${k}">${g[0]+g[1]}</td>`;
+    const cell=(k,g)=>false?`<td class="spkc"><div class="spkrow"><i>ج</i><b data-b="${sec}n${k}">${g[0]}</b></div><div class="spkrow"><i>ق</i><b data-b="${sec}o${k}">${g[1]}</b></div></td>`:`<td class="totc" data-s="${sec}_${k}">${g[0]+g[1]}</td>`;
     return cell('D',grp(0,5))+cell('W',grp(6,7))};
   const rowM2=(sec,t,editable)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>mCell(sec,h,editable)).join('')}${dwM(sec)}</tr>`;
   h+=spkBar+T(headS+rowM2('m','مرحل',__stageEditable||!!fix)+rowM2('md','نفوق',true)+rowM2('ms','مباع',true)+rowM2('mr','رصيد',false));
