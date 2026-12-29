@@ -647,12 +647,24 @@ const __cache=new Map();
 /* ---- local first: fill the in-memory copy from the device before anything paints ---- */
 /* ===== 2026-12-29.001200: كل محطة ليها بياناتها لوحدها ===== */
 var __OWNER_ST='5';
-function __curSt(){try{var v=window.localStorage.getItem('__st');return /^[1-8]$/.test(v||'')?v:'1'}catch(e){return '1'}}
-function __isVaultAcct(){try{if(window.localStorage.getItem('__vault')==='1')return true;var v=String(__vid()||'');return /^v/.test(v)}catch(e){return false}}
+function __curSt(){try{var v=window.localStorage.getItem('__st');return /^[1-8]$/.test(v||'')?v:__OWNER_ST}catch(e){return __OWNER_ST}}
+function __isVaultAcct(){try{var f=window.localStorage.getItem('__vault');if(f&&f!=='0')return true;var v=String(__vid()||'');return /^v/.test(v)}catch(e){return false}}
+function __vaultPrefix(){
+  try{
+    var f=String(window.localStorage.getItem('__vault')||'');
+    if(f&&f!=='0'&&f!=='1')return f+':';
+    var v=String(__vid()||'');
+    if(/^v/.test(v))return v+':';
+  }catch(e){}
+  return '';
+}
+function __stPrefix(){var vp=__vaultPrefix();if(vp)return vp;return 'st'+__curSt()+':'}
+function __srcTag(){var vp=__vaultPrefix();return vp?vp:String(__curSt())}
 function __myOwnerSt(){try{return __isVaultAcct()?__curSt():__OWNER_ST}catch(e){return __OWNER_ST}}
 function __isDataKey(k){
   k=String(k||'');if(!k)return false;
   if(/^st[1-8]:/.test(k))return false;
+  if(/^v[a-z0-9]+:/.test(k))return false;
   if(k.indexOf('__')===0)return false;
   if(k.indexOf('spw')===0)return false;
   if(k.indexOf('dev')===0)return false;
@@ -709,7 +721,7 @@ function __fid(id){
   id=String(id);var st=__curSt();
   if(id==='spw:s'+st)return 'spw';
   if(id==='mbrs:s'+st)return 'mbrs';
-  var p='st'+st+':';
+  var p=__stPrefix();
   if(id.indexOf(p)===0)return id.slice(p.length);
   return id;
 }
@@ -717,12 +729,15 @@ function __lk(id){
   id=String(id);
   if(id==='spw')return 'spw:s'+__curSt();
   if(id==='mbrs')return 'mbrs:s'+__curSt();
-  return 'st'+__curSt()+':'+id;
+  return __stPrefix()+id;
 }
-function __sk(k){k=String(k);if(!__isDataKey(k))return k;return 'st'+__curSt()+':'+k}
+function __sk(k){k=String(k);if(!__isDataKey(k))return k;return __stPrefix()+k}
 function __unsk(p){
-  p=String(p);var m=/^st([1-8]):(.+)$/.exec(p);
-  if(m){if(m[1]!==__curSt())return null;return m[2]}
+  p=String(p);
+  var pre=__stPrefix();
+  if(p.indexOf(pre)===0&&p.length>pre.length)return p.slice(pre.length);
+  if(/^st[1-8]:/.test(p))return null;
+  if(/^v[a-z0-9]+:/.test(p))return null;
   if(__isDataKey(p))return (__curSt()===__myOwnerSt())?p:null;
   return p;
 }
@@ -743,7 +758,7 @@ function __stGuard(){
       for(var j=0;j<ks.length;j++){var kk=ks[j];
         if(kk.indexOf('__')===0)continue;
         if(kk.indexOf(pref)===0){try{__RAWSTORE.removeItem(kk)}catch(e){}continue}
-        if(left===__OWNER_ST&&__isDataKey(kk)&&!/^st[1-8]:/.test(kk)){try{__RAWSTORE.removeItem(kk)}catch(e){}}
+        if(left===__OWNER_ST&&__isDataKey(kk)&&!/^st[1-8]:/.test(kk)&&!/^v[a-z0-9]+:/.test(kk)){try{__RAWSTORE.removeItem(kk)}catch(e){}}
       }
       try{__cache.clear()}catch(e){}
       try{window.__blockWrites=1}catch(e){}
@@ -778,19 +793,20 @@ __migrate();
   if(!__RAWSTORE)return;
   var shim={
     getItem:function(k){k=String(k);var v=__RAWSTORE.getItem(__sk(k));
-      if(v===null&&__isDataKey(k)&&String(k).indexOf('member_')!==0&&__curSt()===__myOwnerSt()){try{v=__RAWSTORE.getItem(k)}catch(e){}}
+      if(v===null&&__isDataKey(k)&&String(k).indexOf('member_')!==0&&!__isVaultAcct()&&__curSt()===__myOwnerSt()){try{v=__RAWSTORE.getItem(k)}catch(e){}}
       return v},
     setItem:function(k,v){__RAWSTORE.setItem(__sk(k),String(v))},
     removeItem:function(k){__RAWSTORE.removeItem(__sk(k))},
     key:function(i){var ks=shim.__keys();return (i>=0&&i<ks.length)?ks[i]:null},
     clear:function(){var ks=shim.__keys();for(var i=0;i<ks.length;i++)shim.removeItem(ks[i])},
     __keys:function(){
-      var out=[],seen={},cur=__curSt();
+      var out=[],seen={},cur=__curSt(),pre=__stPrefix(),vault=__isVaultAcct();
       for(var i=0;i<__RAWSTORE.length;i++){
         var p=__RAWSTORE.key(i);if(!p)continue;
-        var m=/^st([1-8]):(.+)$/.exec(p);
-        if(m){if(m[1]===cur&&!seen[m[2]]){seen[m[2]]=1;out.push(m[2])}continue}
-        if(__isDataKey(p)){if(cur===__myOwnerSt()&&String(p).indexOf('member_')!==0&&!seen[p]){seen[p]=1;out.push(p)}continue}
+        if(p.indexOf(pre)===0&&p.length>pre.length){var nm=p.slice(pre.length);if(!seen[nm]){seen[nm]=1;out.push(nm)}continue}
+        if(/^st[1-8]:/.test(p))continue;
+        if(/^v[a-z0-9]+:/.test(p))continue;
+        if(__isDataKey(p)){if(!vault&&cur===__myOwnerSt()&&String(p).indexOf('member_')!==0&&!seen[p]){seen[p]=1;out.push(p)}continue}
         out.push(p);
       }
       return out}
@@ -955,14 +971,32 @@ try{
   });
 }catch(e){}
 
+function __vaultMigrate(){
+  try{
+    if(!__RAWSTORE)return;
+    if(!__isVaultAcct())return;
+    var pre=__vaultPrefix();if(!pre)return;
+    var mk='__vmig:'+pre;
+    if(__RAWSTORE.getItem(mk)==='1')return;
+    var ks=[];for(var i=0;i<__RAWSTORE.length;i++){var k=__RAWSTORE.key(i);if(k)ks.push(k)}
+    for(var j=0;j<ks.length;j++){
+      var kk=ks[j];
+      if(kk.indexOf('st1:')!==0)continue;
+      var nm=kk.slice(4);
+      if(__RAWSTORE.getItem(pre+nm)===null){try{__RAWSTORE.setItem(pre+nm,__RAWSTORE.getItem(kk))}catch(e){}}
+      try{__RAWSTORE.setItem('__src:'+nm,pre)}catch(e){}
+    }
+    __RAWSTORE.setItem(mk,'1');
+  }catch(e){}
+}
 function __srcOf(k){try{return __RAWSTORE?__RAWSTORE.getItem('__src:'+k):null}catch(e){return null}}
 function __keepLocalKey(k){
-  var m=/^st([1-8]):/.exec(k);
-  if(m)return m[1]===__curSt();
   if(!__isDataKey(k))return true;
   var s=__srcOf(k);
-  if(s)return s===__curSt();
-  return __curSt()===__myOwnerSt();
+  if(!s)return true;
+  if(s===__srcTag()||s===__curSt())return true;
+  if(/^[1-8]$/.test(String(s)))return false;
+  return true;
 }
 function __hydrate(){try{var ks=[];for(let i=0;i<window.localStorage.length;i++){var k=window.localStorage.key(i);if(k)ks.push(k)}
 for(var j=0;j<ks.length;j++){var kk=ks[j];if(kk.indexOf('__src:')===0)continue;
@@ -1094,7 +1128,7 @@ function __resend(){try{const p=JSON.parse(window.localStorage.getItem('pend')||
   if(__q.size){clearTimeout(__qt);__qt=setTimeout(__flush,600)}}catch(e){}}
 var __memSyncT=null;
 function __put(k,v){if(String(k).indexOf('member_')===0){clearTimeout(__memSyncT);__memSyncT=setTimeout(function(){try{__memSync()}catch(e){}},900)}
-if(window.__blockWrites&&__isDataKey(k))return;if(__col&&!window.__loaded&&__isDataKey(k))return;try{window.localStorage.setItem(k,v)}catch(e){}if(__isDataKey(k)){try{window.localStorage.setItem('__src:'+k,__curSt())}catch(e){}}
+if(window.__blockWrites&&__isDataKey(k))return;if(__col&&!window.__loaded&&__isDataKey(k))return;try{window.localStorage.setItem(k,v)}catch(e){}if(__isDataKey(k)){try{window.localStorage.setItem('__src:'+k,__srcTag())}catch(e){}}
   if(String(k).indexOf('dev:')!==0){try{if(window.__devBeat)window.__devBeat(false)}catch(e){}}
   try{if(window.__devTouch&&String(k).indexOf('dev')!==0)window.__devTouch(k)}catch(e){}
   if((window.__devOffNow||window.__devPendNow||window.__devKickNow)&&String(k).indexOf('dev')!==0)return;
@@ -1117,7 +1151,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.007300';
+const BUILD='2026-12-29.007400';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -8919,6 +8953,7 @@ async function __go(){
   try{__idFix()}catch(e){}
   try{__stGuard()}catch(e){}
   if(window.__needReload){try{location.reload();return}catch(e){}}
+  try{__vaultMigrate()}catch(e){}
   __hydrate();
   try{if(!window.__booted){__app(__LS);window.__booted=1}}catch(e){console.error('boot',e)}
   try{
@@ -8928,7 +8963,7 @@ async function __go(){
   if(__col){
     let __n=0;
     try{const s=await __coll().get();__n=s.size;window.__cloudState='ok';try{window.localStorage.setItem('syncAt',String(Date.now()));if(window.__syncLineUpd)window.__syncLineUpd()}catch(e){};try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){};const __push=[];
-      s.forEach(d=>{const __phys=String(d.id||'');if(__phys.indexOf('__')===0)return;const k=__unsk(__phys);if(k===null)return;const dd=d.data()||{};if(__wtsNewer(k,dd.ts)||(__blank(dd.v)&&__keepLocal(k)))__push.push(k);else{__cache.set(k,dd.v);if(dd.v!==undefined){try{window.localStorage.setItem(k,dd.v);if(__isDataKey(k))window.localStorage.setItem('__src:'+k,__curSt())}catch(e){}}}});
+      s.forEach(d=>{const __phys=String(d.id||'');if(__phys.indexOf('__')===0)return;const k=__unsk(__phys);if(k===null)return;const dd=d.data()||{};if(__wtsNewer(k,dd.ts)||(__blank(dd.v)&&__keepLocal(k)))__push.push(k);else{__cache.set(k,dd.v);if(dd.v!==undefined){try{window.localStorage.setItem(k,dd.v);if(__isDataKey(k))window.localStorage.setItem('__src:'+k,__srcTag())}catch(e){}}}});
       if(__push.length){__push.forEach(k=>{if(__cache.has(k))__q.set(__sk(k),__cache.get(k))});clearTimeout(__qt);__qt=setTimeout(__flush,900)}
     }catch(e){console.warn('load',e);window.__cloudState='fail';try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){}}
     try{window.__loaded=(window.__cloudState==='ok'||__hasData()||__isVaultAcct())?1:0}catch(e){window.__loaded=1}
@@ -9093,7 +9128,7 @@ function __idFix(){
     }
   }catch(e){}
 }
-async function __enter(){ try{__idFix()}catch(e){}; try{var __vu=(typeof __authGet==='function')?__authGet():null;var __vm=__vu&&__vu.currentUser?String(__vu.currentUser.email||''):'';if(__vm&&/^v/i.test(__vm))localStorage.setItem('__vault','1')}catch(e){}; try{var __sv=localStorage.getItem('__st');if(/^[1-8]$/.test(__sv||''))localStorage.setItem('__stLock',__sv)}catch(e){}; try{localStorage.removeItem('__loggedOut')}catch(e){}; if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)}
+async function __enter(){ try{__idFix()}catch(e){}; try{var __vu=(typeof __authGet==='function')?__authGet():null;var __vm=__vu&&__vu.currentUser?String(__vu.currentUser.email||''):'';var __vl=__vm?String(__vm.split('@')[0]).split('.')[0]:'';if(__vl&&/^v/.test(__vl)){localStorage.setItem('__vault',__vl);if(!/^[1-8]$/.test(localStorage.getItem('__st')||''))localStorage.setItem('__st',__OWNER_ST)}else if(__vm){localStorage.removeItem('__vault')}}catch(e){}; try{var __sv=localStorage.getItem('__st');if(/^[1-8]$/.test(__sv||''))localStorage.setItem('__stLock',__sv)}catch(e){}; try{localStorage.removeItem('__loggedOut')}catch(e){}; if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)}
   try{if(!__col&&typeof __fbInit==='function')__fbInit()}catch(e){}
   try{if(typeof __resend==='function')__resend()}catch(e){} }
 const __lm=document.getElementById('lgMode');
@@ -9631,7 +9666,8 @@ function __codeJoin(){
       if(!au||!au.createUserWithEmailAndPassword){if(msg)msg.textContent='مش عارف أفتح حساب دلوقتي';return}
       au.createUserWithEmailAndPassword(mail,String(pw)).then(function(){
         if(Number(o.vo||0)===1)__vOwnMark('v'+String(o.v),(au.currentUser||{}).uid);
-        try{localStorage.setItem('__vault','1')}catch(e){}
+        try{localStorage.setItem('__vault','v'+String(o.v))}catch(e){}
+        try{localStorage.setItem('__st',__OWNER_ST)}catch(e){}
         try{localStorage.removeItem('__loggedOut')}catch(e){}
         try{location.replace(location.pathname+location.search)}catch(e){}
       }).catch(function(e){
@@ -9639,7 +9675,8 @@ function __codeJoin(){
         if(c==='auth/email-already-in-use'){
           au.signInWithEmailAndPassword(mail,String(pw)).then(function(){
             if(Number(o.vo||0)===1)__vOwnMark('v'+String(o.v),(au.currentUser||{}).uid);
-            try{localStorage.setItem('__vault','1')}catch(e){}
+            try{localStorage.setItem('__vault','v'+String(o.v))}catch(e){}
+        try{localStorage.setItem('__st',__OWNER_ST)}catch(e){}
         try{localStorage.removeItem('__loggedOut')}catch(e){}
             try{location.replace(location.pathname+location.search)}catch(e){}
           }).catch(function(){
