@@ -1404,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.104000';
+const BUILD='2026-12-29.105000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -9583,6 +9583,7 @@ const ADLOGKEY='editlog', ADVACKEY='vacc';
 const __adPrevDay=dk=>{try{const ks=Object.keys(BK()).map(k=>k.replace(/^day:/,'')).filter(x=>x<dk).sort();for(let i=ks.length-1;i>=0;i--){if(__dbHas(ks[i]))return ks[i]}return ''}catch(e){return ''}};
 function __adLog(){try{return JSON.parse(localStorage.getItem(ADLOGKEY))||[]}catch(e){return[]}}
 function __adPush(rec){try{const a=__adLog();a.push(rec);while(a.length>800)a.shift();localStorage.setItem(ADLOGKEY,JSON.stringify(a))}catch(e){}}
+const __adN=v=>v?v.toLocaleString('en-US'):'0';
 function __adUser(){try{return (__stLabel()||'—')+' / قطيع '+((curFl()||{}).no||'—')}catch(e){return '—'}}
 function __adDl(name,text,mime){try{const b=new Blob([text],{type:mime||'application/json;charset=utf-8'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},800);return true}catch(e){return false}}
 function __adAudit(dk){
@@ -9720,9 +9721,9 @@ window.__adRun=function(what){
     w.forEach(x=>{const d=x.data;fT+=stats(d,F).total;mT+=stats(d,M).total;fD+=sum(d,'r1_fd_',F)+sum(d,'r1_fs_',F);mD+=sum(d,'r1_md_',M)+sum(d,'r1_ms_',M);fF+=sum(d,'r1_fco_',F.map(l=>l+'_f'));mF+=sum(d,'r1_fco_',M.map(l=>l+'_m'))});
     const pc=(a,b)=>b?(a/b*100).toFixed(1)+'%':'—';
     document.getElementById('adLines').innerHTML='<div style="margin-top:10px;font-size:12.5px;line-height:2"><table class="drep" style="width:100%"><tr><th class="lblc">البيان</th><th>A–F إناث</th><th>G–H ذكور</th></tr>'
-      +'<tr><th class="lblc">البيض</th><td>'+N(fT)+'</td><td>'+N(mT)+'</td></tr>'
-      +'<tr><th class="lblc">النفوق + المباع</th><td>'+N(fD)+'</td><td>'+N(mD)+'</td></tr>'
-      +'<tr><th class="lblc">العلف</th><td>'+N(fF)+'</td><td>'+N(mF)+'</td></tr>'
+      +'<tr><th class="lblc">البيض</th><td>'+__adN(fT)+'</td><td>'+__adN(mT)+'</td></tr>'
+      +'<tr><th class="lblc">النفوق + المباع</th><td>'+__adN(fD)+'</td><td>'+__adN(mD)+'</td></tr>'
+      +'<tr><th class="lblc">العلف</th><td>'+__adN(fF)+'</td><td>'+__adN(mF)+'</td></tr>'
       +'<tr><th class="lblc">نسبة الإناث من البيض</th><td colspan="2">'+pc(fT,fT+mT)+'</td></tr></table></div>';
     return;
   }
