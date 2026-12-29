@@ -521,37 +521,23 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 .gmini{border:1px solid var(--line);background:#FDF6E4;border-radius:9px;font:inherit;font-size:11px;font-weight:800;padding:4px 8px;color:var(--ink)}
 .wtxgen{padding:8px 14px;border-radius:20px;border:1px solid #CBD9D4;background:#e7f4ee;color:#214332;font:inherit;font-weight:800;font-size:12.5px}
 </style><style>
-/* ---- شاشة الأكواد الخاصة بالخزنة ---- */
-.vt-hero{display:flex;gap:12px;align-items:flex-start;background:var(--brand);border:1px solid var(--brandDark);border-radius:22px;padding:14px;margin-bottom:12px}
-.vt-ico{flex:none;width:42px;height:42px;border-radius:14px;background:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px #0f3a2f22}
-.vt-ico svg{width:21px;height:21px;display:block}
-.vt-hero b{display:block;font-size:14.5px;font-weight:800;color:var(--ink);line-height:1.5}
-.vt-hero small{display:block;margin-top:3px;font-size:11.5px;line-height:1.9;color:var(--mute);font-weight:600}
-.vt-cta{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;background:var(--ink);color:#fff;border:0;border-radius:18px;padding:15px;font:inherit;font-size:16px;font-weight:800;box-shadow:0 6px 16px #0f3a2f26}
-.vt-cta:active{transform:translateY(1px)}
-.vt-cta svg{width:19px;height:19px;flex:none;display:block}
-.vt-hint{text-align:center;font-size:11px;font-weight:700;color:#8CA396;margin:7px 0 16px}
-.vt-sec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 3px 8px}
-.vt-sec b{font-size:13.5px;font-weight:800;color:var(--ink)}
-.vt-count{font-size:11px;font-weight:800;color:var(--ink);background:var(--brand);border:1px solid var(--brandDark);border-radius:999px;padding:1px 9px;min-width:22px;text-align:center}
-.vt-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:4px 14px;box-shadow:0 3px 12px #0f3a2f12;margin-bottom:14px}
-.vt-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid #EEF5F2}
-.vt-row:first-child{border-top:0}
-.vt-av{flex:none;width:38px;height:38px;border-radius:50%;background:var(--brand);border:1px solid var(--brandDark);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;line-height:1}
-.vt-nm{min-width:0;flex:1}
-.vt-nm b{display:block;font-size:13.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vt-uid{display:inline-block;margin-top:3px;font-size:9.5px;font-weight:700;color:#7E9488;background:#F3F7F5;border:1px solid #E7EFEB;border-radius:999px;padding:1px 7px;direction:ltr;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
-.vt-kick{flex:none;font:inherit;font-size:11px;font-weight:800;color:#7E9488;background:transparent;border:1px solid var(--line);border-radius:10px;padding:6px 11px}
-.vt-kick.on{color:#fff;background:#8A2020;border-color:#8A2020}
-.vt-empty{border:1.5px dashed var(--brandDark);border-radius:18px;padding:17px 14px;text-align:center;background:#FBFDFC}
-.vt-empty b{display:block;font-size:12.5px;font-weight:800;color:var(--ink)}
-.vt-empty small{display:block;margin-top:4px;font-size:11px;font-weight:600;color:#8CA396;line-height:1.85}
-.vt-step{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid #EEF5F2}
-.vt-step:first-child{border-top:0}
-.vt-dot{flex:none;width:22px;height:22px;border-radius:50%;background:var(--brand);border:1px solid var(--brandDark);color:var(--ink);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1}
-.vt-step b{display:block;font-size:12.5px;font-weight:800;color:var(--ink);line-height:1.5}
-.vt-step small{display:block;margin-top:2px;font-size:10.8px;font-weight:600;color:#8CA396;line-height:1.75}
-.vt-back{width:100%;background:var(--brand);color:var(--ink);border:1px solid var(--brandDark);border-radius:16px;padding:13px;font:inherit;font-size:14.5px;font-weight:800;margin-top:2px}
+.b-lead{font-size:11.5px;font-weight:700;color:var(--mute);line-height:1.9;padding:0 4px 14px}
+.b-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px 11px;border-bottom:1px solid var(--line)}
+.b-bar b{font-size:13px;font-weight:800;color:var(--ink)}
+.b-pill{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:12px;font-weight:800;box-shadow:0 4px 10px #0f3a2f22}
+.b-pill svg{width:14px;height:14px;flex:none;display:block}
+.b-row{display:flex;align-items:center;gap:11px;padding:12px 4px;border-bottom:1px solid #EEF5F2}
+.b-av{flex:none;width:32px;height:32px;border-radius:50%;background:var(--brand);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;line-height:1}
+.b-nm{flex:1;min-width:0}
+.b-nm b{display:block;font-size:13px;font-weight:800;color:var(--ink)}
+.b-uid{display:inline-block;margin-top:2px;font-size:9.5px;font-weight:700;color:#9BB0A7;direction:ltr;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b-kick{flex:none;font:inherit;font-size:11.5px;font-weight:800;color:#9BB0A7;background:none;border:0;padding:6px 2px}
+.b-kick.on{color:#8A2020}
+.b-empty{padding:20px 4px;text-align:center;border-bottom:1px solid #EEF5F2}
+.b-empty b{display:block;font-size:12px;font-weight:800;color:var(--ink)}
+.b-empty small{display:block;margin-top:3px;font-size:10.8px;color:#9BB0A7;font-weight:600;line-height:1.85}
+.b-note{font-size:10.8px;font-weight:700;color:#9BB0A7;line-height:1.9;padding:14px 4px 0}
+.b-back{margin-top:6px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--mute);font:inherit;font-size:13.5px;font-weight:800;padding:12px}
 </style></head><body dir="rtl">
 <script>
 /* ES5 فقط — لازم يشتغل حتى لو باقي الصفحة ما اشتغلتش */
@@ -1288,7 +1274,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.009200';
+const BUILD='2026-12-29.009300';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -7169,36 +7155,26 @@ function vaultTab(){
   if(!__vaultOwner())return '';
   var __in=__isVaultAcct();
   var h='';
-  h+='<div class="vt-hero"><div class="vt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#D0A858" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.2" y="10" width="15.6" height="9.6" rx="2.6"/><path d="M7.9 10V7.3a4.1 4.1 0 0 1 8.2 0V10"/><circle cx="12" cy="14.6" r="1.2" fill="#D0A858" stroke="none"/><path d="M12 15.8v1.9"/></svg></div>'
-    +'<div><b>'+(__in?'كود الخزنة بيدخل صاحبه على نفس بياناتك':'كود الخزنة بيدخل صاحبه على بيانات لوحده')+'</b>'
-    +'<small>'+(__in?'كل واحد بيدخل بكود منك، وله كلمة سر لوحده محدش يشوفها.':'كل واحد بيدخل بكود منك، وبيبقى عنده بياناته وكلمة سرّه لوحده.')+'</small></div></div>';
-  h+='<button class="vt-cta" onclick="try{window.__codeMake()}catch(e){}">'
-    +'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>'
-    +'توليد كود لجهاز جديد</button>';
-  if(__in)h+='<div class="vt-hint">الكود بيظهرلك هنا، وانت اللي بتديه لمين تحب.</div>';
+  h+='<div class="b-lead">'+(__in?'كود الخزنة بيدخل صاحبه على نفس بياناتك، وكل واحد له كلمة سر لوحده محدش يشوفها.':'كود الخزنة بيدخل صاحبه على بيانات لوحده وكلمة سر لوحده.')+'</div>';
   if(__in){
     var __um=__uidsMap(),__uk=Object.keys(__um);
-    h+='<div class="vt-sec"><b>المهندسين على الخزنة</b>'+(__uk.length?'<span class="vt-count">'+__uk.length+'</span>':'')+'</div>';
+    h+='<div class="b-bar"><b>المهندسين على الخزنة'+(__uk.length?' ('+__uk.length+')':'')+'</b>'
+      +'<button class="b-pill" onclick="try{window.__codeMake()}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>كود جديد</button></div>';
     if(__uk.length){
-      h+='<div class="vt-card">'+__uk.map(function(u){
+      h+=__uk.map(function(u){
         var __nm=String(__um[u]||u),__ini=__nm.trim().charAt(0)||'؟';
-        return '<div class="vt-row"><div class="vt-av">'+safe(__ini)+'</div>'
-          +'<div class="vt-nm"><b>'+safe(__nm)+'</b><span class="vt-uid">'+safe(String(u))+'</span></div>'
-          +'<button class="devkick vt-kick'+(window.__kickUidPending===u?' on':'')+'" data-kickuid="'+safe(u)+'">'+(window.__kickUidPending===u?'متأكد؟':'حذف')+'</button>'
-          +'</div>'}).join('')+'</div>';
-      h+='<div class="vt-hint" style="margin-top:-4px">لو حذفت واحد، حسابه يتقفل ومش هيفتح التطبيق ولا يقرا البيانات. هيرجع بكود جديد منك.</div>';
+        return '<div class="b-row"><div class="b-av">'+safe(__ini)+'</div>'
+          +'<div class="b-nm"><b>'+safe(__nm)+'</b><span class="b-uid">'+safe(String(u))+'</span></div>'
+          +'<button class="b-kick'+(window.__kickUidPending===u?' on':'')+'" data-kickuid="'+safe(u)+'">'+(window.__kickUidPending===u?'متأكد؟':'حذف')+'</button></div>'}).join('');
     }else{
-      h+='<div class="vt-empty"><b>مفيش مهندسين على الخزنة لسه</b><small>أول واحد يدخل بكود منك هيظهر هنا، وتقدر تحذفه في أي وقت.</small></div>';
+      h+='<div class="b-empty"><b>مفيش مهندسين على الخزنة لسه</b><small>أول واحد يدخل بكود منك هيظهر هنا.</small></div>';
     }
+  }else{
+    h+='<div class="b-bar"><b>كود جديد</b><button class="b-pill" onclick="try{window.__codeMake()}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>توليد كود</button></div>'
+      +'<div class="b-empty"><b>الكود بيدخل صاحبه على بياناته هو</b><small>مش على بيانات محطتك، وكلمة سرّه لوحده.</small></div>';
   }
-  if(!__in){
-    h+='<div class="vt-card" style="padding:6px 14px">'
-      +'<div class="vt-step"><span class="vt-dot">1</span><div><b>تضغط توليد الكود</b><small>بيتعمل كود جديد ويظهرلك هنا على طول.</small></div></div>'
-      +'<div class="vt-step"><span class="vt-dot">2</span><div><b>تديه للي تحب</b><small>هو بيدخل بيه ويحط كلمة سر لوحده.</small></div></div>'
-      +'<div class="vt-step"><span class="vt-dot">3</span><div><b>بيبقى على بيانات لوحده</b><small>مش بيشوف بيانات محطتك.</small></div></div>'
-      +'</div>';
-  }
-  h+='<button class="vt-back" data-tab="home">رجوع</button>';
+  h+='<div class="b-note">'+(__in?'لو حذفت واحد، حسابه يتقفل ومش هيفتح التطبيق ولا يقرا البيانات. هيرجع بكود جديد منك.':'الكود بيظهرلك هنا، وانت اللي بتديه لمين تحب.').replace('</','&lt;/')+'</div>';
+  h+='<button class="b-back" data-tab="home">رجوع</button>';
   return h;
 }
 function devTab(){
