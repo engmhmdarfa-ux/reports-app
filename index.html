@@ -76,7 +76,7 @@ table.drep tr.sep td{background:var(--bg);height:10px}
 #sheet{display:none}
 .scroll table.drep th,.scroll table.drep td{min-width:52px}
 .scroll table.drep td.totc,.scroll table.drep td.spkc{min-width:66px}
-.scroll table.drep td.split{min-width:56px}
+.scroll table.drep td.split{min-width:78px}
 /* ===== day screen: colour blocks ===== */
 body.daymode .top{background:#214332;color:#fff;padding:16px 14px 20px;border-radius:0 0 24px 24px}
 body.daymode .top h1{color:#fff;font-size:20px;font-weight:800}
@@ -1380,7 +1380,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.060000';
+const BUILD='2026-12-29.061000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&]v=\d+/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2584,7 +2584,7 @@ function render(){
           else rows+=row(n,f,cls)})});
     } else {
       const sm=(k,o)=>{const fv=mval(w[0].k,k+'#f',o.n),mv=mval(w[0].k,k+'#m',o.n);
-        return `<span class="sp2"><input data-m="${k}#f|${o.n}" inputmode="decimal" value="${safe(fv)}" class="cellin" placeholder="إ"><input data-m="${k}#m|${o.n}" inputmode="decimal" value="${safe(mv)}" class="cellin" placeholder="ذ"></span>`};
+        return `<span class="sp2"><input data-m="${k}#f|${o.n}" inputmode="decimal" value="${safe(fv)}" class="cellin"><input data-m="${k}#m|${o.n}" inputmode="decimal" value="${safe(mv)}" class="cellin"></span>`};
       const pc=(k,o,cf,cm)=>{const a=cf||'',b=cm||'';
         return `<span class="sp2"><input data-m="${k}#f|${o.n}" inputmode="decimal" value="${safe(a)}" class="cellin" readonly><input data-m="${k}#m|${o.n}" inputmode="decimal" value="${safe(b)}" class="cellin" readonly></span>`};
       const calc=(k,o,v)=>o.g=='m'?pc(k,o,'',v):pc(k,o,v,'');
@@ -2596,9 +2596,9 @@ function render(){
         const sf=(o.ls||[o.n]).reduce((acc,l)=>acc+num(gi['f_'+l]),0);
         const sm2=(o.ls||[o.n]).reduce((acc,l)=>acc+num(gi['m_'+l]),0);
         const fv=mval(w[0].k,'init#f',o.n)||sf||'',mv=mval(w[0].k,'init#m',o.n)||sm2||'';
-        return `<span class="sp2"><input data-m="init#f|${o.n}" inputmode="decimal" value="${safe(fv)}" class="cellin" placeholder="إ"><input data-m="init#m|${o.n}" inputmode="decimal" value="${safe(mv)}" class="cellin" placeholder="ذ"></span>`};
+        return `<span class="sp2"><input data-m="init#f|${o.n}" inputmode="decimal" value="${safe(fv)}" class="cellin"><input data-m="init#m|${o.n}" inputmode="decimal" value="${safe(mv)}" class="cellin"></span>`};
       const txt=(k,o)=>{const fv=mval(w[0].k,k+'#f',o.n),mv=mval(w[0].k,k+'#m',o.n);
-        return `<span class="sp2"><input data-m="${k}#f|${o.n}" value="${safe(fv)}" class="cellin" placeholder="إ"><input data-m="${k}#m|${o.n}" value="${safe(mv)}" class="cellin" placeholder="ذ"></span>`};
+        return `<span class="sp2"><input data-m="${k}#f|${o.n}" value="${safe(fv)}" class="cellin"><input data-m="${k}#m|${o.n}" value="${safe(mv)}" class="cellin"></span>`};
       const A=[
         ['MORTALITY',[
           ['No. Of Bird Started With',o=>smI(o),''],
@@ -9171,8 +9171,8 @@ function rep1(d,pr,fix){
   const dw=(sec)=>`<td class="totc" data-s="${sec}_D">${sumPart(sec,0,5)}</td><td class="totc" data-s="${sec}_W">${sumPart(sec,6,7)}</td>`;
   const rowS=(sec,t,calc)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>cellIn('r1_'+sec+'_'+h,d,pr)).join('')}${calc===false?'<td class="totc"></td><td class="totc"></td>':dw(sec)}</tr>`;
   const rowH=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>cellIn('r1_'+sec+'_'+h,d,pr)).join('')}</tr>`;
-  const rowSplit=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>pr?`<td>${safe(d['r1_'+sec+'_'+h+'_f'])} / ${safe(d['r1_'+sec+'_'+h+'_m'])}</td>`:`<td class="split"><span class="sp"><input data-k="r1_${sec}_${h}_f" value="${safe(d['r1_'+sec+'_'+h+'_f'])}" inputmode="decimal" placeholder="إ"><input data-k="r1_${sec}_${h}_m" value="${safe(d['r1_'+sec+'_'+h+'_m'])}" inputmode="decimal" placeholder="ذ"></span></td>`).join('')}</tr>`;
-  const headS=`<tr><th rowspan="2" class="lblc">البيان</th><th colspan="8">العنابر</th><th colspan="2">الإجمالي</th></tr><tr>${H8.map(h=>`<th>${h}</th>`).join('')}<th>إجمالي A–F</th><th>إجمالي G–H</th></tr>`;
+  const rowSplit=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>pr?`<td>${safe(d['r1_'+sec+'_'+h+'_f'])} / ${safe(d['r1_'+sec+'_'+h+'_m'])}</td>`:`<td class="split"><span class="sp"><input data-k="r1_${sec}_${h}_f" value="${safe(d['r1_'+sec+'_'+h+'_f'])}" inputmode="decimal"><input data-k="r1_${sec}_${h}_m" value="${safe(d['r1_'+sec+'_'+h+'_m'])}" inputmode="decimal"></span></td>`).join('')}</tr>`;
+  const headS=`<tr><th rowspan="2" class="lblc">البيان</th><th colspan="8" style="text-align:right;padding-right:10px">العنابر</th><th colspan="2">الإجمالي</th></tr><tr>${H8.map(h=>`<th>${h}</th>`).join('')}<th>إجمالي A–F</th><th>إجمالي G–H</th></tr>`;
   const headH=`<tr><th class="lblc">البيان</th>${H8.map(h=>`<th>${h}</th>`).join('')}</tr>`;
   const T=(inner)=>`<div class="scroll" style="margin-bottom:10px"><table class="drep">${inner}</table></div>`;
   const wide=(k)=>pr?`<td colspan="10">${safe(d[k])}</td>`:`<td colspan="10"><input data-k="${k}" value="${safe(d[k])}"></td>`;
@@ -9186,7 +9186,7 @@ function rep1(d,pr,fix){
   const __inEditable=(!__contMode&&__firstDay);
   const __stageEditable=(__contMode&&__firstDay);
   const rowStage=(sec,t)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>((__stageEditable||fix)&&sec==='f')?`<td class="t"><input data-k="r1_${sec}_${h}" value="${safe(d['r1_'+sec+'_'+h])}" inputmode="decimal"></td>`:`<td class="t" data-b="${sec}_${h}">${safe(d['r1_'+sec+'_'+h])}</td>`).join('')}${dw(sec)}</tr>`;
-  const rowInit=`<tr><th class="lblc">عدد الطيور عند الاستلام</th>${H8.map(h=>pr?`<td>${safe(gi['f_'+h]||'')} / ${safe(gi['m_'+h]||'')}</td>`:`<td class="split"><span class="sp"><input data-init="f_${h}" value="${safe(gi['f_'+h]||'')}" inputmode="decimal" placeholder="إ"><input data-init="m_${h}" value="${safe(gi['m_'+h]||'')}" inputmode="decimal" placeholder="ذ"></span></td>`).join('')}</tr>`;
+  const rowInit=`<tr><th class="lblc">عدد الطيور عند الاستلام</th>${H8.map(h=>pr?`<td>${safe(gi['f_'+h]||'')} / ${safe(gi['m_'+h]||'')}</td>`:`<td class="split"><span class="sp"><input data-init="f_${h}" value="${safe(gi['f_'+h]||'')}" inputmode="decimal"><input data-init="m_${h}" value="${safe(gi['m_'+h]||'')}" inputmode="decimal"></span></td>`).join('')}</tr>`;
   const ty=loadTypes();
   const tF=[ty.ff,ty.fm].filter(Boolean).join(' / '), tM=[ty.mf,ty.mm].filter(Boolean).join(' / ');
   const rowType=`<tr><th class="lblc">نوع الطيور</th>${H8.map((h,i)=>`<td>${safe(i<6?tF:tM)}</td>`).join('')}<td class="totc"></td><td class="totc"></td></tr>`;
@@ -9211,11 +9211,11 @@ function rep1(d,pr,fix){
   const ftBar=pr?'':`<div class="feedbar"><span>نوع العلف:</span>${[['1','إنتاجي ١'],['2','إنتاجي ٢'],['12','إنتاجي ١ و٢'],['3','انتقالي']].map(([k,n])=>`<button data-feed="${k}" class="${ftv.ft==k?'on':''}">${n}</button>`).join('')}</div>`;
   const empT='<td class="totc"></td><td class="totc"></td><td class="totc"></td><td class="totc"></td>';
   const rowHT=(sec,t,three)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>cellIn('r1_'+sec+'_'+h,d,pr)).join('')}${three||empT}</tr>`;
-  const splitCells=(sec)=>H8.map(h=>pr?`<td>${safe(d['r1_'+sec+'_'+h+'_f'])} / ${safe(d['r1_'+sec+'_'+h+'_m'])}</td>`:`<td class="split"><span class="sp"><input data-k="r1_${sec}_${h}_f" value="${safe(d['r1_'+sec+'_'+h+'_f'])}" inputmode="decimal" placeholder="إ"><input data-k="r1_${sec}_${h}_m" value="${safe(d['r1_'+sec+'_'+h+'_m'])}" inputmode="decimal" placeholder="ذ"></span></td>`).join('');
+  const splitCells=(sec)=>H8.map(h=>pr?`<td>${safe(d['r1_'+sec+'_'+h+'_f'])} / ${safe(d['r1_'+sec+'_'+h+'_m'])}</td>`:`<td class="split"><span class="sp"><input data-k="r1_${sec}_${h}_f" value="${safe(d['r1_'+sec+'_'+h+'_f'])}" inputmode="decimal"><input data-k="r1_${sec}_${h}_m" value="${safe(d['r1_'+sec+'_'+h+'_m'])}" inputmode="decimal"></span></td>`).join('');
   const consCells=H8.map(h=>{const on=spk(h);
-    const sbox=on?(pr?`<b class="spfv">${safe(d['r1_fsp_'+h])}</b>`:`<input class="spfi" data-k="r1_fsp_${h}" value="${safe(d['r1_fsp_'+h])}" inputmode="decimal" placeholder="س">`):'';
+    const sbox=on?(pr?`<b class="spfv">${safe(d['r1_fsp_'+h])}</b>`:`<input class="spfi" data-k="r1_fsp_${h}" value="${safe(d['r1_fsp_'+h])}" inputmode="decimal">`):'';
     return pr?`<td class="split">${on?`<div class="spfc">${sbox}</div>`:''}<div>${safe(d['r1_fco_'+h+'_f'])} / ${safe(d['r1_fco_'+h+'_m'])}</div></td>`
-      :`<td class="split"><span class="spc">${sbox}<span class="sp"><input data-k="r1_fco_${h}_f" value="${safe(d['r1_fco_'+h+'_f'])}" inputmode="decimal" placeholder="إ"><input data-k="r1_fco_${h}_m" value="${safe(d['r1_fco_'+h+'_m'])}" inputmode="decimal" placeholder="ذ"></span></span></td>`}).join('');
+      :`<td class="split"><span class="spc">${sbox}<span class="sp"><input data-k="r1_fco_${h}_f" value="${safe(d['r1_fco_'+h+'_f'])}" inputmode="decimal"><input data-k="r1_fco_${h}_m" value="${safe(d['r1_fco_'+h+'_m'])}" inputmode="decimal"></span></span></td>`}).join('');
   const blank8=H8.map(()=>`<td class="t"></td>`).join('');
   const T3=['t1','t2','tm','tr'];
   const __feedStageOpen=(x)=>{if(!__contMode)return false;if(__has(d['r1_frg_'+x])&&!__has(d['s1_frg_'+x]))return false;
@@ -9224,7 +9224,7 @@ function rep1(d,pr,fix){
     return true};
   const rowStock=(t,k,editable)=>{const ed=x=>(typeof editable==='function'?editable(x):editable);
     return `<tr><th class="lblc">${t}</th>${blank8}${T3.map(x=>ed(x)?cellIn('r1_'+k+'_'+x,d,pr):`<td class="totc" data-b="${k}_${x}">${safe(d['r1_'+k+'_'+x])}</td>`).join('')}</tr>`};
-  h+=ftBar+T(`<tr><th rowspan="2" class="lblc">البيان</th><th colspan="8">العنابر</th><th colspan="4">الإجمالي</th></tr><tr>${H8.map(x=>`<th>${x}</th>`).join('')}<th>إنتاجي ١</th><th>إنتاجي ٢</th><th>ذكور</th><th>انتقالي</th></tr>`
+  h+=ftBar+T(`<tr><th rowspan="2" class="lblc">البيان</th><th colspan="8" style="text-align:right;padding-right:10px">العنابر</th><th colspan="4">الإجمالي</th></tr><tr>${H8.map(x=>`<th>${x}</th>`).join('')}<th>إنتاجي ١</th><th>إنتاجي ٢</th><th>ذكور</th><th>انتقالي</th></tr>`
     +`<tr><th class="lblc">نوع</th><td colspan="8">${ftv.ft==='1'?'إنتاجي ١':(ftv.ft==='2'?'إنتاجي ٢':(ftv.ft==='3'?'انتقالي':'إنتاجي ١ و٢'))}</td>${empT}</tr>`
     +rowStock('مرحل','frg',(x)=>__feedStageOpen(x))
     +rowStock('داخل','fdk',true)
@@ -9234,7 +9234,8 @@ function rep1(d,pr,fix){
     +`<tr><th class="lblc">جرام / طائر</th>${splitCells('fgm')}${empT}</tr>`);
   /* 2026-12-29.055000: صفوف لتر/ملء/حرارة اتشالت من العرض بس — الحقول القديمة زي ما هي في التخزين */
   /* 2026-12-29.055000: صف رطوبة العنبر اتشال من العرض */
-  h+=T(`<tr><th class="lblc">نلاجة البيض</th><th>حرارة قصوى</th>${pr?`<td>${safe(d.r1_nl_1)}</td>`:`<td><input data-k="r1_nl_1" value="${safe(d.r1_nl_1)}"></td>`}<th>حرارة دنيا</th>${pr?`<td>${safe(d.r1_nl_2)}</td>`:`<td><input data-k="r1_nl_2" value="${safe(d.r1_nl_2)}"></td>`}</tr><tr><th class="lblc"></th><th>رطوبة صباحا</th>${pr?`<td>${safe(d.r1_nl_3)}</td>`:`<td><input data-k="r1_nl_3" value="${safe(d.r1_nl_3)}"></td>`}<th>رطوبة مساء</th>${pr?`<td>${safe(d.r1_nl_4)}</td>`:`<td><input data-k="r1_nl_4" value="${safe(d.r1_nl_4)}"></td>`}</tr>`);
+  /* 2026-12-29.061000: صف نلاجة البيض (حرارة قصوى/دنيا ورطوبة صباحا/مساء) اتشال من العرض — الحقول r1_nl_* زي ما هي في التخزين */
+
   h+=T(`<tr><th class="lblc">ملاحظات</th>${wide('r1_note')}</tr>`);
   if(!pr)h+=`<div style="margin:12px 0 22px;text-align:center"><button data-nextday style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ وترحيل لليوم التالي</button></div>`;
   return h+'</div>';
