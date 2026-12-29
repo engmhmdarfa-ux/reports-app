@@ -655,6 +655,7 @@ function __isDataKey(k){
   if(k.indexOf('spw')===0)return false;
   if(k.indexOf('dev')===0)return false;
   if(k.indexOf('push:')===0)return false;
+  if(k.indexOf('mbrs:')===0)return false;
   if(k.indexOf('owner_')===0)return false;
   if(k.indexOf('notif')===0)return false;
   if(k==='pend'||k==='syncAt'||k==='filesSig'||k==='bkAutoAt'||k==='autobk:last')return false;
@@ -1031,7 +1032,9 @@ function __flush(){if(!__col||!__q.size)return;const items=[...__q];__q.clear();
 function __resend(){try{const p=JSON.parse(window.localStorage.getItem('pend')||'[]');if(!p.length||!__col||!__cache)return;
   p.forEach(function(k){if(String(k).indexOf('__')===0)return;if(__cache.has(k))__q.set(__sk(k),__cache.get(k))});
   if(__q.size){clearTimeout(__qt);__qt=setTimeout(__flush,600)}}catch(e){}}
-function __put(k,v){if(window.__blockWrites&&__isDataKey(k))return;if(__col&&!window.__loaded&&__isDataKey(k))return;try{window.localStorage.setItem(k,v)}catch(e){}if(__isDataKey(k)){try{window.localStorage.setItem('__src:'+k,__curSt())}catch(e){}}
+var __memSyncT=null;
+function __put(k,v){if(String(k).indexOf('member_')===0){clearTimeout(__memSyncT);__memSyncT=setTimeout(function(){try{__memSync()}catch(e){}},900)}
+if(window.__blockWrites&&__isDataKey(k))return;if(__col&&!window.__loaded&&__isDataKey(k))return;try{window.localStorage.setItem(k,v)}catch(e){}if(__isDataKey(k)){try{window.localStorage.setItem('__src:'+k,__curSt())}catch(e){}}
   if(String(k).indexOf('dev:')!==0){try{if(window.__devBeat)window.__devBeat(false)}catch(e){}}
   try{if(window.__devTouch&&String(k).indexOf('dev')!==0)window.__devTouch(k)}catch(e){}
   if((window.__devOffNow||window.__devPendNow||window.__devKickNow)&&String(k).indexOf('dev')!==0)return;
@@ -1054,7 +1057,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.004700';
+const BUILD='2026-12-29.004800';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -8757,6 +8760,7 @@ async function __go(){
       if(__push.length){__push.forEach(k=>{if(__cache.has(k))__q.set(__sk(k),__cache.get(k))});clearTimeout(__qt);__qt=setTimeout(__flush,900)}
     }catch(e){console.warn('load',e);window.__cloudState='fail';try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){}}
     try{window.__loaded=(window.__cloudState==='ok'||__hasData())?1:0}catch(e){window.__loaded=1}
+    try{__memSync()}catch(e){}
     __dataArrived();
     try{window.__gateDone=1;clearTimeout(window.__gateT);if(window.__gate)window.__gate()}catch(e){}
     if(__n===0&&__cache.size>0){
@@ -8987,6 +8991,38 @@ function __memFlat(f){
     return JSON.stringify({n:String(g('n')||''),h:String(g('h')),s:String(g('s')||''),on:b('on'),t:i('t'),by:String(g('by')||''),pv:i('pv')});
   }catch(e){return null}
 }
+function __memSync(){
+  try{
+    if(!__col)return;
+    var st=__curSt(),out=[],n=window.localStorage.length;
+    for(var i=0;i<n;i++){
+      var k=window.localStorage.key(i);
+      if(!k||k.indexOf('member_')!==0)continue;
+      var raw=window.localStorage.getItem(k)||'';
+      var o={};try{o=JSON.parse(raw)||{}}catch(e){continue}
+      if(!o.h||!o.s)continue;
+      var rst=String(o.st||'');
+      if(rst&&rst!==st)continue;
+      if(!rst&&st!==__OWNER_ST)continue;
+      out.push({id:k.slice(7),v:raw,st:st});
+    }
+    __col.doc('mbrs:s'+st).set({v:JSON.stringify(out),ts:Date.now()}).catch(function(){});
+  }catch(e){}
+}
+function __memDocTry(){
+  return new Promise(function(res){
+    try{
+      if(!__col)return res(null);
+      __col.doc('mbrs:s'+__curSt()).get().then(function(d){
+        if(!d||!d.exists)return res(null);
+        var v=null;try{v=(d.data()||{}).v}catch(e){}
+        var list=null;try{list=JSON.parse(v)}catch(e){}
+        if(!Array.isArray(list))return res(null);
+        res({ok:true,count:list.length,merged:__memMerge(list),src:'doc'});
+      }).catch(function(){res(null)});
+    }catch(e){res(null)}
+  });
+}
 function __memRows(rows){
   var list=[];
   try{
@@ -9073,7 +9109,7 @@ function __memSdk(ms){
 function __memFetch(){
   if(__memFetching)return __memFetching;
   if(navigator.onLine===false){__memFetchErr='offline';return Promise.resolve({ok:false,err:'offline'})}
-  __memFetching=__memRest(6000).then(function(r1){
+  __memFetching=__memDocTry().then(function(r0){if(r0){__memFetchAt=Date.now();__memFetchErr='';return r0}return __memRest(6000)}).then(function(r1){
     if(r1&&r1.ok){__memFetchAt=Date.now();__memFetchErr='';return r1}
     __memFetchErr=String((r1&&r1.err)||'rest');
     try{console.warn('member fetch rest failed:',__memFetchErr)}catch(e){}
