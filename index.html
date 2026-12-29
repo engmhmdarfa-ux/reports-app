@@ -8912,8 +8912,7 @@ const fnOf=(t)=>{const o=__allFn()[String(t||'1')]||{};return{p:(num(o.p)||FN_DE
 const fnSet=(t,k,v)=>{const a=__allFn(),key=String(t||'1'),cur=a[key]||{};cur[k]=num(v)||FN_DEF[k];a[key]=cur;try{localStorage.setItem(FNKEY,JSON.stringify(a))}catch(e){}};
 const ftSide=(t,side)=>String(t)==='12'?(side==='m'?'1':'2'):String(t||'1');
 const ftOfDay=(d)=>{const f=String((d&&d.r1_ftf)||''),m=String((d&&d.r1_ftm)||''),lg=String((d&&d.r1_feed)||'');
-  if(f||m)return{f:f||m||lg||'1',m:m||f||lg||'1'};
-  return{f:lg||'1',m:lg||'1'}};
+  return{f:f||lg||'1',m:m||lg||'1'}};
 function setFt(side,t){const key=side==='m'?'r1_ftm':'r1_ftf',other=side==='m'?'r1_ftf':'r1_ftm';
   const auto=String(t)==='12'?(side==='m'?'2':'1'):null;
   const dk=$('date').value,days=feedStable()?week().map(x=>x.k):[dk];
