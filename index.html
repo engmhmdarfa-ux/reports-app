@@ -1073,7 +1073,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.005900';
+const BUILD='2026-12-29.006000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -4067,16 +4067,19 @@ function fexpBirds2(){
     const base=iso(new Date());
     for(let i=0;i<21;i++){
       const dk=iso(new Date(new Date(base+'T12:00').getTime()-i*864e5)),d=load(dk);
-      const f=sum(d,'birds',F),m=sum(d,'birds',M);
-      if(f||m)return {f:f,m:m};
+      const bf=sum(d,'birds',F),bm=sum(d,'birds',M);
+      if(bf||bm){
+        const mf=sum(d,'males',F),mm=sum(d,'males',M);
+        return {bf:bf,bm:bm,mf:mf,mm:mm};
+      }
     }
   }catch(e){}
-  return {f:0,m:0};
+  return {bf:0,bm:0,mf:0,mm:0};
 }
-function fexpW(kind,age,dt){
+function fexpW(key,age,dt){
   try{
     if(age!==''&&age!==null){
-      const v=localStorage.getItem('fexp'+kind+':'+age);
+      const v=localStorage.getItem('fexp'+key+':'+age);
       if(v!==null&&v!=='')return num(v);
     }
     const o=localStorage.getItem('fexp:'+dt);
@@ -4086,7 +4089,9 @@ function fexpW(kind,age,dt){
 function fexpCard(){
   try{
     const base=iso(new Date());
-    const bb=fexpBirds2(), bf=bb.f, bm=bb.m;
+    const bb=fexpBirds2();
+    const hensF=Math.max(0,(bb.bf||0)-(bb.mf||0)), rooF=bb.mf||0;
+    const hensM=Math.max(0,(bb.bm||0)-(bb.mm||0)), rooM=bb.mm||0;
     const ages=[],map={};
     for(let i=0;i<7;i++){
       const dt=iso(new Date(new Date(base+'T12:00').getTime()+i*864e5));
@@ -4095,38 +4100,37 @@ function fexpCard(){
       if(!map[k]){map[k]={n:0,first:dt};ages.push(k)}
       map[k].n++;
     }
-    const inp=function(kind,first,age,val){
-      return '<input data-fexp'+kind+'="'+first+'" data-age="'+age+'" inputmode="decimal" dir="ltr" value="'+val+'" placeholder="—" style="width:66px;font:inherit;font-weight:800;text-align:center;border:1px solid #E4ECE9;border-radius:8px;padding:6px 4px;color:#214332">';
+    const row=function(q,lab,cnt,first,age){
+      const g=fexpW(q,age,first);
+      const kg=(cnt&&g!=='')?(cnt*Number(g)/1000):null;
+      return '<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:8px">'
+        +'<i style="font-style:normal;font-weight:700;color:#214332;flex:1;font-size:13px">'+lab+'</i>'
+        +'<input data-fexpq="'+q+'" data-age="'+age+'" inputmode="decimal" dir="ltr" value="'+(g===''?'':g)+'" placeholder="—" style="width:62px;font:inherit;font-weight:800;text-align:center;border:1px solid #E4ECE9;border-radius:8px;padding:6px 4px;color:#214332">'
+        +'<b style="min-width:88px;text-align:left;font-size:12.5px;color:'+(kg===null?'#B4791F':'#214332')+'">'+(kg===null?'—':(Math.round(kg*10)/10)+' كجم')+'</b></div>';
     };
-    let totF=0,totM=0,anyF=false,anyM=false;
-    let body='';
+    let tot=0,any=false,body='';
     ages.forEach(function(k){
       const a=map[k];
-      const gf=fexpW('f',k,a.first), gm=fexpW('m',k,a.first);
-      const kgF=(bf&&gf!=='')?(bf*Number(gf)/1000):null;
-      const kgM=(bm&&gm!=='')?(bm*Number(gm)/1000):null;
-      if(kgF!==null){totF+=kgF*a.n;anyF=true}
-      if(kgM!==null){totM+=kgM*a.n;anyM=true}
+      const parts=[['Fh',hensF],['Fr',rooF],['Mh',hensM],['Mr',rooM]];
+      let sub=0,subAny=false;
+      parts.forEach(function(p){const g=fexpW(p[0],k,a.first);if(g!==''&&p[1]){sub+=p[1]*Number(g)/1000*a.n;subAny=true}});
+      if(subAny){tot+=sub;any=true}
       body+='<div style="border:1px solid #E4ECE9;border-radius:12px;padding:10px;margin-top:10px">'
-        +'<div style="display:flex;justify-content:space-between;font-weight:800;color:#214332;margin-bottom:8px">'
+        +'<div style="display:flex;justify-content:space-between;font-weight:800;color:#214332">'
         +'<span>الأسبوع '+(k===''?'—':k)+'</span><span style="font-weight:600;color:#6E857A;font-size:12px">'+a.n+' يوم</span></div>'
-        +'<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:6px">'
-        +'<i style="font-style:normal;font-weight:700;color:#214332;flex:1">خط الإناث (A–F)</i>'
-        +inp('f',a.first,k,gf===''?'':gf)
-        +'<b style="min-width:92px;text-align:left;font-size:12.5px;color:'+(kgF===null?'#B4791F':'#214332')+'">'+(kgF===null?'—':(Math.round(kgF*10)/10)+' كجم/يوم')+'</b></div>'
-        +'<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:8px">'
-        +'<i style="font-style:normal;font-weight:700;color:#214332;flex:1">خط الذكور (G–H)</i>'
-        +inp('m',a.first,k,gm===''?'':gm)
-        +'<b style="min-width:92px;text-align:left;font-size:12.5px;color:'+(kgM===null?'#B4791F':'#214332')+'">'+(kgM===null?'—':(Math.round(kgM*10)/10)+' كجم/يوم')+'</b></div>'
+        +'<div style="margin-top:8px;font-weight:800;font-size:12.5px;color:#6E857A">خط الإناث (A–F)</div>'
+        +row('Fh','فراخات — '+hcNum(hensF),hensF,a.first,k)
+        +row('Fr','ديوك — '+hcNum(rooF),rooF,a.first,k)
+        +'<div style="margin-top:10px;font-weight:800;font-size:12.5px;color:#6E857A">خط الذكور (G–H)</div>'
+        +row('Mh','فراخات — '+hcNum(hensM),hensM,a.first,k)
+        +row('Mr','ديوك — '+hcNum(rooM),rooM,a.first,k)
         +'</div>';
     });
-    const tot=Math.round((totF+totM)*10)/10;
+    const totR=Math.round(tot*10)/10;
     return '<div class="card fexp"><b>العلف المتوقع — ٧ أيام من النهاردة</b>'
-      +'<small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">إناث (A–F) '+hcNum(bf||0)+' طير · ذكور (G–H) '+hcNum(bm||0)+' طير. اكتب جرام/طائر لكل خط مرة واحدة، والرقم بيفضل ثابت طول الأسبوع.</small>'
+      +'<small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">اكتب جرام/طائر لكل نوع على حدة — الفراخات والديوك بياكلوا حاجة مختلفة. الرقم ثابت طول الأسبوع.</small>'
       +body
-      +'<div class="fexpf" style="margin-top:10px">إجمالي الأسبوع: <b>'+(anyF||anyM?(tot+' كجم'):'—')+'</b>'
-      +((anyF&&anyM)?' <span style="color:#6E857A">(إناث '+Math.round(totF*10)/10+' · ذكور '+Math.round(totM*10)/10+')</span>':'')
-      +'</div></div>';
+      +'<div class="fexpf" style="margin-top:10px">إجمالي الأسبوع: <b>'+(any?(totR+' كجم'):'—')+'</b></div></div>';
   }catch(e){return ''}
 }
 function homeAdds(){return devOffBanner()+offLine()+whoLine()+mortWarn()+weekBestLine()+fexpCard()+pastMissLine()+noteHomeLine()+devHomeLine()+waHomeBtn()}
@@ -4142,6 +4146,19 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('change',function(e){
   const t=e.target;if(!t||!t.hasAttribute)return;
+  if(t.hasAttribute('data-fexpq')){
+    const q=String(t.getAttribute('data-fexpq')||'');
+    const dt=t.getAttribute('data-fexpq');
+    const ag=String(t.getAttribute('data-age')||'');
+    const v=String(t.value||'').trim();
+    try{
+      const key=(ag?('fexp'+q+':'+ag):('fexp:'+dt));
+      if(v==='')localStorage.removeItem(key);
+      else{const n=num(v);if(n>0)localStorage.setItem(key,String(n));else localStorage.removeItem(key)}
+    }catch(x){}
+    try{render()}catch(x){}
+    return;
+  }
   if(t.hasAttribute('data-fexpf')||t.hasAttribute('data-fexpm')){
     const isF=t.hasAttribute('data-fexpf');
     const dt=t.getAttribute(isF?'data-fexpf':'data-fexpm');
