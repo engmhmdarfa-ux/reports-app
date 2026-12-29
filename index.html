@@ -1350,7 +1350,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.042000';
+const BUILD='2026-12-29.043000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -1569,18 +1569,53 @@ function monForm(mode){
   };
   const __fval=function(src,col){const k='f'+src+'_'+col;const sv=o[k];if(sv!==undefined&&sv!=='')return sv;const a=__fauto(src,col);return a===undefined?'':a};
   const totOf=ci=>{let s=0,any=false;for(let i=0;i<6;i++){const v=num(__fval(i,ci));if(v){s+=v;any=true}}return any?s.toLocaleString('en-US'):''};
-  const __op=monDayValues(monEdgeDay(0)),__cl=monDayValues(monEdgeDay(1));
-  const __mort=[],__pct=[];
-  for(let i=0;i<4;i++){let d='';if(__op&&__cl&&__op[i]!==''&&__cl[i]!==''){const v=num(__op[i])-num(__cl[i]);if(v>0)d=String(v)}__mort.push(d)}
-  for(let i=0;i<4;i++){const cv=__cl?num(__cl[i]):0;const sv=o['b3_'+i];const dv=(sv!==undefined&&sv!=='')?num(sv):num(__mort[i]);__pct.push((__cl&&__cl[i]!==''&&cv>0&&dv>0)?(dv/cv*100).toFixed(1):'')}
-  const __fra=[];
-  for(let i=0;i<4;i++){const ov=__op?num(__op[i]):0;const sv=o['b5_'+i];const dv=(sv!==undefined&&sv!=='')?num(sv):0;__fra.push((ov>0&&dv>0)?(dv/ov*100).toFixed(1):'')}
-  const __sold=(function(){try{const ym=monYM(),L6=['A','B','C','D','E','F'],L2=['G','H'];let s1=0,s2=0,m1=0,m2=0;
-    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||k.indexOf('day:')!==0||k.slice(4,11)!==ym)continue;const d=load(k.slice(4));
-      L6.forEach(l=>{s1+=num(d['r1_fs_'+l]);m1+=num(d['r1_ms_'+l])});L2.forEach(l=>{s2+=num(d['r1_fs_'+l]);m2+=num(d['r1_ms_'+l])})}
-    return [s1?String(s1):'',m1?String(m1):'',s2?String(s2):'',m2?String(m2):'']}catch(e){return null}})();
-  const autoOf=r=>r===0?__op:(r===3?__mort:(r===4?__pct:(r===6?__fra:(r===8?__sold:(r===9?__cl:null)))));
-  const birdRows=MONROWS.map((n,r)=>'<tr>'+LBL(n)+MONCOLS.map((c,i)=>{const ar=autoOf(r);const a=(ar&&ar[i]!==undefined)?ar[i]:'';return '<td>'+inp('b'+r+'_'+i,'',a,!!a)+'</td>'}).join('')+'</tr>').join('');
+  /* 2026-12-29.043000: حسابات التقرير الشهري — قواعد محمد (أول الشهر = المرحل، آخر الشهر = الرصيد، الوارد/المباع من اليومي) */
+  const __op=[],__inb=[],__sold=[],__cl=[];
+  (function(){
+    const L6=['A','B','C','D','E','F'],L2=['G','H'];
+    const first=monEdgeDay(0),last=monEdgeDay(1);
+    const daySum=function(day,pres,ls){
+      if(!day)return '';
+      try{const d=load(day);let s=0,any=false;
+        pres.forEach(function(p){ls.forEach(function(l){if(__has(d[p+l])){s+=num(d[p+l]);any=true}})});
+        return any?String(s):''
+      }catch(e){return ''}
+    };
+    const monSum=function(pres,ls){
+      let s=0,any=false;
+      __fdays.forEach(function(k){let d={};try{d=load(k)}catch(e){return}
+        pres.forEach(function(p){ls.forEach(function(l){if(__has(d[p+l])){s+=num(d[p+l]);any=true}})})});
+      return any?String(s):'';
+    };
+    for(let i=0;i<4;i++){
+      const ls=(i<2?L6:L2),fem=(i%2===0);
+      __op.push(daySum(first,fem?['r1_f_']:['r1_m_'],ls));
+      __inb.push(monSum(fem?['r1_fn_','r1_fo_']:['r1_mn_','r1_mo_'],ls));
+      __sold.push(monSum(fem?['r1_fs_']:['r1_ms_'],ls));
+      __cl.push(daySum(last,fem?['r1_fr_']:['r1_mr_'],ls));
+    }
+  })();
+  const __mort=[],__pct=[],__z=['','','',''];
+  for(let i=0;i<4;i++){
+    if(__op[i]===''||__cl[i]===''){__mort.push('');__pct.push('');continue}
+    const mv=num(__op[i])+num(__inb[i])-num(__sold[i])-num(__cl[i]);
+    __mort.push(String(mv));
+    __pct.push(num(__op[i])>0?(mv/num(__op[i])*100).toFixed(1):'');
+  }
+  /* 2026-12-29.043000: قسم البيض — البيض المخصب الفعلى = مجموع «صالح للتفريخ» (ok<h>) على أيام الشهر */
+  const __egg=(function(){
+    try{
+      const L6=['A','B','C','D','E','F'],L2=['G','H'];
+      const s=function(ls){let t=0,any=false;
+        __fdays.forEach(function(k){let d={};try{d=load(k)}catch(e){return}
+          ls.forEach(function(l){if(__has(d['ok'+l])){t+=num(d['ok'+l]);any=true}})});
+        return any?String(t):''};
+      return [s(L6),s(L2)];
+    }catch(e){return ['','']}
+  })();
+  const roEgg=i=>'<input data-mon="e_'+i+'"'+(__scr?' class="monro"':'')+' value="'+safe(__egg[i])+'" readonly tabindex="-1" inputmode="decimal">';
+  const autoOf=r=>r===0?__op:(r===1?__inb:(r===2?__z:(r===3?__mort:(r===4?__pct:(r===5?__z:(r===6?__z:(r===7?__z:(r===8?__sold:(r===9?__cl:null)))))))));
+  const birdRows=MONROWS.map((n,r)=>'<tr>'+LBL(n)+MONCOLS.map((c,i)=>{const ar=autoOf(r)||[];const v=(ar[i]===undefined?'':ar[i]);return '<td><input data-mon="b'+r+'_'+i+'"'+(__scr?' class="monro"':'')+' value="'+safe(v)+'" readonly tabindex="-1" inputmode="decimal"></td>'}).join('')+'</tr>').join('');
   const feedRows=MONFEEDS.map((n,r)=>{const src=MONSRC[r];return '<tr>'+LBL(n)+'<td>كيلو</td>'+[2,3,4,5].map(c=>{const a=__fauto(src,c);return '<td>'+inp('f'+src+'_'+c,'',a,!!a)+'</td>'}).join('')+'<td>'+inp('f'+src+'_6','blin')+'</td></tr>'}).join('');
   const totRow=(__scr?('<tr>'+'<th class="lblc" colspan="2">الإجمالى</th>'):('<tr class="mtot"><td class="bl" colspan="2">الإجمالى</td>'))+[2,3,4,5].map(c=>'<td id="monTot'+c+'">'+totOf(c)+'</td>').join('')+'<td></td></tr>';
   if(__scr){
@@ -1595,7 +1630,7 @@ function monForm(mode){
      +'<h3>أولاً : الدواجن</h3>'
      +'<div class="scroll"><table>'+__c5+'<tr><th class="lblc">البيان</th>'+monLbls().map(c=>'<th>'+c+'</th>').join('')+'</tr>'+birdRows+'</table></div>'
      +'<h3>ثانياً : البيض</h3>'
-     +'<div class="scroll"><table><colgroup><col style="width:110px"><col><col></colgroup><tr><th class="lblc">البيان</th><th>خط الإناث</th><th>خط الذكور</th></tr><tr>'+LBL('البيض المخصب الفعلى')+'<td>'+inp('e_0')+'</td><td>'+inp('e_1')+'</td></tr></table></div>'
+     +'<div class="scroll"><table><colgroup><col style="width:110px"><col><col></colgroup><tr><th class="lblc">البيان</th><th>خط الإناث</th><th>خط الذكور</th></tr><tr>'+LBL('البيض المخصب الفعلى')+'<td>'+roEgg(0)+'</td><td>'+roEgg(1)+'</td></tr></table></div>'
      +'<h3>ثالثاً : العلف</h3>'
      +'<div class="scroll"><table><colgroup><col style="width:62px"><col style="width:26px"><col style="width:52px"><col style="width:44px"><col style="width:52px"><col style="width:54px"><col style="width:74px"></colgroup><tr><th class="lblc">'+MONFCOLS[0]+'</th>'+MONFCOLS.slice(1).map(c=>'<th>'+c+'</th>').join('')+'</tr>'+feedRows+totRow+'</table></div>'
      +'</div>';
@@ -1608,7 +1643,7 @@ function monForm(mode){
    +'<div class="msec">أولاً : الدواجن<i></i></div>'
    +'<table class="mon"><colgroup><col style="width:27%"><col style="width:18.25%"><col style="width:18.25%"><col style="width:18.25%"><col style="width:18.25%"></colgroup><thead><tr><th>البيان</th>'+monLbls().map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+birdRows+'</tbody></table>'
    +'<div class="msec">ثانياً : البيض</div>'
-   +'<table class="mon"><colgroup><col style="width:40%"><col style="width:30%"><col style="width:30%"></colgroup><thead><tr><th>البيان</th><th>خط الإناث</th><th>خط الذكور</th></tr></thead><tbody><tr><td class="bl">البيض المخصب الفعلى</td><td>'+inp('e_0')+'</td><td>'+inp('e_1')+'</td></tr></tbody></table>'
+   +'<table class="mon"><colgroup><col style="width:40%"><col style="width:30%"><col style="width:30%"></colgroup><thead><tr><th>البيان</th><th>خط الإناث</th><th>خط الذكور</th></tr></thead><tbody><tr><td class="bl">البيض المخصب الفعلى</td><td>'+roEgg(0)+'</td><td>'+roEgg(1)+'</td></tr></tbody></table>'
    +'<div class="msec">ثالثاً : العلف</div>'
    +'<table class="mon monfeed"><colgroup><col style="width:14%"><col style="width:9%"><col style="width:13%"><col style="width:12%"><col style="width:13%"><col style="width:13%"><col style="width:26%"></colgroup><thead><tr>'+MONFCOLS.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+feedRows+totRow+'</tbody></table>'
    +'<div class="msig"><div><div class="mt">مدير المحطة</div><div class="ln"><span>التوقيع :</span><i></i></div></div><div><div class="mt">مدير المزارع</div><div class="ln"><span>التوقيع :</span><i></i></div></div></div>'
@@ -9205,11 +9240,6 @@ document.addEventListener('input',function(e){if(e.target&&e.target.tagName==='I
 try{new MutationObserver(function(){clearTimeout(window.__ft);window.__ft=setTimeout(__fitAll,80)}).observe(document.body,{subtree:true,childList:true})}catch(e){}
 
 document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.mon!==undefined){const __k=e.target.dataset.mon;monSet(__k,e.target.value);monTot();
-    const __mm=/^b([35])_(\d)$/.exec(__k);
-    if(__mm&&tab=='month'){const i=+__mm[2],o=monAll(),op=monDayValues(monEdgeDay(0)),cl=monDayValues(monEdgeDay(1));
-      if(__mm[1]==='3'){const cv=cl?num(cl[i]):0;const dv=(o['b3_'+i]!==undefined&&o['b3_'+i]!=='')?num(o['b3_'+i]):(op&&cl&&op[i]!==''&&cl[i]!==''?num(op[i])-num(cl[i]):0);const el=document.querySelector('[data-mon="b4_'+i+'"]');if(el)el.value=(cv>0&&dv>0)?(dv/cv*100).toFixed(1):''}
-      if(__mm[1]==='5'){const ov=op?num(op[i]):0;const dv=(o['b5_'+i]!==undefined&&o['b5_'+i]!=='')?num(o['b5_'+i]):0;const el=document.querySelector('[data-mon="b6_'+i+'"]');if(el)el.value=(ov>0&&dv>0)?(dv/ov*100).toFixed(1):''}
-    }
     if(e.target.value===''&&tab=='month')render();return}
   if(e.target.dataset&&e.target.dataset.m){const[sat,row,col]=[week()[0].k,...e.target.dataset.m.split('|')];try{localStorage.setItem(mkey(sat,row,col),e.target.value)}catch(x){}return}
   if(e.target.dataset&&(e.target.dataset.brkpen!==undefined))return;
@@ -10743,6 +10773,9 @@ try{if('serviceWorker' in navigator&&location.hostname!=='raw.githubusercontent.
 .monslip table td{border-color:#D5E2DD;padding:2px}
 .monslip table td input{width:100%;height:22px;border:1.5px solid #214332;border-radius:6px;background:#fff;text-align:center;font:inherit;font-size:11px;font-weight:700;color:#214332;padding:0}
 .monslip table td input.autof{color:#4a6b63}
+.monslip table td input.monro{background:#EFE9D6;border-color:#C9BFA0;color:#20402F;font-weight:800}
+input.monro{cursor:default}
+@media print{.monpaper input.monro{background:transparent!important;border:0!important;font-weight:400!important;color:#000!important}}
 </style>
 <style id="monprint">
 @media print{html,body{background:#fff!important}body>#sheet{background:#fff!important}#sheet .monpaper{background:#fff!important;box-shadow:none!important;border:0!important;margin:0!important;padding:0!important}#sheet .monpaper table{page-break-inside:avoid}
