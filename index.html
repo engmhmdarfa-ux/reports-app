@@ -1401,7 +1401,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.070000';
+const BUILD='2026-12-29.071000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -9222,6 +9222,7 @@ const phPut=(k,v)=>PHDB().then(db=>new Promise(res=>{try{const t=db.transaction(
 const phDel=k=>PHDB().then(db=>new Promise(res=>{try{const t=db.transaction('p','readwrite');t.objectStore('p').delete(k);t.oncomplete=()=>res(1);t.onerror=()=>res(0)}catch(e){res(0)}})).catch(()=>0);
 function phBarHtml(pr){if(pr)return '';
   return '<div class="phbar"><button type="button" class="phbtn" onclick="window.__phPick()">صوّر التقرير</button>'
+    +'<button type="button" class="phbtn" onclick="window.__impOpen()">استيراد أرقام</button>'
     +'<input type="file" accept="image/*" capture="environment" id="phIn" hidden onchange="window.__phTake(this)"></div><div id="phBox"></div>'}
 window.__phPick=function(){try{document.getElementById('phIn').click()}catch(e){}};
 window.__phTake=function(inp){try{const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
@@ -9241,6 +9242,60 @@ window.__phView=function(){phGet('dayphoto:'+$('date').value).then(function(v){i
 window.__phClose=function(){const o=document.getElementById('phOv');if(o)o.remove()};
 window.__phDel=function(){phDel('dayphoto:'+$('date').value).then(function(){window.__phClose();window.__phShow()})};
 
+/* ===== 2026-12-29.071000: استيراد أرقام مع مراجعة ===== */
+const IMPPENS=['A','B','C','D','E','F','G','H'];
+const IMPROWS=[['r1_f','مرحل إناث'],['r1_fd','نفوق إناث'],['r1_fs','مباع إناث'],['r1_m','مرحل ذكور'],['r1_md','نفوق ذكور'],['r1_ms','مباع ذكور'],['r1_fco#f','استهلاك إناث'],['r1_fco#m','استهلاك ذكور'],['r1_fgm#f','جرام/طائر إناث'],['r1_fgm#m','جرام/طائر ذكور']];
+const impKey=(base,pen)=>base.indexOf('#')>0?base.replace('#','_'+pen+'_'):base+'_'+pen;
+let IMPDATA=null;
+window.__impClose=function(){const o=document.getElementById('impOv');if(o)o.remove();IMPDATA=null};
+window.__impOpen=function(){if(document.getElementById('impOv'))return;
+  const o=document.createElement('div');o.id='impOv';o.className='impov';
+  o.innerHTML='<div class="impbox"><b>استيراد أرقام</b><textarea id="impTa" inputmode="decimal" placeholder=""></textarea>'
+   +'<div class="impacts"><button type="button" class="impb" onclick="window.__impParse()">مراجعة</button>'
+   +'<button type="button" class="impb sec" onclick="window.__impClose()">إلغاء</button></div><div id="impRev"></div></div>';
+  document.body.appendChild(o)};
+window.__impParse=function(){try{
+  const ta=document.getElementById('impTa');if(!ta)return;
+  const lines=String(ta.value||'').split(/\r?\n/).map(x=>x.trim()).filter(x=>x.length);
+  const cols=lines.map(l=>{const m=l.match(/-?\d+(?:[.,]\d+)?/g)||[];return m.map(x=>x.replace(',','.'))});
+  const nRows=IMPROWS.length;
+  IMPDATA={cols};
+  const extra=cols.map(c=>c.length-nRows);
+  const maxExtra=Math.max(0,...extra);
+  const totCols=(maxExtra>=2)?2:0;
+  let warn='';
+  const bad=cols.map((c,i)=>i).filter(i=>extra[i]!==totCols);
+  if(bad.length)warn+='عدد الأرقام مش مطابق في السطر: '+bad.map(i=>IMPPENS[i]||('#'+(i+1))).join('، ')+'<br>';
+  let h='<div class="imprev"><table><tr><th class="rw">البيان</th>'+IMPPENS.map(p=>'<th>'+p+'</th>').join('')+(totCols?'<th>إجمالي إناث</th><th>إجمالي ذكور</th>':'')+'</tr>';
+  IMPROWS.forEach(function(r,ri){
+    h+='<tr class="'+(bad.length?'':'')+'"><th class="rw">'+r[1]+'</th>';
+    IMPPENS.forEach(function(p,ci){const v=(cols[ci]||[])[ri];h+='<td><input data-imp="'+ri+'|'+ci+'" value="'+(v!==undefined?v:'')+'" inputmode="decimal"></td>'});
+    if(totCols){for(let t=0;t<2;t++){const v=(cols[8]||[])[ri]||(cols[9]||[])[ri]||'';h+='<td>'+(t===0?((cols[8]||[])[ri]||''):((cols[9]||[])[ri]||''))+'</td>'}}
+    h+='</tr>'});
+  h+='</table></div>';
+  const totBad=[];
+  if(totCols){IMPROWS.forEach(function(r,ri){
+    const f=[0,1,2,3,4,5].reduce((a,ci)=>a+(num((cols[ci]||[])[ri])||0),0);
+    const m=[6,7].reduce((a,ci)=>a+(num((cols[ci]||[])[ri])||0),0);
+    const tf=num((cols[8]||[])[ri]),tm=num((cols[9]||[])[ri]);
+    if(tf&&Math.abs(tf-f)>0.01)totBad.push(r[1]+' — إجمالي الإناث '+tf+' ≠ '+f);
+    if(tm&&Math.abs(tm-m)>0.01)totBad.push(r[1]+' — إجمالي الذكور '+tm+' ≠ '+m)})}
+  if(totBad.length)warn+='المجاميع مش مطابقة: '+totBad.join(' · ')+'<br>';
+  if(!lines.length)warn='مفيش أرقام في المربع<br>';
+  h+=warn?('<div class="impwarn">'+warn+'</div>'):'';
+  h+='<div class="impacts"><button type="button" class="impb" onclick="window.__impApply()">تأكيد</button><button type="button" class="impb sec" onclick="window.__impClose()">إلغاء</button></div>';
+  document.getElementById('impRev').innerHTML=h;
+}catch(e){}};
+window.__impApply=function(){try{
+  const dk=$('date').value,d=load(dk);
+  document.querySelectorAll('[data-imp]').forEach(function(inp){
+    const [ri,ci]=inp.dataset.imp.split('|').map(Number);
+    const row=IMPROWS[ri];if(!row)return;
+    const v=String(inp.value||'').trim().replace(',','.');
+    d[impKey(row[0],IMPPEN[ci])]=v;});
+  try{localStorage.setItem('day:'+dk,JSON.stringify(d))}catch(e){}
+  window.__impClose();render();
+}catch(e){}};
 function rep1(d,pr,fix){
   try{d=feedRoll($('date').value)||d}catch(e){}
   const sumPart=(sec,a,b)=>{let s=0;for(let i=a;i<=b;i++)s+=num(d['r1_'+sec+'_'+H8[i]]);return s};
