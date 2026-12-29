@@ -1380,7 +1380,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.059000';
+const BUILD='2026-12-29.060000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&]v=\d+/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2473,7 +2473,7 @@ function render(){
   function wkReport(){
     const wchips=weekChips();
     if(WKFIND&&!weekHasData(WKFIND.sat))return wchips+`<div class="card"><b>الأسبوع ${WKFIND.n}</b><small style="display:block;margin-top:8px;line-height:1.9">مفيش أي بيانات مسجلة في الأسبوع ده — من السبت ${WKFIND.sat} إلى الجمعة ${iso(new Date(new Date(WKFIND.sat+'T12:00').getTime()+6*864e5))}.</small><button class="print" data-wkback style="margin-top:12px;background:var(--ink);color:#fff">رجوع</button></div>`;
-    const ageN=num(age)||0;
+    const ageN=num(age)||num(__ageShow)||num($('age').value)||0;
     const __co=cumOpenV();
     const cols=[...F.map(l=>[l,[l],'f']),['م.إناث',F,'f'],...M.map(l=>[l,[l],'m']),['م.ذكور',M,'m']];
     const per=cols.map(([n,ls,g],i)=>{
