@@ -1401,7 +1401,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.071000';
+const BUILD='2026-12-29.072000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -8436,6 +8436,110 @@ function empTab(){
     +'</div>';
   return h;
 }
+
+/* ===== 2026-12-29.072000: إجازة بالصوت ===== */
+const LVNUM={'واحد':1,'يوم':1,'يومين':2,'اثنين':2,'اتنين':2,'تلاتة':3,'ثلاثة':3,'تلات':3,'أربعة':4,'اربعة':4,'خمسة':5,'خمس':5,'ستة':6,'ست':6,'سبعة':7,'سبع':7,'تمانية':8,'ثمانية':8,'تسع':9,'تسعة':9,'عشرة':10,'عشر':10,'حداشر':11,'خمستاشر':15,'عشرة ايام':10,'عشرين':20};
+function lvVoiceNum(t){t=String(t||'');const m=t.match(/\d+/);if(m)return parseInt(m[0],10);
+  const w=t.replace(/[أإآ]/g,'ا').trim();
+  if(/خمسة عشر|خمستاشر|15/.test(w))return 15;
+  if(/عشرين|20/.test(w))return 20;
+  for(const k in LVNUM){if(w.indexOf(k.replace(/[أإآ]/g,'ا'))>=0)return LVNUM[k]}
+  return 0}
+function lvVoiceDate(t,today){
+  t=String(t||'').replace(/[أإآ]/g,'ا');
+  const add=n=>{const d=new Date(today+'T12:00');d.setDate(d.getDate()+n);return iso(d)};
+  if(/بعد بكره|بعد بكرة/.test(t))return add(2);
+  if(/بكره|بكرة|غدا|غدًا/.test(t))return add(1);
+  if(/النهاردة|النهارده|اليوم/.test(t))return add(0);
+  let m=t.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(m)return m[1]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[3]).padStart(2,'0');
+  m=t.match(/(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?/);
+  if(m){let y=m[3]?parseInt(m[3],10):new Date(today+'T12:00').getFullYear();if(y<100)y+=2000;
+    return y+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0')}
+  return add(0)}
+function lvVoiceParse(txt){
+  try{
+    const today=iso(new Date());
+    let t=String(txt||'').replace(/\s+/g,' ').trim();
+    let name='';
+    let m=t.match(/اجازه\s+ل\s*([^]+?)\s+من\s/); if(!m)m=t.match(/اجازه\s+ل\s*([^]+)$/);
+    if(m)name=m[1].trim();
+    if(!name){const m2=t.match(/\bل\s*([^]+?)\s+من\s/);if(m2)name=m2[1].trim()}
+    name=name.replace(/^(ال engineer|المهندس|مهندس)\s*/,'').trim();
+    let from=today,to=today,days=0;
+    const sm=t.match(/من\s+(?:تاريخ\s+)?([^]+?)\s+(?:مده|مدة|لمده|لمدة|ل\s*\d|$)/);
+    if(sm)from=lvVoiceDate(sm[1],today); else {const sm2=t.match(/من\s+(?:تاريخ\s+)?(بكره|بكرة|النهاردة|النهارده|اليوم)/);if(sm2)from=lvVoiceDate(sm2[1],today)}
+    const dm=t.match(/(?:مده|مدة|لمده|لمدة)\s*([^]+)$/);
+    if(dm)days=lvVoiceNum(dm[1]);
+    if(!days){const dm2=t.match(/(\d+)\s*(?:يوم|ايام|أيام)/);if(dm2)days=parseInt(dm2[1],10)}
+    if(!days)days=1;
+    const d=new Date(from+'T12:00');d.setDate(d.getDate()+Math.max(0,days-1));to=iso(d);
+    window.__lvVoiceV={name:name,from:from,to:to,days:days,text:t};
+    lvVoiceCard();
+  }catch(e){}
+}
+window.__lvVoice=function(){
+  try{
+    if(window.AndroidApp&&typeof window.AndroidApp.listen==='function'){
+      const cb='__lvVCb'+Date.now();
+      window[cb]=function(txt){try{delete window[cb]}catch(e){}
+        const s=String(txt||'');
+        if(!s||s.indexOf('__ERR__:')===0){toast('مقدرتش أسمع — اكتب الجملة');window.__lvVoiceText();return}
+        lvVoiceParse(s)};
+      window.AndroidApp.listen(cb); return;
+    }
+  }catch(e){}
+  window.__lvVoiceText();
+};
+window.__lvVoiceText=function(){
+  const o=document.createElement('div');o.id='lvVOv';o.className='impov';
+  o.innerHTML='<div class="impbox"><b>إجازة بالصوت</b><textarea id="lvVT" style="min-height:90px"></textarea>'
+    +'<div class="impacts"><button type="button" class="impb" onclick="window.__lvVoiceGo()">تم</button>'
+    +'<button type="button" class="impb sec" onclick="window.__lvVoiceClose()">إلغاء</button></div></div>';
+  document.body.appendChild(o)};
+window.__lvVoiceGo=function(){const ta=document.getElementById('lvVT');if(ta)lvVoiceParse(ta.value);window.__lvVoiceClose()};
+window.__lvVoiceClose=function(){const o=document.getElementById('lvVOv');if(o)o.remove();const c=document.getElementById('lvVC');if(c)c.remove()};
+function lvVoiceCard(){
+  try{
+    const v=window.__lvVoiceV;if(!v)return;
+    const emps=(typeof lvEmpsSorted==='function')?lvEmpsSorted():[];
+    const names=emps.map(function(e){return String(e.n||'')});
+    const known=names.indexOf(v.name)>=0;
+    const o=document.createElement('div');o.id='lvVC';o.className='impov';
+    let pick='';
+    if(emps.length){
+      pick='<div class="lvf" style="margin-top:8px"><span>الاسم المسجل</span><select id="lvVPick" class="lvs" style="width:100%">'
+        +'<option value="__new"'+(known?'':' selected')+'>اسم غير مسجل — '+safe(v.name)+'</option>'
+        +names.map(function(n){return '<option value="'+safe(n)+'"'+(n===v.name?' selected':'')+'>'+safe(n)+'</option>'}).join('')
+        +'</select></div>';
+    } else {
+      pick='<div class="impwarn">مفيش أسماء مسجلة — الاسم هيتسجل زي ما هو: '+safe(v.name||'—')+'</div>';
+    }
+    o.innerHTML='<div class="impbox"><b>مراجعة الإجازة</b>'
+      +'<div style="margin-top:10px;line-height:2.2;font-size:14px">'
+      +'<div>الاسم: <b>'+safe(v.name||'—')+'</b></div>'
+      +'<div>من: <b>'+safe(lvFmt(v.from))+'</b></div>'
+      +'<div>إلى: <b>'+safe(lvFmt(v.to))+'</b></div>'
+      +'<div>المدة: <b>'+(v.days===1?'يوم واحد':v.days===2?'يومين':(v.days+' أيام'))+'</b></div>'
+      +'</div>'+pick
+      +'<div class="impacts"><button type="button" class="impb" onclick="window.__lvVoiceOk()">تأكيد</button>'
+      +'<button type="button" class="impb sec" onclick="window.__lvVoiceClose()">إلغاء</button></div></div>';
+    document.body.appendChild(o);
+  }catch(e){}
+}
+window.__lvVoiceOk=function(){try{
+  const v=window.__lvVoiceV;if(!v)return;
+  const pick=$('lvVPick'),sel=pick?String(pick.value):'__new';
+  const name=(sel&&sel!=='__new')?sel:v.name;
+  if($('lvPick'))$('lvPick').value=(sel&&sel!=='__new')?sel:'__new';
+  if($('lvName'))$('lvName').value=name;
+  const chk=$('lvSaveEmp');if(chk)chk.checked=false;
+  if($('lvFrom'))$('lvFrom').value=v.from;
+  if($('lvTo'))$('lvTo').value=v.to;
+  window.__lvVoiceClose();
+  try{lvDaysUpd()}catch(e){}
+  lvAdd();
+}catch(e){}};
 function leaveTab(){
   if(__lvMg)return empTab();
   const rows=lvAll().slice().sort(function(a,b){
@@ -8450,7 +8554,8 @@ function leaveTab(){
   const edInList=!!edName&&emps.some(function(e){return String(e.n||'')===edName});
   const needNew=__lvNew||!emps.length||(!!edName&&!edInList);
   let h='<div class="card lvtop"><div class="lvhd"><b>إجازات المحطة</b>'
-    +'<button class="lvmgb" data-lvmg type="button">الموظفين'+(emps.length?' ('+emps.length+')':'')+'</button></div>'
+    +'<button class="lvmgb" data-lvmg type="button">الموظفين'+(emps.length?' ('+emps.length+')':'')+'</button>'
+    +'<button class="lvmgb" type="button" onclick="window.__lvVoice()" style="margin-inline-start:6px">🎤</button></div>'
     +'<small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">سجّل مين أخد إجازة ومن إمتى لإمتى. الحفظ بيشتغل من غير نت وهيرفع لوحده.</small>'
     +'<div class="lvcount">'+(act?('<b>'+act+'</b> في إجازة النهاردة'):'محدش في إجازة النهاردة')+'</div>'
     +(lvBackToday().length?'<div class="lvret"><div style="font-weight:800;margin-bottom:6px">راجعين النهاردة</div>'+lvBackToday().map(function(r){return '<div class="bkline"><b>'+safe(String(r.n||''))+'</b> راجع النهاردة</div>'}).join('')+'</div>':'')
