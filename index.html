@@ -1351,7 +1351,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.048000';
+const BUILD='2026-12-29.049000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&]v=\d+/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -1598,7 +1598,7 @@ function monForm(mode){
   };
   const __fr=MONFEEDS.map(function(n,r){return __frow(__fname[MONSRC[r]])});
   const __fval=function(src,col){const k='f'+src+'_'+col;const sv=o[k];if(sv!==undefined&&sv!=='')return sv;const a=__fauto(src,col);return a===undefined?'':a};
-  const totOf=ci=>{const key={2:'op',3:'inb',4:'cons',5:'cl'}[ci];let s=0,any=false;__fr.forEach(function(f){if(f&&f[key]!==''){s+=num(f[key]);any=true}});return any?s.toLocaleString('en-US'):''};
+  const totOf=ci=>{const key={2:'op',3:'inb',4:'cons',5:'cl'}[ci];let s=0,any=false;__fr.forEach(function(f){if(f&&f[key]!==''){s+=num(f[key]);any=true}});if(!any)return '';return (s<0)?'—':s.toLocaleString('en-US')};
   /* 2026-12-29.043000: حسابات التقرير الشهري — قواعد محمد (أول الشهر = المرحل، آخر الشهر = الرصيد، الوارد/المباع من اليومي) */
   const __op=[],__inb=[],__sold=[],__cl=[];
   (function(){
@@ -1644,18 +1644,36 @@ function monForm(mode){
     }catch(e){return ['','']}
   })();
   /* 2026-12-29.044000: الخانة المقفولة بتظهر كخانة مش input (على الشاشة) */
-  const cellVal=(key,val)=>('<td><input data-mon="'+key+'" value="'+safe(val)+'" readonly tabindex="-1" inputmode="decimal"></td>');
+  /* 2026-12-29.049000: مفيش رقم سالب يظهر — الخانة السالبة بتظهر «—» */
+  const disp=function(v){if(v===undefined||v===null||String(v)==='')return '';return (num(v)<0)?'—':v};
+  const cellVal=(key,val)=>('<td><input data-mon="'+key+'" value="'+safe(disp(val))+'" readonly tabindex="-1" inputmode="decimal"></td>');
+  const __warn=[];
+  (function(){
+    if(!__fdays.length){__warn.push('مفيش أي أيام مسجلة في الشهر ده.');return}
+    const ym=monYM();
+    const dim=new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate();
+    const lastIso=ym+'-'+(dim<10?'0'+dim:''+dim);
+    if(__fdays[0]!==ym+'-01')__warn.push('أول يوم مسجل في الشهر مش أول الشهر (البداية من '+__fdays[0]+') — الشهر ناقص.');
+    if(__fdays[__fdays.length-1]!==lastIso)__warn.push('آخر يوم مسجل مش آخر الشهر (لحد '+__fdays[__fdays.length-1]+') — الشهر ناقص.');
+    const __lb=monLbls();
+    for(let i=0;i<4;i++){
+      if(__op[i]==='')__warn.push('رصيد أول الشهر مش مسجل (مفيش مرحّل) — خط '+(__lb[i]||('عمود '+(i+1)))+'.');
+      if(__mort[i]!==''&&num(__mort[i])<0)__warn.push('عدد النافق طلع بالسالب — رصيد آخر الشهر أكبر من أوله، ومفيش وارد مسجل للشهر ده — خط '+(__lb[i]||('عمود '+(i+1)))+'.');
+    }
+    if(__egg[0]===''&&__egg[1]==='')__warn.push('البيض المخصب ناقص — مفيش بيانات بيض مسجلة في الشهر.');
+  })();
+  const __warnHtml=__warn.length?('<div class="card monwarn"><b>⚠ تنبيه على أرقام الشهر</b><ul>'+__warn.map(function(w){return '<li>'+safe(w)+'</li>'}).join('')+'</ul></div>'):'';
   const roEgg=i=>'<input data-mon="e_'+i+'" value="'+safe(__egg[i])+'" readonly tabindex="-1" inputmode="decimal">';
   const autoOf=r=>r===0?__op:(r===1?__inb:(r===2?__z:(r===3?__mort:(r===4?__pct:(r===5?__z:(r===6?__z:(r===7?__z:(r===8?__sold:(r===9?__cl:null)))))))));
   const birdRows=MONROWS.map((n,r)=>'<tr>'+LBL(n)+MONCOLS.map((c,i)=>{const ar=autoOf(r)||[];const v=(ar[i]===undefined?'':ar[i]);return cellVal('b'+r+'_'+i,v)}).join('')+'</tr>').join('');
-  const feedRows=MONFEEDS.map((n,r)=>{const src=MONSRC[r],f=__fr[r]||{};const cell=(c,val)=>'<td><input data-mon="f'+src+'_'+c+'" value="'+safe(val)+'" readonly tabindex="-1" inputmode="decimal"></td>';return '<tr>'+LBL(n)+'<td>كيلو</td>'+cell(2,f.op)+cell(3,f.inb)+cell(4,f.cons)+cell(5,f.cl)+'<td>'+inp('f'+src+'_6','blin')+'</td></tr>'}).join('');
+  const feedRows=MONFEEDS.map((n,r)=>{const src=MONSRC[r],f=__fr[r]||{};const cell=(c,val)=>'<td><input data-mon="f'+src+'_'+c+'" value="'+safe(disp(val))+'" readonly tabindex="-1" inputmode="decimal"></td>';return '<tr>'+LBL(n)+'<td>كيلو</td>'+cell(2,f.op)+cell(3,f.inb)+cell(4,f.cons)+cell(5,f.cl)+'<td>'+inp('f'+src+'_6','blin')+'</td></tr>'}).join('');
   const totRow=(__scr?('<tr>'+'<th class="lblc" colspan="2">الإجمالى</th>'):('<tr class="mtot"><td class="bl" colspan="2">الإجمالى</td>'))+[2,3,4,5].map(c=>'<td id="monTot'+c+'">'+totOf(c)+'</td>').join('')+'<td></td></tr>';
   if(__scr){
     const __cfS=curFl();
     const __noS=__cfS?String(__cfS.no||''):'';
     const __stS=__cfS?String(__cfS.station||''):'';
     const __c5='<colgroup><col style="width:94px">'+'<col>'.repeat(4)+'</colgroup>';
-    return '<div class="card slip monslip">'
+    return __warnHtml+'<div class="card slip monslip">'
      +'<div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div>'
      +'<h3>تقرير شهري</h3>'
      +'<p>قطيع رقم '+safe(__noS||'—')+' — محطة '+safe(__stS||'—')+'</p>'
@@ -10813,6 +10831,11 @@ try{if('serviceWorker' in navigator&&location.hostname!=='raw.githubusercontent.
 .monacts{display:flex;gap:8px;margin-top:10px;align-items:stretch}
 .monact{flex:1 1 0;min-width:0;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:12px;padding:6px 8px;font:inherit;font-size:10.5px;font-weight:800;line-height:1.2;white-space:normal;word-break:normal;text-align:center;cursor:pointer}
 .monact:active{background:#21433214}
+/* 2026-12-29.049000: تنبيه أرقام الشهر */
+.monwarn{background:#FFF4E2;border:1.5px solid #D08B2C;color:#5E3B06;margin-bottom:10px}
+.monwarn b{display:block;font-size:12.5px;color:#8A4B00;margin-bottom:6px}
+.monwarn ul{margin:0;padding-inline-start:18px}
+.monwarn li{font-size:11.5px;line-height:1.85;margin:2px 0}
 @media(max-width:330px){.monacts{flex-wrap:wrap}.monact{flex:1 1 100%}}
 </style>
 <style id="monprint">
