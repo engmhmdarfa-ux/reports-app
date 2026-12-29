@@ -1401,7 +1401,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.075000';
+const BUILD='2026-12-29.076000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -8443,6 +8443,60 @@ window.__voiceTypeGo=function(){
   const el=document.getElementById(id);
   if(el){el.value=String(t||'').trim().replace(/\s+/g,' ');
     try{el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));el.focus()}catch(e){}}};
+
+/* ===== 2026-12-29.076000: مايك الموظف — الاسم والكود بمراجعة ===== */
+function empVoiceType(){
+  window.__evTarget=1;
+  const o=document.createElement('div');o.id='evTypeOv';o.className='impov';
+  o.innerHTML='<div class="impbox"><b>الاسم والكود</b><textarea id="evTypeTa" style="min-height:70px"></textarea>'
+    +'<div class="impacts"><button type="button" class="impb" onclick="window.__evTypeGo()">تم</button>'
+    +'<button type="button" class="impb sec" onclick="window.__evTypeClose()">إلغاء</button></div></div>';
+  document.body.appendChild(o)}
+window.__evTypeClose=function(){const o=document.getElementById('evTypeOv');if(o)o.remove()};
+window.__evTypeGo=function(){const ta=document.getElementById('evTypeTa');const t=ta?ta.value:'';window.__evTypeClose();empVoiceCard(t)};
+window.__empVoice=function(){
+  try{
+    if(window.AndroidApp&&typeof window.AndroidApp.listen==='function'){
+      const cb='__evCb'+Date.now();
+      window[cb]=function(txt){try{delete window[cb]}catch(e){}
+        const s=String(txt||'');
+        if(!s||s.indexOf('__ERR__:')===0){empVoiceType();return}
+        empVoiceCard(s)};
+      window.AndroidApp.listen(cb);return;
+    }
+  }catch(e){}
+  empVoiceType();
+};
+function empVoiceCard(txt){
+  try{
+    const ar='٠١٢٣٤٥٦٧٨٩', fa='۰۱۲۳۴۵۶۷۸۹';
+    const s=String(txt||'').replace(/[٠-٩]/g,d=>ar.indexOf(d)).replace(/[۰-۹]/g,d=>fa.indexOf(d)).replace(/\s+/g,' ').trim();
+    const toks=s.split(' ');
+    let code='';const nm=[];
+    toks.forEach(function(t){if(/^\d{3,12}$/.test(t))code=t;else if(t)nm.push(t)});
+    const name=nm.join(' ').trim();
+    const okCode=/^\d{6}$/.test(code);
+    const o=document.createElement('div');o.id='evVC';o.className='impov';
+    o.innerHTML='<div class="impbox"><b>مراجعة الموظف</b>'
+      +'<label class="lvf" style="margin-top:10px"><span>الاسم</span><input id="evVName" value="'+safe(name)+'" style="width:100%"></label>'
+      +'<label class="lvf"><span>الكود الوظيفي</span><input id="evVCode" inputmode="numeric" value="'+safe(code)+'" style="width:100%"></label>'
+      +(okCode?'':'<div class="impwarn">'+(code?'الكود مش ٦ أرقام ('+safe(code)+')':'مفيش كود مسموع')+' — تقدر تعدله قبل الحفظ</div>')
+      +'<div class="impacts"><button type="button" class="impb" onclick="window.__evSave()">حفظ</button>'
+      +'<button type="button" class="impb sec" onclick="window.__evCancel()">إلغاء</button></div></div>';
+    document.body.appendChild(o);
+  }catch(e){}
+}
+window.__evCancel=function(){const o=document.getElementById('evVC');if(o)o.remove()};
+window.__evSave=function(){try{
+  const n=String(($('evVName')||{}).value||'').trim().replace(/\s+/g,' ');
+  const c=String(($('evVCode')||{}).value||'').trim();
+  if(n.length<2){toast('اكتب الاسم');return}
+  if($('emName'))$('emName').value=n;
+  if($('emCode'))$('emCode').value=c;
+  window.__evCancel();
+  const b=document.querySelector('[data-empadd]');
+  if(b)b.click();
+}catch(e){}};
 function empTab(){
   const emps=lvEmpsSorted();
   const ed=__empEdit?(emps.filter(function(e){return e.id===__empEdit})[0]||{}):{};
@@ -8450,7 +8504,7 @@ function empTab(){
     +'<button class="lvback" data-lvmgback type="button">رجوع للإجازات</button></div>'
     +'<small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">ضيف أسماء المهندسين والعمال مرة واحدة، وبعد كده تختار الاسم من القايمة وقت ما تسجّل إجازة.</small>'
     +'<div class="lvform">'
-    +'<label class="lvf"><span>الاسم</span><span style="display:flex;gap:6px;align-items:center"><input id="emName" placeholder="اسم المهندس أو العامل" value="'+safe(String(ed.n||''))+'" style="flex:1;min-width:0"><button type="button" class="lvmgb" onclick="window.__voiceFor(\'emName\')" style="flex:0 0 auto">🎤</button></span></label>'
+    +'<label class="lvf"><span>الاسم</span><span style="display:flex;gap:6px;align-items:center"><input id="emName" placeholder="اسم المهندس أو العامل" value="'+safe(String(ed.n||''))+'" style="flex:1;min-width:0"><button type="button" class="lvmgb" onclick="window.__empVoice()" style="flex:0 0 auto">🎤</button></span></label>'
     +'<label class="lvf"><span>الصفة (اختياري)</span><select id="emRole" class="lvs">'
       +__emRoles(String(ed.r||'')).map(function(r){return '<option value="'+r+'"'+(String(ed.r||'')===r?' selected':'')+'>'+(r||'بدون')+'</option>'}).join('')
     +'</select></label>'
