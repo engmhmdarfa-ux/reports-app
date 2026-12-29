@@ -1404,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.089000';
+const BUILD='2026-12-29.090000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -9610,7 +9610,7 @@ function rep1(d,pr,fix){
     ? `<td class="spkcell"><span class="spk2"><span class="spkl"><i>ج</i><input data-k="r1_${sec}n_${h}" value="${safe(d['r1_'+sec+'n_'+h])}" inputmode="decimal"></span><span class="spkl"><i>ق</i><input data-k="r1_${sec}o_${h}" value="${safe(d['r1_'+sec+'o_'+h])}" inputmode="decimal"></span></span></td>`
     : (editable?cellIn('r1_'+sec+'_'+h,d,pr):`<td class="t" data-b="${sec}_${h}">${safe(d['r1_'+sec+'_'+h])}</td>`);
   const anySpk=spk('A')||spk('G');
-  const __spkSec=sec=>sec==='m'||sec==='ms'||sec==='mr';
+  const __spkSec=sec=>true;
   const boxOf=(sec,h)=>(__spkSec(sec)&&spk(h))?[num(d['r1_'+sec+'n_'+h]),num(d['r1_'+sec+'o_'+h])]:[0,num(d['r1_'+sec+'_'+h])];
   const dwM=(sec)=>{const grp=(a,b)=>{let nn=0,oo=0;for(let i=a;i<=b;i++){const v=boxOf(sec,H8[i]);nn+=v[0];oo+=v[1]}return [nn,oo]};
     const cell=(k,g)=>(anySpk&&__spkSec(sec))?`<td class="spkcell"><span class="spk2"><b data-b="${sec}n${k}">${g[0]}</b><b data-b="${sec}o${k}">${g[1]}</b></span></td>`:`<td class="totc" data-s="${sec}_${k}">${g[0]+g[1]}</td>`;
