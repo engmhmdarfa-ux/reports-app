@@ -1404,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.103000';
+const BUILD='2026-12-29.104000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2191,7 +2191,7 @@ document.addEventListener('click',function(e){
       if(el&&wtxInd(h,el.value)){render()}else{try{toast('اكتب وزن الأول')}catch(x){}}return}
     if(xs.dataset.wtxundo!==undefined){wtxIndUndo(xs.dataset.wtxundo);render();return}
   }
-  const t=e.target&&e.target.closest?e.target.closest('[data-dblist],[data-wksum],[data-dbhome],[data-devs],[data-dbopen],[data-dbopenfix],[data-dbreview],[data-dbcancel],[data-dbcommit],[data-dbclose]'):null;
+  const t=e.target&&e.target.closest?e.target.closest('[data-dblist],[data-wksum],[data-dbhome],[data-devs],[data-dbopen],[data-dbopenfix],[data-dbreview],[data-dbcancel],[data-dbcommit],[data-dbclose],[data-ad]'):null;
   if(!t)return;
   const d=t.dataset;
   if((d.dblist!==undefined||d.dbopen!==undefined||d.dbreview!==undefined||d.dbcommit!==undefined)&&appLocked()){
