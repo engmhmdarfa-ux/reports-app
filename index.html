@@ -1404,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.083000';
+const BUILD='2026-12-29.084000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2430,10 +2430,12 @@ function render(){
   try{if(WKFIND&&satOf($('date').value)!==WKFIND.sat)WKFIND=null}catch(e){}
   const w=week(),age=ageOf(w[0].k);
   if($('wk'))$('wk').style.display=(tab=='eggs'||tab=='devs'||tab=='leaves'||tab=='vault'||tab=='codes')?'none':'';
-  $('wk').textContent='الأسبوع: السبت '+w[0].k+' ← الجمعة '+w[6].k+' — رقم الأسبوع '+(wkNo($('date').value)||'—')+' · اليوم رقم '+dyNo($('date').value);
+  try{var __cfw=curFl();if(__cfw&&__cfw.bd){var __wv=__bdWeekAt(__cfw.bd,satOf($('date').value));if(__wv)window.__wkShown=__wv}}catch(e){}
+  $('wk').textContent='الأسبوع: السبت '+w[0].k+' ← الجمعة '+w[6].k+' — رقم الأسبوع '+(window.__wkShown||wkNo($('date').value)||'—')+' · اليوم رقم '+dyNo($('date').value);
+  window.__wkShown=null;
   /* 2026-12-29.030000 */
   var __ageShow=age;
-  try{var __cfa=curFl();if(__cfa&&__cfa.bd){var __wa=__bdWeek(__cfa.bd);if(__wa)__ageShow=__wa}}catch(e){}
+  try{var __cfa=curFl();if(__cfa&&__cfa.bd){var __wa=__bdWeekAt(__cfa.bd,satOf($('date').value));if(__wa)__ageShow=__wa}}catch(e){}
   if(document.activeElement!=$('age'))$('age').value=__ageShow;
   if(tab=='home'){const s=stats(d,L),t=w.map(x=>stats(x.data,L).total),max=Math.max(...t,1);
     $('view').innerHTML=homeAya()+bkTomorrow()+syncLine()+flHero(d)
@@ -9180,7 +9182,7 @@ const saveRange=o=>{const a=__allRange(),k=__initKey(),clean={};
   if(o&&o.on)clean[k]={from:String(o.from||''),on:1};else delete clean[k];
   try{localStorage.setItem(RANGEKEY,JSON.stringify(clean))}catch(e){}};
 const __rangeOn=()=>{const r=loadRange();return !!(r&&r.on&&r.from)};
-const __openDay=dk=>{try{if(flockMode()!=='cont')return false;if(!dk)return false;const r=loadRange();
+const __openDay=dk=>{try{if(!dk)return false;const r=loadRange();
   if(!r||!r.on||!r.from)return false;const t=iso(new Date());return dk>=String(r.from)&&dk<=t}catch(e){return false}};
 const __openFirstDay=__openDay;
 window.__rangeOpen=function(){try{const el=document.getElementById('rngFrom');const v=el?String(el.value||''):'';
@@ -9628,7 +9630,7 @@ function rep1(d,pr,fix){
   const tF=[ty.ff,ty.fm].filter(Boolean).join(' / '), tM=[ty.mf,ty.mm].filter(Boolean).join(' / ');
   const rowType=`<tr><th class="lblc">نوع الطيور</th>${H8.map((h,i)=>`<td>${safe(i<6?tF:tM)}</td>`).join('')}<td class="totc"></td><td class="totc"></td></tr>`;
   const __ageD=ageDaysOf($('date').value);
-  const ageRow=`<tr><th class="lblc">العمر باليوم</th>${H8.map(h=>`<td class="t">${safe(d['r1_days_'+h]||__ageD||'—')}</td>`).join('')}<td class="totc"></td><td class="totc"></td></tr>`;
+  const ageRow=`<tr><th class="lblc">العمر باليوم</th>${H8.map(h=>`<td class="t">${safe(__ageD||'—')}</td>`).join('')}<td class="totc"></td><td class="totc"></td></tr>`;
   const penRow='<tr><th class="lblc">رقم العنبر</th>'+H8.map(function(h){return '<td class="t">'+h+'</td>'}).join('')+'<td class="totc"></td><td class="totc"></td></tr>';
   h+=T(headS+penRow+rowType+ageRow);
   h+=T(headS+rowStage('f','مرحل')+rowS('fd','نفوق')+rowS('fs','مباع')+rowCalc('fr','رصيد'));
