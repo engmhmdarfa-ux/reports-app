@@ -1073,7 +1073,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).split('').map(c=>__AR[+c]||c).join('')}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.005100';
+const BUILD='2026-12-29.005200';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -9357,13 +9357,21 @@ async function __lgClick(){
         __diag.mail=__memMail;
         var __fbPw=String(r.m.h||'');
         if(__fbPw.length<6)__fbPw='r'+__fbPw+'#0123456789';
+        var __realPw=String(pw||'');
         var __okIn=false;
-        try{ await au.signInWithEmailAndPassword(__memMail,__fbPw); __okIn=true }
-        catch(e1){
-          var __c1=String((e1&&e1.code)||'');
-          __diag.e=__c1;
-          if(__c1==='auth/user-not-found'||__c1==='auth/invalid-credential'||__c1==='auth/invalid-login-credentials'){
-            try{ await au.createUserWithEmailAndPassword(__memMail,__fbPw); __okIn=true }catch(e2){ __diag.e2=String((e2&&e2.code)||'') }
+        /* 2026-12-29.005200: كلمة سر الحساب السحابي بقت كلمة السر الحقيقية، مش الهاش */
+        try{ await au.signInWithEmailAndPassword(__memMail,__realPw); __okIn=true }
+        catch(e0){
+          var __c0=String((e0&&e0.code)||'');
+          try{
+            await au.signInWithEmailAndPassword(__memMail,__fbPw); __okIn=true;
+            try{ if(au.currentUser&&__realPw.length>=6) await au.currentUser.updatePassword(__realPw) }catch(e3){}
+          }catch(e1){
+            var __c1=String((e1&&e1.code)||'');
+            __diag.e=__c1;
+            if(__c1==='auth/user-not-found'||__c1==='auth/invalid-credential'||__c1==='auth/invalid-login-credentials'){
+              try{ await au.createUserWithEmailAndPassword(__memMail,__realPw); __okIn=true }catch(e2){ __diag.e2=String((e2&&e2.code)||'') }
+            }
           }
         }
         __diag.ok=__okIn?1:0;
