@@ -1375,7 +1375,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.057000';
+const BUILD='2026-12-29.058000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&]v=\d+/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2585,7 +2585,7 @@ function render(){
       const calc=(k,o,v)=>o.g=='m'?pc(k,o,'',v):pc(k,o,v,'');
       const stF=std('f',ageN)||[],stM=std('m',ageN)||[];
       const d0=v=>(v===undefined||v===null||v==='')?'':Number(v).toFixed(1);
-      const stdRow=(k,idx)=>o=>{const v=(o.g=='m'?stM:stF)[idx];return pc(k,o,(o.startF>0||o.startM>0)?d0(v):'','');};
+      const stdRow=(k,idx)=>o=>{const v=(o.g=='m'?stM:stF)[idx];return pc(k,o,(v!==undefined&&v!==null&&String(v)!==''&&+v>0)?d0(v):'—','');};
       const n0=v=>v?String(Math.round(v)):'';
       const smI=(o)=>{const gi=loadInit();
         const sf=(o.ls||[o.n]).reduce((acc,l)=>acc+num(gi['f_'+l]),0);
