@@ -1404,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.097000';
+const BUILD='2026-12-29.098000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2524,7 +2524,7 @@ function render(){
       /* الديوك الجديدة بتتحسب في الشهري بس — الأسبوعي بيدي الديوك القديمة */
       const scan=(pre,rev)=>{const arr=rev?w.slice().reverse():w;const male=/^r1_m/.test(pre);
         for(let i=0;i<arr.length;i++){const raw=ls.reduce((a,l)=>a+num(arr[i].data[pre+l]),0);if(raw){
-          return ls.reduce((a,l)=>{const b=num(arr[i].data[pre+l]);const nn=male?Math.min(b,num(arr[i].data['r1_mn_'+l])):0;return a+Math.max(0,b-nn)},0)}}
+          return ls.reduce((a,l)=>a+num(arr[i].data[pre+l]),0)}}
         return 0};
       let startF=scan('r1_f_'),startM=scan('r1_m_');
       let endF=scan('r1_fr_',1),endM=scan('r1_mr_',1);
