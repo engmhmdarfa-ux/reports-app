@@ -9572,7 +9572,8 @@ window.__secImpApply=function(){try{
   document.querySelectorAll('[data-imp]').forEach(function(inp){
     var p=inp.dataset.imp.split('|'),ri=Number(p[0]),ci=Number(p[1]);
     var row=d.rows[ri];if(!row)return;
-    rec[impKey(row[0],IMPPENS[ci])]=String(inp.value||'').trim().replace(',','.');});
+    var base=row[0],key=(base.indexOf('r1_')===0)?impKey(base,IMPPENS[ci]):(base+IMPPENS[ci]);
+    rec[key]=String(inp.value||'').trim().replace(',','.');});
   try{localStorage.setItem('day:'+dk,JSON.stringify(rec))}catch(e){}
   window.__impClose();render();
 }catch(e){}};
