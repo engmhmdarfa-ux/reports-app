@@ -132,6 +132,9 @@ table.rep .ftname{display:block;font-size:9.5px;font-weight:800;color:#214332;li
 .phov{position:fixed;inset:0;background:#000c;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
 .phov img{max-width:100%;max-height:76vh;border-radius:12px}
 .phdel{background:#fff;color:#b3261e;border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:800}
+.secbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 10px;padding:0 2px}
+.secbar .nm{font-size:11px;font-weight:800;color:var(--mute);margin-inline-end:auto;opacity:.85}
+.secbar .sth img{width:40px;height:40px;border-radius:9px;object-fit:cover;border:1px solid var(--line);display:block}
 .impov{position:fixed;inset:0;background:#000a;z-index:99998;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto}
 .impbox{background:var(--card);border-radius:16px;padding:14px;width:100%;max-width:900px}
 .impbox textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:13px;background:var(--bg);color:var(--ink);direction:ltr;text-align:left}
@@ -1401,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.079000';
+const BUILD='2026-12-29.080000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2474,7 +2477,7 @@ function render(){
     else if(dtab=='d2')body=rep2(d,false);
     $('view').innerHTML=`<div class="chips">${dtabs.map(([k,n])=>`<button data-dtab="${k}" class="${k==dtab?'on':''}">${n}</button>`).join('')}</div><div id="repBody">`+body+(dtab==='d2'?noteCard():'')+`</div>`+(dtab==='d1'?__repShareBtn('تقرير يومي ١'):dtab==='d2'?__repShareBtn('تقرير يومي ٢'):dtab==='slip'?__repShareBtn('القسيمة','ابعت صورة القسيمة على واتساب'):'');}
   try{__ayaRun()}catch(e){}
-  try{if(tab=='day'&&dtab=='d1')setTimeout(function(){try{window.__phShow()}catch(e){}},0)}catch(e){}
+  try{if(tab=='day'&&(dtab=='d1'||dtab=='slip'))setTimeout(function(){try{window.__secAll()}catch(e){}},0)}catch(e){}
   try{__hdRun()}catch(e){}
   if(tab=='leaves'){$('view').innerHTML=leaveTab();}
   if(tab=='devs'){$('view').innerHTML=devTab();}
@@ -2803,7 +2806,7 @@ function slip(d0){
   const __isBrk=c=>__brk.indexOf(c)>=0;
   const inputRow=([k,n])=>`<tr><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>ls.length==1?`<td><input data-k="${k+c}" aria-label="${n} ${c}" inputmode="decimal" value="${safe(d[k+c])}"${(__isBrk(c)&&(k=='br'||k=='sp'))?' readonly tabindex="-1" style="background:#FDF6E4"':''}></td>`:`<td class="t" data-g="${k}|${i}">${(k=='fridge'&&i===10)?'':group(d,k,ls)}</td>`).join('')}</tr>`;
   const calcRow=([k,n,f])=>`<tr class="${k=='prod_'||k=='hatch_'?'red':'t'}"><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>`<td data-c="${k}|${i}">${((k=='prod_'||k=='hatch_')&&i===10)?'':(k=='hatch_'&&ls.length==1&&__isBrk(c)?((Math.round(brkTyped('h',c)*10)/10).toFixed(1)+'%'):f(d,ls))}</td>`).join('')}</tr>`;
-  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:56px">${`<col style="width:46px">`.repeat(10)}<col style="width:54px"></colgroup><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}${BRKROWS?brkRows():''}${(BRKROWS&&BRKSHOW)?brkKRow():''}</table></div>${BRKROWS?brkNoteRow():''}</div>`+`<div style="margin:16px 0 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button data-brk="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">تثبيت نسبة بيض التفريخ</button><button data-brkshow="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">إظهار نسبة الكسر</button></div>`+`<div style="margin:10px 0 22px;text-align:center"><button data-nextday style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ وترحيل لليوم التالي</button></div>`}
+  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:56px">${`<col style="width:46px">`.repeat(10)}<col style="width:54px"></colgroup><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}${BRKROWS?brkRows():''}${(BRKROWS&&BRKSHOW)?brkKRow():''}</table></div>${BRKROWS?brkNoteRow():''}</div>`+secBar(false,'eggs')+secBar(false,'fridge')+`<div style="margin:16px 0 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button data-brk="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">تثبيت نسبة بيض التفريخ</button><button data-brkshow="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">إظهار نسبة الكسر</button></div>`+`<div style="margin:10px 0 22px;text-align:center"><button data-nextday style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ وترحيل لليوم التالي</button></div>`}
 /* ===== الأوزان الأسبوعية: شاشة الأوزان (طريقتين في نفس الوقت) ===== */
 let WTXSEX=null;
 const wtxKey=(sat,sex)=>'wtx:'+sat+':'+sex;
@@ -9497,6 +9500,82 @@ window.__impApply=function(){try{
   try{localStorage.setItem('day:'+dk,JSON.stringify(d))}catch(e){}
   window.__impClose();render();
 }catch(e){}};
+/* ===== 2026-12-29.080000: صورة واستيراد لكل بند على حدة ===== */
+const SECDEF={
+ d1:{birds:{n:'الطيور',rows:[['r1_f','مرحل إناث'],['r1_m','مرحل ذكور']]},
+     mort:{n:'النفوق',rows:[['r1_fd','نفوق إناث'],['r1_md','نفوق ذكور']]},
+     cull:{n:'مباع',rows:[['r1_fs','مباع إناث'],['r1_ms','مباع ذكور']]},
+     feed:{n:'العلف',rows:[['r1_fco#f','استهلاك إناث'],['r1_fco#m','استهلاك ذكور'],['r1_fgm#f','جرام/طائر إناث'],['r1_fgm#m','جرام/طائر ذكور']]}},
+ slip:{eggs:{n:'البيض',rows:[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']]},
+       fridge:{n:'رصيد الثلاجة',rows:[['fridge','رصيد الثلاجة']]}}
+};
+function secDef(sec){var ks=Object.keys(SECDEF);for(var i=0;i<ks.length;i++){if(SECDEF[ks[i]][sec])return SECDEF[ks[i]][sec]}return null}
+function secKey(sec){return 'dayphoto:'+$('date').value+':'+sec}
+function secBar(pr,sec){if(pr)return '';var d=secDef(sec);if(!d)return '';
+  return '<div class="secbar"><span class="nm">'+d.n+'</span>'
+   +'<button type="button" class="phbtn" onclick="window.__secShot(\''+sec+'\')">صوّر</button>'
+   +'<button type="button" class="phbtn" onclick="window.__secImp(\''+sec+'\')">استيراد</button>'
+   +'<span class="sth" id="sth_'+sec+'"></span></div>'}
+window.__secShow=function(sec){var b=document.getElementById('sth_'+sec);if(!b)return;
+  phGet(secKey(sec)).then(function(v){var bb=document.getElementById('sth_'+sec);if(!bb)return;bb.innerHTML=v?'<img src="'+v+'" alt="" onclick="window.__secView(\''+sec+'\')">':''})};
+window.__secAll=function(){try{['birds','mort','cull','feed','eggs','fridge'].forEach(function(x){window.__secShow(x)})}catch(e){}};
+window.__secShot=function(sec){try{
+  var inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.setAttribute('capture','environment');
+  inp.style.display='none';document.body.appendChild(inp);
+  inp.onchange=function(){try{var f=inp.files&&inp.files[0];if(!f){inp.remove();return}
+    var url=URL.createObjectURL(f),img=new Image();
+    img.onload=function(){try{var sc=Math.min(1,1400/img.width),w=Math.round(img.width*sc),h=Math.round(img.height*sc);
+      var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+      phPut(secKey(sec),c.toDataURL('image/jpeg',0.72)).then(function(){inp.remove();window.__secShow(sec)})}catch(e){inp.remove()}};
+    img.onerror=function(){try{URL.revokeObjectURL(url)}catch(e){};inp.remove()};img.src=url}catch(e){inp.remove()}};
+  inp.click()}catch(e){}};
+window.__secView=function(sec){phGet(secKey(sec)).then(function(v){if(!v)return;
+  var o=document.createElement('div');o.id='phOv';o.className='phov';
+  o.onclick=function(ev){if(ev.target===o)window.__phClose()};
+  o.innerHTML='<img src="'+v+'"><button type="button" class="phdel" onclick="window.__secDel(\''+sec+'\')">حذف الصورة</button>';
+  document.body.appendChild(o)})};
+window.__secDel=function(sec){phDel(secKey(sec)).then(function(){window.__phClose();window.__secShow(sec)})};
+var __impSec=null,__impSecData=null;
+window.__secImp=function(sec){var d=secDef(sec);if(!d)return;
+  var old=document.getElementById('impOv');if(old)old.remove();
+  __impSec=sec;__impSecData=null;
+  var o=document.createElement('div');o.id='impOv';o.className='impov';
+  o.innerHTML='<div class="impbox"><b>استيراد — '+d.n+'</b><textarea id="impTa" inputmode="decimal" placeholder=""></textarea>'
+   +'<div class="impacts"><button type="button" class="impb" onclick="window.__secImpParse()">مراجعة</button>'
+   +'<button type="button" class="impb sec" onclick="window.__impClose()">إلغاء</button></div><div id="impRev"></div></div>';
+  document.body.appendChild(o)};
+window.__secImpParse=function(){try{
+  var d=secDef(__impSec);if(!d)return;
+  var ta=document.getElementById('impTa');if(!ta)return;
+  var lines=String(ta.value||'').split(/\r?\n/).map(function(x){return x.trim()}).filter(function(x){return x.length});
+  var cols=lines.map(function(l){var m=l.match(/-?\d+(?:[.,]\d+)?/g)||[];return m.map(function(x){return x.replace(',','.')})});
+  var nRows=d.rows.length,penCount=Math.min(IMPPENS.length,cols.length);
+  __impSecData={cols:cols,penCount:penCount};
+  var bad=[];for(var i=0;i<cols.length;i++){if(cols[i].length!==nRows)bad.push(i)}
+  var warn='';
+  if(!cols.length)warn='مفيش أرقام في المربع<br>';
+  else if(bad.length)warn+='عدد الأرقام مش مطابق ('+nRows+' لكل سطر) في: '+bad.map(function(i){return 'عمود '+IMPPENS[i]}).join('، ')+'<br>';
+  var h='<div class="imprev"><table><tr><th class="rw">البيان</th>'+IMPPENS.slice(0,penCount).map(function(p){return '<th>'+p+'</th>'}).join('')+'</tr>';
+  d.rows.forEach(function(r,ri){
+    h+='<tr'+(bad.length?' class="warn"':'')+'><th class="rw">'+r[1]+'</th>';
+    for(var ci=0;ci<penCount;ci++){var v=(cols[ci]||[])[ri];
+      h+='<td'+(bad.indexOf(ci)>=0?' style="background:#fde7e5"':'')+'><input data-imp="'+ri+'|'+ci+'" value="'+(v!==undefined?v:'')+'" inputmode="decimal"></td>'}
+    h+='</tr>'});
+  h+='</table></div>';
+  if(warn)h+='<div class="impwarn">'+warn+'</div>';
+  h+='<div class="impacts"><button type="button" class="impb" onclick="window.__secImpApply()">تأكيد</button><button type="button" class="impb sec" onclick="window.__impClose()">إلغاء</button></div>';
+  document.getElementById('impRev').innerHTML=h;
+}catch(e){}};
+window.__secImpApply=function(){try{
+  var d=secDef(__impSec);if(!d)return;
+  var dk=$('date').value,rec=load(dk);
+  document.querySelectorAll('[data-imp]').forEach(function(inp){
+    var p=inp.dataset.imp.split('|'),ri=Number(p[0]),ci=Number(p[1]);
+    var row=d.rows[ri];if(!row)return;
+    rec[impKey(row[0],IMPPENS[ci])]=String(inp.value||'').trim().replace(',','.');});
+  try{localStorage.setItem('day:'+dk,JSON.stringify(rec))}catch(e){}
+  window.__impClose();render();
+}catch(e){}};
 function rep1(d,pr,fix){
   try{d=feedRoll($('date').value)||d}catch(e){}
   const sumPart=(sec,a,b)=>{let s=0;for(let i=a;i<=b;i++)s+=num(d['r1_'+sec+'_'+H8[i]]);return s};
@@ -9539,6 +9618,7 @@ function rep1(d,pr,fix){
     return cell('D',grp(0,5))+cell('W',grp(6,7))};
   const rowM2=(sec,t,editable)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>mCell(sec,h,editable)).join('')}${dwM(sec)}</tr>`;
   h+=spkBar+T(headS+rowM2('m','مرحل',__stageEditable||!!fix)+rowM2('md','نفوق',true)+rowM2('ms','مباع',true)+rowM2('mr','رصيد',false));
+  h+=secBar(pr,'birds')+secBar(pr,'mort')+secBar(pr,'cull');
   const ftv=feedTotals(d,$('date').value);
   const ftBar=pr?'':`<div class="feedbar"><span>نوع العلف:</span>${[['1','إنتاجي ١'],['2','إنتاجي ٢'],['12','إنتاجي ١ و٢'],['3','انتقالي']].map(([k,n])=>`<button data-feed="${k}" class="${ftv.ft==k?'on':''}">${n}</button>`).join('')}</div>`;
   const empT='<td class="totc"></td><td class="totc"></td><td class="totc"></td><td class="totc"></td>';
@@ -9556,7 +9636,6 @@ function rep1(d,pr,fix){
     return true};
   const rowStock=(t,k,editable)=>{const ed=x=>(typeof editable==='function'?editable(x):editable);
     return `<tr><th class="lblc">${t}</th>${blank8}${T3.map(x=>ed(x)?cellIn('r1_'+k+'_'+x,d,pr):`<td class="totc" data-b="${k}_${x}">${safe(d['r1_'+k+'_'+x])}</td>`).join('')}</tr>`};
-  h+=phBarHtml(pr);
   h+=ftBar+T(`<tr><th rowspan="2" class="lblc">البيان</th><th colspan="8" style="text-align:right;padding-right:10px">العنابر</th><th colspan="4">الإجمالي</th></tr><tr>${H8.map(x=>`<th>${x}</th>`).join('')}<th>إنتاجي ١</th><th>إنتاجي ٢</th><th>ذكور</th><th>انتقالي</th></tr>`
     +`<tr><th class="lblc">نوع</th><td colspan="8">${ftv.ft==='1'?'إنتاجي ١':(ftv.ft==='2'?'إنتاجي ٢':(ftv.ft==='3'?'انتقالي':'إنتاجي ١ و٢'))}</td>${empT}</tr>`
     +rowStock('مرحل','frg',(x)=>__feedStageOpen(x))
@@ -9565,6 +9644,7 @@ function rep1(d,pr,fix){
     +`<tr><th class="lblc">إستهلاك</th>${splitCells('fco')}${T3.map(x=>`<td class="totc" data-b="fcn_${x}">${safe(d['r1_fcn_'+x])}</td>`).join('')}</tr>`
     +rowStock('رصيد','frb',false)
     +`<tr><th class="lblc">جرام / طائر</th>${splitCells('fgm')}${empT}</tr>`);
+  h+=secBar(pr,'feed');
   /* 2026-12-29.055000: صفوف لتر/ملء/حرارة اتشالت من العرض بس — الحقول القديمة زي ما هي في التخزين */
   /* 2026-12-29.055000: صف رطوبة العنبر اتشال من العرض */
   /* 2026-12-29.061000: صف نلاجة البيض (حرارة قصوى/دنيا ورطوبة صباحا/مساء) اتشال من العرض — الحقول r1_nl_* زي ما هي في التخزين */
