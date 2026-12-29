@@ -1245,7 +1245,7 @@ const __LS=new Proxy({},{
 const __AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function __stName(){try{const s=window.localStorage.getItem('__st');if(!s)return '';return 'محطة '+String(s).replace(/[\u0660-\u0669\u06f0-\u06f9]/g,function(c){const n=c.charCodeAt(0);return String(n>=0x06f0?n-0x06f0:n-0x0660)})}catch(e){return ''}}
 const __app=function(localStorage){
-const BUILD='2026-12-29.008600';
+const BUILD='2026-12-29.008700';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -9613,7 +9613,7 @@ function __pvMark(uid){
   }catch(e){}
 }
 
-async /* ===== 2026-12-29.008100: صفحة الدخول — إيميل وكلمة سر للمالك، وكود وكلمة سر لغيره ===== */
+/* ===== 2026-12-29.008100: صفحة الدخول — إيميل وكلمة سر للمالك، وكود وكلمة سر لغيره ===== */
 function __lgNormEmail(v){
   var s=String(v||'').trim().toLowerCase().replace(/\s+/g,'');
   if(!s)return '';
@@ -10037,13 +10037,16 @@ async function __pwChange(){
   try{const au=__authGet();if(au&&au.currentUser)au.currentUser.updatePassword(nps).catch(function(){})}catch(e){}
   alert('اتغيرت كلمة السر ✅ — استخدم الجديدة في الدخول من دلوقتي');
 }
-(function(){
-  const cp=document.getElementById('mPass'),sb=document.getElementById('mOut');
-  if(cp)cp.onclick=function(){__pwChange()};
-  if(sb)sb.onclick=function(){
-    __doLogout();
-  };
-})();
+/* 2026-12-29.008700: أزرار القايمة بالتفويض — مابتضيعش لو الشاشة اتعادت */
+document.addEventListener('click',function(e){
+  try{
+    var t=e.target&&e.target.closest?e.target.closest('#mOut,#mPass'):null;
+    if(!t)return;
+    e.preventDefault();
+    if(t.id==='mOut'){__doLogout();return}
+    if(t.id==='mPass'){__pwChange();return}
+  }catch(x){}
+});
 /* القايمة بتتقفل لما تدوس برّاها */
 document.addEventListener('click',function(e){
   const mn=document.getElementById('menu');if(!mn||mn.hidden)return;
