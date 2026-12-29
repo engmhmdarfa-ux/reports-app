@@ -1404,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.088000';
+const BUILD='2026-12-29.089000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -9606,13 +9606,14 @@ function rep1(d,pr,fix){
   h+=T(headS+rowStage('f','مرحل')+rowS('fd','نفوق')+rowS('fs','مباع')+rowCalc('fr','رصيد'));
   const spk=h=>spkOn(d,h,$('date').value);
   const spkBar=pr?'':`<div class="feedbar"><span>استلام سبايكينج:</span>${['A','G'].map(h=>`<button data-spk="${h}" class="${spk(h)?'on':''}">عنبر ${h}</button>`).join('')}<small style="font-size:9px;color:var(--mute)">ج = جديدة · ق = قديمة</small></div>`;
-  const mCell=(sec,h,editable)=>(sec==='m'&&spk(h))
+  const mCell=(sec,h,editable)=>(__spkSec(sec)&&spk(h))
     ? `<td class="spkcell"><span class="spk2"><span class="spkl"><i>ج</i><input data-k="r1_${sec}n_${h}" value="${safe(d['r1_'+sec+'n_'+h])}" inputmode="decimal"></span><span class="spkl"><i>ق</i><input data-k="r1_${sec}o_${h}" value="${safe(d['r1_'+sec+'o_'+h])}" inputmode="decimal"></span></span></td>`
     : (editable?cellIn('r1_'+sec+'_'+h,d,pr):`<td class="t" data-b="${sec}_${h}">${safe(d['r1_'+sec+'_'+h])}</td>`);
   const anySpk=spk('A')||spk('G');
-  const boxOf=(sec,h)=>(sec==='m'&&spk(h))?[num(d['r1_'+sec+'n_'+h]),num(d['r1_'+sec+'o_'+h])]:[0,num(d['r1_'+sec+'_'+h])];
+  const __spkSec=sec=>sec==='m'||sec==='ms'||sec==='mr';
+  const boxOf=(sec,h)=>(__spkSec(sec)&&spk(h))?[num(d['r1_'+sec+'n_'+h]),num(d['r1_'+sec+'o_'+h])]:[0,num(d['r1_'+sec+'_'+h])];
   const dwM=(sec)=>{const grp=(a,b)=>{let nn=0,oo=0;for(let i=a;i<=b;i++){const v=boxOf(sec,H8[i]);nn+=v[0];oo+=v[1]}return [nn,oo]};
-    const cell=(k,g)=>(anySpk&&sec==='m')?`<td class="spkcell"><span class="spk2"><b data-b="${sec}n${k}">${g[0]}</b><b data-b="${sec}o${k}">${g[1]}</b></span></td>`:`<td class="totc" data-s="${sec}_${k}">${g[0]+g[1]}</td>`;
+    const cell=(k,g)=>(anySpk&&__spkSec(sec))?`<td class="spkcell"><span class="spk2"><b data-b="${sec}n${k}">${g[0]}</b><b data-b="${sec}o${k}">${g[1]}</b></span></td>`:`<td class="totc" data-s="${sec}_${k}">${g[0]+g[1]}</td>`;
     return cell('D',grp(0,5))+cell('W',grp(6,7))};
   const rowM2=(sec,t,editable)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>mCell(sec,h,editable)).join('')}${dwM(sec)}</tr>`;
   h+=spkBar+T(headS+rowM2('m','مرحل',__stageEditable||!!fix)+rowM2('md','نفوق',true)+rowM2('ms','مباع',true)+rowM2('mr','رصيد',false));
