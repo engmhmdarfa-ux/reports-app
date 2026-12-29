@@ -124,6 +124,7 @@ td .spfi{min-width:0!important;width:100%!important;max-width:100%;display:block
 .scroll th.lbl{box-shadow:6px 0 0 var(--card),7px 0 0 var(--line)!important}
 .scroll table.rep .sp2{gap:2px;padding:0}
 .scroll table.rep .sp2 input.cellin{width:32px!important;min-width:0!important;padding:1px 0!important;font-size:8.5px!important}
+table.rep .ftname{display:block;font-size:9.5px;font-weight:800;color:#214332;line-height:1.5;white-space:normal}
 .scroll th.lblc,.scroll th.lbl,.scroll th.bandc{background:var(--card)!important;z-index:9!important;box-shadow:2px 0 0 var(--line)}
 .scroll th.bandc{background:var(--bg)!important}
 .scroll table th.lblc{max-width:78px;white-space:normal;font-size:9px;padding:2px 2px;line-height:1.1}
@@ -1380,7 +1381,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.065000';
+const BUILD='2026-12-29.066000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2590,6 +2591,8 @@ function render(){
       const calc=(k,o,v)=>o.g=='m'?pc(k,o,'',v):pc(k,o,v,'');
       const stF=std('f',ageN)||[],stM=std('m',ageN)||[];
       const __ftd0=ftOfWeek(w),__np=fnOf(ftSide(__ftd0.f,'f')),__nm=fnOf(ftSide(__ftd0.m,'m'));
+      const __ftLbl=(t)=>{const n=fnOf(t);return (FN_LABEL[String(t)]||'—')+' · '+n.p+'٪ · '+n.k};
+      const __ftTxtF=__ftLbl(ftSide(__ftd0.f,'f')),__ftTxtM=__ftLbl(ftSide(__ftd0.m,'m'));
       const d0=v=>(v===undefined||v===null||v==='')?'':Number(v).toFixed(1);
       const stdRow=(k,idx)=>o=>{const v=(o.g=='m'?stM:stF)[idx];return pc(k,o,(v!==undefined&&v!==null&&String(v)!==''&&+v>0)?d0(v):'—','');};
       const n0=v=>v?String(Math.round(v)):'';
@@ -2614,7 +2617,7 @@ function render(){
           ['% Cumulative Mortality',o=>pc('cummort',o,d1(o.cumMortF),d1(o.cumMortM)),''],
           ['% Cumulative Mortality Std',stdRow('cummortstd',8),'']]],
         ['FEED',[
-          ['Feed Type',o=>txt('feedtype',o),''],
+          ['Feed Type',o=>'<span class="ftname">'+(o.g==='m'?__ftTxtM:__ftTxtF)+'</span>',''],
           ['Feed/Bird Per Day (gram)',o=>pc('grampd',o,o.gramF?o.gramF.toFixed(0):'',o.gramM?o.gramM.toFixed(0):''),''],
           /* 2026-12-29.065000: صف Feed/Bird Per Day (gram) Std بيفضل مكانه بشرطة — ملوش ستاندرد */
           ['Feed/Bird Per Day (gram) Std',o=>'—',''],
