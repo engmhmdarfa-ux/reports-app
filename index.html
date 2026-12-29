@@ -1375,7 +1375,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.055000';
+const BUILD='2026-12-29.056000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&]v=\d+/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -8681,6 +8681,7 @@ function __wtCurve(){
     return S[sex].slice().sort(function(a,b){return a.sat<b.sat?-1:1}).map(function(p){
       var a=0;try{a=num(ageOf(p.sat))}catch(e){}
       if(!a){try{var bd=curFl()&&curFl().bd;if(bd){var dd=Math.floor((new Date(p.sat+'T12:00')-new Date(bd+'T12:00'))/864e5);if(dd>=0)a=Math.floor(dd/7)+1}}catch(e){}}
+      if(!a){try{var cf2=curFl()||{};a=num(cf2.age)||num(cf2.wk)||num(window.age)||0}catch(e){}}
       var stn=null;
       try{var arr=(sex==='f'?STD.f:STD.m)||[];for(var q=0;q<arr.length;q++){if(+arr[q][0]===+a){var v=num(arr[q][sex==='f'?6:7]);if(v>0)stn=v;break}}}catch(e){}
       return {sat:p.sat,av:Math.round(p.av),std:stn,a:a};
