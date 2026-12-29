@@ -1,4 +1,4 @@
-const V='reports-app-shell-v2';
+const V='reports-app-shell-v3';
 const SHELL=['./','index.html','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(V).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
@@ -24,9 +24,20 @@ self.addEventListener('fetch',e=>{
     if(BYPASS.test(u.pathname)){e.respondWith(fetch(req,{cache:'no-store'}));return;}
     const nav=req.mode==='navigate'||/\/$|index\.html$/.test(u.pathname);
     if(nav){
-      e.respondWith(fetch(req,{cache:'no-store'}).then(r=>{
-        const c=r.clone();caches.open(V).then(x=>x.put('index.html',c));return r;
-      }).catch(()=>caches.match('index.html').then(r=>r||caches.match('./'))));
+      /* v3: التطبيق بيفتح من الكاش (cache-first) — مفيش تحديث تلقائي.
+         التحديث بيحصل بس لما المستخدم يدوس «تحديث»: الزرار بيعمل reload برابط فيه ?v=… وهنا بنجيب من الشبكة ونحدّث الكاش. */
+      if(u.search){
+        e.respondWith(fetch(u.href,{cache:'no-store'}).then(r=>{
+          const c=r.clone();caches.open(V).then(x=>x.put('index.html',c));return r;
+        }).catch(()=>caches.match('index.html').then(r=>r||caches.match('./'))));
+        return;
+      }
+      e.respondWith(caches.match('index.html').then(r=>{
+        if(r)return r;
+        return fetch(u.href,{cache:'no-store'}).then(r2=>{
+          const c=r2.clone();caches.open(V).then(x=>x.put('index.html',c));return r2;
+        }).catch(()=>caches.match('./'));
+      }));
       return;
     }
     e.respondWith(caches.match(req).then(r=>r||fetch(req).then(r2=>{
