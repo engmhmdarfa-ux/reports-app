@@ -1401,7 +1401,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.073000';
+const BUILD='2026-12-29.074000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -9403,7 +9403,7 @@ window.__impApply=function(){try{
     const [ri,ci]=inp.dataset.imp.split('|').map(Number);
     const row=IMPROWS[ri];if(!row)return;
     const v=String(inp.value||'').trim().replace(',','.');
-    d[impKey(row[0],IMPPEN[ci])]=v;});
+    d[impKey(row[0],IMPPENS[ci])]=v;});
   try{localStorage.setItem('day:'+dk,JSON.stringify(d))}catch(e){}
   window.__impClose();render();
 }catch(e){}};
