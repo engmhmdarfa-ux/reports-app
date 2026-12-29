@@ -1404,7 +1404,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.092000';
+const BUILD='2026-12-29.093000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2074,11 +2074,13 @@ function dbHome(){
    +bk7Card()
    +`<div class="card"><small style="line-height:1.9">اللي بيتغير: المرحل والأرصدة في الأيام اللي بعد اليوم اللي تصلحه.<br>اللي كتبته بإيدك في الأيام دي — نفوق، مباع، بيض، علف، سبايكينج — بيفضل زي ما هو.</small></div>`;
 }
+const dbAllDays=()=>{try{const arr=(curFl()&&curFl().date)?String(curFl().date):(dbDays().slice(-1)[0]||dbToday());
+  const out=[];const d=new Date(arr+'T12:00'),t=new Date(dbToday()+'T12:00');let n=0;
+  while(d<=t&&n<400){out.push(iso(d));d.setDate(d.getDate()+1);n++}return out.reverse()}catch(e){return dbDays()}};
 function dbList(){
-  const ds=dbDays();
+  const ds=dbAllDays();
   if(!ds.length)return `<div class="card"><b>تصحيح بيانات يوم</b><small style="display:block;margin-top:8px">مفيش أيام فيها بيانات لسه.</small></div><div class="card"><button class="print" data-tab="db" style="margin-top:0;background:var(--ink);color:#fff">رجوع</button></div>`;
-  return `<div class="card"><b>تصحيح بيانات يوم</b><small style="display:block;margin-top:6px">اختار اليوم اللي عايز تصلحه — الأحدث الأول.</small>`
-   +`<div style="display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap"><input type="date" id="dbFixDate" value="${dbToday()}" style="padding:7px 9px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:12px;background:var(--card);color:var(--ink)"><button type="button" class="print" data-dbopenfix style="margin:0;padding:7px 12px;font-size:12px;background:var(--yolk);color:#2a1d03">افتح اليوم</button></div></div>`
+  return `<div class="card"><b>تصحيح بيانات يوم</b><small style="display:block;margin-top:6px">اختار اليوم اللي عايز تصلحه — من أول يوم في القطيع لحد النهاردة.</small></div>`
    +`<div class="card scroll"><table class="drep"><tr><th class="lblc">اليوم</th><th>التاريخ</th><th>أسبوع</th><th>فتح</th></tr>`
    + ds.map(k=>{const wd=new Date(k+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'});
        return `<tr><th class="lblc">${wd}</th><td>${k}</td><td>${wkNo(k)||'—'}</td><td><button class="print" data-dbopen="${k}" style="margin:0;padding:6px 10px;font-size:12px;background:var(--yolk);color:#2a1d03">فتح</button></td></tr>`}).join('')
