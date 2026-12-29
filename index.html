@@ -1304,7 +1304,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.011000';
+const BUILD='2026-12-29.012000';
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
 const EGG=[['ok','صالح للتفريخ'],['small','أقل من 50 جم'],['bad','مشوه'],['dbl','شاذ (دبل)'],['br','كسر'],['sp','تالف']];
 const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور'],['males','أعداد الذكور'],['gram','العلف (جم/طائر)'],['kg','العلف (كجم)']];
@@ -7218,7 +7218,7 @@ function codesTab(){
       var s=(st[x.c]!==undefined)?st[x.c]:(String(x.st||'on')!=='off');
       var lab=s?'شغال':'متشال';
       var cls=s?'on':'off';
-      var dt='';try{dt=new Date(Number(x.at||0)).toLocaleDateString('en-GB')}catch(e){}
+      var dt='';try{dt=x.at?new Date(Number(x.at)).toLocaleDateString('en-GB'):'—'}catch(e){}
       return '<div class="cl-row"><span class="cl-code">'+safe(String(x.c))+'</span>'
         +'<div class="cl-nm"><b>'+safe(String(x.n||'بدون اسم'))+'</b><i>'+safe(dt)+'</i></div>'
         +'<span class="cl-st '+cls+'">'+lab+'</span>'
@@ -7227,22 +7227,39 @@ function codesTab(){
     }).join('');
   }
   h+='<button class="cl-back" data-tab="home">رجوع</button>';
-  if(!window.__codeStatT){window.__codeStatT=1;setTimeout(function(){try{__codeStatLoad()}catch(e){}},60)}
+  setTimeout(function(){try{__codeStatLoad()}catch(e){}},60)
   return h;
 }
-function __codeStatLoad(){
+/* 2026-12-29.012000: السجل بيقرا من السحابة باستعلام مفلتر بالـuid (القواعد مش بتفلتر لوحدها)، والكاش المحلي بديل لو النت واقف */
+function __codeStatLoad(__force){
   try{
-    window.__codeStatT=0;
+    var now=Date.now();
+    if(!__force&&now-(Number(window.__codeStatT)||0)<20000)return;
+    window.__codeStatT=now;
     if(!__db)return;
-    var a=__codeIdx();if(!a.length)return;
-    var st=window.__codeStat||{};
-    a.forEach(function(x){
-      __db.collection('codes').doc(String(x.c)).get().then(function(d){
-        st[x.c]=!!(d&&d.exists);
-        window.__codeStat=st;
-        try{if(tab==='codes')render()}catch(e){}
-      }).catch(function(){});
-    });
+    var au=(typeof __authGet==='function')?__authGet():null;
+    var uid=au&&au.currentUser?String(au.currentUser.uid||''):'';
+    if(!uid)return;
+    __db.collection('codes').where('by','==',uid).get().then(function(q){
+      var a=__codeIdx(),live={},adds=[],changed=false;
+      q.forEach(function(d){
+        var o={};try{o=d.data()||{}}catch(e){o={}}
+        if(!String(o.by||''))return;
+        var c=String(d.id||'');if(!c)return;
+        live[c]=true;
+        var have=false;for(var i=0;i<a.length;i++){if(String(a[i].c)===c){have=true;break}}
+        if(!have){adds.push({c:c,n:String(o.n||''),v:String(o.v||''),at:Number(o.at||0),st:'on'});changed=true}
+      });
+      var st={};
+      a.forEach(function(x){
+        var on=!!live[String(x.c)];st[String(x.c)]=on;
+        if(!on&&String(x.st||'on')!=='off'){x.st='off';changed=true}
+      });
+      for(var j=0;j<adds.length;j++){a.unshift(adds[j]);st[adds[j].c]=true}
+      window.__codeStat=st;
+      if(changed){try{__put('codesidx',JSON.stringify(a))}catch(e){}}
+      try{if(tab==='codes')render()}catch(e){}
+    }).catch(function(){/* permission-denied أو مفيش نت: نكمل بالكاش المحلي من غير أي رسالة */});
   }catch(e){}
 }
 function __codeDel(code){
@@ -10243,7 +10260,7 @@ function __codeMake(){
     var code='';for(var i=0;i<6;i++)code+=String(Math.floor(Math.random()*10));
     var exp=0;
     var nm='';try{nm=String(prompt('اسم اللي هيستخدم الكود (اختياري)')||'').trim().slice(0,40)}catch(e){nm=''}
-    __db.collection('codes').doc(code).set({v:vid,exp:exp,by:String(au.currentUser.uid||''),vo:own?0:1,n:nm}).then(function(){
+    __db.collection('codes').doc(code).set({v:vid,exp:exp,by:String(au.currentUser.uid||''),vo:own?0:1,n:nm,at:Date.now()}).then(function(){
       /* 2026-12-29.009900: كل كود بيتعمل من الحساب ده بيتسجل في سجله — القايمة بتقرا المستند نفسه وتعرف شغال ولا متشال */
       try{__codeLogAdd(code,nm,vid)}catch(e){}
       try{
