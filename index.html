@@ -2555,7 +2555,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.208100';
+const BUILD='2026-12-29.208200';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -14496,7 +14496,7 @@ window.__ocrSeed=function(){
 <script>
 /* 2026-12-30.208000: تكبير/تصغير الشاشة — بيتحفظ ويطبق على كل الصفحات */
 (function(){
-  var MIN=0.75,MAX=1.6,STEP=0.1;
+  var MIN=0.75,MAX=1.6,STEP=0.05;
   function get(){try{var v=parseFloat(localStorage.getItem('uiZoom')||'1');return isFinite(v)?Math.min(MAX,Math.max(MIN,v)):1}catch(e){return 1}}
   function paint(k){try{document.documentElement.style.zoom=k}catch(e){}var b=document.getElementById('zoomPct');if(b)b.textContent=Math.round(k*100)+'%'}
   function set(k){k=Math.min(MAX,Math.max(MIN,Math.round(k*100)/100));try{localStorage.setItem('uiZoom',String(k))}catch(e){}paint(k)}
