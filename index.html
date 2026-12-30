@@ -687,6 +687,11 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 .scroll thead{position:sticky;top:0;z-index:6;box-shadow:0 3px 0 rgba(15,58,47,.16)}
 .scroll thead th{background-clip:padding-box}
 </style>
+<style id="s209000">
+/* ===== .209000: أرقام خانات القسيمة أغلى شوية (بدون تغيير حجم أو لون) ===== */
+.slip .scroll table td input{font-weight:700}
+.slip .scroll table td.t,.slip .scroll table td.red,.slip .scroll table tr.t td,.slip .scroll table tr.red td{font-weight:900}
+</style>
 </head><body dir="rtl">
 <script>
 /* ES5 فقط — لازم يشتغل حتى لو باقي الصفحة ما اشتغلتش */
@@ -2640,7 +2645,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-30.208900';
+const BUILD='2026-12-30.209000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
