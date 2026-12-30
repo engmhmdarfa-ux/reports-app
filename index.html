@@ -2545,7 +2545,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.127000';
+const BUILD='2026-12-29.128000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -8738,9 +8738,17 @@ function __codeRename(code,name){
     try{
       if(typeof __mainOwner==='function'&&!__mainOwner())return res({ok:false,msg:'مش مسموح'});
       var nm=String(name||'').trim().replace(/\s+/g,' ').slice(0,40);
-      var a=__codeIdx(),found=false;
-      a.forEach(function(x){if(String(x.c)===String(code)){x.n=nm;found=true}});
+      var a=__codeIdx(),found=false,oldNm='',cUid='';
+      a.forEach(function(x){if(String(x.c)===String(code)){oldNm=String(x.n||'');cUid=String(x.uid||x.u||'');x.n=nm;found=true}});
       if(found)__put('codesidx',JSON.stringify(a));
+      /* 2026-12-30: الاسم بيتحدّث كمان في ماب المهندسين (uids) اللي تاب الخزنة بيقرا منه */
+      try{
+        var um=(typeof __uidsMap==='function')?__uidsMap():{};
+        var hit=false;
+        if(cUid&&um[cUid]!==undefined){um[cUid]=nm;hit=true}
+        if(oldNm){Object.keys(um).forEach(function(u){if(String(um[u])===oldNm){um[u]=nm;hit=true}})}
+        if(hit&&typeof __uidsSave==='function')__uidsSave(um);
+      }catch(e){}
       window.__codeEdit=null;
       if(window.__db){try{window.__db.collection('codes').doc(String(code)).update({n:nm}).catch(function(){try{window.__db.collection('codes').doc(String(code)).set({n:nm},{merge:true})}catch(e){}})}catch(e){}}
       try{render()}catch(e){}
@@ -10745,9 +10753,15 @@ window.__secShot=function(sec){try{
   inp.style.display='none';document.body.appendChild(inp);
   inp.onchange=function(){try{var f=inp.files&&inp.files[0];if(!f){inp.remove();return}
     var url=URL.createObjectURL(f),img=new Image();
-    img.onload=function(){try{var sc=Math.min(1,1400/img.width),w=Math.round(img.width*sc),h=Math.round(img.height*sc);
-      var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
-      phPut(secKey(sec),c.toDataURL('image/jpeg',0.72)).then(function(){inp.remove();window.__secShow(sec)})}catch(e){inp.remove()}};
+    img.onload=function(){try{
+      /* الصورة المرجعية الصغيرة زي ما هي */
+      var sc=Math.min(1,1400/img.width),w=Math.round(img.width*sc),h=Math.round(img.height*sc);
+      var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+      phPut(secKey(sec),c.toDataURL('image/jpeg',0.72)).then(function(){window.__secShow(sec)});
+      /* 2026-12-30: قراءة الأرقام من نسخة عالية الدقة على الجهاز */
+      try{window.__ocrStart(sec,img)}catch(e){}
+      URL.revokeObjectURL(url);inp.remove();
+    }catch(e){inp.remove()}};
     img.onerror=function(){try{URL.revokeObjectURL(url)}catch(e){};inp.remove()};img.src=url}catch(e){inp.remove()}};
   inp.click()}catch(e){}};
 window.__secView=function(sec){phGet(secKey(sec)).then(function(v){if(!v)return;
@@ -13157,4 +13171,92 @@ document.addEventListener('click',function(e){
 try{ setTimeout(__syncPrefs,800); }catch(e){}
 </script>
 
+<script src="ocr/ocr-slip.js"></script>
+<script src="ocr/ocr-review.js"></script>
+/* ===== 2026-12-30: قراءة أرقام القسيمة من الصورة (كلها على الجهاز) ===== */
+(function(){
+  var DB='ocrtpl',STORE='tpl',MAXTPL=1500;
+  function dbOpen(){return new Promise(function(res,rej){
+    var r=indexedDB.open(DB,1);
+    r.onupgradeneeded=function(){try{r.result.createObjectStore(STORE,{keyPath:'id',autoIncrement:true})}catch(e){}};
+    r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)};});}
+  function tplAll(){return dbOpen().then(function(db){return new Promise(function(res,rej){
+    var t=db.transaction(STORE,'readonly').objectStore(STORE).getAll();
+    t.onsuccess=function(){res(t.result||[])};t.onerror=function(){rej(t.error)};});});}
+  function tplAdd(list){return dbOpen().then(function(db){return new Promise(function(res){
+    var tx=db.transaction(STORE,'readwrite'),st=tx.objectStore(STORE),i=0;
+    (function next(){if(i>=list.length)return;var it=st.add({label:list[i].label,vec:Array.prototype.slice.call(list[i].vec),cell:list[i].cell});it.onsuccess=function(){i++;next()};it.onerror=function(){i++;next()};})();
+    tx.oncomplete=function(){res(true)};tx.onerror=function(){res(false)};});});}
+  window.__ocrTplLoad=function(){try{tplAll().then(function(l){if(window.OcrSlip){OcrSlip.setTemplates(l.map(function(t){return {label:t.label,vec:new Float32Array(t.vec),cell:t.cell}}))}}).catch(function(){})}catch(e){}};
+  window.__ocrTplSave=function(list){try{tplAdd(list)}catch(e){}};
+
+  /* أرقام أمس لنفس الخانة */
+  function prevDayWithData(dk){
+    try{
+      for(var i=1;i<=30;i++){
+        var d=new Date(dk+'T12:00:00');d.setDate(d.getDate()-i);
+        var k=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+        if(localStorage.getItem('day:'+k))return k;
+      }
+    }catch(e){}
+    return '';
+  }
+  window.__ocrPrior=function(sec){
+    try{
+      var d=secDef(sec);if(!d)return {};
+      var pk=prevDayWithData($('date').value);if(!pk)return {};
+      var rec=load(pk),out={};
+      d.rows.forEach(function(row){
+        IMPPENS.forEach(function(pen){
+          var base=row[0],key=(base.indexOf('r1_')===0)?impKey(base,pen):(base+pen);
+          var v=rec[key];if(v!==undefined&&v!==null&&String(v).trim()!=='')out['r'+d.rows.indexOf(row)+pen]=String(v).trim();
+        });
+      });
+      return out;
+    }catch(e){return {}}
+  };
+
+  window.__ocrStart=function(sec,img){
+    try{
+      if(!window.OcrSlip||!window.OcrReview)return;
+      var d=secDef(sec);if(!d)return;
+      var sc=Math.min(1,2800/img.width),w=Math.round(img.width*sc),h=Math.round(img.height*sc);
+      var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+      var prior=window.__ocrPrior(sec);
+      var res;
+      try{res=OcrSlip.read(c,{rows:d.rows.length,pens:IMPPENS.join(''),prior:prior});}catch(e){res={ok:false};}
+      var cells=res&&res.ok?res.cells:null;
+      if(!cells||!cells.length){
+        if(window.__ocrToast)window.__ocrToast('مش قادر أقرا الأرقام — جرّب صورة أوضح وأقرب للجدول');
+        return;
+      }
+      OcrReview.open({
+        title:'مراجعة أرقام — '+d.n,
+        sub:d.n+' · '+d.rows.length+' صفوف × '+IMPPENS.length+' عنابر',
+        rows:d.rows.map(function(r){return {key:r[0],name:r[1]}}),
+        pens:IMPPENS,
+        cells:cells,
+        onApply:function(grid){
+          try{
+            var dk=$('date').value,rec=load(dk),tpl=[];
+            d.rows.forEach(function(row,ri){
+              IMPPENS.forEach(function(pen,ci){
+                var base=row[0],key=(base.indexOf('r1_')===0)?impKey(base,pen):(base+pen);
+                var v=String((grid[ri]||[])[ci]||'').trim();
+                if(v===''||v==='-')rec[key]='';else rec[key]=v;
+                if(v&&cells[ri]&&cells[ri][ci]&&cells[ri][ci]._cd){
+                  try{tpl=tpl.concat(OcrSlip.learnCell(cells[ri][ci]._cd,v,'r'+ri+pen))}catch(e){}
+                }
+              });
+            });
+            try{localStorage.setItem('day:'+dk,JSON.stringify(rec))}catch(e){}
+            if(tpl.length)window.__ocrTplSave(tpl);
+            render();
+          }catch(e){}
+        }
+      });
+    }catch(e){}
+  };
+  setTimeout(function(){try{window.__ocrTplLoad()}catch(e){}},2500);
+})();
 </body></html>
