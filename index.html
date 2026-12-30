@@ -2551,7 +2551,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.152000';
+const BUILD='2026-12-29.157000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -3365,7 +3365,7 @@ document.addEventListener('click',function(e){
   const d=t.dataset;
   if((d.dblist!==undefined||d.dbopen!==undefined||d.dbreview!==undefined||d.dbcommit!==undefined)&&appLocked()){
     try{toast('البيانات مقفولة — افتحها من زرار «فتح البيانات» فوق')}catch(x){}return}
-  if(d.dblist!==undefined){DBSHOW='list';render();try{window.scrollTo(0,0)}catch(x){}return}
+  if(d.dblist!==undefined){if(window.__corrPass){window.__corrPass=0;DBSHOW='list';render();try{window.scrollTo(0,0)}catch(x){};return}__corrGate();return}
   if(d.wksum!==undefined){DBSHOW='wksum';render();try{window.scrollTo(0,0)}catch(x){}return}
   if(d.dbhome!==undefined){DBSHOW='home';render();try{window.scrollTo(0,0)}catch(x){}return}
   if(d.devs!==undefined){tab='devs';render();try{window.scrollTo(0,0)}catch(x){}return}
@@ -8972,7 +8972,7 @@ function vaultTab(){
   if(__in){
     var __um=__uidsMap(),__uk=Object.keys(__um);
     h+='<div class="b-bar"><b>المهندسين على الخزنة'+(__uk.length?' ('+__uk.length+')':'')+'</b>'
-      +'<button class="b-pill" onclick="try{window.__codeMake()}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>كود جديد</button></div>';
+      +(__vaultOwner()?'<button class="b-pill" onclick="try{window.__codeMake()}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>كود جديد</button>':'')+'</div>';
     if(__uk.length){
       h+=__uk.map(function(u){
         var __nm=__uidDisp(u)||'مهندس',__ini=__nm.trim().charAt(0)||'؟';
@@ -8993,6 +8993,16 @@ function vaultTab(){
   }else{
     h+='<div class="b-bar"><b>كود جديد</b><button class="b-pill" onclick="try{window.__codeMake()}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>توليد كود</button></div>'
       +'<div class="b-empty"><b>الكود بيدخل صاحبه على بياناته هو</b><small>مش على بيانات محطتك، وكلمة سرّه لوحده.</small></div>';
+  }
+  if(__vaultOwner()){
+    var __hasC=!!__corrGet();
+    h+='<div class="b-bar"><b>كود التصحيح</b></div>'
+      +'<div class="b-note">'+(__hasC?'كود التصحيح متسجل. اللي معاه الكود بس يقدر يفتح «تصحيح بيانات يوم».':'لسه مفيش كود تصحيح. اكتب كود من عندك واحفظه — هو اللي يفتح «تصحيح بيانات يوم» لكل مين معاه.').replace('</','&lt;/')+'</div>'
+      +'<div style="display:flex;gap:8px;align-items:center;margin:8px 0"><input id="corrIn" type="text" autocomplete="off" inputmode="text" placeholder="'+(__hasC?'كود جديد':'اكتب كود التصحيح')+'" style="flex:1;min-width:0;font:inherit;font-size:13px;font-weight:800;border:1.5px solid #214332;border-radius:11px;padding:9px 10px;background:#fff;color:#214332">'
+      +'<button class="b-pill" data-corrsave="1">'+(__hasC?'تغيير':'حفظ')+'</button></div>'
+      +(window.__corrBanner?('<div style="margin:8px 0;background:#FFF4D6;border:1.5px solid #D0A858;border-radius:14px;padding:12px;text-align:center">'
+        +'<b style="display:block;font-size:13px;font-weight:800;color:#7A5A16;line-height:1.9">احفظ كود التصحيح ده كويس<br>لو نسيته مش هتقدر تصحح بيانات أي يوم</b>'
+        +'<button type="button" class="b-pill" data-corrseen="1" style="margin-top:8px">حفظته</button></div>'):'');
   }
   if(__in&&__vaultOwner()){
     h+='<button class="b-wipe'+(window.__wipePending?' on':'')+'" onclick="try{window.__vaultWipeTap()}catch(e){}">'
@@ -9212,6 +9222,16 @@ document.addEventListener('click',function(e){
       try{toast('الجهاز هيتشال أول ما يفتح التطبيق')}catch(x){};return}
     __devKickId=id;clearTimeout(__devKickT);__devKickT=setTimeout(function(){__devKickId='';try{render()}catch(x){}},5000);
     render();try{toast('دوس تاني عشان تتأكد')}catch(x){};return;
+  }
+  const csn=e.target&&e.target.closest?e.target.closest('[data-corrseen]'):null;
+  if(csn){window.__corrBanner=0;try{render()}catch(x){};return}
+  const cs=e.target&&e.target.closest?e.target.closest('[data-corrsave]'):null;
+  if(cs){
+    var __ci=document.getElementById('corrIn'),__cv=__ci?String(__ci.value||'').trim():'';
+    if(__cv.length<4){try{toast('الكود لازم ٤ حروف أو أرقام على الأقل')}catch(x){};return}
+    if(__corrSet(__cv)){window.__corrBanner=1;try{if(__ci)__ci.value=''}catch(x){};try{render()}catch(x){};try{window.scrollTo(0,0)}catch(x){}}
+    else{try{toast('مقدرتش أحفظ — جرّب تاني')}catch(x){}}
+    return;
   }
   const un=e.target&&e.target.closest?e.target.closest('[data-uidname]'):null;
   if(un){window.__uidEdit=String(un.getAttribute('data-uidname')||'');try{render()}catch(x){}
@@ -12370,6 +12390,62 @@ function __codeJoinFields(){
 /* ===== 2026-12-29.008400: أعضاء الخزنة وحذف مهندس ===== */
 function __uidName(v){try{return (v&&typeof v==='object')?String(v.n==null?'':v.n):String(v==null?'':v)}catch(e){return ''}}
 function __uidCode(v){try{return (v&&typeof v==='object')?String(v.c==null?'':v.c):''}catch(e){return ''}}
+function __corrRaw(){try{if(typeof __cache!=='undefined'&&__cache.has('corrcode'))return __cache.get('corrcode')}catch(e){}try{return window.localStorage.getItem('corrcode')}catch(e){return null}}
+function __corrGet(){try{return String(__corrRaw()||'').trim()}catch(e){return ''}}
+function __corrSet(v){try{var x=String(v==null?'':v).trim();__put('corrcode',x);try{__cache.set('corrcode',x)}catch(e){};return true}catch(e){return false}}
+function __corrNotice(msg){
+  try{
+    var id='corrNt';var o=document.getElementById(id);if(o)o.remove();
+    o=document.createElement('div');o.id=id;
+    o.style.cssText='position:fixed;inset:0;z-index:99999;background:#0b1f1755;display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl';
+    o.innerHTML='<div style="background:#FDF6E4;color:#214332;border-radius:18px;padding:18px;max-width:340px;width:100%;box-shadow:0 10px 30px #0003">'
+      +'<b style="display:block;font-size:14px;font-weight:800;line-height:1.8;text-align:center">'+String(msg||'')+'</b>'
+      +'<button type="button" id="corrNtOk" style="width:100%;margin-top:12px;background:#214332;color:#fff;border:0;border-radius:11px;padding:11px;font:inherit;font-size:13px;font-weight:800">تمام</button></div>';
+    document.body.appendChild(o);
+    o.querySelector('#corrNtOk').onclick=function(){try{o.remove()}catch(e){}};
+    return true;
+  }catch(e){return false}
+}
+function __corrModal(cb){
+  try{
+    var id='corrOv';var o=document.getElementById(id);if(o)o.remove();
+    o=document.createElement('div');o.id=id;
+    o.style.cssText='position:fixed;inset:0;z-index:99999;background:#0b1f1755;display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl';
+    o.innerHTML='<div style="background:#FDF6E4;color:#214332;border-radius:18px;padding:18px;max-width:340px;width:100%;box-shadow:0 10px 30px #0003">'
+      +'<b style="display:block;font-size:15px;font-weight:800;margin-bottom:6px">كود التصحيح</b>'
+      +'<small style="display:block;font-size:11.5px;color:#6E857A;line-height:1.7;margin-bottom:10px">اكتب كود التصحيح عشان تفتح تعديل بيانات اليوم.</small>'
+      +'<input id="corrAskIn" type="text" autocomplete="off" style="width:100%;box-sizing:border-box;font:inherit;font-size:15px;font-weight:800;border:1.5px solid #214332;border-radius:11px;padding:10px;background:#fff;color:#214332;text-align:center">'
+      +'<div id="corrAskMsg" style="display:none;margin-top:8px;font-size:11.5px;font-weight:800;color:#B4442F;text-align:center"></div>'
+      +'<div style="display:flex;gap:8px;margin-top:12px"><button type="button" id="corrAskOk" style="flex:1;background:#214332;color:#fff;border:0;border-radius:11px;padding:11px;font:inherit;font-size:13px;font-weight:800">تأكيد</button>'
+      +'<button type="button" id="corrAskNo" style="flex:1;background:#EFE7D3;color:#214332;border:0;border-radius:11px;padding:11px;font:inherit;font-size:13px;font-weight:800">إلغاء</button></div>'
+      +'</div>';
+    document.body.appendChild(o);
+    var inp=o.querySelector('#corrAskIn'),msg=o.querySelector('#corrAskMsg');
+    function close(){try{o.remove()}catch(e){}}
+    function ok(){
+      var v=String(inp.value||'').trim();
+      if(v===__corrGet()){close();cb&&cb(true);return}
+      msg.style.display='block';msg.textContent='الكود غلط — التصحيح ما فتحش';
+      try{inp.select()}catch(e){}
+    }
+    o.querySelector('#corrAskOk').onclick=ok;
+    o.querySelector('#corrAskNo').onclick=function(){close();cb&&cb(false)};
+    inp.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();ok()}});
+    setTimeout(function(){try{inp.focus()}catch(e){}},80);
+    return true;
+  }catch(e){return false}
+}
+function __corrGate(){
+  try{
+    var cc=__corrGet();
+    if(!cc){
+      __corrNotice(__mainOwner()?'لسه مفيش كود تصحيح.\nحدده الأول من تاب «الأكواد الخاصة بالخزنة» وبعدها التصحيح يفتح.':'لسه مفيش كود تصحيح للخزنة.\nلازم صاحب الخزنة يحدده الأول من تاب «الأكواد الخاصة بالخزنة».');
+      return false;
+    }
+    __corrModal(function(ok){ if(ok){ try{window.__corrPass=1;var b=document.querySelector('[data-dblist]');if(b)b.click()}catch(e){} } });
+    return false;
+  }catch(e){return false}
+}
 function __uidOn(u){
   try{
     var m=__uidsMap(),c=__uidCode(m[u]);
