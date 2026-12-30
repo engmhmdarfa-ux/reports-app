@@ -2545,7 +2545,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.133000';
+const BUILD='2026-12-29.135000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -10749,20 +10749,23 @@ window.__secShow=function(sec){var b=document.getElementById('sth_'+sec);if(!b)r
   phGet(secKey(sec)).then(function(v){var bb=document.getElementById('sth_'+sec);if(!bb)return;bb.innerHTML=v?'<img src="'+v+'" alt="" onclick="window.__secView(\''+sec+'\')">':''})};
 window.__secAll=function(){try{['birds','mort','cull','feed','eggs','fridge'].forEach(function(x){window.__secShow(x)})}catch(e){}};
 window.__secShot=function(sec){try{
-  var inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.setAttribute('capture','environment');
+  var inp=document.createElement('input');inp.type='file';inp.accept='image/*';
   inp.style.display='none';document.body.appendChild(inp);
   inp.onchange=function(){try{var f=inp.files&&inp.files[0];if(!f){inp.remove();return}
+    try{window.__ocrToast('بيقرا الصورة…')}catch(e){}
     var url=URL.createObjectURL(f),img=new Image();
     img.onload=function(){try{
-      /* الصورة المرجعية الصغيرة زي ما هي */
-      var sc=Math.min(1,1400/img.width),w=Math.round(img.width*sc),h=Math.round(img.height*sc);
-      var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
-      phPut(secKey(sec),c.toDataURL('image/jpeg',0.72)).then(function(){window.__secShow(sec)});
-      /* 2026-12-30: قراءة الأرقام من نسخة عالية الدقة على الجهاز */
-      try{window.__ocrStart(sec,img)}catch(e){}
-      URL.revokeObjectURL(url);inp.remove();
+      /* 2026-12-30: القراءة تبدأ الأول — تخزين الصورة المصغّرة ميعطّلش المسار */
+      try{window.__ocrStart(sec,img)}catch(e){try{window.__ocrToast('مش قادر أقرا الصورة — جرّب صورة أوضح')}catch(x){}}
+      try{
+        var sc=Math.min(1,1400/img.width),w=Math.round(img.width*sc),h=Math.round(img.height*sc);
+        var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+        var data=c.toDataURL('image/jpeg',0.72);
+        Promise.resolve().then(function(){return phPut(secKey(sec),data)}).then(function(){window.__secShow(sec)}).catch(function(){try{window.__secShow(sec)}catch(x){}});
+      }catch(e){try{window.__secShow(sec)}catch(x){}}
+      try{URL.revokeObjectURL(url)}catch(e){};inp.remove();
     }catch(e){inp.remove()}};
-    img.onerror=function(){try{URL.revokeObjectURL(url)}catch(e){};inp.remove()};img.src=url}catch(e){inp.remove()}};
+    img.onerror=function(){try{URL.revokeObjectURL(url)}catch(e){};try{window.__ocrToast('مش قادر أفتح الصورة — جرّب صورة تانية')}catch(x){};inp.remove()};img.src=url}catch(e){inp.remove()}};
   inp.click()}catch(e){}};
 window.__secView=function(sec){phGet(secKey(sec)).then(function(v){if(!v)return;
   var o=document.createElement('div');o.id='phOv';o.className='phov';
@@ -13187,6 +13190,11 @@ try{ setTimeout(__syncPrefs,800); }catch(e){}
 
 <script src="ocr/ocr-slip.js"></script>
 <script src="ocr/ocr-review.js"></script>
+window.__ocrToast=function(msg){try{
+  var t=document.getElementById('toast');
+  if(t){t.textContent=String(msg||'');t.hidden=false;clearTimeout(window.__tt);window.__tt=setTimeout(function(){t.hidden=true},4500);}
+  else{try{alert(String(msg||''))}catch(e){}}
+}catch(e){}};
 <script>
 /* ===== 2026-12-30: قراءة أرقام القسيمة من الصورة (كلها على الجهاز) ===== */
 (function(){
@@ -13241,7 +13249,8 @@ try{ setTimeout(__syncPrefs,800); }catch(e){}
 
   window.__ocrStart=function(sec,img){
     try{
-      if(!window.OcrSlip||!window.OcrReview)return;
+      if(!window.OcrSlip||!window.OcrReview){try{window.__ocrToast('قراءة الصور مش متاحة على النسخة دي — دوس «تحديث التطبيق»')}catch(e){};return}
+      try{window.__ocrToast('بقرا الأرقام من الصورة…')}catch(e){}
       var d=secDef(sec);if(!d)return;
       var sc=Math.min(1,2800/img.width),w=Math.round(img.width*sc),h=Math.round(img.height*sc);
       var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
