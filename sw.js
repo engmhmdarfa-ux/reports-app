@@ -1,4 +1,4 @@
-const V='reports-app-shell-v6';
+const V='reports-app-shell-v7';
 const SHELL=['./','index.html','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',e=>{
   /* 2026-12-29.062000: تحديث الـSW مينفعش يجيب نسخة جديدة من التطبيق لوحده —

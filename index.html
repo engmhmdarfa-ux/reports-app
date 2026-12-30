@@ -723,7 +723,7 @@ setTimeout(hide,2500);
 ['pointerdown','touchstart','keydown','click'].forEach(function(ev){try{window.addEventListener(ev,hide,{passive:true,once:true})}catch(e){window.addEventListener(ev,hide,false)}});
 })();</script>
 
-<header class="top"><div><button id="menuBtn" aria-label="المزيد">⋮</button><div id="menu" class="m4" hidden><span class="m4caret"></span><button id="mSave" data-save hidden>حفظ وترحيل</button><button id="mPrint" data-print hidden>طباعة</button><button data-tab="watch"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.4 9 11.4l3.4 3.4L20 7.4" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 7.4H20v4.2" fill="none" stroke="#D0A858" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>متابعة وتحليل</button><button data-tab="devs"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="5.4" width="11.6" height="8.4" rx="1.8" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M9.1 13.8v3.6M6.6 17.4h5" stroke="#214332" stroke-width="1.7" stroke-linecap="round"/><rect x="16.4" y="9.2" width="4.4" height="8.2" rx="1.4" fill="none" stroke="#D0A858" stroke-width="1.7"/></svg></span>الأجهزة المتصلة</button><button data-tab="learn"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.6C10.4 5.3 8.3 4.7 5.4 4.9v12.2c2.9-.2 5 .4 6.6 1.7 1.6-1.3 3.7-1.9 6.6-1.7V4.9c-2.9-.2-5 .4-6.6 1.7z" fill="#FDF6E4" stroke="#214332" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.6v12.2" stroke="#214332" stroke-width="1.5"/><path d="M15.4 8.6h2.6M15.4 11.4h2.6M6 8.6h2.6M6 11.4h2.6" stroke="#D0A858" stroke-width="1.5" stroke-linecap="round"/></svg></span>تعلم</button><button data-tab="db"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.4" rx="7" ry="2.8" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M5 6.4v11.2c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6.4" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" fill="none" stroke="#D0A858" stroke-width="1.7"/></svg></span>قاعدة البيانات</button><button data-tab="about"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="#214332" stroke-width="1.7"/><circle cx="12" cy="8.3" r="1.15" fill="#214332"/><path d="M12 11.2v5.1" stroke="#214332" stroke-width="1.9" stroke-linecap="round"/></svg></span>حول</button><button data-tab="upd"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.6v9.2M8.6 10.6 12 14l3.4-3.4" fill="none" stroke="#214332" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.4 16.4v2.2h13.2v-2.2" fill="none" stroke="#D0A858" stroke-width="1.7" stroke-linecap="round"/></svg></span>تحديث التطبيق والملفات</button><button data-tab="refs"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.8h9.4a3.2 3.2 0 0 1 3.2 3.2v11.4H8.2A3.2 3.2 0 0 1 5 16.2z" fill="none" stroke="#214332" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.6 8.4h5.6M8.6 11.4h5.6M8.6 14.4h3.2" stroke="#D0A858" stroke-width="1.6" stroke-linecap="round"/></svg></span>مراجع</button><button data-tab="vault" id="mVault" style="display:none"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.4" y="9.6" width="15.2" height="10" rx="2" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M8 9.6V7.4a4 4 0 0 1 8 0v2.2" fill="none" stroke="#D0A858" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="14.4" r="1.3" fill="#214332"/></svg></span>الأكواد الخاصة بالخزنة</button><button data-tab="codes" id="mCodes" style="display:none"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.4" y="4.4" width="15.2" height="15.2" rx="3" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M8 9.6h8M8 12.6h8M8 15.6h5" stroke="#D0A858" stroke-width="1.8" stroke-linecap="round"/></svg></span>سجل الأكواد</button><button data-upd><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round"/><path d="M19.6 4.4v4.2h-4.2" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.5" fill="#D0A858"/></svg></span>البحث عن تحديث</button><div class="m4sep"></div><div class="m4sep"></div><button id="mPass" class="m4acc"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.6" cy="8.6" r="3.6" fill="none" stroke="#214332" stroke-width="1.8"/><path d="M11.2 11.2 19 19M16.4 16.4l1.9-1.9M14.1 14.1l1.9-1.9" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round"/><circle cx="8.6" cy="8.6" r="1.1" fill="#D0A858"/></svg></span>تغيير كلمة السر</button><button id="mOut" class="m4acc m4out"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 4.8H6.4a1.8 1.8 0 0 0-1.8 1.8v10.8a1.8 1.8 0 0 0 1.8 1.8h8" fill="none" stroke="#214332" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 12h7.2M16.8 8.8 20 12l-3.2 3.2" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>تسجيل الخروج</button><input type="file" id="bkfile" accept=".json" hidden></div><h1 id="title"></h1><div id="stChip" class="stchip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 20.4V9.6l8.4-4.8 8.4 4.8v10.8" fill="none" stroke="#D0A858" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.2 20.4v-5.2h5.6v5.2" fill="none" stroke="#D0A858" stroke-width="1.7" stroke-linejoin="round"/></svg><span id="stChipName"></span></div><div class="lkrow"><button id="mWatchTop" type="button" data-tab="watch" aria-label="متابعة وتحليل" style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin-inline-end:6px;background:#00000012;color:var(--ink);border-radius:12px;vertical-align:top"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 19.2V10.6M12 19.2V5M19 19.2v-6.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div><input type="date" id="date" aria-label="التاريخ"> <button id="prev" aria-label="اليوم السابق">▶</button> <button id="next" aria-label="اليوم التالي">◀</button> <span id="day"></span><button id="updChip" class="uchip" data-upd hidden><span class="ic">&#8635;</span>تحديث</button><br><div id="ageRow" style="display:flex;align-items:center;gap:10px;margin-top:8px;max-width:100%;overflow:hidden"><label for="age" style="color:var(--ink);font-size:13px;font-weight:800;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis">عمر القطيع بالأسبوع</label><input id="age" inputmode="numeric" style="flex:0 0 auto;width:52px;font-family:inherit;font-size:14px;font-weight:800;line-height:1.4;border:0;border-radius:10px;padding:3px 8px;background:var(--ink);color:#fff;text-align:center"></div><div id="wk" style="margin-top:6px;font-size:13px;font-weight:600"></div></div></header>
+<header class="top"><div><button id="menuBtn" aria-label="المزيد">⋮</button><div id="menu" class="m4" hidden><span class="m4caret"></span><button id="mSave" data-save hidden>حفظ وترحيل</button><button id="mPrint" data-print hidden>طباعة</button><button data-tab="watch"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.4 9 11.4l3.4 3.4L20 7.4" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 7.4H20v4.2" fill="none" stroke="#D0A858" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>متابعة وتحليل</button><button data-tab="devs"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="5.4" width="11.6" height="8.4" rx="1.8" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M9.1 13.8v3.6M6.6 17.4h5" stroke="#214332" stroke-width="1.7" stroke-linecap="round"/><rect x="16.4" y="9.2" width="4.4" height="8.2" rx="1.4" fill="none" stroke="#D0A858" stroke-width="1.7"/></svg></span>الأجهزة المتصلة</button><button data-tab="learn"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.6C10.4 5.3 8.3 4.7 5.4 4.9v12.2c2.9-.2 5 .4 6.6 1.7 1.6-1.3 3.7-1.9 6.6-1.7V4.9c-2.9-.2-5 .4-6.6 1.7z" fill="#FDF6E4" stroke="#214332" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.6v12.2" stroke="#214332" stroke-width="1.5"/><path d="M15.4 8.6h2.6M15.4 11.4h2.6M6 8.6h2.6M6 11.4h2.6" stroke="#D0A858" stroke-width="1.5" stroke-linecap="round"/></svg></span>تعلم</button><button data-tab="db"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.4" rx="7" ry="2.8" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M5 6.4v11.2c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6.4" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" fill="none" stroke="#D0A858" stroke-width="1.7"/></svg></span>قاعدة البيانات</button><button data-tab="about"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="#214332" stroke-width="1.7"/><circle cx="12" cy="8.3" r="1.15" fill="#214332"/><path d="M12 11.2v5.1" stroke="#214332" stroke-width="1.9" stroke-linecap="round"/></svg></span>حول</button><button data-tab="upd"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.6v9.2M8.6 10.6 12 14l3.4-3.4" fill="none" stroke="#214332" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.4 16.4v2.2h13.2v-2.2" fill="none" stroke="#D0A858" stroke-width="1.7" stroke-linecap="round"/></svg></span>تحديث التطبيق والملفات</button><button data-tab="refs"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.8h9.4a3.2 3.2 0 0 1 3.2 3.2v11.4H8.2A3.2 3.2 0 0 1 5 16.2z" fill="none" stroke="#214332" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.6 8.4h5.6M8.6 11.4h5.6M8.6 14.4h3.2" stroke="#D0A858" stroke-width="1.6" stroke-linecap="round"/></svg></span>مراجع</button><button data-tab="vault" id="mVault" style="display:none"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.4" y="9.6" width="15.2" height="10" rx="2" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M8 9.6V7.4a4 4 0 0 1 8 0v2.2" fill="none" stroke="#D0A858" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="14.4" r="1.3" fill="#214332"/></svg></span>الأكواد الخاصة بالخزنة</button><button data-tab="secrets" id="mSecrets" style="display:none"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.6" y="10.2" width="14.8" height="9.4" rx="2.4" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M8.2 10.2V7.6a3.8 3.8 0 0 1 7.6 0v2.6" fill="none" stroke="#D0A858" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="14.6" r="1.5" fill="#214332"/><path d="M12 16.1v1.6" stroke="#214332" stroke-width="1.7" stroke-linecap="round"/></svg></span>أرقامك السرية</button><button data-tab="codes" id="mCodes" style="display:none"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.4" y="4.4" width="15.2" height="15.2" rx="3" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M8 9.6h8M8 12.6h8M8 15.6h5" stroke="#D0A858" stroke-width="1.8" stroke-linecap="round"/></svg></span>سجل الأكواد</button><button data-upd><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round"/><path d="M19.6 4.4v4.2h-4.2" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.5" fill="#D0A858"/></svg></span>البحث عن تحديث</button><div class="m4sep"></div><div class="m4sep"></div><button id="mPass" class="m4acc"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.6" cy="8.6" r="3.6" fill="none" stroke="#214332" stroke-width="1.8"/><path d="M11.2 11.2 19 19M16.4 16.4l1.9-1.9M14.1 14.1l1.9-1.9" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round"/><circle cx="8.6" cy="8.6" r="1.1" fill="#D0A858"/></svg></span>تغيير كلمة السر</button><button id="mOut" class="m4acc m4out"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 4.8H6.4a1.8 1.8 0 0 0-1.8 1.8v10.8a1.8 1.8 0 0 0 1.8 1.8h8" fill="none" stroke="#214332" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 12h7.2M16.8 8.8 20 12l-3.2 3.2" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>تسجيل الخروج</button><input type="file" id="bkfile" accept=".json" hidden></div><h1 id="title"></h1><div id="stChip" class="stchip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 20.4V9.6l8.4-4.8 8.4 4.8v10.8" fill="none" stroke="#D0A858" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.2 20.4v-5.2h5.6v5.2" fill="none" stroke="#D0A858" stroke-width="1.7" stroke-linejoin="round"/></svg><span id="stChipName"></span></div><div class="lkrow"><button id="mWatchTop" type="button" data-tab="watch" aria-label="متابعة وتحليل" style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin-inline-end:6px;background:#00000012;color:var(--ink);border-radius:12px;vertical-align:top"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 19.2V10.6M12 19.2V5M19 19.2v-6.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div><input type="date" id="date" aria-label="التاريخ"> <button id="prev" aria-label="اليوم السابق">▶</button> <button id="next" aria-label="اليوم التالي">◀</button> <span id="day"></span><span id="bldTag" dir="ltr" style="font-size:10px;font-weight:800;color:var(--mute);white-space:nowrap;margin-inline-start:4px;display:inline-block"></span><button id="updChip" class="uchip" data-upd hidden><span class="ic">&#8635;</span>تحديث</button><br><div id="ageRow" style="display:flex;align-items:center;gap:10px;margin-top:8px;max-width:100%;overflow:hidden"><label for="age" style="color:var(--ink);font-size:13px;font-weight:800;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis">عمر القطيع بالأسبوع</label><input id="age" inputmode="numeric" style="flex:0 0 auto;width:52px;font-family:inherit;font-size:14px;font-weight:800;line-height:1.4;border:0;border-radius:10px;padding:3px 8px;background:var(--ink);color:#fff;text-align:center"></div><div id="wk" style="margin-top:6px;font-size:13px;font-weight:600"></div></div></header>
 <div id="login" style="display:none;position:fixed;inset:0;z-index:999;background:var(--bg);align-items:center;justify-content:center;padding:18px">
 <div class="card" style="width:100%;max-width:360px">
 <h2 style="font-size:20px;margin-bottom:4px">تسجيل الدخول</h2>
@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.176000';
+const BUILD='2026-12-29.177000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -3467,7 +3467,7 @@ function __ayaRun(){__ayaStop();__ayaFit();if(tab!='home'||document.hidden)retur
   __ayaT=setInterval(__ayaTick,10000)}
 document.addEventListener('visibilitychange',function(){try{if(document.hidden){__ayaStop();__hdStop()}else if(tab=='home'){__ayaRun();__hdRun()}}catch(e){}});
 function pendView(){
-  try{$('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',learn:'تعلم',watch:'متابعة وتحليل',eggs:'سجل جمعات البيض',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',leaves:'إجازات المحطة',devs:'الأجهزة المتصلة',vault:'الأكواد الخاصة بالخزنة',codes:'سجل الأكواد',about:'حول',upd:'تحديث التطبيق والملفات',refs:'مراجع',start:'تسجيل قطيعك'}[tab]||'تقارير المحطة'}catch(e){}
+  try{$('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',learn:'تعلم',watch:'متابعة وتحليل',eggs:'سجل جمعات البيض',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',leaves:'إجازات المحطة',devs:'الأجهزة المتصلة',vault:'الأكواد الخاصة بالخزنة',codes:'سجل الأكواد',secrets:'أرقامك السرية',about:'حول',upd:'تحديث التطبيق والملفات',refs:'مراجع',start:'تسجيل قطيعك'}[tab]||'تقارير المحطة'}catch(e){}
   try{if($('age')&&document.activeElement!=$('age'))$('age').value=''}catch(e){}
   try{$('view').innerHTML='<div class="card" style="text-align:center;padding:28px 18px"><div class="spin pspin"></div><b style="display:block;margin-top:14px;font-size:16px">بيفتح بيانات المحطة…</b><small style="display:block;margin-top:6px">لحظة واحدة وكل الأرقام تظهر</small></div>'}catch(e){}
   try{if($('mSave'))$('mSave').hidden=true;if($('mPrint'))$('mPrint').hidden=true}catch(e){}
@@ -3546,19 +3546,51 @@ function __isCommitted(dk){
     return String(window.localStorage.getItem(k)||'')==='1';
   }catch(e){return false}
 }
-function __cmtMigrate(){
-  /* تصحيح لمرة واحدة: الأيام القديمة اللي فيها إدخال يدوي تتعلّم «مرحّل»، والأيام الفاضية يتشال عنها المفتاح */
+function __dayHasEggs(dk){
+  /* 2026-12-29.177000: أرقام القسيمة اللي محمد كتبها بإيده بس.
+     مفيش r1_ ولا fco/fgm ولا birds ولا s1_/u1_ — دي قيم متنقلة أو مش أرقام قسيمة. */
   try{
-    if(String(window.localStorage.getItem('cmtMigr1')||'')==='1')return;
-    var ls=window.localStorage,ks=[];
-    for(var i=0;i<ls.length;i++){var k=ls.key(i);if(k&&k.indexOf('day:')===0)ks.push(k.slice(4))}
-    ks.forEach(function(dk){
+    var d=null;try{d=(typeof load==='function')?load(dk):null}catch(e){d=null}
+    if(!d||typeof d!=='object')return false;
+    var EGGS=/^(ok|small|bad|dbl|br|sp|fridge)[A-H]$/;
+    var ks=Object.keys(d);
+    for(var i=0;i<ks.length;i++){
+      var kk=String(ks[i]);
+      if(!EGGS.test(kk))continue;
+      var raw=String(d[kk]==null?'':d[kk]).trim();
+      if(!raw)continue;
+      var n=parseFloat(raw.replace(/[^0-9.\-]/g,''));
+      if(!isNaN(n)&&n>0)return true;
+    }
+    return false;
+  }catch(e){return false}
+}
+function __cmtMigrate(){
+  /* 2026-12-29.177000 (cmtMigr2): بنعيد حساب مفاتيح القفل من الصفر مرة واحدة.
+     مفتاح cmt بيتحط بس للأيام اللي فيها أرقام قسيمة بإيد محمد (صالح للتفريخ/أقل من 50 جم/مشوه/دبل/كسر/تالف/رصيد الثلاجة).
+     أي حاجة تانية (r1_، fco، fgm، birds، s1_، u1_) مش بتتحسب خالص.
+     بعد التصحيح ده، القفل بيتحط من «حفظ وترحيل» بس. */
+  try{
+    if(String(window.localStorage.getItem('cmtMigr2')||'')==='1')return;
+    var ls=window.localStorage,days={};
+    for(var i=0;i<ls.length;i++){var k=ls.key(i);if(k&&k.indexOf('day:')===0)days[k.slice(4)]=1}
+    try{if(typeof __cache!=='undefined'&&__cache&&__cache.forEach)__cache.forEach(function(v,kk){var m=/^cmt:(.+)$/.exec(String(kk||''));if(m&&m[1]&&!(m[1] in days))days[m[1]]=0})}catch(e){}
+    Object.keys(days).forEach(function(dk){
       try{
-        if(__dayHasData(dk)){ if(String(ls.getItem('cmt:'+dk)||'')!=='1'){ try{__put('cmt:'+dk,'1')}catch(e){}; ls.setItem('cmt:'+dk,'1') } }
-        else { ls.removeItem('cmt:'+dk) }
+        var ck=__cmtKey(dk),cur=null;
+        try{cur=(typeof __cache!=='undefined'&&__cache&&__cache.has(ck))?String(__cache.get(ck)):null}catch(e){cur=null}
+        if(cur===null){try{cur=ls.getItem(ck)}catch(e){cur=null}}
+        var want='0';
+        if(__dayHasEggs(dk))want='1';
+        else if(cur===null||cur==='0')return;   /* مفيش مفتاح أصلاً — مش محتاجين نكتب حاجة */
+        if(cur===want)return;
+        try{if(typeof __cache!=='undefined'&&__cache)__cache.set(ck,want)}catch(e){}
+        try{ls.setItem(ck,want)}catch(e){}
+        try{__put(ck,want)}catch(e){}
       }catch(e){}
     });
-    ls.setItem('cmtMigr1','1');
+    try{ls.setItem('cmtMigr1','1')}catch(e){}
+    ls.setItem('cmtMigr2','1');
   }catch(e){}
 }
 function __lockApply(){
@@ -3574,7 +3606,7 @@ function __lockApply(){
     if(!ob){
       ob=document.createElement('div');ob.id='__lkBanner';
       ob.style.cssText='margin:8px 0 12px;background:#FFF4D6;border:1.5px solid #D0A858;border-radius:14px;padding:12px;text-align:center;font-size:12.5px;font-weight:800;color:#7A5A16;line-height:1.8';
-      ob.innerHTML='اليوم ده مرحّل واتقفل — للقراءة بس.<br>عايز تعدّل؟ من «تصحيح بيانات يوم» واكتب كود التصحيح.';
+      ob.innerHTML='اليوم ده متقفل — للقراءة بس.<br>عايز تعدّل؟ دوس «فتح» واكتب رقم فتح اليوم.';
       v.insertBefore(ob,v.firstChild);
     }
     try{if($('mSave'))$('mSave').hidden=true}catch(e){}
@@ -3586,9 +3618,11 @@ function render(){
   try{var __dg=document.querySelector('button[data-tab="devs"]');if(__dg)__dg.style.display=__mainOwner()?'':'none'}catch(e){}
   try{var __dv=document.querySelector('button[data-tab="vault"]');if(__dv)__dv.style.display=__vaultOwner()?'':'none'}catch(e){}
   try{var __dc=document.querySelector('button[data-tab="codes"]');if(__dc)__dc.style.display=__mainOwner()?'':'none'}catch(e){}
+  try{var __ds=document.querySelector('button[data-tab="secrets"]');if(__ds)__ds.style.display=__vaultOwner()?'':'none'}catch(e){}
   try{if(tab==='devs'&&!__mainOwner())tab='home'}catch(e){}
   try{if(tab==='vault'&&!__vaultOwner())tab='home'}catch(e){}
   try{if(tab==='codes'&&!__mainOwner())tab='home'}catch(e){}
+  try{if(tab==='secrets'&&!__vaultOwner())tab='home'}catch(e){}
   try{
     var __cf0=curFl();
     var __nm0=__cf0&&String(__cf0.station||'').trim()?String(__cf0.station).trim():String((typeof __stLabel==='function'?__stLabel():'')||'').trim();
@@ -3601,7 +3635,7 @@ function render(){
   try{var __cfA=curFl();if(__cfA&&__cfA.bd){var __k='age:'+satOf(iso(new Date()));var __w=__bdWeek(__cfA.bd);if(__w&&String(window.localStorage.getItem(__k)||'')!==String(__w)){__put(__k,__w)}var __ae=$('age');if(__ae&&__w&&document.activeElement!==__ae)__ae.value=__w}}catch(e){}
   const date=$('date').value,d=load(date);
   $('day').textContent=new Date(date+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'});
-  $('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',learn:'تعلم',watch:'متابعة وتحليل',eggs:'سجل جمعات البيض',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',leaves:'إجازات المحطة',devs:'الأجهزة المتصلة',vault:'الأكواد الخاصة بالخزنة',codes:'سجل الأكواد',about:'حول',upd:'تحديث التطبيق والملفات',refs:'مراجع',start:'تسجيل قطيعك'}[tab];
+  $('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',learn:'تعلم',watch:'متابعة وتحليل',eggs:'سجل جمعات البيض',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',leaves:'إجازات المحطة',devs:'الأجهزة المتصلة',vault:'الأكواد الخاصة بالخزنة',codes:'سجل الأكواد',secrets:'أرقامك السرية',about:'حول',upd:'تحديث التطبيق والملفات',refs:'مراجع',start:'تسجيل قطيعك'}[tab];
   ['mHome','mData','mDay','mWk','mFind','mMon','mEggs','mLv','mWts'].forEach((id,i)=>{const el=$(id);if(!el)return;const k=['home','data','day','week','find','month','eggs','leaves','wts'][i];el.classList.toggle('on',k==tab||(k=='week'&&tab=='wk')||(k=='home'&&tab=='hist'))});
   if(tab=='data'){
     const a=flocks(),cf=curFl(),ef=(editFl&&cf)?cf:null,vf=k=>safe(ef?(ef[k]||''):'');
@@ -3636,6 +3670,7 @@ function render(){
   if(tab=='eggs')$('view').innerHTML=eggsTab();
   if(tab=='vault'){$('view').innerHTML=vaultTab();}
   if(tab=='codes'){$('view').innerHTML=codesTab();}
+  if(tab=='secrets'){$('view').innerHTML=(window.__secretsTab?window.__secretsTab():'');}
   if(tab=='start'){$('view').innerHTML=startTab();}
   if(tab=='upd'){
     const __au=__autoOn('autoUpd'), __ad=__autoOn('autoDl');
@@ -3679,7 +3714,8 @@ function render(){
   if($('mPrint'))$('mPrint').hidden=!(tab=='day'||tab=='wk'||tab=='week'||tab=='month');
   try{if(WKFIND&&satOf($('date').value)!==WKFIND.sat)WKFIND=null}catch(e){}
   const w=week(),age=ageOf(w[0].k);
-  if($('wk'))$('wk').style.display=(tab=='eggs'||tab=='devs'||tab=='leaves'||tab=='vault'||tab=='codes')?'none':'';
+  if($('wk'))$('wk').style.display=(tab=='eggs'||tab=='devs'||tab=='leaves'||tab=='vault'||tab=='codes'||tab=='secrets')?'none':'';
+  try{if($('bldTag'))$('bldTag').textContent='نسخة .'+((String(BUILD).match(/(\d{6})$/)||[String(BUILD)])[0])}catch(e){}
   $('wk').textContent='الأسبوع: السبت '+w[0].k+' ← الجمعة '+w[6].k+' — رقم الأسبوع '+(__wkOf($('date').value)||'—')+' · اليوم رقم '+dyNo($('date').value);
   /* 2026-12-29.030000 */
   var __ageShow=age;
@@ -4081,7 +4117,7 @@ function slip(d0){
   const __isBrk=c=>__brk.indexOf(c)>=0;
   const inputRow=([k,n])=>`<tr><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>ls.length==1?`<td><input data-k="${k+c}" aria-label="${n} ${c}" inputmode="decimal" value="${safe(d[k+c])}"${(__isBrk(c)&&(k=='br'||k=='sp'))?' readonly tabindex="-1" style="background:#FDF6E4"':''}></td>`:`<td class="t" data-g="${k}|${i}">${(k=='fridge'&&i===10)?'':group(d,k,ls)}</td>`).join('')}</tr>`;
   const calcRow=([k,n,f])=>`<tr class="${k=='prod_'||k=='hatch_'?'red':'t'}"><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>`<td data-c="${k}|${i}">${((k=='prod_'||k=='hatch_')&&i===10)?'':(k=='hatch_'&&ls.length==1&&__isBrk(c)?((Math.round(brkTyped('h',c)*10)/10).toFixed(1)+'%'):f(d,ls))}</td>`).join('')}</tr>`;
-  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:56px">${`<col style="width:46px">`.repeat(10)}<col style="width:54px"></colgroup><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}${BRKROWS?brkRows():''}${(!BRKROWS&&BRKSHOW)?brkSumRows():''}${BRKROWS?brkKRow():''}</table></div>${BRKROWS?brkNoteRow():''}</div>`+secBar(false,'eggs')+secBar(false,'fridge')+`<div style="margin:16px 0 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button data-brk="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">تثبيت نسبة بيض التفريخ</button>${BRKROWS?'':'<button data-brkshow="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">إظهار نسبة الكسر والتالف</button>'}</div>`+`<div style="margin:10px 0 22px;text-align:center"><button data-nextday style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ وترحيل لليوم التالي</button></div>`}
+  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:56px">${`<col style="width:46px">`.repeat(10)}<col style="width:54px"></colgroup><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}${BRKROWS?brkRows():''}${(!BRKROWS&&BRKSHOW)?brkSumRows():''}${BRKROWS?brkKRow():''}</table></div>${BRKROWS?brkNoteRow():''}</div>`+secBar(false,'eggs')+secBar(false,'fridge')+`<div style="margin:16px 0 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button data-brk="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">تثبيت نسبة بيض التفريخ</button>${BRKROWS?'':'<button data-brkshow="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">إظهار نسبة الكسر والتالف</button>'}</div>`+`<div style="margin:10px 0 22px;text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button data-nextday style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ وترحيل لليوم التالي</button>${(typeof __vaultOwner==='function'&&__vaultOwner())?'<button data-daysave style="display:inline-block;background:#214332;border:1.5px solid #214332;color:#fff;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ</button><button data-dayopen style="display:inline-block;background:#FDF6E4;border:1.5px solid #D0A858;color:#7A5A16;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">فتح</button>':''}</div>`}
 /* ===== الأوزان الأسبوعية: شاشة الأوزان (طريقتين في نفس الوقت) ===== */
 let WTXSEX=null;
 const wtxKey=(sat,sex)=>'wtx:'+sat+':'+sex;
@@ -11174,7 +11210,7 @@ function rep1(d,pr,fix){
   /* 2026-12-29.061000: صف نلاجة البيض (حرارة قصوى/دنيا ورطوبة صباحا/مساء) اتشال من العرض — الحقول r1_nl_* زي ما هي في التخزين */
 
   h+=T(`<tr><th class="lblc">ملاحظات</th>${wide('r1_note')}</tr>`);
-  if(!pr)h+=`<div style="margin:12px 0 22px;text-align:center"><button data-nextday style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ وترحيل لليوم التالي</button></div>`;
+  if(!pr)h+=`<div style="margin:12px 0 22px;text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button data-nextday style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ وترحيل لليوم التالي</button>${(typeof __vaultOwner==='function'&&__vaultOwner())?'<button data-daysave style="display:inline-block;background:#214332;border:1.5px solid #214332;color:#fff;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ</button><button data-dayopen style="display:inline-block;background:#FDF6E4;border:1.5px solid #D0A858;color:#7A5A16;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">فتح</button>':''}</div>`;
   return h+'</div>';
 }
 function rep2(d,pr){
@@ -11202,7 +11238,7 @@ function rep2(d,pr){
     ${rowM(9,'معاملات الديوك','v9')}
     <tr><th class="lblc">ملاحظات</th>${pr?`<td colspan="10">${safe(d.r2_note)}</td>`:`<td colspan="10"><input data-k="r2_note" value="${safe(d.r2_note)}"></td>`}</tr>
   </table></div>`;
-  if(!pr)h+=`<div style="margin:12px 0 22px;text-align:center"><button data-nextday style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ وترحيل لليوم التالي</button></div>`;
+  if(!pr)h+=`<div style="margin:12px 0 22px;text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button data-nextday style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ وترحيل لليوم التالي</button>${(typeof __vaultOwner==='function'&&__vaultOwner())?'<button data-daysave style="display:inline-block;background:#214332;border:1.5px solid #214332;color:#fff;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ</button><button data-dayopen style="display:inline-block;background:#FDF6E4;border:1.5px solid #D0A858;color:#7A5A16;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">فتح</button>':''}</div>`;
   return h+'</div>';
 }
 
@@ -11654,7 +11690,7 @@ document.addEventListener('click',e=>{
     const sat=satForWeek(w);if(!sat){try{toast('مش لاقي الأسبوع ده')}catch(x){}return}
     const dt=new Date(sat+'T12:00');dt.setDate(dt.getDate()+(n-1));HIST=iso(dt);render();try{window.scrollTo(0,0)}catch(x){}return}
   if(ht&&e.target.closest('[data-histgo]')){const dk=histDate();tab='day';dtab='d1';$('date').value=dk;render();try{window.scrollTo(0,0)}catch(x){}return}
-  if(e.target.closest('[data-nextday]')){const dk=$('date').value;try{localStorage.setItem('day:'+dk,JSON.stringify(load(dk)))}catch(x){}const dt=new Date(dk+'T12:00');dt.setDate(dt.getDate()+1);$('date').value=iso(dt);try{birdRoll($('date').value);feedRoll($('date').value)}catch(x){}render();window.scrollTo(0,0);return}
+  if(e.target.closest('[data-nextday]')){const dk=$('date').value;try{localStorage.setItem('day:'+dk,JSON.stringify(load(dk)))}catch(x){};try{if(__dayHasEggs(dk)){__put(__cmtKey(dk),'1');try{__cache.set(__cmtKey(dk),'1')}catch(x){}}}catch(x){}const dt=new Date(dk+'T12:00');dt.setDate(dt.getDate()+1);$('date').value=iso(dt);try{birdRoll($('date').value);feedRoll($('date').value)}catch(x){}render();window.scrollTo(0,0);return}
   if(e.target.closest('[data-bk]'))bkOut();else if(e.target.closest('[data-bk2]'))$('bkfile').click();else if(e.target.closest('[data-bk3]'))bkCsv();else if(e.target.closest('[data-upd]')){checkUpd()}});
 document.addEventListener('change',e=>{if(appLocked()&&e.target&&e.target.tagName==='INPUT')return;
   if(e.target&&e.target.dataset&&e.target.dataset.ftf!==undefined){setFt('f',e.target.value);render();return}
@@ -13622,6 +13658,174 @@ window.__ocrSeed=function(){
     }catch(e){try{window.__ocrBusy(true,'حصل خطأ في القراءة',String((e&&e.name)||'Error')+': '+String((e&&e.message)||e))}catch(x){}}
   };
   setTimeout(function(){try{Promise.resolve(window.__ocrSeed&&window.__ocrSeed()).then(function(){try{window.__ocrTplLoad()}catch(e){}})}catch(e){try{window.__ocrTplLoad()}catch(x){}}},2500);
+})();
+</script>
+<script>
+/* ===== 2026-12-29.177000: زرار «حفظ» و«فتح» لليوم + تاب «أرقامك السرية» ===== */
+(function(){
+  var IN='width:100%;box-sizing:border-box;font:inherit;font-size:15px;font-weight:800;border:1.5px solid #214332;border-radius:11px;padding:10px;background:#fff;color:#214332;text-align:center';
+  function R(){try{if(window.__app&&window.__app.render)window.__app.render();else if(window.__rerender)window.__rerender()}catch(e){}}
+  function LD(dk){try{if(window.__app&&window.__app.load)return window.__app.load(dk)}catch(e){}try{return JSON.parse(window.localStorage.getItem('day:'+dk)||'{}')||{}}catch(e){return {}}}
+  function TIP(msg){
+    try{
+      var o=document.getElementById('__tip');if(o)o.remove();
+      o=document.createElement('div');o.id='__tip';
+      o.style.cssText='position:fixed;left:12px;right:12px;bottom:84px;z-index:99998;background:#214332;color:#fff;border-radius:12px;padding:11px 14px;text-align:center;font-size:12.5px;font-weight:800;box-shadow:0 6px 18px #0003;direction:rtl';
+      o.textContent=String(msg||'');
+      document.body.appendChild(o);
+      setTimeout(function(){try{o.remove()}catch(e){}},2600);
+    }catch(e){}
+  }
+  function __secGet(k){try{if(typeof __cache!=='undefined'&&__cache&&__cache.has(k))return String(__cache.get(k)||'').trim()}catch(e){}try{return String(window.localStorage.getItem(k)||'').trim()}catch(e){return ''}}
+  function __secSet(k,v){
+    var x=String(v==null?'':v).trim(),r={ok:false,err:''};
+    try{window.localStorage.setItem(k,x);r.ok=true}catch(e){r.err='localStorage: '+String((e&&e.name)||'Error')+': '+String((e&&e.message)||e)}
+    try{if(typeof __put==='function')__put(k,x)}catch(e){r.err=(r.err?r.err+' · ':'')+'__put: '+String((e&&e.message)||e)}
+    try{if(typeof __cache!=='undefined'&&__cache)__cache.set(k,x)}catch(e){}
+    return r;
+  }
+  window.__secGet=__secGet;window.__secSet=__secSet;
+
+  function __dlg(title,body,okLabel,noLabel,onOk){
+    try{
+      var old=document.getElementById('__dlgOv');if(old)old.remove();
+      var o=document.createElement('div');o.id='__dlgOv';
+      o.style.cssText='position:fixed;inset:0;z-index:99999;background:#0b1f1755;display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl';
+      o.innerHTML='<div style="background:#FDF6E4;color:#214332;border-radius:18px;padding:18px;max-width:340px;width:100%;box-shadow:0 10px 30px #0003">'
+        +'<b style="display:block;font-size:15px;font-weight:800;margin-bottom:8px">'+title+'</b>'
+        +body
+        +'<div id="__dlgMsg" style="display:none;margin-top:9px;font-size:12px;font-weight:800;color:#B4442F;text-align:center;line-height:1.7"></div>'
+        +'<div style="display:flex;gap:8px;margin-top:12px">'
+        +'<button type="button" id="__dlgOk" style="flex:1;background:#214332;color:#fff;border:0;border-radius:11px;padding:11px;font:inherit;font-size:13px;font-weight:800">'+okLabel+'</button>'
+        +'<button type="button" id="__dlgNo" style="flex:1;background:#EFE7D3;color:#214332;border:0;border-radius:11px;padding:11px;font:inherit;font-size:13px;font-weight:800">'+noLabel+'</button>'
+        +'</div></div>';
+      document.body.appendChild(o);
+      var api={el:o,
+        err:function(m){var x=o.querySelector('#__dlgMsg');if(x){x.style.display='block';x.textContent=String(m||'')}},
+        val:function(id){var x=o.querySelector('#'+id);return x?String(x.value||'').trim():''},
+        close:function(){try{o.remove()}catch(e){}}};
+      o.querySelector('#__dlgNo').onclick=function(){api.close()};
+      o.querySelector('#__dlgOk').onclick=function(){try{onOk&&onOk(api)}catch(e){api.err('حصل خطأ: '+String((e&&e.message)||e))}};
+      return api;
+    }catch(e){return null}
+  }
+
+  function __lockSet(dk,v){
+    var val=(v==='1')?'1':'0';
+    try{if(typeof __put==='function')__put('cmt:'+dk,val)}catch(e){}
+    try{if(typeof __cache!=='undefined'&&__cache)__cache.set('cmt:'+dk,val)}catch(e){}
+    try{window.localStorage.setItem('cmt:'+dk,val)}catch(e){}
+  }
+  window.__dayLockSet=__lockSet;
+  function __dk(){try{return document.getElementById('date').value}catch(e){return ''}}
+
+  window.__daySaveAsk=function(){
+    var dk=__dk();
+    __dlg('حفظ اليوم',
+      '<small style="display:block;font-size:12px;color:#6E857A;line-height:1.9">هل تريد حفظ البيانات؟<br>هيتحفظ اليوم ويتقفل للقراءة، وتقدر تفتحه تاني من زرار «فتح».</small>',
+      'حفظ','إلغاء',function(a){
+        try{
+          try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(e){}
+          var d=LD(dk);
+          try{window.localStorage.setItem('day:'+dk,JSON.stringify(d))}catch(e){}
+          __lockSet(dk,'1');
+          a.close();
+          R();
+          TIP('اتحفظ اليوم واتقفل');
+        }catch(e){a.err('مش عارف أحفظ: '+String((e&&e.message)||e))}
+      });
+  };
+
+  function __openDay(dk){
+    __lockSet(dk,'0');
+    R();
+    TIP('اليوم اتفتح — تقدر تعدّل');
+  }
+
+  window.__dayOpenAsk=function(){
+    var dk=__dk();
+    var cur=__secGet('dayopen');
+    if(!cur){
+      __dlg('رقم فتح اليوم',
+        '<small style="display:block;font-size:12px;color:#6E857A;line-height:1.9">لسه مفيش رقم لفتح اليوم. اكتب رقم جديد واكتبه تاني للتأكيد — هيتحفظ في «أرقامك السرية» باسم «كود فتح اليوم».</small>'
+        +'<input id="__op1" type="text" autocomplete="off" placeholder="الرقم الجديد" style="'+IN+';margin-top:9px">'
+        +'<input id="__op2" type="text" autocomplete="off" placeholder="اكتبه تاني" style="'+IN+';margin-top:8px">',
+        'حفظ الرقم','إلغاء',function(g){
+          var v1=g.val('__op1'),v2=g.val('__op2');
+          if(v1.length<4){g.err('الرقم لازم ٤ حروف أو أرقام على الأقل');return}
+          if(v1!==v2){g.err('الرقمين مش زي بعض');return}
+          var r=__secSet('dayopen',v1);
+          if(!r.ok){g.err('مش عارف أحفظ الرقم — '+(r.err||''));return}
+          g.close();
+          __openDay(dk);
+        });
+      setTimeout(function(){try{var i=document.getElementById('__op1');if(i)i.focus()}catch(e){}},80);
+      return;
+    }
+    __dlg('فتح اليوم',
+      '<small style="display:block;font-size:12px;color:#6E857A;line-height:1.9">اكتب رقم فتح اليوم عشان تقدر تعدّل بياناته.</small>'
+      +'<input id="__opx" type="text" autocomplete="off" placeholder="رقم فتح اليوم" style="'+IN+';margin-top:9px">',
+      'فتح','إلغاء',function(g){
+        var v=g.val('__opx');
+        if(v!==cur){g.err('الرقم غلط');return}
+        g.close();
+        __openDay(dk);
+      });
+    setTimeout(function(){try{var i=document.getElementById('__opx');if(i)i.focus()}catch(e){}},80);
+  };
+
+  window.__secretsTab=function(){
+    var owner=false;try{owner=(typeof __vaultOwner==='function')&&__vaultOwner()}catch(e){}
+    if(!owner)return '<div class="card"><b>أرقامك السرية</b><small style="display:block;margin-top:8px;font-size:12px;color:#6E857A">التاب ده لصاحب الخزنة (مدير المحطة) بس.</small></div>';
+    var rows=[
+      ['dayopen','كود فتح اليوم','بيفتح اليوم بعد ما تقفله بزرار «حفظ».'],
+      ['corrcode','كود تصحيح بيانات يوم','بيفتح تعديل بيانات يوم قديم.'],
+      ['wipecode','كود مسح بيانات الخزنة','لسه مش مستخدم — مسح الخزنة دلوقتي بزرار «مسح بيانات الخزنة» في تاب الخزنة.']
+    ];
+    var h='<div class="card"><b>أرقامك السرية</b>'
+      +'<small style="display:block;margin-top:8px;font-size:12px;color:#6E857A;line-height:1.9">كل رقم بتحدده بيتحفظ هنا لوحده، وبيبان على كل أجهزتك.</small>';
+    rows.forEach(function(r){
+      var k=r[0],nm=r[1],ds=r[2],v=__secGet(k);
+      h+='<div style="padding:12px 0;border-bottom:1px solid var(--line)">'
+        +'<div style="display:flex;align-items:center;gap:8px">'
+        +'<b style="flex:1 1 auto;font-size:13.5px;font-weight:800;color:var(--ink)">'+nm+'</b>'
+        +'<span dir="ltr" style="font-size:13px;font-weight:800;color:'+(v?'#214332':'#9AA9A1')+'">'+(v?String(v):'لسه مفيش')+'</span>'
+        +'<button type="button" class="abtn" data-secset="'+k+'" style="flex:0 0 auto">'+(v?'تغيير':'تحديد')+'</button>'
+        +'</div>'
+        +'<small style="display:block;margin-top:6px;font-size:11.5px;font-weight:600;line-height:1.8;color:var(--mute)">'+ds+'</small>'
+        +'</div>';
+    });
+    h+='<div style="height:14px"></div><button class="print abtn" data-tab="home">رجوع</button></div>';
+    return h;
+  };
+
+  window.__secAsk=function(k,nm){
+    var cur=__secGet(k);
+    __dlg(nm,
+      '<small style="display:block;font-size:12px;color:#6E857A;line-height:1.9">'+(cur?'اكتب الرقم الجديد بدل الحالي.':'اكتب الرقم اللي عايزه.')+' لازم ٤ حروف أو أرقام على الأقل.</small>'
+      +'<input id="__sv1" type="text" autocomplete="off" placeholder="الرقم" style="'+IN+';margin-top:9px">',
+      'حفظ','إلغاء',function(g){
+        var v=g.val('__sv1');
+        if(v.length<4){g.err('الرقم لازم ٤ حروف أو أرقام على الأقل');return}
+        var r=__secSet(k,v);
+        if(!r.ok){g.err('مش عارف أحفظ الرقم — '+(r.err||''));return}
+        g.close();
+        R();
+        TIP('اتحفظ '+nm);
+      });
+    setTimeout(function(){try{var i=document.getElementById('__sv1');if(i)i.focus()}catch(e){}},80);
+  };
+
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest?e.target.closest('[data-daysave],[data-dayopen],[data-secset]'):null;
+    if(!t)return;
+    e.preventDefault();
+    if(t.hasAttribute('data-daysave')){try{window.__daySaveAsk()}catch(x){};return}
+    if(t.hasAttribute('data-dayopen')){try{window.__dayOpenAsk()}catch(x){};return}
+    var k=String(t.getAttribute('data-secset')||'');
+    var nm=(k==='dayopen')?'كود فتح اليوم':(k==='corrcode')?'كود تصحيح بيانات يوم':(k==='wipecode')?'كود مسح بيانات الخزنة':k;
+    try{window.__secAsk(k,nm)}catch(x){}
+  },true);
 })();
 </script>
 </body></html>
