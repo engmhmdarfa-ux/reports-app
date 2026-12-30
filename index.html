@@ -3366,7 +3366,9 @@ function render(){
     const __cloudOn=(function(){try{var u=(typeof __authGet==='function')?__authGet():null;return !!(u&&u.currentUser&&String(u.currentUser.email||''))}catch(e){return false}})();
     $('view').innerHTML=`<div class="card"><b>تقارير المحطة</b>
       <div class="frow"><label>الإصدار</label><b>.${__ver}</b></div>
-      ${(typeof window!=='undefined'&&window.AndroidApp)?`<div class="frow"><label>تحديث التطبيق</label><button type="button" class="abtn" data-apkupd id="apkUpdBtn" style="padding:5px 12px;font-size:12px">تحديث التطبيق</button></div>`:`<div class="frow"><label>التحديث التلقائي</label><button type="button" class="abtn" data-au>${__autoOn("autoUpd")?"مفعّل":"مقفول"}</button></div><div class="frow"><label>التنزيل التلقائي</label><button type="button" class="abtn" data-ad>${__autoOn("autoDl")?"مفعّل":"مقفول"}</button></div>`:''}
+      ${(typeof window!=='undefined'&&window.AndroidApp)?`<div class="frow"><label>تحديث التطبيق</label><button type="button" class="abtn" data-apkupd id="apkUpdBtn" style="padding:5px 12px;font-size:12px">تحديث التطبيق</button></div>`:''}
+      <div class="frow"><label>التحديث التلقائي</label><button type="button" class="abtn" data-au>${__autoOn("autoUpd")?"مفعّل":"مقفول"}</button></div>
+      <div class="frow"><label>التنزيل التلقائي</label><button type="button" class="abtn" data-ad>${__autoOn("autoDl")?"مفعّل":"مقفول"}</button></div>
       <div class="frow"><label>الحساب السحابي</label><b>${__cloudOn?'متصل بحساب':'غير متصل بحساب'}</b></div>
       <div class="frow"><label>المحطة</label><b>${safe(String(stn||'—'))}</b></div>
       ${inAppShell()
