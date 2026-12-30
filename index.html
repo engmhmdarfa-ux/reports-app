@@ -2555,7 +2555,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.207700';
+const BUILD='2026-12-29.207800';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2938,7 +2938,7 @@ function monForm(mode){
      +'<p>قطيع رقم '+safe(__noS||'—')+' — محطة '+safe(__stS||'—')+'</p>'
      +'<h3>أولاً : الدواجن</h3>'
      +'<div class="scroll"><table>'+__c5+'<tr><th class="lblc">البيان</th>'+monLbls().map((c,i)=>'<th>'+c+(((i===1||i===3)&&__spkHas[i])?'<div style="font-size:7px;font-weight:700;color:#C79A3E;line-height:1.1">س / د</div>':'')+'</th>').join('')+'</tr>'+birdRows+'</table></div>'
-     +'<div class="wkhint" style="margin:6px 0 0">س = السبايكينج · د = الديوك القديمة — خانات خط الذكور متقسمة نصين زي اليومي</div>'
+     +((__spkHas[1]||__spkHas[3])?'<div class="wkhint" style="margin:6px 0 0">س = السبايكينج · د = الديوك القديمة — خانات خط الذكور متقسمة نصين زي اليومي</div>':'')
      +'<h3>ثانياً : البيض</h3>'
      +'<div class="scroll"><table><colgroup><col style="width:110px"><col><col></colgroup><tr><th class="lblc">البيان</th><th>خط الإناث</th><th>خط الذكور</th></tr><tr>'+LBL('البيض المخصب الفعلى')+'<td>'+roEgg(0)+'</td><td>'+roEgg(1)+'</td></tr></table></div>'
      +'<h3>ثالثاً : العلف</h3>'
