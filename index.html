@@ -279,6 +279,41 @@ small,label{font-size:13px}
 .homebtns button{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;min-height:88px;padding:14px;margin-bottom:0;border-radius:22px;background:#fff;border:0;box-shadow:0 3px 12px #0f3a2f12;font-size:15.5px;font-weight:800;color:var(--ink);text-align:start}
 .homebtns button:last-child{grid-column:1 / -1;flex-direction:row;align-items:center;min-height:66px}
 .homebtns button b{color:var(--yolk);font-size:24px;font-weight:800}
+/* ---- كارت الطقس في الرئيسية (2026-12-30.208600) ---- */
+.wx{position:relative}
+.wxh{display:flex;align-items:center;gap:8px}
+.wxh .hct{margin:0}
+.wxplace{font-size:12px;font-weight:800;color:var(--mute);margin-inline-start:6px;flex:1;text-align:start}
+.wxbtn{border:1px solid var(--line);background:var(--brand);color:var(--ink);font:inherit;font-size:11.5px;font-weight:800;border-radius:999px;padding:5px 10px;line-height:1;cursor:pointer}
+.wxbtn:active{transform:scale(.96)}
+.wxrbtn{display:inline-flex;align-items:center;justify-content:center;padding:5px 8px}
+.wxnow{display:flex;align-items:center;gap:12px;margin-top:12px}
+.wxbig{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.wxicon{font-size:32px;line-height:1}
+.wxtemp{font-size:32px;font-weight:800;color:var(--ink);line-height:1;letter-spacing:-1px}
+.wxdesc{flex:1;min-width:0}
+.wxdesc b{display:block;font-size:14px;font-weight:800;color:var(--ink)}
+.wxdesc small{display:block;font-size:11.5px;font-weight:700;color:var(--mute);margin-top:3px;line-height:1.5}
+.wxdays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.wxday{background:var(--brand);border-radius:16px;padding:8px 6px;text-align:center;border:1px solid var(--line)}
+.wxday em{display:block;font-style:normal;font-size:11px;font-weight:800;color:var(--mute)}
+.wxday i{display:block;font-style:normal;font-size:19px;line-height:1.35}
+.wxday b{display:block;font-size:12.5px;font-weight:800;color:var(--ink)}
+.wxday span{display:block;font-size:10.5px;font-weight:700;color:var(--mute);margin-top:2px}
+.wxadv{margin-top:10px;border-radius:16px;padding:10px 12px;border:1px solid var(--line);background:var(--brand)}
+.wxadv div{font-size:12.5px;font-weight:800;line-height:1.65;color:var(--ink)}
+.wxadv div+div{margin-top:6px;padding-top:6px;border-top:1px dashed #00000014}
+.wxadv.hot{background:#FDECEA;border-color:#F3CEC5}
+.wxadv.cold{background:#E9F1FB;border-color:#CDE0F3}
+.wxadv.rain{background:#E8F3F6;border-color:#C9E2E9}
+.wxadv.ok{background:#EFF6F1;border-color:#D3E7DA}
+.wxadv div.hot{color:#8A2B18}
+.wxadv div.cold{color:#1E3F66}
+.wxadv div.rain{color:#1B4E5C}
+.wxadv div.wind{color:#7A5A12}
+.wxadv div.ok{color:#1F5B3C}
+.wxfoot{margin-top:8px;font-size:10.5px;font-weight:700;color:var(--mute);text-align:start}
+.wxoff{margin-top:10px;font-size:12.5px;font-weight:800;line-height:1.6;color:var(--mute);background:var(--brand);border:1px dashed var(--line);border-radius:16px;padding:10px 12px}
 .bars{height:118px;gap:8px;overflow-x:auto;overflow-y:hidden;padding-bottom:2px}
 .bars div{font-size:11px}
 .bars i{border-radius:9px 9px 3px 3px}
@@ -1933,7 +1968,7 @@ function __isDataKey(k){
   if(k.indexOf('owner_')===0)return false;
   if(k.indexOf('notif')===0)return false;
   if(k==='pend'||k==='syncAt'||k==='filesSig'||k==='bkAutoAt'||k==='autobk:last')return false;
-  if(k==='ayatCache'||k==='qlast'||k==='qseen'||k==='duaIdx'||k==='ayaIdx')return false;
+  if(k==='ayatCache'||k==='qlast'||k==='qseen'||k==='duaIdx'||k==='ayaIdx'||k==='qpos')return false;
   if(k==='learnDay'||k==='learnSeen'||k==='learnTime')return false;
   return true;
 }
@@ -2472,12 +2507,40 @@ function __fitBox(el,base,min){
     el.style.display=disp;
   }catch(e){}
 }
-function __ayaFit(){try{var el=document.getElementById('hayaLine');if(el)__fitBox(el,13,10.5)}catch(e){}}
-function __qShow(t){
+/* 2026-12-30.208600: الكارت ثابت 88px — الآية الطويلة بتتحرك لوحدها من فوق لتحت خلال الـ15 ثانية */
+let __ayaScrollT=null;
+function __ayaScrollStop(){try{if(__ayaScrollT){clearInterval(__ayaScrollT);__ayaScrollT=null}}catch(e){}}
+function __ayaScrollRun(el){
+  __ayaScrollStop();
+  try{
+    var max=(el.scrollHeight||0)-(el.clientHeight||0);
+    el.scrollTop=0;
+    if(max<=2)return;
+    var t0=Date.now(),dur=13500;
+    __ayaScrollT=setInterval(function(){
+      try{
+        var p=(Date.now()-t0)/dur;
+        if(p>=1){el.scrollTop=max;__ayaScrollStop();return}
+        el.scrollTop=Math.round(max*p);
+      }catch(e){__ayaScrollStop()}
+    },40);
+  }catch(e){}
+}
+function __ayaFit(){try{
+  var el=document.getElementById('hayaLine');if(!el)return;
+  el.style.display='block';el.style.alignItems='';el.style.fontSize='13px';el.style.overflowY='hidden';
+  var H=el.clientHeight||0;
+  if(el.scrollHeight>H+1){setTimeout(function(){try{__ayaScrollRun(el)}catch(e){}},120)}
+  else{__ayaScrollStop();el.scrollTop=0;el.style.display='flex';el.style.alignItems='center'}
+}catch(e){}}
+function __qShow(t,ref){
   if(!t)return;__QV=t;
   try{localStorage.setItem('qlast',t)}catch(e){}
   const el=document.getElementById('hayaLine');if(!el)return;
-  try{el.style.opacity='0';setTimeout(function(){try{el.textContent=t;el.style.opacity='';__ayaFit()}catch(e){}},300)}catch(e){try{el.textContent=t;__ayaFit()}catch(x){}}
+  const esc=function(v){return String(v).replace(/[<>"&]/g,function(c){return{'<':'&lt;','>':'&gt;','"':'&quot;','&':'&amp;'}[c]})};
+  const rf=document.getElementById('hayaRef');
+  const setRef=function(){try{if(!rf)return;if(ref){rf.textContent=ref}else{rf.textContent=''}}catch(e){}};
+  try{el.style.opacity='0';setTimeout(function(){try{el.innerHTML=esc(t);setRef();el.style.opacity='';__ayaFit()}catch(e){}},300)}catch(e){try{el.innerHTML=esc(t);setRef();__ayaFit()}catch(x){}}
 }
 function __qOpen(){
   const n=__qPick();__QN=n;
@@ -2555,7 +2618,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-30.208400';
+const BUILD='2026-12-30.208600';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -3473,6 +3536,145 @@ function hcArrow(d,unit){
   const up=d>0,mk=up?'▲':'▼',cls=up?'hcup':'hcdn';
   return '<i class="'+cls+'">'+mk+' '+hcNum(Math.abs(Math.round(d*10)/10))+(unit||'')+'</i>';
 }
+/* ===== كارت الطقس في الرئيسية — 2026-12-30.208600 =====
+   البيانات من Open-Meteo (من غير مفتاح) واسم المكان من BigDataCloud.
+   بيشتغل أوفلاين: آخر قراءة محفوظة في الجهاز بتتعرض على طول،
+   ولو مفيش نت ومفيش قراءة قديمة بيكتب سطر صغير — الصفحة مبتتكسرش. */
+const WX_KEY='wx1',WX_LOC='wxloc1',WX_DEF={lat:31.2001,lon:29.9187,name:'الإسكندرية (تقريبي)'};
+let WX_BUSY=false,WX_FAIL=false;
+function wxGet(k){try{const o=JSON.parse(localStorage.getItem(k)||'null');return o||null}catch(e){return null}}
+function wxSet(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function wxEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function wxLocNow(){const o=wxGet(WX_LOC);return (o&&o.lat)?o:null}
+function wxStored(){const o=wxGet(WX_KEY);return (o&&o.cur&&o.days&&o.days.length)?o:null}
+function wxSky(c){
+  const m={0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',55:'🌧️',61:'🌧️',63:'🌧️',65:'🌧️',66:'🌧️',67:'🌧️',71:'🌨️',73:'🌨️',75:'❄️',77:'🌨️',80:'🌦️',81:'🌧️',82:'⛈️',85:'🌨️',86:'❄️',95:'⛈️',96:'⛈️',99:'⛈️'};
+  const t={0:'صافي',1:'صافي معظم الوقت',2:'غيوم متفرقة',3:'غايم',45:'شبورة',48:'شبورة',51:'رشة خفيفة',53:'رشة',55:'رشة قوية',61:'مطر خفيف',63:'مطر',65:'مطر غزير',66:'مطر متجمد',67:'مطر متجمد',71:'تلج خفيف',73:'تلج',75:'تلج غزير',77:'تلج',80:'رشات',81:'رشات قوية',82:'رشات عنيفة',85:'تلج',86:'تلج غزير',95:'رعد',96:'رعد وتلج',99:'رعد عنيف'};
+  return [m[c]||'🌡️',t[c]||'جو'];
+}
+function wxTime(ts){
+  const d=new Date(ts);let h=d.getHours();const mi=d.getMinutes();const ap=h<12?'ص':'م';h=h%12;if(!h)h=12;
+  return h+':'+(mi<10?'0':'')+mi+' '+ap;
+}
+function wxDayName(i,k){
+  if(i===0)return 'النهاردة';
+  if(i===1)return 'بكرة';
+  try{const d=new Date(k+'T12:00');const n=d.toLocaleDateString('ar-EG',{weekday:'long'});return n||'بعده'}catch(e){return 'بعده'}
+}
+function wxAdvice(w){
+  const c=w.cur||{},d0=(w.days&&w.days[0])||{};
+  const r=Math.round;
+  const tmax=(d0.max!=null?d0.max:c.t),tmin=(d0.min!=null?d0.min:c.t);
+  const ap=(c.ap!=null?c.ap:c.t),rh=c.rh||0,pp=d0.pp||0,wsmax=d0.wsmax||c.ws||0;
+  const hot=(tmax>=29||ap>=29),veryhot=(tmax>=34||ap>=34),cold=(tmin<=10),cool=(tmin<=15);
+  const out=[];
+  if(veryhot)out.push(['hot','حر شديد '+r(tmax)+'° — شغّل المراوح والتهوية على الآخر، ماية باردة على طول، وبلّل الأرض للتبريد. قلّل العلف في عز الحر وامنع التزاحم.']);
+  else if(hot)out.push(['hot','الجو حر '+r(tmax)+'° — كبّر التهوية، اتأكد إن الماية باردة ومتاحة، وراقب أي طير بيفتح بقّه أو بيزحف على الجوانب.']);
+  else if(cold)out.push(['cold','برد '+r(tmin)+'° — دفّي العنبر، اقفل الستائر بعد المغرب، وامنع أي تيار هوا على الطيور.']);
+  else if(cool)out.push(['cold','ليل بارد '+r(tmin)+'° — اقفل الستائر بالليل وافتحها بالنهار للتهوية.']);
+  else out.push(['ok','الجو معتدل ('+r(tmax)+'° / '+r(tmin)+'°) — التهوية العادية كفاية، وراقب الحرارة بعد الظهر.']);
+  if(hot&&rh>=75)out.push(['hot','رطوبة عالية '+r(rh)+'% مع الحر — الرش لوحده مش هيفيد؛ كبّر التهوية وسيب الهوا يعدّي.']);
+  if(pp>=60)out.push(['rain','احتمال مطر '+r(pp)+'% — اقفل جوانب العنبر، غطّي العلف، وراقب الفرشة لو دخلت ماية.']);
+  if(wsmax>=30)out.push(['wind','ريح قوية '+r(wsmax)+' كم/س — اتأكد من الستائر والأبواب ومفيش تيار هوا مباشر على الطيور.']);
+  if((tmax-tmin)>=9)out.push(['ok','فرق كبير بين النهار والليل ('+r(tmax)+'° / '+r(tmin)+'°) — ظبّط الستائر والتهوية على مرحلتين.']);
+  if(!out.length)out.push(['ok','الجو معتدل — التهوية العادية كفاية، وراقب الحرارة بعد الظهر.']);
+  return out.slice(0,3);
+}
+function wxCard(){
+  try{
+    const w=wxStored(),loc=wxLocNow();
+    const place=wxEsc((loc&&loc.name)||(w&&w.place)||'');
+    let h='<div class="card wx" id="wxCard"><div class="wxh"><small class="hct">الطقس</small><span class="wxplace">'+place+'</span><button class="wxbtn" type="button" data-wxgo>مكاني</button><button class="wxbtn wxrbtn" type="button" data-wxref aria-label="تحديث"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11a8.5 8.5 0 1 0-2.4 5.9"/><path d="M20.5 4.6V11h-6.4"/></svg></button></div>';
+    if(!w){
+      const off=(WX_FAIL||(typeof navigator!=='undefined'&&navigator.onLine===false));
+      h+='<div class="wxoff">'+(off?'مفيش إنترنت دلوقتي — كارت الطقس هيتحدّث لوحده أول ما النت يرجع.':'بيجيب الطقس…')+'</div></div>';
+      return h;
+    }
+    const c=w.cur||{},sk=wxSky(c.wc),r=Math.round;
+    h+='<div class="wxnow"><div class="wxbig"><span class="wxicon">'+sk[0]+'</span><span class="wxtemp">'+r(c.t)+'°</span></div>'
+      +'<div class="wxdesc"><b>'+sk[1]+'</b><small>إحساس '+r(c.ap)+'° · رطوبة '+r(c.rh)+'% · ريح '+r(c.ws)+' كم/س</small></div></div>';
+    h+='<div class="wxdays">';
+    (w.days||[]).slice(0,3).forEach(function(d,i){
+      const s2=wxSky(d.wc);
+      h+='<div class="wxday"><em>'+wxDayName(i,d.d)+'</em><i>'+s2[0]+'</i><b>'+r(d.max)+'° / '+r(d.min)+'°</b>'
+        +'<span>'+(d.pp?('مطر '+r(d.pp)+'%'):'&nbsp;')+'</span></div>';
+    });
+    h+='</div>';
+    const adv=wxAdvice(w),cls=adv[0][0];
+    h+='<div class="wxadv '+cls+'">'+adv.map(function(a){return '<div class="'+a[0]+'">'+a[1]+'</div>'}).join('')+'</div>';
+    const age=Date.now()-w.at;
+    const stale=(WX_FAIL||(typeof navigator!=='undefined'&&navigator.onLine===false));
+    h+='<div class="wxfoot">آخر تحديث '+wxTime(w.at)+(stale?' · مفيش نت دلوقتي':'')+'</div></div>';
+    return h;
+  }catch(e){return ''}
+}
+function wxPaint(){try{const old=document.getElementById('wxCard');if(!old)return;const box=document.createElement('div');box.innerHTML=wxCard();const nn=box.firstChild;if(nn)old.parentNode.replaceChild(nn,old)}catch(e){}}
+function wxName(loc){
+  if(!loc)return;
+  try{
+    fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+loc.lat.toFixed(4)+'&longitude='+loc.lon.toFixed(4)+'&localityLanguage=ar',{cache:'no-store'})
+      .then(function(r){return r.ok?r.json():null}).then(function(j){
+        if(!j)return;const n=j.city||j.locality||j.principalSubdivision||'';
+        if(!n)return;const o=wxLocNow()||loc;o.name=n;wxSet(WX_LOC,o);
+        const w=wxStored();if(w){w.place=n;wxSet(WX_KEY,w)}wxPaint();
+      }).catch(function(){});
+  }catch(e){}
+}
+function wxUpdate(force){
+  if(WX_BUSY)return;
+  const loc=wxLocNow();
+  if(!loc){wxAskPlace();return}
+  WX_BUSY=true;
+  const u='https://api.open-meteo.com/v1/forecast?latitude='+loc.lat.toFixed(4)+'&longitude='+loc.lon.toFixed(4)
+    +'&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,is_day'
+    +'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max'
+    +'&timezone=auto&forecast_days=3';
+  try{
+    fetch(u,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+      WX_BUSY=false;
+      if(!j||!j.current||!j.daily){WX_FAIL=true;wxPaint();return}
+      WX_FAIL=false;
+      const days=(j.daily.time||[]).map(function(k,i){
+        return {d:k,max:j.daily.temperature_2m_max[i],min:j.daily.temperature_2m_min[i],
+                pp:j.daily.precipitation_probability_max[i]||0,wc:j.daily.weather_code[i],wsmax:j.daily.wind_speed_10m_max[i]||0};
+      });
+      wxSet(WX_KEY,{at:Date.now(),place:(loc.name||''),cur:{t:j.current.temperature_2m,ap:j.current.apparent_temperature,
+        rh:j.current.relative_humidity_2m,pr:j.current.precipitation,wc:j.current.weather_code,
+        ws:j.current.wind_speed_10m,day:j.current.is_day},days:days});
+      wxPaint();
+      if(!loc.name)wxName(loc);
+    }).catch(function(){WX_BUSY=false;WX_FAIL=true;wxPaint()});
+  }catch(e){WX_BUSY=false;WX_FAIL=true}
+}
+function wxAskPlace(){
+  const fallback=function(){wxSet(WX_LOC,{lat:WX_DEF.lat,lon:WX_DEF.lon,name:WX_DEF.name,approx:true});wxUpdate(true)};
+  if(typeof navigator==='undefined'||!navigator.geolocation){fallback();return}
+  try{
+    navigator.geolocation.getCurrentPosition(function(p){
+      wxSet(WX_LOC,{lat:p.coords.latitude,lon:p.coords.longitude,name:'',approx:false});
+      wxPaint();wxUpdate(true);wxName(wxLocNow());
+    },function(){fallback()},{timeout:9000,maximumAge:30*60000,enableHighAccuracy:false});
+  }catch(e){fallback()}
+}
+window.__wxMaybe=function(){
+  try{
+    const w=wxStored();
+    if(w&&(Date.now()-w.at)<20*60000)return;
+    if(typeof navigator!=='undefined'&&navigator.onLine===false)return;
+    wxUpdate(false);
+  }catch(e){}
+};
+try{
+  document.addEventListener('click',function(e){
+    const t=e.target&&e.target.closest?e.target.closest('[data-wxgo],[data-wxref]'):null;
+    if(!t)return;
+    e.preventDefault();e.stopPropagation();
+    if(t.hasAttribute('data-wxgo')){wxSet(WX_LOC,null);wxSet(WX_KEY,null);wxPaint();wxAskPlace();}
+    else wxUpdate(true);
+  },true);
+  window.addEventListener('online',function(){try{wxPaint();window.__wxMaybe()}catch(e){}});
+  window.addEventListener('offline',function(){try{wxPaint()}catch(e){}});
+}catch(e){}
 function homeCards(w,age){
   const lw=hcWeek(-1);
   const te=hcEggs(w),le=hcEggs(lw),tm=hcMort(w),lm=hcMort(lw),tp=hcProd(w),lp=hcProd(lw);
@@ -3517,22 +3719,66 @@ function homeCards(w,age){
   h+='<div class="card hc" data-hist="1" role="button" tabindex="0"><small class="hct">يوم من السجل</small><div class="hcrow"><span>افتح أي يوم — بالتاريخ أو بالأسبوع واليوم</span><b>سجل</b><i class="hch">›</i></div></div>';
   return h;
 }
+/* ===== 2026-12-30.208600: كارت الآية بيدور على المصحف كله (6236 آية) بالترتيب كل 15 ثانية ===== */
+let __QALL=null,__QSUR=null,__QPOS=-1,__QREQ=0,__QWAIT=[];
+function __qPos(){
+  if(__QPOS>=0)return __QPOS;
+  let v=-1;try{v=parseInt(localStorage.getItem('qpos'),10)}catch(e){}
+  if(!(v>=0&&v<QSIZE))v=Math.floor(Math.random()*QSIZE);
+  __QPOS=v;try{localStorage.setItem('qpos',String(v))}catch(e){}
+  return v;
+}
+function __qPosSet(v){__QPOS=((v%QSIZE)+QSIZE)%QSIZE;try{localStorage.setItem('qpos',String(__QPOS))}catch(e){}}
+function __qRefOf(i){
+  if(!__QSUR)return '';
+  let a=0;
+  for(let k=0;k<__QSUR.length;k++){const c=__QSUR[k].c;if(i<a+c)return 'سورة '+__QSUR[k].n+' · آية '+(i-a+1);a+=c}
+  return '';
+}
+function __qAllLoad(cb){
+  if(__QALL){if(cb)cb();return}
+  if(cb)__QWAIT.push(cb);
+  if(__QREQ)return;
+  __QREQ=1;
+  try{
+    fetch('quran/ayat-all.json',{cache:'force-cache'}).then(function(r){return r.ok?r.json():null}).then(function(o){
+      __QREQ=0;
+      if(!o||!o.v||o.v.length!==QSIZE||!o.s||o.s.length!==114)return;
+      __QALL=o.v;__QSUR=o.s;
+      const w=__QWAIT;__QWAIT=[];
+      w.forEach(function(fn){try{fn()}catch(e){}});
+    }).catch(function(){__QREQ=0});
+  }catch(e){__QREQ=0}
+}
+function __qCur(){if(!__QALL)return null;const i=__qPos();return {i:i,t:__QALL[i],ref:__qRefOf(i)}}
+function __qStep(){
+  if(!__QALL)return false;
+  __qPosSet(__qPos()+1);
+  const a=__qCur();
+  if(!a||!a.t)return false;
+  window.__homeAya=a.t;window.__homeRef=a.ref;
+  __qShow(a.t,a.ref);
+  return true;
+}
 function homeAya(){
-  if(!window.__homeAya){
+  let body=window.__homeAya||'',ref=window.__homeRef||'';
+  if(__QALL){const a=__qCur();if(a&&a.t){body=a.t;ref=a.ref;window.__homeAya=a.t;window.__homeRef=a.ref}}
+  if(!body){
     let last='';try{last=localStorage.getItem('qlast')||''}catch(e){}
-    window.__homeAya=last||AYAT_INLINE[Math.floor(Math.random()*AYAT_INLINE.length)];
-    setTimeout(function(){try{__qOpen()}catch(e){}},250);
+    body=last||AYAT_INLINE[Math.floor(Math.random()*AYAT_INLINE.length)];
+    window.__homeAya=body;
   }
-  return '<div class="haya" id="hayaLine">'+window.__homeAya+'</div>';
+  __qAllLoad(function(){try{const a=__qCur();if(a&&a.t&&a.t!==window.__homeAya){window.__homeAya=a.t;window.__homeRef=a.ref;__qShow(a.t,a.ref)}}catch(e){}});
+  return '<div class="haya" id="hayaLine">'+body+'</div>'+(ref?'<div class="haya-ref" id="hayaRef">'+ref+'</div>':'');
 }
 /* آية الرئيسية بتتغيّر لوحدها كل ١٠ ثواني، وبتقف أول ما الشاشة الرئيسية تتقفل */
 let __ayaT=null;
-function __ayaStop(){if(__ayaT){clearInterval(__ayaT);__ayaT=null}}
+function __ayaStop(){if(__ayaT){clearInterval(__ayaT);__ayaT=null}__ayaScrollStop()}
 function __ayaTick(){const el=document.getElementById('hayaLine');if(!el){__ayaStop();return}
-  __qShow(__qRotate())}
+  if(!__qStep())__qShow(__qRotate())}
 function __ayaRun(){__ayaStop();__ayaFit();if(tab!='home'||document.hidden)return;
   if(!document.getElementById('hayaLine'))return;
-  __ayaT=setInterval(__ayaTick,10000)}
+  __ayaT=setInterval(__ayaTick,15000)}
 document.addEventListener('visibilitychange',function(){try{if(document.hidden){__ayaStop();__hdStop()}else if(tab=='home'){__ayaRun();__hdRun()}}catch(e){}});
 function pendView(){
   try{$('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',learn:'تعلم',watch:'متابعة وتحليل',eggs:'سجل جمعات البيض',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',leaves:'إجازات المحطة',devs:'الأجهزة المتصلة',vault:'الأكواد الخاصة بالخزنة',codes:'سجل الأكواد',secrets:'أرقامك السرية',about:'حول',upd:'تحديث التطبيق والملفات',refs:'مراجع',start:'تسجيل قطيعك'}[tab]||'تقارير المحطة'}catch(e){}
@@ -3800,7 +4046,7 @@ function render(){
   var __ageDisp=(tab==='week')?(__ageShow||''):(__wdone||'');
   if(document.activeElement!=$('age'))$('age').value=__ageDisp;
   if(tab=='home'){const s=stats(d,L),t=w.map(x=>stats(x.data,L).total),max=Math.max(...t,1);
-    $('view').innerHTML=homeAya()+bkTomorrow()+syncLine()+flHero(d)
+    $('view').innerHTML=homeAya()+wxCard()+bkTomorrow()+syncLine()+flHero(d)
       +flHome(__wdone)+homeAdds()
       +`<div class="card w1card"><small>إنتاج الأسبوع</small>${(()=>{
         const N=v=>v?v.toLocaleString('en-US'):'0';
@@ -3841,6 +4087,7 @@ function render(){
     else if(dtab=='d2')body=rep2(d,false);
     $('view').innerHTML=`<div class="chips">${dtabs.map(([k,n])=>`<button data-dtab="${k}" class="${k==dtab?'on':''}">${n}</button>`).join('')}<button class="dbfixchip" data-dblist>تصحيح بيانات يوم</button></div>`+__openBar()+`<div id="repBody">`+body+(dtab==='d2'?noteCard():'')+`</div>`+(dtab==='d1'?__repShareBtn('تقرير يومي ١'):dtab==='d2'?__repShareBtn('تقرير يومي ٢'):dtab==='slip'?__repShareBtn('القسيمة','ابعت صورة القسيمة على واتساب'):'');}
   try{__cmtMigrate()}catch(e){}
+  try{if(tab=='home')window.__wxMaybe()}catch(e){}
   try{__lockApply()}catch(e){}
   try{__ayaRun()}catch(e){}
   try{if(tab=='day'&&(dtab=='d1'||dtab=='slip'))setTimeout(function(){try{window.__secAll()}catch(e){}},0)}catch(e){}
@@ -6377,7 +6624,8 @@ function fexpCard(){
       +'</div></div>';
   }catch(e){return ''}
 }
-function homeAdds(){return devOffBanner()+offLine()+whoLine()+mortWarn()+weekBestLine()+fexpCard()+pastMissLine()+noteHomeLine()+devHomeLine()+waHomeBtn()}
+/* 2026-12-30.208500: كارت «العلف المتوقع» اتشال من الرئيسية بطلب محمد — الدالة لسه موجودة بس مش بتترسم */
+function homeAdds(){return devOffBanner()+offLine()+whoLine()+mortWarn()+weekBestLine()+pastMissLine()+noteHomeLine()+devHomeLine()+waHomeBtn()}
 document.addEventListener('click',function(e){
   const t=e.target;if(!t||!t.closest)return;
   if(t.closest('[data-homewa]')){
@@ -13671,6 +13919,8 @@ table.mon td.msp .msp-r input{flex:1 1 0!important;min-width:0!important;width:a
 .fexpn{font-size:10.5px;font-weight:700;color:#9BB0A7}
 .haya{margin:0 8px 16px;font-size:13px;font-weight:700;line-height:1.95;color:#214332;opacity:.7;text-align:center;transition:opacity .4s ease;height:88px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 @media (prefers-reduced-motion:reduce){.haya{transition:none}}
+.haya-ref{margin:-10px 8px 14px;text-align:center;font-size:10.5px;font-weight:800;line-height:1.4;color:#214332;opacity:.5;letter-spacing:0}
+.haya-ref:empty{display:none}
 /* دعاء شاشة التحديث: هادي، من غير أي حركة */
 #cring{position:relative;width:106px;height:106px;display:flex;align-items:center;justify-content:center}
 #cring svg{width:106px;height:106px;display:block;animation:sp 1.15s linear infinite}
