@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.199000';
+const BUILD='2026-12-29.200000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -3724,11 +3724,13 @@ function render(){
   $('wk').textContent='الأسبوع: السبت '+w[0].k+' ← الجمعة '+w[6].k+' — رقم الأسبوع '+(__wkOf($('date').value)||'—')+' · اليوم رقم '+dyNo($('date').value);
   /* 2026-12-29.030000 */
   var __ageShow=age;
-  try{var __cfa=curFl();if(__cfa&&__cfa.bd){var __wa=__bdWeekAt(__cfa.bd,satOf($('date').value));if(__wa)__ageShow=__wa}}catch(e){}
-  if(document.activeElement!=$('age'))$('age').value=__ageShow;
+  try{var __wi=__weekIn($('date').value);if(__wi>0)__ageShow=String(__wi)}catch(e){}
+  var __wdone=0;try{__wdone=__weeksDone($('date').value)}catch(e){__wdone=0}
+  /* 2026-12-30.199000: «عمر القطيع بالأسبوع» = الأسابيع الكاملة اللي خلصت بس (الأسبوع الحالي لسه مفتوح) */
+  if(document.activeElement!=$('age'))$('age').value=(__wdone||'');
   if(tab=='home'){const s=stats(d,L),t=w.map(x=>stats(x.data,L).total),max=Math.max(...t,1);
     $('view').innerHTML=homeAya()+bkTomorrow()+syncLine()+flHero(d)
-      +flHome(age)+homeAdds()
+      +flHome(__wdone)+homeAdds()
       +`<div class="card w1card"><small>إنتاج الأسبوع</small>${(()=>{
         const N=v=>v?v.toLocaleString('en-US'):'0';
         const fs_=w.map(x=>stats(x.data,F)),ms_=w.map(x=>stats(x.data,M));
@@ -10554,8 +10556,22 @@ const H8=['A','B','C','D','E','F','G','H'];
 const cellIn=(k,d,pr,cls)=>pr?`<td class="${cls||''}">${safe(d[k])}</td>`:`<td class="${cls||''}"><input data-k="${k}" value="${safe(d[k])}" inputmode="decimal"></td>`;
 /* 2026-12-29.082000: العمر بيتحسب من تاريخ الاستلام للتاريخ المعروض — وقبل الاستلام يظهر «—» */
 const __arrOf=()=>{try{const fl=curFl();return (fl&&fl.date)?String(fl.date):''}catch(e){return''}};
-const __wkOf=dk=>{try{const f=curFl();const a0=__ageAnchor();if(a0&&dk){const dd=Math.round((new Date(String(dk)+'T12:00')-new Date(a0+'T12:00'))/864e5);
-  if(isFinite(dd))return dd<0?'':String(Math.floor(dd/7)+1)}return wkNo(dk)||''}catch(e){return ''}};
+/* 2026-12-30.199000: رقم الأسبوع بقى من مصدر واحد — سلسلة «العمر بالأسبوع» (age:) اللي الرئيسية بتقرا منها،
+   ولو مفيش سلسلة بنحسب من تاريخ بداية القطيع. قبل كده الهيدر كان بيحسب من تاريخ تاني فطلع رقم مختلف. */
+function __weekIn(dk){
+  try{
+    var sat=satOf(dk||$('date').value);
+    var hasAge=false;
+    try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&String(k).indexOf('age:')===0){hasAge=true;break}}}catch(e){}
+    if(hasAge){var v=num(ageOf(sat));if(v>0)return v}
+    var fl=curFl(),b=(fl&&fl.bd)?String(fl.bd):((fl&&fl.date)?String(fl.date):'');
+    if(b){var w2=num(__bdWeekAt(b,sat));if(w2>0)return w2}
+    var v2=num(ageOf(sat));return v2>0?v2:0;
+  }catch(e){return 0}
+}
+/* الأسابيع الكاملة اللي خلصت = الأسبوع اللي إحنا فيه ناقص واحد */
+function __weeksDone(dk){var w=__weekIn(dk);return w>0?w-1:0}
+const __wkOf=dk=>{try{var w=__weekIn(dk);return w>0?String(w):''}catch(e){return ''}};
 const __preArr=dk=>{try{const a=__ageAnchor();return !!(a&&dk&&String(dk)<a)}catch(e){return false}};
 function wkNo(dk){try{if(__preArr(dk))return '';return ageOf(satOf(dk))||''}catch(e){return ''}}
 const __ageAnchor=()=>{try{const fl=curFl();const b=(fl&&fl.bd)?String(fl.bd):'';const d=(fl&&fl.date)?String(fl.date):'';return b||d}catch(e){return ''}};
