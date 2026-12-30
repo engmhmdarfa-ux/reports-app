@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.187000';
+const BUILD='2026-12-29.188000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -13907,6 +13907,13 @@ window.__ocrSeed=function(){
 #view .scroll>table.rep[dir="ltr"] th.lbl{min-width:96px!important}
 #view .scroll>table.rep[dir="ltr"] input{height:40px!important;line-height:38px!important;font-size:17px!important;min-width:64px!important}
 #view .scroll>table.rep[dir="ltr"] .sp2 input{min-width:64px!important}
+/* 2026-12-29.188000: تقرير ١ بس — خانات أصغر شوية عشان A–F + عمود البيان يدخلوا على الشاشة بدون سحب */
+#view .scroll>table.drep:not(.r2) th.lblc{min-width:52px!important;max-width:52px!important;font-size:8px!important;white-space:normal!important;line-height:1.1!important;padding:1px 2px!important}
+#view .scroll>table.drep:not(.r2) td,#view .scroll>table.drep:not(.r2) th{min-width:38px!important;padding:1px!important}
+#view .scroll>table.drep:not(.r2) input{min-width:0!important;width:100%!important;font-size:11px!important;height:26px!important;line-height:24px!important;padding:0!important;box-sizing:border-box!important}
+#view .scroll>table.drep:not(.r2) .sp2{display:flex!important;flex-direction:column!important;gap:1px!important}
+#view .scroll>table.drep:not(.r2) .sp2 input{width:100%!important;min-width:0!important}
+#view .scroll>table.drep:not(.r2) th{font-size:8.5px!important;white-space:normal!important;line-height:1.1!important}
 /* 2026-12-29.187000: الأسبوعي — الإناث والذكور جنب بعض زي الأصل، وخانات كبيرة، والظاهر A وB والباقي سحب */
 #view .scroll>table.rep[dir="ltr"] th.lbl{min-width:64px!important;width:64px!important;max-width:64px!important;font-size:8px!important}
 #view .scroll>table.rep[dir="ltr"] td,#view .scroll>table.rep[dir="ltr"] th{min-width:118px!important}
