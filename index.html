@@ -2545,7 +2545,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.144000';
+const BUILD='2026-12-29.145000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -8673,13 +8673,15 @@ function codesTab(){
       var s=(st[x.c]!==undefined)?st[x.c]:(String(x.st||'on')!=='off');
       var lab=s?'شغال':'متشال';
       var cls=s?'on':'off';
-      var dt='';try{dt=x.at?new Date(Number(x.at)).toLocaleDateString('en-GB'):'—'}catch(e){}
+      var dt='';try{dt=x.at?new Date(Number(x.at)).toLocaleDateString('en-GB'):''}catch(e){}
       var __mu=__myUid(),__by=String(x.by||''),__bn=String(x.bn||'');
       var __who=(__by&&__mu&&__by!==__mu)?('مولّد عن طريق المدير'+(__bn?(' '+__bn):'')):'مولّد عن طريقك';
       return '<div class="cl-row"><span class="cl-code">'+safe(String(x.c))+'</span>'
         +'<div class="cl-nm"><b>'+(window.__codeEdit===x.c
             ?('<input id="cedit_'+safe(String(x.c))+'" class="cl-editin" value="'+safe(String(x.n||''))+'" placeholder="اسم الموظف أو الجهاز" inputmode="text" maxlength="40">')
-            :safe(String(x.n||'بدون اسم')))+'</b><i>'+safe(dt)+'</i><u class="cl-by">'+safe(__who)+'</u></div>'
+            :safe(String(x.n||'بدون اسم')))+'</b>'
+            +(dt?'<i>'+safe(dt)+'</i>':'')
+            +(__who?'<u class="cl-by">'+safe(__who)+'</u>':'')+'</div>'
         +(window.__codeEdit===x.c
             ?('<button class="cl-kick cl-save" data-csave="'+safe(String(x.c))+'">حفظ</button><button class="cl-kick" data-ccancel="1">إلغاء</button>')
             :('<button class="cl-kick" data-cedit="'+safe(String(x.c))+'">تعديل الاسم</button>'))
