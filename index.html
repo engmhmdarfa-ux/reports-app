@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.194000';
+const BUILD='2026-12-29.195000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -10185,6 +10185,7 @@ document.addEventListener('input',function(e){
   const t=e.target;if(!t||!t.id)return;
   if(t.id==='lvFrom'||t.id==='lvTo')lvDaysUpd();
 });
+document.addEventListener('input',function(e){const t=e.target;if(!t||!t.closest)return;const r=t.closest('.spkrow');if(!r)return;if(String(t.value||'').trim()!=='')r.classList.add('on');else r.classList.remove('on')},true);
 document.addEventListener('change',function(e){
   const t=e.target;if(!t||!t.id)return;
   if(t.id==='lvPick'){
@@ -11192,14 +11193,15 @@ function rep1(d,pr,fix){
   h+=T(headS+rowStage('f','مرحل')+rowS('fd','نفوق')+rowS('fs','مباع')+rowCalc('fr','رصيد'));
   const spk=h=>spkOn(d,h,$('date').value);
   const spkBar=pr?'':`<div class="feedbar"><span>استلام سبايكينج:</span>${['A','G'].map(h=>`<button data-spk="${h}" class="${spk(h)?'on':''}">عنبر ${h}</button>`).join('')}<small style="font-size:9px;color:var(--mute)">ج = جديدة · ق = قديمة</small></div>`;
+  const __spkFilled=v=>String(v==null?'':v).trim()!=='';
   const mCell=(sec,h,editable)=>(__spkSec(sec)&&spk(h))
-    ? `<td class="spkc"><div class="spkrow"><i>ج</i><input data-k="r1_${sec}n_${h}" value="${safe(d['r1_'+sec+'n_'+h])}" inputmode="decimal"></div><div class="spkrow"><i>ق</i><input data-k="r1_${sec}o_${h}" value="${safe(d['r1_'+sec+'o_'+h])}" inputmode="decimal"></div></td>`
+    ? `<td class="spkc"><div class="spkrow${__spkFilled(d['r1_'+sec+'n_'+h])?' on':''}"><i>ج</i><input data-k="r1_${sec}n_${h}" value="${safe(d['r1_'+sec+'n_'+h])}" inputmode="decimal"></div><div class="spkrow${__spkFilled(d['r1_'+sec+'o_'+h])?' on':''}"><i>ق</i><input data-k="r1_${sec}o_${h}" value="${safe(d['r1_'+sec+'o_'+h])}" inputmode="decimal"></div></td>`
     : (editable?cellIn('r1_'+sec+'_'+h,d,pr):`<td class="t" data-b="${sec}_${h}">${safe(d['r1_'+sec+'_'+h])}</td>`);
   const anySpk=spk('A')||spk('G');
   const __spkSec=sec=>true;
   const boxOf=(sec,h)=>(__spkSec(sec)&&spk(h))?[num(d['r1_'+sec+'n_'+h]),num(d['r1_'+sec+'o_'+h])]:[0,num(d['r1_'+sec+'_'+h])];
   const dwM=(sec)=>{const grp=(a,b)=>{let nn=0,oo=0;for(let i=a;i<=b;i++){const v=boxOf(sec,H8[i]);nn+=v[0];oo+=v[1]}return [nn,oo]};
-    const cell=(k,g)=>(anySpk&&__spkSec(sec))?`<td class="spkc"><div class="spkrow"><i>ج</i><b data-b="${sec}n${k}">${g[0]}</b></div><div class="spkrow"><i>ق</i><b data-b="${sec}o${k}">${g[1]}</b></div></td>`:`<td class="totc" data-s="${sec}_${k}">${g[0]+g[1]}</td>`;
+    const cell=(k,g)=>(anySpk&&__spkSec(sec))?`<td class="spkc"><div class="spkrow${__spkFilled(g[0])?' on':''}"><i>ج</i><b data-b="${sec}n${k}">${g[0]}</b></div><div class="spkrow${__spkFilled(g[1])?' on':''}"><i>ق</i><b data-b="${sec}o${k}">${g[1]}</b></div></td>`:`<td class="totc" data-s="${sec}_${k}">${g[0]+g[1]}</td>`;
     return cell('D',grp(0,5))+cell('W',grp(6,7))};
   const rowM2=(sec,t,editable)=>`<tr><th class="lblc">${t}</th>${H8.map(h=>mCell(sec,h,editable)).join('')}${dwM(sec)}</tr>`;
   h+=spkBar+T(headS+rowM2('m','مرحل',__stageEditable||!!fix)+rowM2('md','نفوق',true)+rowM2('ms','مباع',true)+rowM2('mr','رصيد',!!fix));
@@ -13921,13 +13923,23 @@ window.__ocrSeed=function(){
 #view .scroll>table.rep[dir="ltr"] .sp2{display:flex!important;flex-direction:row!important;gap:1px!important}
 #view .scroll>table.rep[dir="ltr"] .sp2 input{min-width:41px!important;width:41px!important;height:32px!important;line-height:30px!important;font-size:13px!important;padding:0!important;box-sizing:border-box!important}
 /* 2026-12-29.193000: خانات «ج/ق» في استلام سبايكينج — فوق بعض، عرض العمود كامل، قصيرة */
-#view .scroll>table.drep td.spkc{display:table-cell!important;position:relative!important;min-width:40px!important;max-width:40px!important;width:40px!important;padding:0!important;vertical-align:middle!important}
+#view .scroll>table.drep td.spkc{display:table-cell!important;position:relative!important;min-width:52px!important;max-width:52px!important;width:52px!important;padding:0!important;vertical-align:middle!important}
 #view .scroll>table.drep td.spkc .spkrow{display:flex!important;flex-direction:row!important;align-items:center!important;gap:0!important;width:100%!important;padding:0!important;min-height:0!important}
+#view .scroll>table.drep td.spkc .spkrow.on i{display:none!important}
 #view .scroll>table.drep td.spkc .spkrow i{position:absolute!important;left:1px!important;font-style:normal!important;font-size:7px!important;line-height:1!important;color:#8a6a1e!important;width:auto!important;font-weight:700!important;pointer-events:none!important}
 #view .scroll>table.drep td.spkc .spkrow:first-child i{top:3px!important}
 #view .scroll>table.drep td.spkc .spkrow:last-child i{bottom:3px!important}
 #view .scroll>table.drep td.spkc .spkrow{justify-content:center!important}
 #view .scroll>table.drep td.spkc .spkrow input,#view .scroll>table.drep td.spkc .spkrow b{width:36px!important;min-width:36px!important;max-width:36px!important;margin:0 auto!important;height:13px!important;line-height:11px!important;font-size:10px!important;padding:0!important;box-sizing:border-box!important;text-align:center!important;border:1px solid #214332!important;border-radius:4px!important;background:#fff!important}
+/* 2026-12-29.195000: تقرير ١ و٢ — ٥ عنابر بس (A–E) ظاهرة على 390 ومربعات بمقاس معقول */
+#view .scroll>table.drep:not(.r2) td,#view .scroll>table.drep:not(.r2) th{min-width:52px!important;max-width:52px!important;padding:0!important}
+#view .scroll>table.drep:not(.r2) th.lblc{min-width:46px!important;max-width:46px!important}
+#view .scroll>table.drep:not(.r2) td input{width:100%!important;min-width:0!important;height:26px!important;line-height:24px!important;font-size:12px!important;padding:0!important;box-sizing:border-box!important}
+#view .scroll>table.drep:not(.r2) td.split .sp{display:flex!important;flex-direction:row!important;gap:2px!important;width:100%!important}
+#view .scroll>table.drep:not(.r2) td.split .sp input,#view .scroll>table.drep:not(.r2) td.split input{width:calc(50% - 1px)!important;min-width:0!important;max-width:calc(50% - 1px)!important;flex:1 1 0!important;height:24px!important;line-height:22px!important;font-size:10px!important}
+#view .scroll>table.drep.r2 td,#view .scroll>table.drep.r2 th{min-width:50px!important;max-width:50px!important;padding:1px!important}
+#view .scroll>table.drep.r2 th.lblc{min-width:60px!important;max-width:60px!important;font-size:8.5px!important;white-space:normal!important;line-height:1.1!important}
+#view .scroll>table.drep.r2 td input{width:100%!important;min-width:0!important;height:28px!important;line-height:26px!important;font-size:12.5px!important;padding:0!important;box-sizing:border-box!important}
 /* 2026-12-29.192000: أي خانتين (إناث/ذكور) في الأسبوعي جنب بعض دايماً وبمقاس واحد */
 #view .scroll>table.rep[dir="ltr"] .sp2{display:flex!important;flex-direction:row!important;align-items:center!important;gap:2px!important}
 #view .scroll>table.rep[dir="ltr"] .sp2 input,#view .scroll>table.rep[dir="ltr"] .sp2 input.cellin{flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:none!important;height:34px!important;line-height:32px!important;font-size:16px!important;font-weight:800!important;padding:0!important;box-sizing:border-box!important}
