@@ -771,6 +771,9 @@ setTimeout(hide,2500);
 .rfs .rfs-y{background:#F4FAF7;color:#3f5f58;border:1px solid #E4ECE9}
 .rfs .rfs-b{background:#FDF6E4;color:#8A6A1F}
 .rfs .rfs-x{background:#EAF1FA;color:#2B4A78}
+.rfs .rfs-acts{display:flex;gap:6px;margin-top:9px}
+.rfs .rfs-acts .rfs-b2{display:inline-block;font-family:inherit;font-size:11px;font-weight:800;line-height:1.5;border-radius:8px;padding:4px 12px;background:#E6F4FD;color:#1273A6;border:1px solid #C9E6F8;text-decoration:none}
+.rfs .rfs-acts .rfs-b2:active{background:#D8ECFB}
 .rfs .rfs-s{font-size:12.5px;line-height:1.85;color:#3d554c;margin-top:6px}
 .rfs .rfs-empty{background:var(--card,#fff);border:1px dashed var(--brandDark,#bfe0d5);border-radius:16px;padding:18px 14px;text-align:center;color:var(--mute,#3f5f58);font-size:12.5px;font-weight:700;line-height:1.9}
 .rfs .rfs-empty b{display:block;font-size:14px;color:var(--ink,#06231c);margin-bottom:5px}
@@ -1342,6 +1345,15 @@ const REFS = [
       + (it.y ? '<span class="rfs-y">' + esc(it.y) + '</span>' : '')
       + (b ? '<span class="'+bc+'">' + b + '</span>' : '') + '</div>'
       + (it.s ? '<div class="rfs-s">' + esc(it.s) + '</div>' : '');
+    if(!it.ext && /\.pdf$/i.test(it.u||'')){
+      var fn=String(it.u).split('/').pop();
+      var href='viewer.html?f='+encodeURIComponent(fn)+'&t='+encodeURIComponent(it.t||'');
+      return '<div class="rfs-card">' + inner
+        + '<div class="rfs-acts">'
+        + '<a class="rfs-b2" href="' + href + '">فتح</a>'
+        + '<a class="rfs-b2" href="' + esc(it.u) + '" download="' + esc(fn) + '">تنزيل</a>'
+        + '</div></div>';
+    }
     return '<a class="rfs-card" href="' + esc(it.u) + '" target="_blank" rel="noopener">' + inner + '</a>';
   }
   function cardMine(it, i){
@@ -12559,7 +12571,7 @@ body.devsmode #date,body.devsmode #prev,body.devsmode #next,body.devsmode #day,b
 #menu #lkBtn.on{background:#FDF6E4;color:#8A6A1F}
 
 /* 2026-12-29.111000: زرار صغيرة أزرق فاتح في صفحة «حول» */
-button.abtn{display:inline-block;width:auto;margin:0;padding:6px 12px;border-radius:9px;background:#EAF3FC;color:#2B5F9E;border:1px solid #D3E5F8;font-family:inherit;font-size:12px;font-weight:800;line-height:1.6;box-shadow:none}
-button.abtn:active{background:#DCEBFB}
+button.abtn{display:inline-block;width:auto;margin:0;padding:4px 10px;border-radius:8px;background:#E6F4FD;color:#1273A6;border:1px solid #C9E6F8;font-family:inherit;font-size:11px;font-weight:800;line-height:1.5;box-shadow:none}
+button.abtn:active{background:#D8ECFB}
 </style>
 </body></html>
