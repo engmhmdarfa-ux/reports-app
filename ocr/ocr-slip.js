@@ -343,10 +343,23 @@
           for (var yy = 0; yy < cd.ch; yy++) for (var xx = 0; xx < cd.cw; xx++) if (cd.sub[yy * cd.cw + xx]) { if (by0 < 0) by0 = yy; by1 = yy; if (bx0 < 0 || xx < bx0) bx0 = xx; if (xx > bx1) bx1 = xx; }
           var Ld = pv ? pv.length : 0;
           if (!Ld && by0 >= 0) Ld = Math.max(1, Math.min(5, Math.round((bx1 - bx0 + 1) / Math.max(8, MEDAR * (by1 - by0 + 1)))));
-          if (TPL.length && Ld) segs = segsToL(cd, Ld);
-          for (var q = 0; q < segs.length; q++) {
-            var cr = classifySeg(cd, segs[q], id);
-            text += cr.label || ''; dist += cr.dist; n++;
+          /* 2026-12-30: اختيار عدد الأرقام اللي يطلع أقل مسافة تصنيف (بدل التقدير بالعرض) */
+          if (TPL.length) {
+            var best = null;
+            for (var LL = 1; LL <= 5; LL++) {
+              var sg = segsToL(cd, LL);
+              if (!sg.length || sg.length !== LL) continue;
+              var tx = '', ds = 0, okd = 0;
+              for (var qq = 0; qq < sg.length; qq++) {
+                var c2 = classifySeg(cd, sg[qq], id);
+                if (!c2.label) continue;
+                okd++; tx += c2.label; ds += c2.dist;
+              }
+              if (!okd) continue;
+              var sc2 = (ds / okd) + (Ld && LL !== Ld ? 0.6 : 0);   // ميل خفيف للتقدير القديم
+              if (!best || sc2 < best.sc) best = { sc: sc2, tx: tx, ds: ds, n: okd, segs: sg };
+            }
+            if (best) { text = best.tx; dist = best.ds; n = best.n; segs = best.segs; }
           }
           dist = n ? dist / n : 9;
           crop = preview(cd);
