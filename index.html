@@ -2545,7 +2545,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.122000';
+const BUILD='2026-12-29.123000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -10328,7 +10328,7 @@ const saveInit=o=>{const all=__allInit(),k=__initKey(),clean={};
 const FMKEY=()=>'feedmode:'+__initKey();
 const feedMode=()=>{try{return localStorage.getItem(FMKEY())||'batch'}catch(e){return'batch'}};
 const feedStable=()=>feedMode()==='stable';
-const FEEDRE=/^(r1_fco_|r1_fgm_|r1_ftf|r1_ftm|kg|gram)/;
+const FEEDRE=/^(r1_fco_|r1_fgm_|r1_fsp_|r1_ftf|r1_ftm|kg|gram)/;
 function setFeedMode(m){try{localStorage.setItem(FMKEY(),m)}catch(e){}
   if(m==='stable'){const wk=week().map(x=>x.k),src=load(wk[0]);
     wk.slice(1).forEach(dk=>{const dd=load(dk);Object.keys(src).filter(k=>FEEDRE.test(k)).forEach(k=>dd[k]=src[k]);
@@ -10495,7 +10495,7 @@ function feedRoll(dk){
   for(let i=prevKeys.length-1;i>=0&&need.length;i--){const pd=load(prevKeys[i]);
     for(let j=need.length-1;j>=0;j--){const n=need[j];if(__has(pd['r1_frb_'+n])){seed[n]=num(pd['r1_frb_'+n]);need.splice(j,1)}}}
   if(feedStable()){try{const sat=satOf(dk);if(sat&&sat!==dk){const sd=load(sat);
-    Object.keys(sd).forEach(k=>{if(/^r1_(fco_|fgm_|fsp_)/.test(k)){if(String(d[k]||'')!==String(sd[k])){d[k]=String(sd[k]);ch=true}}})}}catch(e){}}
+    Object.keys(sd).forEach(k=>{if(/^r1_(fco_|fgm_|fsp_)/.test(k)){if(__has(d['u1_'+k.replace(/^r1_/,'')])&&!__has(d['s1_'+k]))return;if(String(d[k]||'')!==String(sd[k])){d[k]=String(sd[k]);ch=true}}})}}catch(e){}}
   const ftv=feedTotals(d,dk);
   const calc=(n,cons)=>{
     const st='r1_frg_'+n,rb='r1_frb_'+n,mk='s1_frg_'+n;
@@ -10508,6 +10508,7 @@ function feedRoll(dk){
   [['t1',ftv.f1],['t2',ftv.f2],['tm',ftv.m],['tr',ftv.tr]].forEach(([k,v])=>{const kk='r1_fcn_'+k;if(String(d[kk]||'')!==String(v)){d[kk]=String(v);ch=true}});
   ['A','G'].forEach(h=>{const k='r1_fsp_'+h;if(!spkOn(d,h,dk))return;
     if(__has(d[k])&&!__has(d['s1_'+k]))return;
+    if(__has(d['u1_'+k.replace(/^r1_/,'')]))return;
     let pv=null;for(let i=prevKeys.length-1;i>=0;i--){const pd=load(prevKeys[i]);if(__has(pd[k])){pv=num(pd[k]);break}}
     if(pv!==null){if(String(d[k]||'')!==String(pv)){d[k]=String(pv);ch=true}d['s1_'+k]='1'}});
   if(isFirstDay(dk)&&flockMode()!=='cont'){['t1','t2','tm','tr'].forEach(k=>{const v=num(d['r1_fdk_'+k]),kk='r1_frg_'+k;
@@ -10548,8 +10549,8 @@ document.addEventListener('input',function(e){
       const el=document.getElementById('cumtot_'+p[0]+'_'+k);if(!el)return;
       const any=p[1].some(h=>__has(o[k+'_'+h]));
       el.textContent=any?String(p[1].reduce((a,h)=>a+num(o[k+'_'+h]),0)):''})});return}
-  if(/^r1_/.test(t.dataset.k||'')){try{const _k=t.dataset.k,_d=load($('date').value),_m=_k.replace(/^r1_/,'s1_');delete _d[_m];_d['u1_'+_k.replace(/^r1_/,'')]='1';localStorage.setItem('day:'+$('date').value,JSON.stringify(_d))
-      if(feedStable()&&/^r1_(fco_|fgm_|fsp_)/.test(_k)&&satOf($('date').value)===$('date').value){week().slice(1).forEach(x=>{const dd=load(x.k);dd[_k]=t.value;try{localStorage.setItem('day:'+x.k,JSON.stringify(dd))}catch(e){}})}}catch(e){}setTimeout(refreshBirds,0)}
+  if(/^r1_/.test(t.dataset.k||'')){try{const _k=t.dataset.k,_d=load($('date').value),_m=_k.replace(/^r1_/,'s1_');delete _d[_m];delete _d['s1_'+_k];_d['u1_'+_k.replace(/^r1_/,'')]='1';localStorage.setItem('day:'+$('date').value,JSON.stringify(_d))
+      if(feedStable()&&/^r1_(fco_|fgm_|fsp_)/.test(_k)&&satOf($('date').value)===$('date').value){week().slice(1).forEach(x=>{const dd=load(x.k);dd[_k]=t.value;delete dd['u1_'+_k.replace(/^r1_/,'')];try{localStorage.setItem('day:'+x.k,JSON.stringify(dd))}catch(e){}})}}catch(e){}setTimeout(refreshBirds,0)}
 });
 
 function initTab(){
@@ -11126,7 +11127,7 @@ document.addEventListener('input',e=>{if(e.target.dataset&&(e.target.dataset.fnp
   const date=$('date').value,d=load(date);d[e.target.dataset.k]=e.target.value;
   try{localStorage.setItem('day:'+date,JSON.stringify(d))}catch(x){}
   if(feedStable()&&FEEDRE.test(String(e.target.dataset.k||''))){
-    week().map(x=>x.k).forEach(dk=>{if(dk===date)return;const dd=load(dk);dd[e.target.dataset.k]=e.target.value;
+    week().map(x=>x.k).forEach(dk=>{if(dk===date)return;const dd=load(dk);dd[e.target.dataset.k]=e.target.value;delete dd['u1_'+String(e.target.dataset.k).replace(/^r1_/,'')];
       try{localStorage.setItem('day:'+dk,JSON.stringify(dd))}catch(x){}});}
   if(String(e.target.dataset.k||'').startsWith('r1_'))syncR1(date);
   if(String(e.target.dataset.k||'').startsWith('r1_fco_'))refreshFeedTotals();
