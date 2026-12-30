@@ -2545,7 +2545,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.130000';
+const BUILD='2026-12-29.131000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -11180,6 +11180,8 @@ window.addEventListener('popstate',function(e){
 
 function __fit(el){try{
   if(!el||el.tagName!=='INPUT')return;
+  /* 2026-12-30: تغيير حجم خط الخانة وهي في الفوكس بيقفل الكيبورد على أندرويد */
+  if(document.activeElement===el)return;
   if(!el.dataset.fsb)el.dataset.fsb=getComputedStyle(el).fontSize.replace('px','');
   const base=parseFloat(el.dataset.fsb)||14;
   const w=el.clientWidth||60, len=String(el.value||'').length;
@@ -11187,6 +11189,7 @@ function __fit(el){try{
 }catch(e){}}
 function __fitAll(){try{document.querySelectorAll('.slip td input, table.drep:not(.compact) input, table.rep input.cellin').forEach(__fit)}catch(e){}}
 document.addEventListener('input',function(e){if(e.target&&e.target.tagName==='INPUT')__fit(e.target)},true);
+document.addEventListener('focusout',function(e){try{if(e.target&&e.target.tagName==='INPUT')setTimeout(function(){__fit(e.target)},60)}catch(x){}},true);
 try{new MutationObserver(function(){clearTimeout(window.__ft);window.__ft=setTimeout(__fitAll,80)}).observe(document.body,{subtree:true,childList:true})}catch(e){}
 
 document.addEventListener('input',e=>{if(e.target.dataset&&(e.target.dataset.fnp!==undefined||e.target.dataset.fnk!==undefined)){fnSet(e.target.dataset.fnt,e.target.dataset.fnp!==undefined?'p':'k',e.target.value);return}
@@ -11204,7 +11207,7 @@ document.addEventListener('input',e=>{if(e.target.dataset&&(e.target.dataset.fnp
       try{localStorage.setItem('day:'+dk,JSON.stringify(dd))}catch(x){}});}
   if(String(e.target.dataset.k||'').startsWith('r1_'))syncR1(date);
   if(String(e.target.dataset.k||'').startsWith('r1_fco_'))refreshFeedTotals();
-  live();sheet()});
+  live();try{if(!(document.activeElement&&document.activeElement.tagName==='INPUT'&&document.activeElement.closest&&document.activeElement.closest('#sheet,#view')))sheet()}catch(__e){}});
 $('date').value=iso(new Date());render();
 /* نسخة احتياطية */
 const BKSET=['flocks','curFlock','birdsInit','birdTypes','flockMode','cumOpen','cumLock','__st'];
