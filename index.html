@@ -2545,7 +2545,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.123000';
+const BUILD='2026-12-29.124000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -3320,9 +3320,15 @@ function dbCancel(){
   render();
 }
 function dbCloseModal(){const m=document.getElementById('dbModal');if(m)m.remove()}
+try{(function(){function isField(el){try{return !!el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT'||el.isContentEditable===true)}catch(e){return false}}
+function hideKb(){document.body.classList.add('kbopen')}
+function showKb(){document.body.classList.remove('kbopen')}
+document.addEventListener('focusin',function(e){if(isField(e.target))hideKb()},true);
+document.addEventListener('focusout',function(){setTimeout(function(){if(!isField(document.activeElement))showKb()},80)},true);
+window.addEventListener('pagehide',showKb);})();}catch(e){}
 document.addEventListener('click',function(e){
-  if(e.target&&e.target.closest&&e.target.closest('[data-brkshow]')){BRKSHOW=!BRKSHOW;if(BRKSHOW)BRKROWS=true;render();return}
-  if(e.target&&e.target.closest&&e.target.closest('[data-brk]')){BRKROWS=!BRKROWS;render();return}
+  if(e.target&&e.target.closest&&e.target.closest('[data-brkshow]')){BRKSHOW=!BRKSHOW;brkSaveState();render();return}
+  if(e.target&&e.target.closest&&e.target.closest('[data-brk]')){BRKROWS=!BRKROWS;if(BRKROWS)BRKSHOW=false;brkSaveState();render();return}
   const g=e.target&&e.target.closest?e.target.closest('[data-wtsgo]'):null;
   if(g){const d=Number(g.dataset.wtsgo)||0;const base=WTSSAT||satOf($('date').value);
     WTSSAT=iso(new Date(new Date(base+'T12:00').getTime()+d*7*864e5));render();try{window.scrollTo(0,0)}catch(x){}return}
@@ -3866,6 +3872,26 @@ function brkKRow(){
   }).join('')+`</tr>`;
 }
 function brkTot(d,h){return EGG.reduce((a,[k])=>a+num(d[k+h]),0)}
+function brkStateKey(){return 'brk:'+satOf($('date').value)}   // إعداد أسبوعي: مفتاح على سبت الأسبوع
+function brkSaveState(){try{localStorage.setItem(brkStateKey(),JSON.stringify({pin:BRKROWS,show:BRKSHOW,h:BRKPEN.h,t:BRKPEN.t}))}catch(e){}}
+function brkLoadState(){try{const s=localStorage.getItem(brkStateKey());if(!s){BRKROWS=false;BRKSHOW=false;BRKPEN.h={};BRKPEN.t={};return}
+  const o=JSON.parse(s);BRKROWS=!!o.pin;BRKSHOW=!!o.show;BRKPEN.h=o.h||{};BRKPEN.t=o.t||{}}catch(e){BRKROWS=false;BRKSHOW=false;BRKPEN.h={};BRKPEN.t={}}}
+function brkPct(a,b){return b?(Math.round(a/b*1000)/10)+'٪':''}
+function brkSumVal(key,ls){const d0=load($('date').value);let w=0,s=0;ls.forEach(h=>{w+=brkTot(d0,h);s+=num(d0[key+h])});return brkPct(s,w)}
+function brkSumRows(){
+  const d0=load($('date').value),d=BRKROWS?brkApply(d0):d0;
+  const row=(key,label,attr)=>`<tr class="brksum"><th class="lblc">${label}</th>`+COLS.map(([c,ls],i)=>ls.length===1
+    ?`<td class="t" data-${attr}="${c}">${brkPct(num(d[key+c]),brkTot(d0,c))}</td>`
+    :`<td class="t" data-${attr}g="${i}">${(i===10)?'':brkSumVal(key,ls)}</td>`).join('')+`</tr>`;
+  return row('br','نسبة الكسر','bks')+row('sp','نسبة التالف','bkt');
+}
+function brkSumRefresh(){
+  const d0=load($('date').value),d=BRKROWS?brkApply(d0):d0;
+  document.querySelectorAll('#view [data-bks]').forEach(el=>{const h=el.dataset.bks;el.textContent=brkPct(num(d['br'+h]),brkTot(d0,h))});
+  document.querySelectorAll('#view [data-bkt]').forEach(el=>{const h=el.dataset.bkt;el.textContent=brkPct(num(d['sp'+h]),brkTot(d0,h))});
+  document.querySelectorAll('#view [data-bksg]').forEach(el=>{const i=+el.dataset.bksg;const col=COLS[i];if(col)el.textContent=(i===10)?'':brkSumVal('br',col[1])});
+  document.querySelectorAll('#view [data-bktg]').forEach(el=>{const i=+el.dataset.bktg;const col=COLS[i];if(col)el.textContent=(i===10)?'':brkSumVal('sp',col[1])});
+}
 function brkTyped(key,h){const v=(BRKPEN[key]||{})[h];return (v===undefined||String(v).trim()==='')?null:num(v)}
 function brkCalcPen(d,h){
   const hp=brkTyped('h',h),tp=brkTyped('t',h),ok=num(d['ok'+h]);
@@ -3956,6 +3982,7 @@ function brkLive(){
     const r=brkCalcPen(d0,el.dataset.bk);
     el.textContent=(r&&r.tot)?((Math.round(r.br/r.tot*1000)/10)+'٪'):'';
   });
+  try{brkSumRefresh()}catch(e){}
   document.querySelectorAll('#view [data-bkg]').forEach(el=>{
     const i=+el.dataset.bkg;const col=COLS[i];if(!col)return;
     el.textContent=(i===10)?'':brkKGroup(col[1]);
@@ -3965,12 +3992,13 @@ function brkLive(){
   if(note){const t=brkNoteText();note.textContent=t;note.style.display=t?'':'none'}
 }
 function slip(d0){
+  brkLoadState();
   const d=BRKROWS?brkApply(d0):d0;
   const __brk=BRKROWS?L.filter(h=>brkCalcPen(d0,h)):[];
   const __isBrk=c=>__brk.indexOf(c)>=0;
   const inputRow=([k,n])=>`<tr><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>ls.length==1?`<td><input data-k="${k+c}" aria-label="${n} ${c}" inputmode="decimal" value="${safe(d[k+c])}"${(__isBrk(c)&&(k=='br'||k=='sp'))?' readonly tabindex="-1" style="background:#FDF6E4"':''}></td>`:`<td class="t" data-g="${k}|${i}">${(k=='fridge'&&i===10)?'':group(d,k,ls)}</td>`).join('')}</tr>`;
   const calcRow=([k,n,f])=>`<tr class="${k=='prod_'||k=='hatch_'?'red':'t'}"><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>`<td data-c="${k}|${i}">${((k=='prod_'||k=='hatch_')&&i===10)?'':(k=='hatch_'&&ls.length==1&&__isBrk(c)?((Math.round(brkTyped('h',c)*10)/10).toFixed(1)+'%'):f(d,ls))}</td>`).join('')}</tr>`;
-  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:56px">${`<col style="width:46px">`.repeat(10)}<col style="width:54px"></colgroup><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}${BRKROWS?brkRows():''}${(BRKROWS&&BRKSHOW)?brkKRow():''}</table></div>${BRKROWS?brkNoteRow():''}</div>`+secBar(false,'eggs')+secBar(false,'fridge')+`<div style="margin:16px 0 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button data-brk="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">تثبيت نسبة بيض التفريخ</button><button data-brkshow="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">إظهار نسبة الكسر</button></div>`+`<div style="margin:10px 0 22px;text-align:center"><button data-nextday style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ وترحيل لليوم التالي</button></div>`}
+  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:56px">${`<col style="width:46px">`.repeat(10)}<col style="width:54px"></colgroup><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}${BRKROWS?brkRows():''}${(!BRKROWS&&BRKSHOW)?brkSumRows():''}${BRKROWS?brkKRow():''}</table></div>${BRKROWS?brkNoteRow():''}</div>`+secBar(false,'eggs')+secBar(false,'fridge')+`<div style="margin:16px 0 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button data-brk="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">تثبيت نسبة بيض التفريخ</button>${BRKROWS?'':'<button data-brkshow="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">إظهار نسبة الكسر والتالف</button>'}</div>`+`<div style="margin:10px 0 22px;text-align:center"><button data-nextday style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ وترحيل لليوم التالي</button></div>`}
 /* ===== الأوزان الأسبوعية: شاشة الأوزان (طريقتين في نفس الوقت) ===== */
 let WTXSEX=null;
 const wtxKey=(sat,sex)=>'wtx:'+sat+':'+sex;
@@ -10534,7 +10562,7 @@ function refreshBirds(){
 }
 document.addEventListener('input',function(e){
   const t=e.target;if(!t||!t.dataset)return;
-  if(t.dataset.brkpen){if(appLocked())return;const __p=String(t.dataset.brkpen).split('|');BRKPEN[__p[0]]=BRKPEN[__p[0]]||{};BRKPEN[__p[0]][__p[1]]=t.value;brkLive();return}
+  if(t.dataset.brkpen){if(appLocked())return;const __p=String(t.dataset.brkpen).split('|');BRKPEN[__p[0]]=BRKPEN[__p[0]]||{};BRKPEN[__p[0]][__p[1]]=t.value;brkSaveState();brkLive();return}
   if(appLocked())return;
   if(t.dataset.wts){const sat=WTSSAT||satOf($('date').value);const o=wtsLoad(sat);o[t.dataset.wts]=t.value;wtsSave(sat,o);window.__pending=true;return}
   if(t.dataset.genc!==undefined&&t.dataset.genc!==''){genSetCount(t.dataset.genc,+t.dataset.i,t.value);window.__pending=true;return}
@@ -12726,6 +12754,7 @@ body.daymode #tabbar{background:#FFFCF2;border-color:#E5D9C0}
 body.daymode #tabbar button.on{background:#214332}
 body.daymode #tabbar button.on span{color:#F5EFE0}
 body.daymode #tabbar button{color:#2A2350}
+body.kbopen #tabbar,body:has(input:focus) #tabbar,body:has(textarea:focus) #tabbar,body:has(select:focus) #tabbar,body:has([contenteditable=true]:focus) #tabbar{transform:translateY(170%);opacity:0;pointer-events:none}
 @media print{#tabbar{display:none!important}}
 /* loading card shown while the station data is still on its way */
 #view .pspin{margin:0 auto;border-color:#CBD9D4;border-top-color:#214332}
@@ -13070,4 +13099,5 @@ document.addEventListener('click',function(e){
 /* مفيش أي فحص أو تنبيه عند تحميل الصفحة — بس مزامنة الاختيارات لو هو مفعّلها */
 try{ setTimeout(__syncPrefs,800); }catch(e){}
 </script>
+
 </body></html>
