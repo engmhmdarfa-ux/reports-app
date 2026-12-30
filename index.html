@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.182000';
+const BUILD='2026-12-29.183000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -13895,5 +13895,11 @@ window.__ocrSeed=function(){
 /* 2026-12-29.182000: قاعدة محمد — ممنوع تصغير أي مربع إدخال.
    لو العرض ضاق: سكرول بالجنب أو أعمدة أقل. مفيش تصغير للخانات. */
 #view .scroll>table.drep th{white-space:normal!important;line-height:1.12!important;font-size:9px!important}
+/* 2026-12-29.183000: خانات إدخال أكبر — عرض 56+ وارتفاع 34 وخط 15 (طلب محمد) */
+#view .scroll>table.drep td,#view .scroll>table.drep th,#view .scroll>table.rep td,#view .scroll>table.rep th{min-width:62px!important}
+#view .scroll>table.drep th.lblc,#view .scroll>table.drep th.lbl,#view .scroll>table.rep th.lblc,#view .scroll>table.rep th.lbl{min-width:92px!important}
+#view .scroll>table.drep input,#view .scroll>table.rep input{height:34px!important;line-height:32px!important;font-size:15px!important;min-width:56px!important;padding:1px 2px!important;box-sizing:border-box!important}
+#view .scroll>table.drep td.split input,#view .scroll>table.rep td.split input{min-width:56px!important}
+#view .scroll>table .sp2 input{min-width:56px!important}
 </style>
 </body></html>
