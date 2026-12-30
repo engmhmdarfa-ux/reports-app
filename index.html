@@ -234,9 +234,9 @@ body.wkmode table.cumt th.cumavl,table.cumt tr th.cumavl{background:#E7EEEC!impo
 .scroll:has(th.lblc){padding-inline:0!important}
 .scroll th.lblc{inset-inline-start:0!important;z-index:20!important}
 .scroll table th.lblc,.scroll table td.lblc{width:88px!important;min-width:88px!important;max-width:88px!important;white-space:normal!important;word-break:normal!important}
-</style><script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+</style><script defer src="vendor/firebase-app-compat.js?v=10.12.2"></script>
+<script defer src="vendor/firebase-firestore-compat.js?v=10.12.2"></script>
+<script defer src="vendor/firebase-auth-compat.js?v=10.12.2"></script>
 <style>
 #splash{position:fixed;inset:0;z-index:2000;background:#f7f5ef;color:#214332;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;transition:opacity .6s ease}
 #splash.hide{opacity:0;pointer-events:none}
@@ -2504,7 +2504,7 @@ let __started=false,__auth=null,__authWired=0;
 function __fbInit(){
   try{if(typeof __setupLogin==='function')__setupLogin()}catch(e){}
   if(__col)return;
-  try{firebase.initializeApp(__FBCFG);__db=firebase.firestore();var __ae=String(__authEmail()||'');__col=__ae?__db.collection('kv_'+__vid()):null}catch(e){console.warn('fb',e)}
+  try{firebase.initializeApp(__FBCFG);__db=firebase.firestore();var __ae=String(__authEmail()||'');__col=__ae?__db.collection('kv_'+__vid()):null;window.__fbErr=''}catch(e){window.__fbErr='initializeApp: '+String((e&&e.name)||'Error')+': '+String((e&&e.message)||e);console.warn('fb',e)}
   if(!__col)return;
   try{__resend()}catch(e){}
   if(window.__booted&&!window.__syncOK&&!window.__fbRe){window.__fbRe=1;try{__go()}catch(e){}}
@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.169000';
+const BUILD='2026-12-29.171000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -12446,16 +12446,54 @@ function __corrSet(v){
   res.ok=res.local;
   return res;
 }
-function __corrNotice(msg){
+function __fbDiag(){
+  return new Promise(function(res){
+    var r={online:(navigator.onLine!==false),fb:!!window.firebase,db:!!window.__db,err:String(window.__fbErr||'')};
+    if(!r.online){r.kind='offline';return res(r)}
+    var done=false,t=setTimeout(function(){if(done)return;done=true;r.net='timeout';res(r)},4000);
+    try{
+      fetch('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',{method:'HEAD',cache:'no-store'})
+        .then(function(x){if(done)return;done=true;clearTimeout(t);r.net=x.ok?'ok':('http'+x.status);res(r)})
+        .catch(function(e){if(done)return;done=true;clearTimeout(t);r.net='fail';r.neterr=String((e&&e.message)||e);res(r)});
+    }catch(e){if(!done){done=true;clearTimeout(t);r.net='fail';r.neterr=String(e&&e.message||e);res(r)}}
+  });
+}
+window.__fbRetry=function(){
+  try{
+    window.__fbErr='';
+    if(!window.firebase){
+      ['firebase-app-compat.js','firebase-firestore-compat.js','firebase-auth-compat.js'].forEach(function(f){
+        var sc=document.createElement('script');sc.src='https://www.gstatic.com/firebasejs/10.12.2/'+f+'?r='+Date.now();sc.defer=true;document.head.appendChild(sc);
+      });
+      setTimeout(function(){try{if(typeof __fbInit==='function')__fbInit()}catch(e){};try{render()}catch(e){}},1800);
+    }else{try{if(typeof __fbInit==='function')__fbInit()}catch(e){}}
+    return true;
+  }catch(e){return false}
+};
+window.__fbExplain=function(cb){
+  __fbDiag().then(function(r){
+    var msg='';
+    if(r.kind==='offline')msg='مفيش نت — الجهاز مش متصل بالإنترنت دلوقتي.';
+    else if(r.net==='fail'||r.net==='timeout')msg='النت موجود بس السحابة مش بترد.\nتفاصيل: '+String(r.neterr||r.net);
+    else if(!r.fb)msg='ملفات فايربيز مش نزلت — التطبيق محتاج يحمّلها من جديد.\nجرّب «حاول تاني».';
+    else if(!r.db)msg='ملفات فايربيز نزلت بس الاتصال بالسحابة ما اتعملش.'+(r.err?('\n'+r.err):'');
+    else msg='النت شغال والسحابة متصلة.';
+    cb&&cb(msg,r);
+  }).catch(function(e){cb&&cb('مش عارف أفحص الاتصال: '+String(e&&e.message||e),{})});
+};
+function __corrNotice(msg,btnLabel,btnFn){
   try{
     var id='corrNt';var o=document.getElementById(id);if(o)o.remove();
     o=document.createElement('div');o.id=id;
     o.style.cssText='position:fixed;inset:0;z-index:99999;background:#0b1f1755;display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl';
     o.innerHTML='<div style="background:#FDF6E4;color:#214332;border-radius:18px;padding:18px;max-width:340px;width:100%;box-shadow:0 10px 30px #0003">'
-      +'<b style="display:block;font-size:14px;font-weight:800;line-height:1.8;text-align:center">'+String(msg||'')+'</b>'
-      +'<button type="button" id="corrNtOk" style="width:100%;margin-top:12px;background:#214332;color:#fff;border:0;border-radius:11px;padding:11px;font:inherit;font-size:13px;font-weight:800">تمام</button></div>';
+      +'<b style="display:block;font-size:13.5px;font-weight:800;line-height:1.85;text-align:center;white-space:pre-line">'+String(msg||'')+'</b>'
+      +'<div style="display:flex;gap:8px;margin-top:12px">'
+      +(btnLabel?('<button type="button" id="corrNtAct" style="flex:1;background:#214332;color:#fff;border:0;border-radius:11px;padding:11px;font:inherit;font-size:13px;font-weight:800">'+String(btnLabel)+'</button>'):'')
+      +'<button type="button" id="corrNtOk" style="flex:1;background:#EFE7D3;color:#214332;border:0;border-radius:11px;padding:11px;font:inherit;font-size:13px;font-weight:800">تمام</button></div></div>';
     document.body.appendChild(o);
     o.querySelector('#corrNtOk').onclick=function(){try{o.remove()}catch(e){}};
+    if(btnLabel){var ba=o.querySelector('#corrNtAct');if(ba)ba.onclick=function(){try{o.remove()}catch(e){};try{btnFn&&btnFn()}catch(e){}}}
     return true;
   }catch(e){return false}
 }
@@ -12762,7 +12800,12 @@ function __codeMake(){
     if(!au||!au.currentUser){__corrNotice('لازم تكون مسجل دخول الأول عشان أقدر أولّد كود');return}
     __step='الاتصال بالسحابة';
     var db=window.__db||null;
-    if(!db){__corrNotice('محتاج نت — التطبيق مش متصل بالسحابة دلوقتي، فمش هقدر أولّد كود. جرّب لما النت يرجع.');return}
+    if(!db){
+      window.__fbExplain(function(msg){
+        __corrNotice('مش قادر أولّد كود دلوقتي\n\n'+msg,'حاول تاني',function(){try{window.__fbRetry()}catch(e){};setTimeout(function(){try{__codeMake()}catch(e){}},2200)});
+      });
+      return;
+    }
     __step='بيانات الخزنة';
     var myv='';try{myv=String(__vid()||'')}catch(e){myv=''}
     var own=/^v/.test(myv);

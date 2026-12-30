@@ -1,4 +1,4 @@
-const V='reports-app-shell-v4';
+const V='reports-app-shell-v5';
 const SHELL=['./','index.html','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',e=>{
   /* 2026-12-29.062000: تحديث الـSW مينفعش يجيب نسخة جديدة من التطبيق لوحده —
@@ -32,6 +32,8 @@ self.addEventListener('fetch',e=>{
     if(BYPASS.test(u.pathname)){e.respondWith(fetch(req,{cache:'no-store'}));return;}
     /* 2026-12-30: ملفات OCR لازم تيجي من الشبكة عشان أي تحديث ليها يوصل فورًا */
     if(/\/ocr\//.test(u.pathname)){e.respondWith(fetch(req,{cache:'no-store'}).catch(()=>caches.match(req)));return;}
+    /* 2026-12-30: سكربتات فايربيز بقت من نفس الدومين — تيجي من الشبكة */
+    if(/\/vendor\//.test(u.pathname)){e.respondWith(fetch(req,{cache:'no-store'}).catch(()=>caches.match(req)));return;}
     /* 2026-12-29.110000: ملفات المراجع PDF لازم تتجاب من الشبكة — من غير ما الـSW يرجّع index.html مكانها */
     if(/\.pdf$/i.test(u.pathname)){return;}
     const nav=req.mode==='navigate'||/\/$|index\.html$/.test(u.pathname);
