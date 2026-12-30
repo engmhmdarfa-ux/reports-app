@@ -676,6 +676,17 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 .feedbar>span{flex:0 0 auto!important;white-space:nowrap!important}
 .feedbar button{flex:1 1 0!important;min-width:0!important;white-space:nowrap!important;font-size:11.5px!important;padding:5px 4px!important;text-align:center!important}
 </style>
+<style id="s208900">
+/* ===== .208900: أرقام أوضح + مسافات وحواف موحدة + رأس جدول ثابت ===== */
+.card{border-radius:20px;padding:15px;margin-bottom:12px}
+.hcrow b{font-size:20px;font-weight:800;letter-spacing:-.3px;line-height:1.15;display:inline-flex;flex-direction:column;align-items:flex-end}
+.hcrow b .u{display:block;font-size:10.5px;font-weight:600;color:var(--mute);letter-spacing:0;margin-top:2px;line-height:1}
+.wxtemp{font-size:38px;font-weight:800;letter-spacing:-1.4px}
+.wxtemp .u{font-size:.42em;color:var(--mute);font-weight:700;letter-spacing:0;margin-inline-start:1px}
+.scroll{max-height:72vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.scroll thead{position:sticky;top:0;z-index:6;box-shadow:0 3px 0 rgba(15,58,47,.16)}
+.scroll thead th{background-clip:padding-box}
+</style>
 </head><body dir="rtl">
 <script>
 /* ES5 فقط — لازم يشتغل حتى لو باقي الصفحة ما اشتغلتش */
@@ -2629,7 +2640,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-30.208800';
+const BUILD='2026-12-30.208900';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -3609,7 +3620,7 @@ function wxCard(){
       return h;
     }
     const c=w.cur||{},sk=wxSky(c.wc),r=Math.round;
-    h+='<div class="wxnow"><div class="wxbig"><span class="wxicon">'+sk[0]+'</span><span class="wxtemp">'+r(c.t)+'°</span></div>'
+    h+='<div class="wxnow"><div class="wxbig"><span class="wxicon">'+sk[0]+'</span><span class="wxtemp">'+r(c.t)+'<small class="u">°</small></span></div>'
       +'<div class="wxdesc"><b>'+sk[1]+'</b><small>إحساس '+r(c.ap)+'° · رطوبة '+r(c.rh)+'% · ريح '+r(c.ws)+' كم/س</small></div></div>';
     h+='<div class="wxdays">';
     (w.days||[]).slice(0,3).forEach(function(d,i){
@@ -3711,11 +3722,11 @@ function homeCards(w,age){
   const teF=sumL(w,F),leF=sumL(lw,F),teM=sumL(w,M),leM=sumL(lw,M);
   const fmtP=v=>v?v.toFixed(1)+'%':'—';
   let h='<div class="card hc"><small class="hct">مقارنة الأسبوع</small>';
-  h+='<div class="hcrow"><span>إجمالي البيض</span><b>'+hcNum(te)+'</b>'+hcArrow(te-le)+'</div>';
-  h+='<div class="hcrow"><span>خط الإناث (A–F)</span><b>'+hcNum(teF)+'</b>'+hcArrow(teF-leF)+'</div>';
-  h+='<div class="hcrow"><span>خط الذكور (G–H)</span><b>'+hcNum(teM)+'</b>'+hcArrow(teM-leM)+'</div>';
-  h+='<div class="hcrow"><span>النفوق</span><b>'+hcNum(tm)+'</b>'+hcArrow(tm-lm)+'</div>';
-  h+='<div class="hcrow"><span>نسبة الإنتاج</span><b>'+fmtP(tp)+'</b>'+hcArrow(tp&&lp?tp-lp:0,' نقطة')+'</div>';
+  h+='<div class="hcrow"><span>إجمالي البيض</span><b>'+hcNum(te)+'<small class="u">بيضة</small></b>'+hcArrow(te-le)+'</div>';
+  h+='<div class="hcrow"><span>خط الإناث (A–F)</span><b>'+hcNum(teF)+'<small class="u">بيضة</small></b>'+hcArrow(teF-leF)+'</div>';
+  h+='<div class="hcrow"><span>خط الذكور (G–H)</span><b>'+hcNum(teM)+'<small class="u">بيضة</small></b>'+hcArrow(teM-leM)+'</div>';
+  h+='<div class="hcrow"><span>النفوق</span><b>'+hcNum(tm)+'<small class="u">طائر</small></b>'+hcArrow(tm-lm)+'</div>';
+  h+='<div class="hcrow"><span>نسبة الإنتاج</span><b>'+fmtP(tp)+'<small class="u">الأسبوع ده</small></b>'+hcArrow(tp&&lp?tp-lp:0,' نقطة')+'</div>';
   h+='<div class="hcnote">الأسبوع ده مقابل الأسبوع اللي فات</div></div>';
   const ls=hcLastSlip();
   if(ls){
@@ -4644,7 +4655,7 @@ function slip(d0){
   const __isBrk=c=>__brk.indexOf(c)>=0;
   const inputRow=([k,n])=>`<tr><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>ls.length==1?`<td><input data-k="${k+c}" aria-label="${n} ${c}" inputmode="decimal" value="${safe(d[k+c])}"${(__isBrk(c)&&(k=='br'||k=='sp'))?' readonly tabindex="-1" style="background:#FDF6E4"':''}></td>`:`<td class="t" data-g="${k}|${i}">${(k=='fridge'&&i===10)?'':group(d,k,ls)}</td>`).join('')}</tr>`;
   const calcRow=([k,n,f])=>`<tr class="${k=='prod_'||k=='hatch_'?'red':'t'}"><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>`<td data-c="${k}|${i}">${((k=='prod_'||k=='hatch_')&&i===10)?'':(k=='hatch_'&&ls.length==1&&__isBrk(c)?(window.__n2(brkTyped('h',c))+'%'):f(d,ls))}</td>`).join('')}</tr>`;
-  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:56px">${`<col style="width:46px">`.repeat(10)}<col style="width:54px"></colgroup><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}${BRKROWS?brkRows():''}${(!BRKROWS&&BRKSHOW)?brkSumRows():''}${BRKROWS?brkKRow():''}</table></div>${BRKROWS?brkNoteRow():''}</div>`+secBar(false,'eggs')+secBar(false,'fridge')+`<div style="margin:16px 0 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button data-brk="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">تثبيت نسبة بيض التفريخ</button>${BRKROWS?'':'<button data-brkshow="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">إظهار نسبة الكسر والتالف</button>'}</div>`+`<div style="margin:10px 0 22px;text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button data-nextday style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ وترحيل لليوم التالي</button>${(typeof __vaultOwner==='function'&&__vaultOwner())?'<button data-daysave style="display:inline-block;background:#214332;border:1.5px solid #214332;color:#fff;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ</button><button data-dayopen style="display:inline-block;background:#FDF6E4;border:1.5px solid #D0A858;color:#7A5A16;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">فتح</button>':''}</div>`}
+  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:56px">${`<col style="width:46px">`.repeat(10)}<col style="width:54px"></colgroup><thead><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}${BRKROWS?brkRows():''}${(!BRKROWS&&BRKSHOW)?brkSumRows():''}${BRKROWS?brkKRow():''}</table></div>${BRKROWS?brkNoteRow():''}</div>`+secBar(false,'eggs')+secBar(false,'fridge')+`<div style="margin:16px 0 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button data-brk="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">تثبيت نسبة بيض التفريخ</button>${BRKROWS?'':'<button data-brkshow="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">إظهار نسبة الكسر والتالف</button>'}</div>`+`<div style="margin:10px 0 22px;text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button data-nextday style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ وترحيل لليوم التالي</button>${(typeof __vaultOwner==='function'&&__vaultOwner())?'<button data-daysave style="display:inline-block;background:#214332;border:1.5px solid #214332;color:#fff;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ</button><button data-dayopen style="display:inline-block;background:#FDF6E4;border:1.5px solid #D0A858;color:#7A5A16;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">فتح</button>':''}</div>`}
 /* ===== الأوزان الأسبوعية: شاشة الأوزان (طريقتين في نفس الوقت) ===== */
 let WTXSEX=null;
 const wtxKey=(sat,sex)=>'wtx:'+sat+':'+sex;
