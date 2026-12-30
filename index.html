@@ -770,6 +770,7 @@ setTimeout(hide,2500);
 .rfs .rfs-p{background:#EEF5F2;color:#214332}
 .rfs .rfs-y{background:#F4FAF7;color:#3f5f58;border:1px solid #E4ECE9}
 .rfs .rfs-b{background:#FDF6E4;color:#8A6A1F}
+.rfs .rfs-x{background:#EAF1FA;color:#2B4A78}
 .rfs .rfs-s{font-size:12.5px;line-height:1.85;color:#3d554c;margin-top:6px}
 .rfs .rfs-empty{background:var(--card,#fff);border:1px dashed var(--brandDark,#bfe0d5);border-radius:16px;padding:18px 14px;text-align:center;color:var(--mute,#3f5f58);font-size:12.5px;font-weight:700;line-height:1.9}
 .rfs .rfs-empty b{display:block;font-size:14px;color:var(--ink,#06231c);margin-bottom:5px}
@@ -792,7 +793,7 @@ setTimeout(hide,2500);
 <section class="rfs" id="refsTab">
   <div class="rfs-intro">
     <b>مراجع</b>
-    <small>مراجع إدارة الجدود والديوك والفرخات والبيض — من شركات التربية والمنظمات الرسمية والأبحاث. دوس على أي مرجع يفتح في تاب جديد.</small>
+    <small>مراجع إدارة الجدود والديوك والفرخات والبيض — من شركات التربية والمنظمات الرسمية والأبحاث. ملفات الـPDF محمّلة جوّه البرنامج وبتفتح من نفس الموقع، والمراجع اللي عليها «موقع خارجي» بتفتح على موقعها.</small>
   </div>
   <div class="rfs-search">
     <input id="rfsQ" type="search" placeholder="ابحث في المراجع… (إضاءة، علف، تخزين، خصوبة)" autocomplete="off">
@@ -806,10 +807,10 @@ setTimeout(hide,2500);
 <script id="refsData">
 /* ============================================================
    مراجع «تقارير المحطة» — بيانات بند «مراجع»
-   ملف واحد: const REFS = [...]  (يتحمّل قبل سكربت التطبيق)
    كل مرجع: t = العنوان، p = الجهة/الناشر، y = السنة، u = الرابط، s = ملخص سطر بالعربي
-   القسم الخامس «مراجعي» فاضي بالعربي — مراجع محمد بنفسه بتتخزن في localStorage
-   تحت المفتاح refsMy بنفس الشكل {t,p,y,u,s}، ومش هنا.
+   u = docs/refs/xxx.pdf للـPDF المحمّل جوه الموقع، و src = الرابط الأصلي للتوثيق
+   المراجع اللي مش PDF عليها ext:true وبتفتح على موقعها الخارجي
+   القسم «مراجعي» فاضي بالعربي — مراجع محمد بنتخزن في localStorage تحت المفتاح refsMy
    ============================================================ */
 const REFS = [
  {
@@ -819,99 +820,113 @@ const REFS = [
     "t": "COBB 500 Grandparent Management Guide",
     "p": "Cobb-Vantress",
     "y": "2004",
-    "u": "https://appec-h.com/wp-content/uploads/2024/07/Grandparent-Guide-2004-Cobb-500-Grand-parents-Management-Guide.pdf",
-    "s": "دليل إدارة الجدود الأساسي: الأوزان والعلف والإضاءة والكثافات من عمر يوم لحد نهاية الإنتاج."
+    "u": "docs/refs/cobb-gp-guide-2004.pdf",
+    "s": "دليل إدارة الجدود الأساسي: الأوزان والعلف والإضاءة والكثافات من عمر يوم لحد نهاية الإنتاج.",
+    "src": "https://appec-h.com/wp-content/uploads/2024/07/Grandparent-Guide-2004-Cobb-500-Grand-parents-Management-Guide.pdf"
    },
    {
     "t": "Parent Stock Management Handbook 2023 (Ross)",
     "p": "Aviagen",
     "y": "2023",
-    "u": "https://aviagen.com/assets/Tech_Center/Ross_PS/Aviagen_Ross_PS_Handbook_2023_Interactive_EN.pdf",
-    "s": "المرجع الكامل لإدارة القطيع أسبوع بأسبوع: العلف، الإضاءة، التجانس، الخصوبة والإنتاج."
+    "u": "docs/refs/aviagen-ross-ps-handbook-2023.pdf",
+    "s": "المرجع الكامل لإدارة القطيع أسبوع بأسبوع: العلف، الإضاءة، التجانس، الخصوبة والإنتاج.",
+    "src": "https://aviagen.com/assets/Tech_Center/Ross_PS/Aviagen_Ross_PS_Handbook_2023_Interactive_EN.pdf"
    },
    {
     "t": "Ross 308 Parent Stock Performance Objectives 2021",
     "p": "Aviagen",
     "y": "2021",
-    "u": "https://aviagen.com/assets/Tech_Center/Ross_PS/Ross308-ParentStock-PerformanceObjectives-2021-EN.pdf",
-    "s": "الأرقام القياسية اللي تقارن بيها قطيعك: الوزن، العلف، نسبة الإنتاج، وزن البيضة، نسبة الفقس."
+    "u": "docs/refs/ross-308-ps-objectives-2021.pdf",
+    "s": "الأرقام القياسية اللي تقارن بيها قطيعك: الوزن، العلف، نسبة الإنتاج، وزن البيضة، نسبة الفقس.",
+    "src": "https://aviagen.com/assets/Tech_Center/Ross_PS/Ross308-ParentStock-PerformanceObjectives-2021-EN.pdf"
    },
    {
     "t": "Ross 308 Parent Stock Nutrition Specifications 2021",
     "p": "Aviagen",
     "y": "2021",
-    "u": "https://aviagen.com/assets/Tech_Center/Ross_PS/Ross308-ParentStock-NutritionSpecifications-2021-EN.pdf",
-    "s": "مواصفات العلف لكل مرحلة (طاقة، بروتين، أحماض أمينية، كالسيوم) — بيها تحوّل أرقام الدليل لنِسَب فعلية."
+    "u": "docs/refs/ross-308-ps-nutrition-2021.pdf",
+    "s": "مواصفات العلف لكل مرحلة (طاقة، بروتين، أحماض أمينية، كالسيوم) — بيها تحوّل أرقام الدليل لنِسَب فعلية.",
+    "src": "https://aviagen.com/assets/Tech_Center/Ross_PS/Ross308-ParentStock-NutritionSpecifications-2021-EN.pdf"
    },
    {
     "t": "Lighting for Broiler Breeders",
     "p": "Aviagen",
     "y": "2009",
-    "u": "https://aviagen.com/assets/Tech_Center/Broiler_Breeder_Tech_Articles/English/Lighting_for_Breeders.pdf",
-    "s": "برنامج الإضاءة بالتفصيل: عدد الساعات، شدة الإضاءة، والتحفيز الضوئي وأثره على العمر عند أول بيضة."
+    "u": "docs/refs/aviagen-lighting-breeders-2009.pdf",
+    "s": "برنامج الإضاءة بالتفصيل: عدد الساعات، شدة الإضاءة، والتحفيز الضوئي وأثره على العمر عند أول بيضة.",
+    "src": "https://aviagen.com/assets/Tech_Center/Broiler_Breeder_Tech_Articles/English/Lighting_for_Breeders.pdf"
    },
    {
     "t": "Managing Open-Sided Housing: Breeding Stock",
     "p": "Aviagen",
     "y": "2024",
-    "u": "https://aviagen.com/assets/Tech_Center/BB_Resources_Tools/AviagenBookletOpen-sidedBreederHouses_EN_24.pdf",
-    "s": "إدارة العنابر المفتوحة (تهوية، كثافة، فرشة، حرارة) — الأقرب لظروف المحطة في مصر."
+    "u": "docs/refs/aviagen-open-sided-housing-2024.pdf",
+    "s": "إدارة العنابر المفتوحة (تهوية، كثافة، فرشة، حرارة) — الأقرب لظروف المحطة في مصر.",
+    "src": "https://aviagen.com/assets/Tech_Center/BB_Resources_Tools/AviagenBookletOpen-sidedBreederHouses_EN_24.pdf"
    },
    {
     "t": "Broiler Breeder Growth Profile",
     "p": "Aviagen",
     "y": "",
-    "u": "https://aviagen.com/assets/Tech_Center/BB_Resources_Tools/Avian-Growth-Profile-Poster.pdf",
-    "s": "منحنى النمو المستهدف من عمر يوم لـ30 أسبوع في صورة واحدة — للمقارنة السريعة مع وزن القطيع."
+    "u": "docs/refs/aviagen-growth-profile-poster.pdf",
+    "s": "منحنى النمو المستهدف من عمر يوم لـ30 أسبوع في صورة واحدة — للمقارنة السريعة مع وزن القطيع.",
+    "src": "https://aviagen.com/assets/Tech_Center/BB_Resources_Tools/Avian-Growth-Profile-Poster.pdf"
    },
    {
     "t": "Parent Stock Management Handbook 2023 (Arbor Acres)",
     "p": "Aviagen",
     "y": "2023",
-    "u": "https://aviagen.com/assets/Tech_Center/AA_Breeder_ParentStock/Aviagen_ArborAcres_PS_Handbook_2023_Interactive_EN.pdf",
-    "s": "نفس منهج Aviagen لسلالة Arbor Acres — مفيد لو عندك أكتر من سلالة."
+    "u": "docs/refs/aviagen-aa-ps-handbook-2023.pdf",
+    "s": "نفس منهج Aviagen لسلالة Arbor Acres — مفيد لو عندك أكتر من سلالة.",
+    "src": "https://aviagen.com/assets/Tech_Center/AA_Breeder_ParentStock/Aviagen_ArborAcres_PS_Handbook_2023_Interactive_EN.pdf"
    },
    {
     "t": "Premium Redbro Parent Stock Guide and Nutrient Specifications",
     "p": "Hubbard Breeders",
     "y": "2022",
-    "u": "https://www.hubbardbreeders.com/wp-content/uploads/2025/09/ps-guide-redbro-en-20220902-ld.pdf",
-    "s": "دليل قطيع Hubbard مع مواصفات العلف — مرجع تالت للمقارنة بين السلالات."
+    "u": "docs/refs/hubbard-redbro-ps-guide-2022.pdf",
+    "s": "دليل قطيع Hubbard مع مواصفات العلف — مرجع تالت للمقارنة بين السلالات.",
+    "src": "https://www.hubbardbreeders.com/wp-content/uploads/2025/09/ps-guide-redbro-en-20220902-ld.pdf"
    },
    {
     "t": "Code of Practice for the Care and Handling of Hatching Eggs, Breeders, Chickens and Turkeys",
     "p": "NFACC (Canada)",
     "y": "2016",
-    "u": "https://www.nfacc.ca/pdfs/codes/poultry_code_EN.pdf",
-    "s": "كود رفق مستقل بيحدد الحد الأدنى للمساحات والكثافات وطريقة التعامل — مرجع محايد للكثافة."
+    "u": "docs/refs/nfacc-poultry-code-2016.pdf",
+    "s": "كود رفق مستقل بيحدد الحد الأدنى للمساحات والكثافات وطريقة التعامل — مرجع محايد للكثافة.",
+    "src": "https://www.nfacc.ca/pdfs/codes/poultry_code_EN.pdf"
    },
    {
     "t": "Terrestrial Code, Chapter 6.5: Biosecurity procedures in poultry production",
     "p": "WOAH",
     "y": "",
     "u": "https://www.woah.org/fileadmin/Home/eng/Health_standards/tahc/current/en_chapitre_biosecu_poul_production.htm",
-    "s": "قواعد الأمن الحيوي في مزارع الدواجن: دخول، عزل، تنظيف وتطهير — المرجع الدولي الرسمي."
+    "s": "قواعد الأمن الحيوي في مزارع الدواجن: دخول، عزل، تنظيف وتطهير — المرجع الدولي الرسمي.",
+    "ext": true
    },
    {
     "t": "Terrestrial Code, Chapter 6.6: Prevention, detection and control of Salmonella in poultry",
     "p": "WOAH",
     "y": "",
     "u": "https://www.woah.org/fileadmin/Home/eng/Health_standards/tahc/current/en_chapitre_prevent_salmonella.htm",
-    "s": "السالمونيلا في الدواجن: المنع والفحص والمكافحة — يخص قطيع الجدود وبيض التفريخ."
+    "s": "السالمونيلا في الدواجن: المنع والفحص والمكافحة — يخص قطيع الجدود وبيض التفريخ.",
+    "ext": true
    },
    {
     "t": "Vaccination Programs for Poultry",
     "p": "Merck Veterinary Manual",
     "y": "",
     "u": "https://www.merckvetmanual.com/poultry/nutrition-and-management-poultry/vaccination-programs-for-poultry",
-    "s": "جدول تحصينات قطيع الأمهات/الجدود ومواعيده — مرجع سريري سريع للمراجعة."
+    "s": "جدول تحصينات قطيع الأمهات/الجدود ومواعيده — مرجع سريري سريع للمراجعة.",
+    "ext": true
    },
    {
     "t": "Small-scale poultry production: technical guide",
     "p": "FAO",
     "y": "2004",
-    "u": "https://www.fao.org/4/y5169e/y5169e.pdf",
-    "s": "أساسيات العنبر والتهوية والكثافة والتغذية بلغة مبسطة — مفيد للتدريب وللمقارنة."
+    "u": "docs/refs/fao-small-scale-poultry-2004.pdf",
+    "s": "أساسيات العنبر والتهوية والكثافة والتغذية بلغة مبسطة — مفيد للتدريب وللمقارنة.",
+    "src": "https://www.fao.org/4/y5169e/y5169e.pdf"
    }
   ]
  },
@@ -922,99 +937,113 @@ const REFS = [
     "t": "Managing the Modern Broiler Breeder Male",
     "p": "Aviagen",
     "y": "2008",
-    "u": "https://en.aviagen.com/assets/Tech_Center/Broiler_Breeder_Tech_Articles/English/AviagenBrief_ManagingModernMale_July08.pdf",
-    "s": "إدارة الديك: العلف، الوزن، التقييم، ونسبة الذكور — أساس الخصوبة في القطيع."
+    "u": "docs/refs/aviagen-modern-breeder-male-2008.pdf",
+    "s": "إدارة الديك: العلف، الوزن، التقييم، ونسبة الذكور — أساس الخصوبة في القطيع.",
+    "src": "https://en.aviagen.com/assets/Tech_Center/Broiler_Breeder_Tech_Articles/English/AviagenBrief_ManagingModernMale_July08.pdf"
    },
    {
     "t": "Male Assessment in Production (poster)",
     "p": "Aviagen",
     "y": "2021",
-    "u": "https://aviagen.com/assets/Tech_Center/BB_Resources_Tools/Male-Assessment-Poster-EN-21.pdf",
-    "s": "إزاي تقيّم الديك في الإنتاج (رأس، جسم، أرجل) وتقرر تستبعده ولا لأ — بوستر عملي."
+    "u": "docs/refs/aviagen-male-assessment-poster-2021.pdf",
+    "s": "إزاي تقيّم الديك في الإنتاج (رأس، جسم، أرجل) وتقرر تستبعده ولا لأ — بوستر عملي.",
+    "src": "https://aviagen.com/assets/Tech_Center/BB_Resources_Tools/Male-Assessment-Poster-EN-21.pdf"
    },
    {
     "t": "Male-Female Ratio and Spiking Tips",
     "p": "Cobb-Vantress",
     "y": "",
-    "u": "https://cobbgenetics.tz/assets/Cobb-Files/SpikingTips.pdf",
-    "s": "نسب الذكور والـspiking: إمتى تزوّد ذكور وإمتى تستبدل — قواعد Cobb."
+    "u": "docs/refs/cobb-spiking-tips.pdf",
+    "s": "نسب الذكور والـspiking: إمتى تزوّد ذكور وإمتى تستبدل — قواعد Cobb.",
+    "src": "https://cobbgenetics.tz/assets/Cobb-Files/SpikingTips.pdf"
    },
    {
     "t": "Cobb MX Male Management Supplement",
     "p": "Cobb-Vantress",
     "y": "2026",
-    "u": "https://www.cobbgenetics.com/assets/Cobb-Files/Cobb-MX-Male-Supplement-3-13-2026-v2.pdf",
-    "s": "أرقام وزن وعلف ديك MX أسبوع بأسبوع — المرجع اللي تقيس عليه دوكة القطيع."
+    "u": "docs/refs/cobb-mx-male-supplement-2026.pdf",
+    "s": "أرقام وزن وعلف ديك MX أسبوع بأسبوع — المرجع اللي تقيس عليه دوكة القطيع.",
+    "src": "https://www.cobbgenetics.com/assets/Cobb-Files/Cobb-MX-Male-Supplement-3-13-2026-v2.pdf"
    },
    {
     "t": "CX1054 Male Management Supplement",
     "p": "Cobb-Vantress",
     "y": "",
-    "u": "https://www.cobbgenetics.com/assets/Cobb-Files/CX1054-Male-Supplement.pdf",
-    "s": "أرقام وزن وعلف ديك CX1054 أسبوع بأسبوع."
+    "u": "docs/refs/cobb-cx1054-male-supplement.pdf",
+    "s": "أرقام وزن وعلف ديك CX1054 أسبوع بأسبوع.",
+    "src": "https://www.cobbgenetics.com/assets/Cobb-Files/CX1054-Male-Supplement.pdf"
    },
    {
     "t": "Cobb Breeder Management Guide: Spiking males during production",
     "p": "The Poultry Site (Cobb)",
     "y": "",
     "u": "https://www.thepoultrysite.com/articles/cobb-breeder-management-guide-spiking-males-during-production",
-    "s": "شرح عملي للـspiking في الإنتاج: التوقيت، العدد، والشروط."
+    "s": "شرح عملي للـspiking في الإنتاج: التوقيت، العدد، والشروط.",
+    "ext": true
    },
    {
     "t": "Ross Tech Note: Testes Development and Fertility",
     "p": "Aviagen",
     "y": "2008",
-    "u": "https://aviagen.com/assets/Tech_Center/Ross_Tech_Articles/RossTechNoteTestesDevelopment.pdf",
-    "s": "تطور الخصية — بيشرح إزاي تحكم على جاهزية الديك قبل الإنتاج وليه التوقيت مهم."
+    "u": "docs/refs/ross-testes-fertility-note-2008.pdf",
+    "s": "تطور الخصية — بيشرح إزاي تحكم على جاهزية الديك قبل الإنتاج وليه التوقيت مهم.",
+    "src": "https://aviagen.com/assets/Tech_Center/Ross_Tech_Articles/RossTechNoteTestesDevelopment.pdf"
    },
    {
     "t": "Feeding Broiler Breeder Males. 3. Effect of Feed Allocation 16-26 Weeks on Body Weight and Fertility",
     "p": "Poultry Science",
     "y": "2007",
     "u": "https://doi.org/10.1093/ps/86.4.775",
-    "s": "تجربة على برنامج علف الديوك من 16 لـ26 أسبوع وأثره على الوزن والخصوبة بعدين."
+    "s": "تجربة على برنامج علف الديوك من 16 لـ26 أسبوع وأثره على الوزن والخصوبة بعدين.",
+    "ext": true
    },
    {
     "t": "Maximizing the Utilization of the Male Breeder: A Review",
     "p": "Poultry Science",
     "y": "1983",
     "u": "https://doi.org/10.3382/ps.0621700",
-    "s": "مراجعة كلاسيكية لكل العوامل اللي بتحدد كفاءة استخدام الديك في القطيع."
+    "s": "مراجعة كلاسيكية لكل العوامل اللي بتحدد كفاءة استخدام الديك في القطيع.",
+    "ext": true
    },
    {
     "t": "Recent strategies to mitigate reproductive aging in male broiler breeders: A review",
     "p": "Animal Reproduction Science",
     "y": "2024",
     "u": "https://doi.org/10.1016/j.anireprosci.2024.107570",
-    "s": "تدهور خصوبة الديك مع العمر — أسبابه والاستراتيجيات الحديثة لتقليله."
+    "s": "تدهور خصوبة الديك مع العمر — أسبابه والاستراتيجيات الحديثة لتقليله.",
+    "ext": true
    },
    {
     "t": "Spiking applications in broiler breeders and its effect on reproduction performance",
     "p": "World's Poultry Science Journal",
     "y": "2023",
     "u": "https://doi.org/10.1080/00439339.2023.2208386",
-    "s": "مراجعة علمية بتقارن طرق الـspiking وأثرها على الإنتاج والفقس."
+    "s": "مراجعة علمية بتقارن طرق الـspiking وأثرها على الإنتاج والفقس.",
+    "ext": true
    },
    {
     "t": "Relative Effectiveness of Spiking and Intra-spiking on Broiler Breeder Production, Hatchability and Fertility",
     "p": "Archives of Razi Institute",
     "y": "2025",
     "u": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13222422/",
-    "s": "دراسة بتقارن spiking وintra-spiking بالأرقام — قرار عملي مش رأي."
+    "s": "دراسة بتقارن spiking وintra-spiking بالأرقام — قرار عملي مش رأي.",
+    "ext": true
    },
    {
     "t": "Nutritional modulation of fertility in male poultry",
     "p": "Poultry Science",
     "y": "2020",
     "u": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7647795/",
-    "s": "التغذية والفيتامينات والأحماض الدهنية وأثرها على خصوبة الديك."
+    "s": "التغذية والفيتامينات والأحماض الدهنية وأثرها على خصوبة الديك.",
+    "ext": true
    },
    {
     "t": "Management and Nutrition Factors that Impact Broiler Breeder Fertility",
     "p": "Arkansas Poultry Science Symposium",
     "y": "2026",
     "u": "https://scholarworks.uark.edu/panc/vol2026/iss1/1",
-    "s": "ملخص مؤتمر عن عوامل الإدارة والتغذية اللي بتأثر في خصوبة قطيع الأمهات."
+    "s": "ملخص مؤتمر عن عوامل الإدارة والتغذية اللي بتأثر في خصوبة قطيع الأمهات.",
+    "ext": true
    }
   ]
  },
@@ -1025,78 +1054,89 @@ const REFS = [
     "t": "Technical Update: Growing Management of Commercial Pullets",
     "p": "Hy-Line International",
     "y": "",
-    "u": "https://www.hyline.com/Upload/Resources/TU%20PULLET%20MGMT%20ENG.pdf",
-    "s": "رعاية الفرخات أسبوع بأسبوع: الوزن، العلف، الإضاءة، التجانس — مرجع عملي مركّز."
+    "u": "docs/refs/hyline-pullet-growing-tu.pdf",
+    "s": "رعاية الفرخات أسبوع بأسبوع: الوزن، العلف، الإضاءة، التجانس — مرجع عملي مركّز.",
+    "src": "https://www.hyline.com/Upload/Resources/TU%20PULLET%20MGMT%20ENG.pdf"
    },
    {
     "t": "Brown Parent Stock Management Guide",
     "p": "Hy-Line International",
     "y": "2023",
-    "u": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20PS%20ENG.pdf",
-    "s": "دليل كامل لقطيع الأمهات البني: من الرعاية للإنتاج، بأرقام وزن وعلف."
+    "u": "docs/refs/hyline-brown-ps-guide-2023.pdf",
+    "s": "دليل كامل لقطيع الأمهات البني: من الرعاية للإنتاج، بأرقام وزن وعلف.",
+    "src": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20PS%20ENG.pdf"
    },
    {
     "t": "Management Guide Parent Stock",
     "p": "Lohmann Breeders",
     "y": "2025",
-    "u": "https://lohmann-breeders.com/files/downloads/MG/Parent%20Stock/LB_MG_PS_EN_02.25_V03-25_low.pdf",
-    "s": "نفس المراحل لسلالات Lohmann — أرقام وزن وعلف وإضاءة للمقارنة."
+    "u": "docs/refs/lohmann-ps-guide-2025.pdf",
+    "s": "نفس المراحل لسلالات Lohmann — أرقام وزن وعلف وإضاءة للمقارنة.",
+    "src": "https://lohmann-breeders.com/files/downloads/MG/Parent%20Stock/LB_MG_PS_EN_02.25_V03-25_low.pdf"
    },
    {
     "t": "Pocket Guide 2024 — Rearing 0 to 20 Weeks (Ross)",
     "p": "Aviagen",
     "y": "2024",
-    "u": "https://aviagen.com/assets/Tech_Center/Ross_PS/Ross_PS_PocketGuide_Rearing_2024-EN.pdf",
-    "s": "مختصر جيب للرعاية من 0 لـ20 أسبوع — سريع في الميدان."
+    "u": "docs/refs/ross-pocket-guide-rearing-2024.pdf",
+    "s": "مختصر جيب للرعاية من 0 لـ20 أسبوع — سريع في الميدان.",
+    "src": "https://aviagen.com/assets/Tech_Center/Ross_PS/Ross_PS_PocketGuide_Rearing_2024-EN.pdf"
    },
    {
     "t": "Pocket Guide 2024 — Rearing 0 to 20 Weeks (Arbor Acres)",
     "p": "Aviagen",
     "y": "2024",
-    "u": "https://aviagen.com/assets/Tech_Center/AA_Breeder_ParentStock/Arbor_Acres_PS_PocketGuide_Rearing_2024-EN.pdf",
-    "s": "نفس المختصر لسلالة Arbor Acres."
+    "u": "docs/refs/aa-pocket-guide-rearing-2024.pdf",
+    "s": "نفس المختصر لسلالة Arbor Acres.",
+    "src": "https://aviagen.com/assets/Tech_Center/AA_Breeder_ParentStock/Arbor_Acres_PS_PocketGuide_Rearing_2024-EN.pdf"
    },
    {
     "t": "Cobb Breeder Management Guide",
     "p": "Cobb-Vantress",
     "y": "2020",
-    "u": "https://cobbgenetics.tz/assets/Cobb-Files/Breeder-Management-Guide.pdf",
-    "s": "دليل Cobb الكامل للأمهات، وفيه الرعاية والتجانس والتحصينات وبرنامج الإضاءة."
+    "u": "docs/refs/cobb-breeder-guide-2020.pdf",
+    "s": "دليل Cobb الكامل للأمهات، وفيه الرعاية والتجانس والتحصينات وبرنامج الإضاءة.",
+    "src": "https://cobbgenetics.tz/assets/Cobb-Files/Breeder-Management-Guide.pdf"
    },
    {
     "t": "Environmental Management in the Broiler Breeder Rearing House",
     "p": "Aviagen",
     "y": "",
-    "u": "https://en.aviagen.com/assets/Uploads/Env-MgtRearing.pdf",
-    "s": "تهوية وفرشة وحرارة عنبر الرعاية — أرقام تشغيل يومية."
+    "u": "docs/refs/aviagen-env-mgt-rearing.pdf",
+    "s": "تهوية وفرشة وحرارة عنبر الرعاية — أرقام تشغيل يومية.",
+    "src": "https://en.aviagen.com/assets/Uploads/Env-MgtRearing.pdf"
    },
    {
     "t": "Guide on best management practice for the welfare of pullets",
     "p": "EU Platform on Animal Welfare",
     "y": "2021",
-    "u": "https://food.ec.europa.eu/document/download/2d2b3c12-b0b5-4938-ac38-fa51b833e4e6_en?filename=aw_platform_plat-conc_guide-welfare-pullets_0.pdf",
-    "s": "دليل أوروبي لممارسات رعاية الفرخات والرفق — مرجع مستقل عن الشركات."
+    "u": "docs/refs/eu-pullets-welfare-guide-2021.pdf",
+    "s": "دليل أوروبي لممارسات رعاية الفرخات والرفق — مرجع مستقل عن الشركات.",
+    "src": "https://food.ec.europa.eu/document/download/2d2b3c12-b0b5-4938-ac38-fa51b833e4e6_en?filename=aw_platform_plat-conc_guide-welfare-pullets_0.pdf"
    },
    {
     "t": "Welfare of laying hens on farm (Scientific Opinion)",
     "p": "EFSA Journal",
     "y": "2023",
     "u": "https://doi.org/10.2903/j.efsa.2023.7789",
-    "s": "رأي علمي في تجهيزات ورعاية الدجاج البياض — بيغطي الكثافة والمشربات والأعشاش."
+    "s": "رأي علمي في تجهيزات ورعاية الدجاج البياض — بيغطي الكثافة والمشربات والأعشاش.",
+    "ext": true
    },
    {
     "t": "Review of rearing-related factors affecting the welfare of laying hens",
     "p": "Poultry Science",
     "y": "2015",
     "u": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4991062/",
-    "s": "مراجعة علمية لأثر ظروف الرعاية المبكرة على الطير في الإنتاج بعدين."
+    "s": "مراجعة علمية لأثر ظروف الرعاية المبكرة على الطير في الإنتاج بعدين.",
+    "ext": true
    },
    {
     "t": "Table: Vaccination Program for Broiler Breeders",
     "p": "Merck Veterinary Manual",
     "y": "",
     "u": "https://www.merckvetmanual.com/multimedia/table/vaccination-program-for-broiler-breeders",
-    "s": "جدول تحصينات الأمهات/الجدود — يتراجع مع برنامج المحطة."
+    "s": "جدول تحصينات الأمهات/الجدود — يتراجع مع برنامج المحطة.",
+    "ext": true
    }
   ]
  },
@@ -1107,127 +1147,145 @@ const REFS = [
     "t": "Hatchery Management Guide",
     "p": "Cobb-Vantress",
     "y": "2020",
-    "u": "https://alec.tamu.edu/wp-content/uploads/sites/3/2023/02/Hatchery_Management_Guide.pdf",
-    "s": "دليل المعمل الكامل: جمع البيض، التخزين، التفريخ، الفقس وإدارة الكتاكيت."
+    "u": "docs/refs/cobb-hatchery-guide-2020.pdf",
+    "s": "دليل المعمل الكامل: جمع البيض، التخزين، التفريخ، الفقس وإدارة الكتاكيت.",
+    "src": "https://alec.tamu.edu/wp-content/uploads/sites/3/2023/02/Hatchery_Management_Guide.pdf"
    },
    {
     "t": "Management Guide Hatchery",
     "p": "Lohmann Breeders",
     "y": "2024",
-    "u": "https://lohmann-breeders.com/files/downloads/MG/e-Guides/Alternative/English/PDFs/LB_eMG_Hatchery_EN_05.24_V1-24_low.pdf",
-    "s": "نفس المراحل بأرقام تشغيل: حرارة، رطوبة، تقليب، تهوية."
+    "u": "docs/refs/lohmann-hatchery-guide-2024.pdf",
+    "s": "نفس المراحل بأرقام تشغيل: حرارة، رطوبة، تقليب، تهوية.",
+    "src": "https://lohmann-breeders.com/files/downloads/MG/e-Guides/Alternative/English/PDFs/LB_eMG_Hatchery_EN_05.24_V1-24_low.pdf"
    },
    {
     "t": "Incubation Guide",
     "p": "Hubbard Breeders",
     "y": "2022",
-    "u": "https://www.hubbardbreeders.com/medias/3327/ps-incubation-guide-en-20221014.pdf",
-    "s": "جداول تفريخ مفصّلة — من التخزين للسيت للهاتشر."
+    "u": "docs/refs/hubbard-incubation-guide-2022.pdf",
+    "s": "جداول تفريخ مفصّلة — من التخزين للسيت للهاتشر.",
+    "src": "https://www.hubbardbreeders.com/medias/3327/ps-incubation-guide-en-20221014.pdf"
    },
    {
     "t": "Egg Handling from Nest to Setter (poster)",
     "p": "Aviagen",
     "y": "2015",
-    "u": "https://en.aviagen.com/assets/Tech_Center/BB_Resources_Tools/Egg-Hatching-Poster-EN-2015.pdf",
-    "s": "بوستر من العشة للسيت: جمع، تطهير، تخزين — وأهمية أول دقايق بعد الوضع."
+    "u": "docs/refs/aviagen-egg-handling-poster-2015.pdf",
+    "s": "بوستر من العشة للسيت: جمع، تطهير، تخزين — وأهمية أول دقايق بعد الوضع.",
+    "src": "https://en.aviagen.com/assets/Tech_Center/BB_Resources_Tools/Egg-Hatching-Poster-EN-2015.pdf"
    },
    {
     "t": "Best Practice in the Hatchery: SPIDES",
     "p": "Aviagen",
     "y": "",
-    "u": "https://aviagen.com/assets/Tech_Center/Ross_Tech_Articles/ROSS_Best_Practices_in_the-Hatchery_SPIDES_EN.pdf",
-    "s": "تخزين البيض لفترة طويلة: تقنية SPIDES لتقليل الخسارة في نسبة الفقس."
+    "u": "docs/refs/aviagen-spides-hatchery.pdf",
+    "s": "تخزين البيض لفترة طويلة: تقنية SPIDES لتقليل الخسارة في نسبة الفقس.",
+    "src": "https://aviagen.com/assets/Tech_Center/Ross_Tech_Articles/ROSS_Best_Practices_in_the-Hatchery_SPIDES_EN.pdf"
    },
    {
     "t": "Hatcher Management Program",
     "p": "Cobb-Vantress",
     "y": "2025",
-    "u": "https://www.cobbgenetics.com/assets/Cobb-Files/Hatcher-Management_2025_English.pdf",
-    "s": "إدارة الهاتشر: توقيت السحب، نافذة الفقس، وحرارة الطير عند السحب."
+    "u": "docs/refs/cobb-hatcher-management-2025.pdf",
+    "s": "إدارة الهاتشر: توقيت السحب، نافذة الفقس، وحرارة الطير عند السحب.",
+    "src": "https://www.cobbgenetics.com/assets/Cobb-Files/Hatcher-Management_2025_English.pdf"
    },
    {
     "t": "Hatching Egg Storage Period",
     "p": "Mississippi State University Extension",
     "y": "",
     "u": "https://extension.msstate.edu/agriculture/livestock/poultry/hatching-egg-storage-period",
-    "s": "مدة التخزين المسموحة وظروفها وأثرها على نسبة الفقس."
+    "s": "مدة التخزين المسموحة وظروفها وأثرها على نسبة الفقس.",
+    "ext": true
    },
    {
     "t": "Fumigation and Sanitation of Hatching Eggs",
     "p": "Mississippi State University Extension",
     "y": "",
     "u": "https://extension.msstate.edu/agriculture/livestock/poultry/fumigation-and-sanitation-hatching-eggs",
-    "s": "تطهير وتبخير بيض التفريخ: الطرق والجرعات وتحذيرات السلامة."
+    "s": "تطهير وتبخير بيض التفريخ: الطرق والجرعات وتحذيرات السلامة.",
+    "ext": true
    },
    {
     "t": "Care and Incubation of Hatching Eggs",
     "p": "Mississippi State University",
     "y": "",
-    "u": "https://www.poultry.msstate.edu/pdf/extension/incubation.pdf",
-    "s": "أساسيات التفريخ: حرارة، رطوبة، تقليب، تهوية — شرح مبسّط."
+    "u": "docs/refs/msstate-incubation-eggs.pdf",
+    "s": "أساسيات التفريخ: حرارة، رطوبة، تقليب، تهوية — شرح مبسّط.",
+    "src": "https://www.poultry.msstate.edu/pdf/extension/incubation.pdf"
    },
    {
     "t": "Recommendations for hatching egg handling and storage",
     "p": "Lohmann Breeders",
     "y": "",
     "u": "https://lohmann-breeders.com/lohmanninfo/recommendations-for-hatching-egg-handling-and-storage/",
-    "s": "توصيات عملية لحرارة ورطوبة ومدة تخزين البيض قبل التفريخ."
+    "s": "توصيات عملية لحرارة ورطوبة ومدة تخزين البيض قبل التفريخ.",
+    "ext": true
    },
    {
     "t": "Optimizing hatching egg management",
     "p": "Hendrix Genetics",
     "y": "",
     "u": "https://layinghens.hendrix-genetics.com/en/articles/optimizing-hatching-egg-management/",
-    "s": "إدارة بيض التفريخ في المزرعة: جمع، فرز، تخزين، نقل."
+    "s": "إدارة بيض التفريخ في المزرعة: جمع، فرز، تخزين، نقل.",
+    "ext": true
    },
    {
     "t": "Eggshell temperature: optimal synergy between setter and hatcher",
     "p": "Petersime",
     "y": "",
     "u": "https://www.petersime.com/expertise/eggshell-temperature-achieving-an-optimal-synergy-between-setter-and-hatcher-for-improved-chick-quality/",
-    "s": "حرارة القشرة مقياس أدق من حرارة الهوا — وضبط توافق السيت والهاتشر."
+    "s": "حرارة القشرة مقياس أدق من حرارة الهوا — وضبط توافق السيت والهاتشر.",
+    "ext": true
    },
    {
     "t": "Why humidity is important for hatching eggs",
     "p": "Petersime",
     "y": "",
     "u": "https://www.petersime.com/expertise/why-humidity-is-important-for-hatching-eggs/",
-    "s": "أهمية الرطوبة وفقد وزن البيضة أثناء التفريخ وأثرها على الفقس."
+    "s": "أهمية الرطوبة وفقد وزن البيضة أثناء التفريخ وأثرها على الفقس.",
+    "ext": true
    },
    {
     "t": "Egg storage conditions and manipulations during storage",
     "p": "World's Poultry Science Journal",
     "y": "2023",
     "u": "https://doi.org/10.1080/00439339.2023.2252785",
-    "s": "مراجعة علمية لتأثير ظروف التخزين على جودة البيضة والفقس وجودة الكتكوت."
+    "s": "مراجعة علمية لتأثير ظروف التخزين على جودة البيضة والفقس وجودة الكتكوت.",
+    "ext": true
    },
    {
     "t": "Effects of Sanitizers on Microbiological Control of Hatching Eggshells and Poultry Health",
     "p": "Animals (MDPI)",
     "y": "2022",
     "u": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9597748/",
-    "s": "مقارنة علمية للمطهرات على قشرة البيض وأثرها على الفقس والصحة."
+    "s": "مقارنة علمية للمطهرات على قشرة البيض وأثرها على الفقس والصحة.",
+    "ext": true
    },
    {
     "t": "Application of disinfectants in poultry hatcheries",
     "p": "WOAH — Rev. Sci. Tech.",
     "y": "1995",
     "u": "https://doi.org/10.20506/rst.14.2.849",
-    "s": "مرجع رسمي عن استخدام المطهرات في معامل التفريخ."
+    "s": "مرجع رسمي عن استخدام المطهرات في معامل التفريخ.",
+    "ext": true
    },
    {
     "t": "Q&A handbook for good management practices and biosecurity in small and medium-scale poultry hatcheries",
     "p": "FAO & World Poultry Foundation",
     "y": "2022",
-    "u": "https://worldpoultryfoundation.org/wp-content/uploads/2022/09/Hatchery-Handbook_Question-and-Answer-on-Good-Biosecurity-Practices-English-Version.pdf",
-    "s": "أسئلة وأجوبة في الأمن الحيوي وإدارة المعامل الصغيرة والمتوسطة."
+    "u": "docs/refs/fao-wpf-hatchery-biosecurity-qa-2022.pdf",
+    "s": "أسئلة وأجوبة في الأمن الحيوي وإدارة المعامل الصغيرة والمتوسطة.",
+    "src": "https://worldpoultryfoundation.org/wp-content/uploads/2022/09/Hatchery-Handbook_Question-and-Answer-on-Good-Biosecurity-Practices-English-Version.pdf"
    },
    {
     "t": "Development of a preventive control plan for hatcheries",
     "p": "CFIA (Canada)",
     "y": "",
     "u": "https://inspection.canada.ca/en/animal-health/terrestrial-animals/hatcheries/preventive-control-plan-hatcheries",
-    "s": "نموذج خطة وقاية (HACCP) للمعمل — نقاط التحكم والتسجيل."
+    "s": "نموذج خطة وقاية (HACCP) للمعمل — نقاط التحكم والتسجيل.",
+    "ext": true
    }
   ]
  },
@@ -1236,9 +1294,6 @@ const REFS = [
   "items": []
  }
 ];
-
-/* متاح لو التطبيق بيشتغل كنطاق مغلق */
-if (typeof window !== 'undefined') window.REFS = REFS;
 
 </script>
 <script id="refsJS">
@@ -1280,11 +1335,12 @@ if (typeof window !== 'undefined') window.REFS = REFS;
     return norm(it.t).indexOf(nq) >= 0 || norm(it.p).indexOf(nq) >= 0 || norm(it.s).indexOf(nq) >= 0;
   }
   function cardLib(it, i){
-    var b = badge(it.u);
+    var b = it.ext ? 'موقع خارجي' : badge(it.u);
+    var bc = it.ext ? 'rfs-x' : 'rfs-b';
     var inner = '<div class="rfs-t"><em>' + (i + 1) + '</em><span>' + esc(it.t) + '</span></div>'
       + '<div class="rfs-m"><span class="rfs-p">' + esc(it.p || '—') + '</span>'
       + (it.y ? '<span class="rfs-y">' + esc(it.y) + '</span>' : '')
-      + (b ? '<span class="rfs-b">' + b + '</span>' : '') + '</div>'
+      + (b ? '<span class="'+bc+'">' + b + '</span>' : '') + '</div>'
       + (it.s ? '<div class="rfs-s">' + esc(it.s) + '</div>' : '');
     return '<a class="rfs-card" href="' + esc(it.u) + '" target="_blank" rel="noopener">' + inner + '</a>';
   }
@@ -2066,7 +2122,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.109000';
+const BUILD='2026-12-29.110000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
