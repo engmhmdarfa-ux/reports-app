@@ -570,12 +570,14 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 .cl-by{display:block;font-style:normal;text-decoration:none;font-size:9.6px;font-weight:700;color:#8CA396;margin-top:2px}
 .cl-dbg{font-size:10.6px;font-weight:700;color:#8A6A2A;background:#FBF3DF;border:1px solid #E8D9B4;border-radius:10px;padding:7px 10px;margin:0 0 8px;text-align:center}
 .cl-lead{font-size:11.5px;font-weight:700;color:var(--mute);line-height:1.9;padding:0 4px 12px}
-.cl-row{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid #EEF5F2}
+.cl-row{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px 4px;border-bottom:1px solid #EEF5F2;min-width:0}
+.cl-top{display:flex;align-items:center;gap:10px;min-width:0}
+.cl-acts{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;min-width:0}
 .cl-code{flex:none;font-size:15px;font-weight:800;color:var(--ink);letter-spacing:1.5px;direction:ltr;font-variant-numeric:tabular-nums;background:var(--brand);border:1px solid var(--brandDark);border-radius:10px;padding:5px 9px}
 .cl-nm{flex:1;min-width:0}
-.cl-nm b{display:block;font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-nm b{display:block;font-size:12.5px;font-weight:800;color:var(--ink);white-space:normal;overflow-wrap:anywhere;line-height:1.45}
 .cl-nm i{display:block;font-style:normal;font-size:10px;font-weight:700;color:#9BB0A7;margin-top:2px}
-.cl-st{flex:none;font-size:9.5px;font-weight:800;border-radius:999px;padding:2px 8px}
+.cl-st{flex:none;font-size:9.5px;font-weight:800;border-radius:999px;padding:2px 8px;min-width:52px;text-align:center;box-sizing:border-box}
 .cl-st.on{color:#2F7D57;background:#EAF6EF;border:1px solid #CFE9DA}
 .cl-st.off{color:#8A2020;background:#FBEFF0;border:1px solid #F0D3D5}
 .cl-kick{flex:none;font:inherit;font-size:11px;font-weight:800;color:#9BB0A7;background:none;border:0;padding:6px 2px}
@@ -2545,7 +2547,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.147000';
+const BUILD='2026-12-29.148000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -8676,18 +8678,20 @@ function codesTab(){
       var dt='';try{dt=x.at?new Date(Number(x.at)).toLocaleDateString('en-GB'):''}catch(e){}
       var __mu=__myUid(),__by=String(x.by||''),__bn=String(x.bn||'');
       var __who=(__by&&__mu&&__by!==__mu)?('مولّد عن طريق المدير'+(__bn?(' '+__bn):'')):'مولّد عن طريقك';
-      return '<div class="cl-row"><span class="cl-code">'+safe(String(x.c))+'</span>'
+      return '<div class="cl-row"><div class="cl-top"><span class="cl-code">'+safe(String(x.c))+'</span>'
         +'<div class="cl-nm"><b>'+(window.__codeEdit===x.c
             ?('<input id="cedit_'+safe(String(x.c))+'" class="cl-editin" value="'+safe(String(x.n||''))+'" placeholder="اسم الموظف أو الجهاز" inputmode="text" maxlength="40">')
             :safe(String(x.n||'بدون اسم')))+'</b>'
             +(dt?'<i>'+safe(dt)+'</i>':'')
-            +(__who?'<u class="cl-by">'+safe(__who)+'</u>':'')+'</div>'
+            +(__who?'<u class="cl-by">'+safe(__who)+'</u>':'')+'</div></div>'
+        +'<div class="cl-acts">'
         +(window.__codeEdit===x.c
             ?('<button class="cl-kick cl-save" data-csave="'+safe(String(x.c))+'">حفظ</button><button class="cl-kick" data-ccancel="1">إلغاء</button>')
             :('<button class="cl-kick" data-cedit="'+safe(String(x.c))+'">تعديل الاسم</button>'))
         +'<span class="cl-st '+cls+'">'+lab+'</span>'
-        +(s?('<button class="cl-kick'+(window.__codeDelPending===x.c?' on':'')+'" data-cdel="'+safe(String(x.c))+'">'+(window.__codeDelPending===x.c?'متأكد؟':'حذف')+'</button>'):'')
-        +'</div>';
+        +(s?('<button class="cl-kick'+(window.__codeDelPending===x.c?' on':'')+'" data-cdel="'+safe(String(x.c))+'">'+(window.__codeDelPending===x.c?'متأكد؟':'حذف')+'</button>')
+            :('<span class="cl-kick" style="visibility:hidden">حذف</span>'))
+        +'</div></div>';
     }).join('');
   }
   h+='<div style="height:96px"></div>';
@@ -12882,7 +12886,7 @@ main,#view{max-width:100%;overflow-x:clip}
 .lgd{flex-wrap:wrap;min-width:0}
 .lgdn{white-space:normal!important;overflow-wrap:anywhere;min-width:0}
 .lgdv{flex-wrap:wrap;max-width:100%}
-.cl-row{flex-wrap:wrap;min-width:0}
+.cl-row{min-width:0}
 .cl-row .cl-nm{min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
 .cl-code{flex:0 0 auto}
 .cl-editin{max-width:100%!important;box-sizing:border-box}
