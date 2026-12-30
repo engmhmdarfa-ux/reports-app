@@ -692,6 +692,17 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 .slip .scroll table td input{font-weight:700}
 .slip .scroll table td.t,.slip .scroll table td.red,.slip .scroll table tr.t td,.slip .scroll table tr.red td{font-weight:900}
 </style>
+<style id="s209100">
+/* ===== .209100: الهيدر الثابت معتم بالكامل وملزوق فوق — الأرقام تعدّي من وراه وما تبانش ===== */
+.scroll{position:relative}
+/* الهيدر يغطي الحافة اللي فوقه عشان مايبانش أي صف من فوقه */
+.card.scroll{padding-top:0}
+.card.scroll>table{margin-top:15px}
+/* الهيدر فوق أي خلية تانية (خلايا «البيان» اللي بتتحرك مع السكرول كانت بتطلع فوقه) */
+.scroll thead{position:sticky;top:0;z-index:60!important;box-shadow:0 5px 10px -5px rgba(15,58,47,.45)}
+.scroll thead th{position:relative;z-index:61!important;background-clip:border-box!important}
+.scroll thead th.lbl,.scroll thead th.lblc,.scroll thead th.bandc{z-index:62!important}
+</style>
 </head><body dir="rtl">
 <script>
 /* ES5 فقط — لازم يشتغل حتى لو باقي الصفحة ما اشتغلتش */
@@ -2645,7 +2656,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-30.209000';
+const BUILD='2026-12-30.209100';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
