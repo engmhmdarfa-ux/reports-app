@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.202000';
+const BUILD='2026-12-29.203000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -9701,7 +9701,7 @@ setInterval(function(){try{
 },20000);
 
 /* ===== .998000: معدلات الشركة + التكلفة ===== */
-function coWeek(){try{return String(num(ageOf(week()[0].k))||'')}catch(e){return ''}}
+function coWeek(){try{var w=__weekIn(week()[0].k);return w>0?String(w):''}catch(e){return ''}}
 function coGet(w){try{const o=JSON.parse(localStorage.getItem('co:'+w)||'{}');return {p:num(o.p)||0,m:num(o.m)||0}}catch(e){return {p:0,m:0}}}
 function coSet(w,p,m){try{localStorage.setItem('co:'+w,JSON.stringify({p:num(p)||0,m:num(m)||0}))}catch(e){}}
 function priceFeed(){return num(localStorage.getItem('priceFeed'))||0}
@@ -10565,9 +10565,11 @@ const cellIn=(k,d,pr,cls)=>pr?`<td class="${cls||''}">${safe(d[k])}</td>`:`<td c
 const __arrOf=()=>{try{const fl=curFl();return (fl&&fl.date)?String(fl.date):''}catch(e){return''}};
 /* 2026-12-30.199000: رقم الأسبوع بقى من مصدر واحد — سلسلة «العمر بالأسبوع» (age:) اللي الرئيسية بتقرا منها،
    ولو مفيش سلسلة بنحسب من تاريخ بداية القطيع. قبل كده الهيدر كان بيحسب من تاريخ تاني فطلع رقم مختلف. */
-function __weekIn(dk){
+/* 2026-12-30.203000: رقم الأسبوع بقى محسوب بالإزاحة من أسبوع النهاردة (السبت ورا السبت) — مفيش أي حساب
+   من تاريخ بداية القطيع للأسابيع القديمة، عشان مايطلعش رقم تاني (كان بيطلع 34 بدل 55). */
+function __weekNow(){
   try{
-    var sat=satOf(dk||$('date').value);
+    var sat=satOf(iso(new Date()));
     var hasAge=false;
     try{for(var i=0;i<localStorage.length;i++){var k=String(localStorage.key(i)||'');if(k.indexOf('age:')===0&&k.slice(4)<=sat){hasAge=true;break}}}catch(e){}
     if(hasAge){var v=num(ageOf(sat));if(v>0)return v}
@@ -10575,14 +10577,25 @@ function __weekIn(dk){
     if(b){var w2=num(__bdWeekAt(b,sat));if(w2>0)return w2}
     var d0=(fl&&fl.date)?String(fl.date):'';
     if(d0){var w3=Math.round((new Date(sat+'T12:00')-new Date(satOf(d0)+'T12:00'))/6048e5);if(isFinite(w3)&&w3>=0)return w3+1}
-    var v2=num(ageOf(sat));return v2>0?v2:0;
+    return 0;
+  }catch(e){return 0}
+}
+function __weekIn(dk){
+  try{
+    var sat=satOf(dk||$('date').value);
+    var now=__weekNow();if(!now)return 0;
+    var satNow=satOf(iso(new Date()));
+    var diff=Math.round((new Date(sat+'T12:00')-new Date(satNow+'T12:00'))/6048e5);
+    if(!isFinite(diff))return now;
+    var w=now+diff;
+    return w>0?w:0;
   }catch(e){return 0}
 }
 /* الأسابيع الكاملة اللي خلصت = الأسبوع اللي إحنا فيه ناقص واحد */
 function __weeksDone(dk){var w=__weekIn(dk);return w>0?w-1:0}
 const __wkOf=dk=>{try{var w=__weekIn(dk);return w>0?String(w):''}catch(e){return ''}};
 const __preArr=dk=>{try{const a=__ageAnchor();return !!(a&&dk&&String(dk)<a)}catch(e){return false}};
-function wkNo(dk){try{if(__preArr(dk))return '';return ageOf(satOf(dk))||''}catch(e){return ''}}
+function wkNo(dk){try{if(__preArr(dk))return '';var w=__weekIn(dk);return w>0?String(w):''}catch(e){return ''}}
 const __ageAnchor=()=>{try{const fl=curFl();const b=(fl&&fl.bd)?String(fl.bd):'';const d=(fl&&fl.date)?String(fl.date):'';return b||d}catch(e){return ''}};
 const ageDaysOf=dk=>{try{if(!dk)return '';const a=__ageAnchor();if(!a)return '';
   const dd=Math.round((new Date(String(dk)+'T12:00')-new Date(a+'T12:00'))/864e5);
