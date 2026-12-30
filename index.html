@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.183000';
+const BUILD='2026-12-29.185000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -5581,6 +5581,7 @@ function flVals(age){
     let mal=(mo!==null)?mo:((m0!==null&&mn!==null)?m0-mn:((mr!==null)?mr:(m0!==null?Math.min(m0,b):(b>0?0:null))));
     nowF[h]=fem;nowM[h]=mal;
     if(b>0)g.pens++;
+    else{try{var __gi=(typeof loadInit==='function')?loadInit():{};var __ib=num(__gi['f_'+h])+num(__gi['m_'+h]);if(__ib>0)g.pens++}catch(e){}}
     if(fem!==null){g.f+=fem;g.hasF=true}
     if(mal!==null){g.m+=mal;g.hasM=true}
   });
@@ -13140,7 +13141,7 @@ try{if('serviceWorker' in navigator&&location.hostname!=='raw.githubusercontent.
 .hcok{color:var(--mute);font-weight:600}
 .hcok:before{content:""}
 /* شريط التنقل الثابت: صغير ومضغوط، ظاهر تحت كل الشاشات */
-#tabbar{position:fixed;left:10px;right:10px;bottom:10px;width:auto;max-width:none;box-sizing:border-box;z-index:150;display:flex;align-items:center;gap:2px;height:74px;background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.65);border-radius:38px;padding:6px 7px}
+#tabbar{position:fixed;left:0;right:0;bottom:0;width:auto;max-width:none;box-sizing:border-box;z-index:150;display:flex;align-items:center;gap:2px;height:calc(74px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.65);border-radius:24px 24px 0 0;padding:6px 7px calc(6px + env(safe-area-inset-bottom,0px))}
 #tabbar button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;background:none;font:inherit;font-size:11.5px;font-weight:800;color:#2A2350;padding:0;border-radius:19px;height:62px;line-height:1.1;white-space:nowrap;letter-spacing:-.2px;-webkit-tap-highlight-color:transparent}
 #tabbar button svg{width:30px;height:30px;display:block;flex:none}
 #tabbar button span{display:none}
@@ -13846,7 +13847,7 @@ window.__ocrSeed=function(){
 
   /* 2026-12-29.181000: جدول الأسبوع اتجاهه LTR جوه صفحة RTL، فبيبدأ مسحوب على آخر الأعمدة.
      بنرجّعه لأول عمود (A) كل مرة الشاشة تتفتح، عشان يبان A وB وC مع عمود البيان. */
-  function __wkLeft(){try{var v=document.getElementById('view');if(!v)return;var scs=v.querySelectorAll('.scroll');for(var i=0;i<scs.length;i++){var sc=scs[i];if(sc.querySelector('table.rep[dir="ltr"]'))sc.scrollLeft=0}}catch(e){}}
+  function __wkLeft(){try{var v=document.getElementById('view');if(!v)return;var scs=v.querySelectorAll('.scroll');for(var i=0;i<scs.length;i++){var sc=scs[i];if(sc.querySelector('table.rep[dir="ltr"]')){try{sc.style.direction='ltr'}catch(e){};sc.scrollLeft=0}}}catch(e){}}
   window.__wkLeft=__wkLeft;
   document.addEventListener('click',function(e){
     try{var tb=e.target&&e.target.closest?e.target.closest('[data-tab]'):null;if(tb&&tb.getAttribute('data-tab')==='week')setTimeout(__wkLeft,350)}catch(x){}
@@ -13901,5 +13902,10 @@ window.__ocrSeed=function(){
 #view .scroll>table.drep input,#view .scroll>table.rep input{height:34px!important;line-height:32px!important;font-size:15px!important;min-width:56px!important;padding:1px 2px!important;box-sizing:border-box!important}
 #view .scroll>table.drep td.split input,#view .scroll>table.rep td.split input{min-width:56px!important}
 #view .scroll>table .sp2 input{min-width:56px!important}
+/* 2026-12-29.184000: الأسبوعي خانات أكبر خطوة (64–68 عرض، 40 ارتفاع، خط 17) */
+#view .scroll>table.rep[dir="ltr"] td,#view .scroll>table.rep[dir="ltr"] th{min-width:70px!important}
+#view .scroll>table.rep[dir="ltr"] th.lbl{min-width:96px!important}
+#view .scroll>table.rep[dir="ltr"] input{height:40px!important;line-height:38px!important;font-size:17px!important;min-width:64px!important}
+#view .scroll>table.rep[dir="ltr"] .sp2 input{min-width:64px!important}
 </style>
 </body></html>
