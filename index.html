@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.173000';
+const BUILD='2026-12-29.174000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -3524,7 +3524,7 @@ function __dayHasData(dk){
     var ks=Object.keys(d);
     for(var i=0;i<ks.length;i++){
       var kk=String(ks[i]);
-      if(!/^(r1_|r2_|birds|eggs|ok|small|bad|dbl|br|sp|fridge|u1_|fco|fgm)/.test(kk))continue;   /* s1_ علامات تعديل مش بيانات */
+      if(!/^(r1_|r2_|ok|small|bad|dbl|br|sp|fridge|u1_|fco|fgm)/.test(kk))continue;   /* birds/eggs بتيجي من الترحيل، وs1_ علامات تعديل */
       var raw=String(d[kk]==null?'':d[kk]).trim();
       if(!raw)continue;
       var n=parseFloat(raw.replace(/[^0-9.\-]/g,''));
@@ -3534,8 +3534,13 @@ function __dayHasData(dk){
   }catch(e){return false}
 }
 function __isCommitted(dk){
-  /* 2026-12-29.173000: القفل على البيانات الفعلية بس — اليوم الفاضي مايتقفلش أبدًا */
-  try{ if(!dk)return false; return __dayHasData(dk); }catch(e){return false}
+  /* 2026-12-29.174000: القفل على البيانات الفعلية بس — مفتاح cmt لوحده مش كفاية، ولو اليوم فاضي بنمسحه */
+  try{
+    if(!dk)return false;
+    var has=__dayHasData(dk);
+    if(!has){try{var k=__cmtKey(dk);window.localStorage.removeItem(k);if(typeof __cache!=='undefined'&&__cache&&__cache.delete)__cache.delete(k)}catch(e){}}
+    return has;
+  }catch(e){return false}
 }
 function __lockApply(){
   try{
