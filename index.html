@@ -2545,7 +2545,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.129000';
+const BUILD='2026-12-29.130000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -13187,8 +13187,16 @@ try{ setTimeout(__syncPrefs,800); }catch(e){}
     var tx=db.transaction(STORE,'readwrite'),st=tx.objectStore(STORE),i=0;
     (function next(){if(i>=list.length)return;var it=st.add({label:list[i].label,vec:Array.prototype.slice.call(list[i].vec),cell:list[i].cell});it.onsuccess=function(){i++;next()};it.onerror=function(){i++;next()};})();
     tx.oncomplete=function(){res(true)};tx.onerror=function(){res(false)};});});}
+  function tplTrim(){return dbOpen().then(function(db){return new Promise(function(res){
+    var st=db.transaction(STORE,'readwrite').objectStore(STORE);
+    var c=st.count();
+    c.onsuccess=function(){var n=c.result||0;if(n<=MAXTPL)return res(0);
+      var over=n-MAXTPL,cur=st.openCursor(),del=0;
+      cur.onsuccess=function(e){var p=e.target.result;if(p&&del<over){p.delete();del++;p.continue()}else res(del)};
+      cur.onerror=function(){res(0)};};
+    c.onerror=function(){res(0)};});});}
   window.__ocrTplLoad=function(){try{tplAll().then(function(l){if(window.OcrSlip){OcrSlip.setTemplates(l.map(function(t){return {label:t.label,vec:new Float32Array(t.vec),cell:t.cell}}))}}).catch(function(){})}catch(e){}};
-  window.__ocrTplSave=function(list){try{tplAdd(list)}catch(e){}};
+  window.__ocrTplSave=function(list){try{tplAdd(list).then(function(){try{tplTrim()}catch(e){}})}catch(e){}};
 
   /* أرقام أمس لنفس الخانة */
   function prevDayWithData(dk){

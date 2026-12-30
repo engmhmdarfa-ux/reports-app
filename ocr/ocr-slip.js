@@ -414,6 +414,16 @@
     return fin ? fin.path : null;
   }
 
+  function shiftVec(v, dx, dy) {
+    var o = new Float32Array(N * N);
+    for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+      var sx = x - dx, sy = y - dy;
+      if (sx < 0 || sy < 0 || sx >= N || sy >= N) continue;
+      o[y * N + x] = v[sy * N + sx];
+    }
+    return o;
+  }
+
   function learnCell(cd, text, cellId) {
     var out = [];
     if (!cd) return out;
@@ -424,7 +434,16 @@
     for (var i = 0; i < segs.length && i < digits.length; i++) {
       var b = segs[i];
       var vec = crop28(cd.sub, cd.cw, b[0], b[1], b[2], b[3]);
-      if (vec) out.push({ label: digits.charAt(i), vec: vec, cell: cellId, ar: (b[1] - b[0]) / Math.max(1, b[3] - b[2]) });
+      if (vec) {
+        var ar = (b[1] - b[0]) / Math.max(1, b[3] - b[2]);
+        out.push({ label: digits.charAt(i), vec: vec, cell: cellId, ar: ar });
+        // نسخ مزحزحة شوية عشان تفرق بين الكتابات
+        var shifts = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        for (var si = 0; si < shifts.length; si++) {
+          var sh = shiftVec(vec, shifts[si][0], shifts[si][1]);
+          if (sh) out.push({ label: digits.charAt(i), vec: sh, cell: cellId, ar: ar });
+        }
+      }
     }
     return out;
   }
