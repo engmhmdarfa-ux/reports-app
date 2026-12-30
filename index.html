@@ -2545,7 +2545,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.140000';
+const BUILD='2026-12-29.141000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -13254,7 +13254,24 @@ window.__ocrBusy=function(on,msg,tech){
       cur.onerror=function(){res(0)};};
     c.onerror=function(){res(0)};});});}
   window.__ocrTplLoad=function(){try{tplAll().then(function(l){if(window.OcrSlip){OcrSlip.setTemplates(l.map(function(t){return {label:t.label,vec:new Float32Array(t.vec),cell:t.cell}}))}}).catch(function(){})}catch(e){}};
-  window.__ocrTplSave=function(list){try{tplAdd(list).then(function(){try{tplTrim()}catch(e){}})}catch(e){}};
+  window.__ocrTplSave=function(list){try{tplAdd(list).then(function(){try{tplTrim()}catch(e){}})}catch(e){}}
+window.__ocrSeed=function(){
+  try{
+    if(!window.OcrSlip)return Promise.resolve('no-slip');
+    return tplAll().then(function(cur){
+      if(cur&&cur.length)return 'have:'+cur.length;
+      return fetch('ocr/templates.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+        var dim=j.dim||28,n=j.n||0,bin=atob(j.b64||''),labels=String(j.labels||''),ars=j.ars||[],list=[],dd=dim*dim;
+        for(var i=0;i<n;i++){
+          var v=new Float32Array(dd),off=i*dd;
+          for(var k=0;k<dd;k++){v[k]=bin.charCodeAt(off+k)?1:0}
+          list.push({label:labels.charAt(i),vec:v,cell:'seed'+i,ar:ars[i]||0});
+        }
+        return tplAdd(list).then(function(){try{tplTrim()}catch(e){}}).then(function(){try{window.__ocrTplLoad()}catch(e){};return 'seeded:'+list.length});
+      });
+    }).catch(function(e){return 'err:'+String(e&&e.message)});
+  }catch(e){return Promise.resolve('err')}
+};;
 
   /* أرقام أمس لنفس الخانة */
   function prevDayWithData(dk){
@@ -13333,7 +13350,7 @@ window.__ocrBusy=function(on,msg,tech){
       });
     }catch(e){try{window.__ocrBusy(true,'حصل خطأ في القراءة',String((e&&e.name)||'Error')+': '+String((e&&e.message)||e))}catch(x){}}
   };
-  setTimeout(function(){try{window.__ocrTplLoad()}catch(e){}},2500);
+  setTimeout(function(){try{Promise.resolve(window.__ocrSeed&&window.__ocrSeed()).then(function(){try{window.__ocrTplLoad()}catch(e){}})}catch(e){try{window.__ocrTplLoad()}catch(x){}}},2500);
 })();
 </script>
 </body></html>
