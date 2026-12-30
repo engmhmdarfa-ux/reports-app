@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.167000';
+const BUILD='2026-12-29.169000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -9273,8 +9273,9 @@ document.addEventListener('click',function(e){
   if(cs){
     var __ci=document.getElementById('corrIn'),__cv=__ci?String(__ci.value||'').trim():'';
     if(__cv.length<4){try{toast('الكود لازم ٤ حروف أو أرقام على الأقل')}catch(x){};return}
-    if(__corrSet(__cv)){window.__corrBanner=1;try{if(__ci)__ci.value=''}catch(x){};try{render()}catch(x){};try{window.scrollTo(0,0)}catch(x){}}
-    else{try{toast('مقدرتش أحفظ — جرّب تاني')}catch(x){}}
+    var __r=__corrSet(__cv);
+    if(__r&&__r.ok){window.__corrBanner=1;try{if(__ci)__ci.value=''}catch(x){};try{render()}catch(x){};try{window.scrollTo(0,0)}catch(x){}}
+    else{__corrNotice('مقدرتش أحفظ كود التصحيح\n'+(__r&&__r.err?__r.err:'السبب مش معروف'))}
     return;
   }
   const un=e.target&&e.target.closest?e.target.closest('[data-uidname]'):null;
@@ -12436,7 +12437,15 @@ function __uidName(v){try{return (v&&typeof v==='object')?String(v.n==null?'':v.
 function __uidCode(v){try{return (v&&typeof v==='object')?String(v.c==null?'':v.c):''}catch(e){return ''}}
 function __corrRaw(){try{if(typeof __cache!=='undefined'&&__cache.has('corrcode'))return __cache.get('corrcode')}catch(e){}try{return window.localStorage.getItem('corrcode')}catch(e){return null}}
 function __corrGet(){try{return String(__corrRaw()||'').trim()}catch(e){return ''}}
-function __corrSet(v){try{var x=String(v==null?'':v).trim();__put('corrcode',x);try{__cache.set('corrcode',x)}catch(e){};return true}catch(e){return false}}
+function __corrSet(v){
+  var x=String(v==null?'':v).trim(),res={ok:false,local:false,cloud:false,err:''};
+  try{window.localStorage.setItem('corrcode',x);res.local=true}catch(e){res.err='localStorage: '+String((e&&e.name)||'Error')+': '+String((e&&e.message)||e)}
+  try{if(typeof __put==='function'){__put('corrcode',x);res.cloud=true}else{res.err=(res.err?res.err+' · ':'')+'__put مش موجود'}}
+  catch(e){res.err=(res.err?res.err+' · ':'')+'__put: '+String((e&&e.name)||'Error')+': '+String((e&&e.message)||e)}
+  try{if(typeof __cache!=='undefined'&&__cache)__cache.set('corrcode',x)}catch(e){}
+  res.ok=res.local;
+  return res;
+}
 function __corrNotice(msg){
   try{
     var id='corrNt';var o=document.getElementById(id);if(o)o.remove();
@@ -12744,27 +12753,32 @@ function __sha256Hex(str){
 try{window.__sha256Hex=__sha256Hex}catch(e){}
 /* ===== 2026-12-29.006600: دخول جهاز جديد بكود ===== */
 function __codeMake(){
+  var __step='البداية';
   try{
-    /* 2026-12-29.008300: توليد الأكواد لصاحب المحطة بس */
-    if(typeof __vaultOwner==='function'&&!__vaultOwner()){try{alert('توليد الأكواد لصاحب المحطة بس')}catch(e){};return}
-    var au=__authGet();
-    if(!au||!au.currentUser){try{alert('لازم تكون مسجل دخول الأول')}catch(e){}return}
-    var myv=String(__vid()||'');
+    __step='صلاحية صاحب المحطة';
+    if(typeof __vaultOwner==='function'&&!__vaultOwner()){__corrNotice('توليد الأكواد لصاحب المحطة بس');return}
+    __step='تسجيل الدخول';
+    var au=(typeof __authGet==='function')?__authGet():(window.__authGet?window.__authGet():null);
+    if(!au||!au.currentUser){__corrNotice('لازم تكون مسجل دخول الأول عشان أقدر أولّد كود');return}
+    __step='الاتصال بالسحابة';
+    var db=window.__db||null;
+    if(!db){__corrNotice('محتاج نت — التطبيق مش متصل بالسحابة دلوقتي، فمش هقدر أولّد كود. جرّب لما النت يرجع.');return}
+    __step='بيانات الخزنة';
+    var myv='';try{myv=String(__vid()||'')}catch(e){myv=''}
     var own=/^v/.test(myv);
     var vid=own ? myv.replace(/^v/,'') : ('v'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4));
     var code='';for(var i=0;i<6;i++)code+=String(Math.floor(Math.random()*10));
-    var exp=0;
     var nm='';try{nm=String(prompt('اسم اللي هيستخدم الكود (اختياري)')||'').trim().slice(0,40)}catch(e){nm=''}
-    __db.collection('codes').doc(code).set({v:vid,exp:exp,by:String(au.currentUser.uid||''),vo:own?0:1,n:nm,at:Date.now(),bn:__codeOwnerName()}).then(function(){
-      /* 2026-12-29.009900: كل كود بيتعمل من الحساب ده بيتسجل في سجله — القايمة بتقرا المستند نفسه وتعرف شغال ولا متشال */
+    var bn='';try{bn=String(__codeOwnerName()||'')}catch(e){bn=''}
+    __step='حفظ الكود على السحابة';
+    db.collection('codes').doc(code).set({v:vid,exp:0,by:String(au.currentUser.uid||''),vo:own?0:1,n:nm,at:Date.now(),bn:bn}).then(function(){
       try{__codeLogAdd(code,nm,vid)}catch(e){}
-      try{
-        alert('كود الجهاز الجديد: '+code+'\n\n'+(own?'الكود بيفتح خزنتك انت، فاللي هيستخدمه هيشتغل على نفس بياناتك.':'الكود بيعمل خزنة لوحده للشخص اللي هيستخدمه، ومش هيشوف بياناتك.')+'\n\nالكود شغال على طول، فاحتفظ بيه. الدخول تاني بنفس الكود + كلمة السر.');
-      }catch(e){}
+      __corrNotice('كود جديد: '+code+'\n\n'+(own?'الكود بيفتح خزنتك انت، فاللي هيستخدمه هيشتغل على نفس بياناتك.':'الكود بيعمل خزنة لوحده للشخص اللي هيستخدمه، ومش هيشوف بياناتك.')+'\n\nالكود شغال على طول، فاحتفظ بيه.');
+      try{render()}catch(e){}
     }).catch(function(e){
-      try{alert('مش عارف أعمل الكود دلوقتي — '+(e&&e.code?e.code:''))}catch(x){}
+      __corrNotice('مقدرتش أحفظ الكود على السحابة\n'+String((e&&e.code)||'')+' '+String((e&&e.message)||e));
     });
-  }catch(e){try{alert('حصل خطأ')}catch(x){}}
+  }catch(e){__corrNotice('مقدرتش أولّد كود\nالخطوة: '+__step+'\n'+String((e&&e.name)||'Error')+': '+String((e&&e.message)||e))}
 }
 function __codeJoin(aCode,aPw){
   try{
