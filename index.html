@@ -753,6 +753,8 @@ setTimeout(hide,2500);
 .rfs .rfs-search input:focus{outline:0;border-color:var(--brandDark,#bfe0d5)}
 .rfs .rfs-search svg{position:absolute;inset-inline-start:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;opacity:.45}
 .rfs .rfs-chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 10px}
+.rfs .rfs-langs{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 6px}
+.rfs .rfs-langs .rfs-chip{background:#F7FBF9}
 .rfs .rfs-chip{flex:0 0 auto;font:inherit;font-size:12px;font-weight:800;background:var(--card,#fff);border:1px solid var(--line,#d5e8e1);color:var(--ink,#06231c);border-radius:12px;padding:7px 11px;cursor:pointer;white-space:nowrap}
 .rfs .rfs-chip.on{background:var(--ink,#214332);color:#fff;border-color:var(--ink,#214332)}
 .rfs .rfs-chip i{font-style:normal;opacity:.55;font-size:11px;margin-inline-start:4px}
@@ -804,6 +806,7 @@ setTimeout(hide,2500);
     <input id="rfsQ" type="search" placeholder="ابحث في المراجع… (إضاءة، علف، تخزين، خصوبة)" autocomplete="off">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.6" cy="10.6" r="6.4" fill="none" stroke="#214332" stroke-width="1.8"/><path d="M15.4 15.4 20 20" stroke="#214332" stroke-width="1.8" stroke-linecap="round"/></svg>
   </div>
+  <div class="rfs-chips" id="rfsLangs"></div>
   <div class="rfs-chips" id="rfsChips"></div>
   <div id="rfsBody"></div>
   <div class="rfs-note" id="rfsNote"></div>
@@ -1518,7 +1521,7 @@ const REFS = [
 */
 (function(){
   var KEY = 'refsMy';
-  var root = null, cur = 'all', q = '', adding = false;
+  var root = null, cur = 'all', q = '', adding = false, lang = 'other';
 
   function data(){
     try { if (typeof REFS !== 'undefined' && REFS) return REFS; } catch(e){}
@@ -1608,17 +1611,26 @@ const REFS = [
   }
   function render(){
     if (!root) return;
-    var R = data(), chips = root.querySelector('#rfsChips'), body = root.querySelector('#rfsBody'), note = root.querySelector('#rfsNote');
+    var R = data(), chips = root.querySelector('#rfsChips'), body = root.querySelector('#rfsBody'), note = root.querySelector('#rfsNote'), langs = root.querySelector('#rfsLangs');
     if (!chips || !body) return;
+    var langOk = function(it){ if (lang === 'all') return true; if (lang === 'ar') return it.lang === 'ar'; return it.lang !== 'ar'; };
+    var countLang = function(a){ return a.filter(langOk).length; };
     var total = 0;
-    R.forEach(function(s){ if (s.sec !== 'مراجعي') total += (s.items || []).length; });
+    R.forEach(function(s){ if (s.sec !== 'مراجعي') total += countLang(s.items || []); });
+    if (langs) {
+      var nAr = 0, nOther = 0;
+      R.forEach(function(s){ nAr += (s.items || []).filter(function(it){ return it.lang === 'ar'; }).length; nOther += (s.items || []).filter(function(it){ return it.lang !== 'ar'; }).length; });
+      langs.innerHTML = '<button class="rfs-chip' + (lang === 'ar' ? ' on' : '') + '" data-lang="ar">عربي<i>' + nAr + '</i></button>'
+        + '<button class="rfs-chip' + (lang === 'other' ? ' on' : '') + '" data-lang="other">لغة أخرى<i>' + nOther + '</i></button>'
+        + '<button class="rfs-chip' + (lang === 'all' ? ' on' : '') + '" data-lang="all">الكل<i>' + (nAr + nOther) + '</i></button>';
+    }
 
     var recentN = 0;
-    R.forEach(function(s){ recentN += (s.items || []).filter(function(it){ return it.n; }).length; });
+    R.forEach(function(s){ recentN += (s.items || []).filter(function(it){ return it.n; }).filter(langOk).length; });
     var ch = '<button class="rfs-chip' + (cur === 'all' ? ' on' : '') + '" data-chip="all">الكل<i>' + total + '</i></button>';
     if (recentN) ch += '<button class="rfs-chip' + (cur === 'new' ? ' on' : '') + '" data-chip="new">جديد<i>' + recentN + '</i></button>';
     R.forEach(function(s, i){
-      var n = (s.sec === 'مراجعي') ? mine().length : (s.items || []).length;
+      var n = (s.sec === 'مراجعي') ? mine().length : countLang(s.items || []);
       ch += '<button class="rfs-chip' + (cur === String(i) ? ' on' : '') + '" data-chip="' + i + '">' + esc(s.sec) + '<i>' + n + '</i></button>';
     });
     chips.innerHTML = ch;
@@ -1627,7 +1639,7 @@ const REFS = [
     R.forEach(function(s, i){
       if (cur !== 'all' && cur !== 'new' && cur !== String(i)) return;
       if (s.sec === 'مراجعي') { out += mySection(); return; }
-      var list = (s.items || []).filter(hit).filter(function(it){ return cur !== 'new' || it.n; });
+      var list = (s.items || []).filter(hit).filter(langOk).filter(function(it){ return cur !== 'new' || it.n; });
       if (!list.length) return;
       shown += list.length;
       out += head(s.sec, list.length) + list.map(cardLib).join('');
@@ -1640,6 +1652,9 @@ const REFS = [
   }
   function onClick(e){
     var t = e.target, b;
+    if ((b = t.closest('[data-lang]'))) {
+      lang = b.getAttribute('data-lang'); adding = false; render(); return;
+    }
     if ((b = t.closest('[data-chip]'))) { cur = b.getAttribute('data-chip'); adding = false; render(); return; }
     if (t.closest('[data-add]')) { adding = true; render(); return; }
     if (t.closest('[data-cancel]')) { adding = false; render(); return; }
@@ -12865,6 +12880,7 @@ document.addEventListener('click',function(e){
   if(!t) return;
   var k=t.hasAttribute('data-au')?'autoUpd':'autoDl';
   try{ window.localStorage.setItem(k, window.__autoOn(k)?'0':'1'); }catch(x){}
+  try{ t.textContent = window.__autoOn(k)?'مفعّل':'مقفول'; }catch(x){}
   __syncPrefs();
   try{ render(); }catch(x){}
 });
