@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.205000';
+const BUILD='2026-12-29.206000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2922,7 +2922,16 @@ const weekChips=()=>{
    +`<div class="wkfind"><span>بحث عن أسبوع</span><input id="wkFindN" inputmode="numeric" placeholder="رقم الأسبوع" value="${WKFIND?WKFIND.n:''}"><button data-wkgo>بحث</button>${WKFIND?'<button class="wback" data-wkback>رجوع</button>':''}</div>`
    +(WKFIND?`<div class="wkfound">بتعرض الأسبوع <b>${WKFIND.n}</b><br>من السبت ${WKFIND.sat} إلى الجمعة ${iso(new Date(new Date(WKFIND.sat+'T12:00').getTime()+6*864e5))}</div>`:'');
 };
-const cumCells=()=>{const co=loadCumOpen(),lk=cumLocked();
+/* 2026-12-30.206000: «حفظ» بند التراكمي — بعد الحفظ الخانات والتاريخ للقراية بس لحد ما يدوس «فتح» بنفس رقم فتح اليوم */
+const __cumSavedMap=()=>{try{return JSON.parse(localStorage.getItem('cumSaved')||'{}')||{}}catch(e){return{}}};
+const cumSavedNow=()=>{try{return String(__cumSavedMap()[__initKey()]||'')==='1'}catch(e){return false}};
+const cumSetSaved=v=>{try{var o=__cumSavedMap();o[__initKey()]=(v?'1':'0');var j=JSON.stringify(o);
+  window.localStorage.setItem('cumSaved',j);
+  try{if(typeof __put==='function')__put('cumSaved',j)}catch(e){}
+  try{if(typeof __cache!=='undefined'&&__cache)__cache.set('cumSaved',j)}catch(e){}
+  return true}catch(e){return false}};
+try{window.__cumSavedNow=cumSavedNow;window.__cumSetSaved=cumSetSaved}catch(e){}
+const cumCells=()=>{const co=loadCumOpen(),lk=(cumLocked()||cumSavedNow());
   const cell=(k,h)=>`<td><input data-cum="${k}_${h}" inputmode="decimal" value="${safe(co[k+'_'+h]||'')}" placeholder="0"${lk?' readonly tabindex="-1" class="cumro"':''}></td>`;
   const row=h=>`<tr><th class="lblc">${h}</th>${cell('feedf',h)}${cell('feedm',h)}${cell('eggs',h)}${cell('hatch',h)}</tr>`;
   const tot=(g,ls,label)=>{const has=k=>ls.some(h=>__has(co[k+'_'+h]));
@@ -2933,7 +2942,7 @@ function cumTab(){
   const ch=weekChips();
   /* 2026-12-30.205000: البند بقى ظاهر دايماً لكل قطيع (مش بس وضع الاستكمال) */
 
-  const co=loadCumOpen(),lk=cumLocked(),__a=String(co._a||'');
+  const co=loadCumOpen(),lk=(cumLocked()||cumSavedNow()),__a=String(co._a||'');
   /* 2026-12-30.205000: تاريخ بداية التسجيل بقى بيتحدد من هنا — قبله الأرقام اللي كتبتها، وبعده كل أسبوع بيتجمع */
   const __note=(__a?('التراكمي بيبدأ من <b>'+safe(__a)+'</b> — كل أسبوع بعده بيتجمع على الأرقام اللي تحت.'):'حدّد التاريخ الأول، وبعدها اكتب الأرقام اللي وصلت لها قبل التاريخ ده.');
   const __dateCard='<div class="card"><b>بدأت أسجل في التطبيق من</b>'
@@ -2944,6 +2953,8 @@ function cumTab(){
   return ch+`<div class="card"><b>التراكمي قبل التطبيق</b><small style="display:block;margin-top:6px;line-height:1.7">اكتب اللي عندك من الأسابيع اللي فاتت لكل عنبر لوحده — مرة واحدة للقطيع ده.</small></div>`
     +__dateCard
     +cumCells()
+    +(cumSavedNow()?'<div class="lockbar" style="margin:0 0 10px">التراكمي مقفول — للقراية بس · عشان تعدّل: زرار «فتح» تحت</div>':'')
+    +`<div style="margin:12px 0 8px;text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button data-cumsave style="display:inline-block;background:#214332;border:1.5px solid #214332;color:#fff;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ</button><button data-cumopen style="display:inline-block;background:#FDF6E4;border:1.5px solid #D0A858;color:#7A5A16;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">فتح</button></div>`
     +`<div class="wkhint">العلف بالكيلو، والبيض بالعدد · الأرقام دي هي اللي وصلت لها <b>قبل</b> التاريخ اللي فوق · التطبيق بيزوّد اللي بيتسجل بعد كده · اللي تسيبه فاضي بيتحسب <b>صفر</b></div>`;
 }
 /* ===== قفل بيانات التراكمي (باسورد محفوظ كهاش بس) ===== */
@@ -10868,7 +10879,7 @@ document.addEventListener('input',function(e){
   if(t.dataset.nxtrt){const sat=satOf($('date').value);const nx=iso(new Date(new Date(sat+'T12:00').getTime()+7*864e5));try{wtsWrite('nxTrt:'+nx,t.value)}catch(e){}return}
   if(t.dataset.init){const g=loadInit();g[t.dataset.init]=t.value;g._date=$('date').value;saveInit(g);setTimeout(refreshBirds,0);return}
   if(t.dataset.type){const o=loadTypes();o[t.dataset.type]=t.value;saveTypes(o);return}
-  if(t.dataset.cum){if(cumLocked())return;const o=loadCumOpen();o[t.dataset.cum]=t.value;saveCumOpen(o);
+  if(t.dataset.cum){if(cumLocked()||cumSavedNow())return;const o=loadCumOpen();o[t.dataset.cum]=t.value;saveCumOpen(o);
     [['F',F],['M',M]].forEach(p=>{['feedf','feedm','eggs','hatch'].forEach(k=>{
       const el=document.getElementById('cumtot_'+p[0]+'_'+k);if(!el)return;
       const any=p[1].some(h=>__has(o[k+'_'+h]));
@@ -11463,7 +11474,7 @@ document.addEventListener('input',e=>{if(e.target.dataset&&(e.target.dataset.fnp
   if(e.target.dataset&&e.target.dataset.q!==undefined)return;
   if(e.target.id=='date'){if(e.target.value)render();return}
   if(e.target.id=='age'){try{localStorage.setItem('age:'+week()[0].k,e.target.value)}catch(x){}if(tab=='week')render();else sheet();return}
-  if(e.target.id==='cumStart'){if(cumLocked())return;var __o=loadCumOpen();__o._a=String(e.target.value||'');saveCumOpen(__o);try{render()}catch(x){};return}
+  if(e.target.id==='cumStart'){if(cumLocked()||cumSavedNow())return;var __o=loadCumOpen();__o._a=String(e.target.value||'');saveCumOpen(__o);try{render()}catch(x){};return}
   const date=$('date').value,d=load(date);d[e.target.dataset.k]=e.target.value;
   try{localStorage.setItem('day:'+date,JSON.stringify(d))}catch(x){}
   if(feedStable()&&FEEDRE.test(String(e.target.dataset.k||''))){
@@ -13899,6 +13910,50 @@ window.__ocrSeed=function(){
     setTimeout(function(){try{var i=document.getElementById('__opx');if(i)i.focus()}catch(e){}},80);
   };
 
+  window.__cumSaveAsk=function(){
+    __dlg('حفظ التراكمي',
+      '<small style="display:block;font-size:12px;color:#6E857A;line-height:1.9">هل تريد حفظ أرقام «التراكمي قبل التطبيق»؟<br>الجدول والتاريخ هيتقفلوا للقراية، وتقدر تفتحهم تاني من زرار «فتح».</small>',
+      'حفظ','إلغاء',function(a){
+        try{
+          try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}catch(e){}
+          if(!window.__cumSetSaved(true)){a.err('مش عارف أحفظ على الجهاز');return}
+          a.close();R();TIP('اتحفظ التراكمي واتقفل');
+        }catch(e){a.err('مش عارف أحفظ: '+String((e&&e.message)||e))}
+      });
+  };
+  window.__cumOpenAsk=function(){
+    var cur=__secGet('dayopen');
+    if(!cur){
+      __dlg('رقم فتح التراكمي',
+        '<small style="display:block;font-size:12px;color:#6E857A;line-height:1.9">لسه مفيش رقم لفتح التراكمي. اكتب رقم جديد واكتبه تاني للتأكيد — هيتحفظ في «أرقامك السرية» باسم «كود فتح اليوم»، وهو نفسه اللي بيفتح تقارير اليوم.</small>'
+        +'<input id="__cp1" type="text" autocomplete="off" placeholder="الرقم الجديد" style="'+IN+';margin-top:9px">'
+        +'<input id="__cp2" type="text" autocomplete="off" placeholder="اكتبه تاني" style="'+IN+';margin-top:8px">',
+        'حفظ الرقم','إلغاء',function(g){
+          var v1=g.val('__cp1'),v2=g.val('__cp2');
+          if(v1.length<4){g.err('الرقم لازم ٤ حروف أو أرقام على الأقل');return}
+          if(v1!==v2){g.err('الرقمين مش زي بعض');return}
+          var r=__secSet('dayopen',v1);
+          if(!r.ok){g.err('مش عارف أحفظ الرقم — '+(r.err||''));return}
+          g.close();
+          if(!window.__cumSetSaved(false)){TIP('مش عارف أفتح على الجهاز');return}
+          R();TIP('التراكمي اتفتح — تقدر تعدّل');
+        });
+      setTimeout(function(){try{var i=document.getElementById('__cp1');if(i)i.focus()}catch(e){}},80);
+      return;
+    }
+    __dlg('فتح التراكمي',
+      '<small style="display:block;font-size:12px;color:#6E857A;line-height:1.9">اكتب رقم فتح اليوم عشان تقدر تعدّل التراكمي.</small>'
+      +'<input id="__cpx" type="text" autocomplete="off" placeholder="رقم فتح اليوم" style="'+IN+';margin-top:9px">',
+      'فتح','إلغاء',function(g){
+        var v=g.val('__cpx');
+        if(v!==cur){g.err('الرقم غلط');return}
+        g.close();
+        if(!window.__cumSetSaved(false)){TIP('مش عارف أفتح على الجهاز');return}
+        R();TIP('التراكمي اتفتح — تقدر تعدّل');
+      });
+    setTimeout(function(){try{var i=document.getElementById('__cpx');if(i)i.focus()}catch(e){}},80);
+  };
+
   window.__secretsTab=function(){
     var owner=false;try{owner=(typeof __vaultOwner==='function')&&__vaultOwner()}catch(e){}
     if(!owner)return '<div class="card"><b>أرقامك السرية</b><small style="display:block;margin-top:8px;font-size:12px;color:#6E857A">التاب ده لصاحب الخزنة (مدير المحطة) بس.</small></div>';
@@ -13947,7 +14002,7 @@ window.__ocrSeed=function(){
   window.__wkLeft=__wkLeft;
   document.addEventListener('click',function(e){
     try{var tb=e.target&&e.target.closest?e.target.closest('[data-tab]'):null;if(tb&&tb.getAttribute('data-tab')==='week')setTimeout(__wkLeft,350)}catch(x){}
-    var t=e.target&&e.target.closest?e.target.closest('[data-daysave],[data-dayopen],[data-secset],[data-wipe]'):null;
+    var t=e.target&&e.target.closest?e.target.closest('[data-daysave],[data-dayopen],[data-cumsave],[data-cumopen],[data-secset],[data-wipe]'):null;
     if(!t)return;
     e.preventDefault();
   window.__wipeAsk=function(){
@@ -13977,6 +14032,8 @@ window.__ocrSeed=function(){
   };
 
     if(t.hasAttribute('data-daysave')){try{window.__daySaveAsk()}catch(x){};return}
+    if(t.hasAttribute('data-cumsave')){try{window.__cumSaveAsk()}catch(x){};return}
+    if(t.hasAttribute('data-cumopen')){try{window.__cumOpenAsk()}catch(x){};return}
     if(t.hasAttribute('data-dayopen')){try{window.__dayOpenAsk()}catch(x){};return}
     if(t.hasAttribute('data-wipe')){try{window.__wipeAsk()}catch(x){};return}
     var k=String(t.getAttribute('data-secset')||'');
