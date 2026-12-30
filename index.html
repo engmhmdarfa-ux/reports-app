@@ -2555,7 +2555,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.207600';
+const BUILD='2026-12-29.207700';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2811,6 +2811,8 @@ function monForm(mode){
   const totOf=ci=>{const key={2:'op',3:'inb',4:'cons',5:'cl'}[ci];let s=0,any=false;__fr.forEach(function(f){if(f&&f[key]!==''){s+=num(f[key]);any=true}});if(!any)return '';return (s<0)?'—':s.toLocaleString('en-US')};
   /* 2026-12-29.043000: حسابات التقرير الشهري — قواعد محمد (أول الشهر = المرحل، آخر الشهر = الرصيد، الوارد/المباع من اليومي) */
   const __op=[],__inb=[],__sold=[],__cl=[],__mort=[],__pct=[],__mdiff=[];
+  /* 2026-12-30.207700: خانات الذكور في الشهري متقسمة — س = سبايكينج (فوق) / د = الديوك القديمة (تحت) */
+  const __spkHas=[false,false,false,false],__spkO=[null,null,null,null],__spkN=[null,null,null,null],__spkMdO=[null,null,null,null],__spkMdN=[null,null,null,null],__spkSdO=[null,null,null,null],__spkSdN=[null,null,null,null],__spkClO=[null,null,null,null],__spkClN=[null,null,null,null];
   (function(){
     const L6=['A','B','C','D','E','F'],L2=['G','H'];
     const first=monEdgeDay(0),last=monEdgeDay(1);
@@ -2846,6 +2848,31 @@ function monForm(mode){
       __pct[i]=num(__op[i])>0?(mv/num(__op[i])*100).toFixed(1):'';
       if(dany&&Math.abs(dt-eq)>0.5)__mdiff.push('النافق المسجّل يوميًا في العمود '+(i+1)+' = '+dt+'، لكن المعادلة بتطلع '+eq+' — المعروض هو مجموع اليومي.');
     }
+    /* 2026-12-30.207700: تقسيم خانات الذكور — ج (سبايكينج) و ق (قديمة) من اليومي */
+    const __ms=function(day,base,ls){
+      if(!day)return null;let o=0,n=0,any=false;
+      try{const d=load(day);ls.forEach(function(l){
+        if(spkOn(d,l,day)){const pre=base.slice(0,-1);
+          if(__has(d[pre+'n_'+l])){n+=num(d[pre+'n_'+l]);any=true}
+          if(__has(d[pre+'o_'+l])){o+=num(d[pre+'o_'+l]);any=true}
+        }else if(__has(d[base+l])){o+=num(d[base+l]);any=true}
+      })}catch(e){return null}
+      return any?[o,n]:null;
+    };
+    const __msM=function(base,ls){let o=0,n=0,any=false;
+      __fdays.forEach(function(k){const r=__ms(k,base,ls);if(r){o+=r[0];n+=r[1];any=true}});
+      return any?[o,n]:null;
+    };
+    [1,3].forEach(function(i){
+      const ls=(i===1?L6:L2);
+      const a=__ms(first,'r1_m_',ls),b=__ms(last,'r1_mr_',ls),c=__msM('r1_md_',ls),sd=__msM('r1_ms_',ls);
+      __spkO[i]=a?a[0]:0;__spkN[i]=a?a[1]:0;
+      __spkClO[i]=b?b[0]:0;__spkClN[i]=b?b[1]:0;
+      __spkMdO[i]=c?c[0]:0;__spkMdN[i]=c?c[1]:0;
+      __spkSdO[i]=sd?sd[0]:0;__spkSdN[i]=sd?sd[1]:0;
+      /* التقسيم يظهر بس لو الخط عنده سبايكينج مسجل — غير كده الخانة واحدة زي العادي */
+      __spkHas[i]=((a?a[1]:0)>0)||((c?c[1]:0)>0);
+    });
   })();
   const __z=['','','',''];
   /* 2026-12-29.043000: قسم البيض — البيض المخصب الفعلى = مجموع «صالح للتفريخ» (ok<h>) على أيام الشهر */
@@ -2882,7 +2909,22 @@ function monForm(mode){
   const __warnHtml=__warn.length?('<div class="card monwarn"><b>⚠ تنبيه على أرقام الشهر</b><ul>'+__warn.map(function(w){return '<li>'+safe(w)+'</li>'}).join('')+'</ul></div>'):'';
   const roEgg=i=>'<input data-mon="e_'+i+'" value="'+safe(__egg[i])+'" readonly tabindex="-1" inputmode="decimal">';
   const autoOf=r=>r===0?__op:(r===1?__inb:(r===2?__z:(r===3?__mort:(r===4?__pct:(r===5?__z:(r===6?__z:(r===7?__z:(r===8?__sold:(r===9?__cl:null)))))))));
-  const birdRows=MONROWS.map((n,r)=>'<tr>'+LBL(n)+MONCOLS.map((c,i)=>{const ar=autoOf(r)||[];const v=(ar[i]===undefined?'':ar[i]);return cellVal('b'+r+'_'+i,v)}).join('')+'</tr>').join('');
+  const __pc2=(md,base)=>{const t=num(md),dd=num(base);return dd>0?(t/dd*100).toFixed(1):''};
+  /* 2026-12-30.207700: خانات الذكور متقسمة فوق/تحت — س (سبايكينج) فوق و د (ديوك قديمة) تحت */
+  const splitCell=(k,nv,ov)=>'<td class="msp"><div class="msp-r"><i>س</i><input data-mon="'+k+'n" value="'+safe(disp(nv))+'" readonly tabindex="-1" inputmode="decimal"></div><div class="msp-r"><i>د</i><input data-mon="'+k+'o" value="'+safe(disp(ov))+'" readonly tabindex="-1" inputmode="decimal"></div></td>';
+  const birdRows=MONROWS.map((n,r)=>'<tr>'+LBL(n)+MONCOLS.map((c,i)=>{
+    const ar=autoOf(r)||[];const v=(ar[i]===undefined?'':ar[i]);
+    if((i===1||i===3)&&__spkHas[i]){
+      const ob=__spkO[i]||0,nb=__spkN[i]||0,inb=num(__inb[i]);let nv='',ov='';
+      if(r===0){ov=ob;nv=nb}
+      else if(r===1){ov=inb;nv=''}
+      else if(r===3){ov=(__spkMdO[i]||0);nv=(__spkMdN[i]||0)}
+      else if(r===4){ov=__pc2(__spkMdO[i],ob+inb);nv=__pc2(__spkMdN[i],nb)}
+      else if(r===8){ov=(__spkSdO[i]||0);nv=(__spkSdN[i]||0)}
+      else if(r===9){ov=(__spkClO[i]||0);nv=(__spkClN[i]||0)}
+      return splitCell('b'+r+'_'+i,nv,ov);
+    }
+    return cellVal('b'+r+'_'+i,v)}).join('')+'</tr>').join('');
   const feedRows=MONFEEDS.map((n,r)=>{const src=MONSRC[r],f=__fr[r]||{};const cell=(c,val)=>'<td><input data-mon="f'+src+'_'+c+'" value="'+safe(disp(val))+'" readonly tabindex="-1" inputmode="decimal"></td>';return '<tr>'+LBL(n)+'<td>كيلو</td>'+cell(2,f.op)+cell(3,f.inb)+cell(4,f.cons)+cell(5,f.cl)+'<td>'+inp('f'+src+'_6','blin')+'</td></tr>'}).join('');
   const totRow=(__scr?('<tr>'+'<th class="lblc" colspan="2">الإجمالى</th>'):('<tr class="mtot"><td class="bl" colspan="2">الإجمالى</td>'))+[2,3,4,5].map(c=>'<td id="monTot'+c+'">'+totOf(c)+'</td>').join('')+'<td></td></tr>';
   if(__scr){
@@ -2895,7 +2937,8 @@ function monForm(mode){
      +'<h3>تقرير شهري</h3>'
      +'<p>قطيع رقم '+safe(__noS||'—')+' — محطة '+safe(__stS||'—')+'</p>'
      +'<h3>أولاً : الدواجن</h3>'
-     +'<div class="scroll"><table>'+__c5+'<tr><th class="lblc">البيان</th>'+monLbls().map(c=>'<th>'+c+'</th>').join('')+'</tr>'+birdRows+'</table></div>'
+     +'<div class="scroll"><table>'+__c5+'<tr><th class="lblc">البيان</th>'+monLbls().map((c,i)=>'<th>'+c+(((i===1||i===3)&&__spkHas[i])?'<div style="font-size:7px;font-weight:700;color:#C79A3E;line-height:1.1">س / د</div>':'')+'</th>').join('')+'</tr>'+birdRows+'</table></div>'
+     +'<div class="wkhint" style="margin:6px 0 0">س = السبايكينج · د = الديوك القديمة — خانات خط الذكور متقسمة نصين زي اليومي</div>'
      +'<h3>ثانياً : البيض</h3>'
      +'<div class="scroll"><table><colgroup><col style="width:110px"><col><col></colgroup><tr><th class="lblc">البيان</th><th>خط الإناث</th><th>خط الذكور</th></tr><tr>'+LBL('البيض المخصب الفعلى')+'<td>'+roEgg(0)+'</td><td>'+roEgg(1)+'</td></tr></table></div>'
      +'<h3>ثالثاً : العلف</h3>'
@@ -13233,6 +13276,17 @@ try{if('serviceWorker' in navigator&&location.hostname!=='raw.githubusercontent.
 .monslip table td input{box-sizing:border-box;max-width:100%;min-width:0}
 .monslip table td input[readonly]{background:#fff}
 .monslip table.monfeed th{font-size:7.4px;line-height:1.08;padding:3px 1px}
+/* 2026-12-30.207700: نفس التقسيم في الفورم الورقي والطباعة */
+table.mon td.msp{padding:1px 0!important}
+table.mon td.msp .msp-r{display:flex!important;align-items:center!important;gap:2px!important;justify-content:center!important}
+table.mon td.msp .msp-r i{font-style:normal!important;font-size:8px!important;font-weight:800!important;color:#111!important;border:1px solid #111!important;border-radius:2px!important;padding:0 2px!important;line-height:1.25!important}
+table.mon td.msp .msp-r input{flex:1 1 0!important;min-width:0!important;width:auto!important;border:0!important;background:transparent!important;text-align:center!important;font:inherit!important;font-size:9px!important;height:auto!important;padding:0!important}
+/* 2026-12-30.207700: خانات الذكور في الشهري — س (سبايكينج) فوق و د (ديوك قديمة) تحت */
+#view .scroll>table td.msp{padding:1px 0!important;vertical-align:middle!important}
+#view .scroll>table td.msp .msp-r{display:flex!important;align-items:center!important;gap:1px!important;padding:0 1px!important}
+#view .scroll>table td.msp .msp-r i{font-style:normal!important;font-size:9px!important;font-weight:800!important;color:#fff!important;background:#C79A3E!important;border-radius:3px!important;flex:0 0 13px!important;text-align:center!important;line-height:14px!important;height:14px!important}
+#view .scroll>table td.msp .msp-r:last-child i{background:#214332!important}
+#view .scroll>table td.msp .msp-r input{flex:1 1 0!important;min-width:0!important;max-width:none!important;height:17px!important;line-height:15px!important;font-size:10px!important;padding:0 1px!important;border:1px solid #214332!important;border-radius:4px!important;text-align:center!important;background:#fff!important;color:#214332!important;margin:0!important;box-sizing:border-box!important}
 /* 2026-12-29.045000: زرارين التقرير الشهري — فاتحين صغيرين في صف واحد */
 .monacts{display:flex;gap:8px;margin-top:10px;align-items:stretch}
 .monact{flex:1 1 0;min-width:0;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:12px;padding:6px 8px;font:inherit;font-size:10.5px;font-weight:800;line-height:1.2;white-space:normal;word-break:normal;text-align:center;cursor:pointer}
