@@ -30,6 +30,8 @@ self.addEventListener('fetch',e=>{
   if(DATA.test(u.hostname+u.pathname))return;
   if(u.origin===self.location.origin){
     if(BYPASS.test(u.pathname)){e.respondWith(fetch(req,{cache:'no-store'}));return;}
+    /* 2026-12-29.110000: ملفات المراجع PDF لازم تتجاب من الشبكة — من غير ما الـSW يرجّع index.html مكانها */
+    if(/\.pdf$/i.test(u.pathname)){return;}
     const nav=req.mode==='navigate'||/\/$|index\.html$/.test(u.pathname);
     if(nav){
       /* v4 (2026-12-29.062000): كل فتحة للتطبيق بتيجي من الكاش — حتى لو الرابط فيه ?v=… أو أي باراميتر.
