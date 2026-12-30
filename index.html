@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.201000';
+const BUILD='2026-12-29.202000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2576,15 +2576,19 @@ function stats(d,ls){const ok=sum(d,'ok',ls),total=EGG.reduce((s,[k])=>s+sum(d,k
 function week(){const d=new Date($('date').value+'T12:00');d.setDate(d.getDate()-(d.getDay()+1)%7);
   return[...Array(7)].map(()=>{const k=iso(d),n=d.toLocaleDateString('ar-EG',{weekday:'long'});d.setDate(d.getDate()+1);return{k,n,data:load(k)}})}
 const satOf=k=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()-(d.getDay()+1)%7);return iso(d)};
+/* 2026-12-30.202000: البحث عن رقم أسبوع بقى من نفس مصدر رقم الأسبوع (__weekIn) — قبل كده كان بيقرب
+   لأقرب أسبوع محفوظ فكان بيروح أسبوع ورا أو قدام */
 function satForWeek(n){
-  try{const __f=curFl();if(__f&&__f.bd){const s0=satOf(String(__f.bd));if(s0)return iso(new Date(new Date(s0+'T12:00').getTime()+(Math.max(1,n)-1)*6048e5))}}catch(e){}
-  const ks=Object.keys(localStorage).filter(k=>k.indexOf('age:')===0&&num(localStorage[k]));
-  if(!ks.length){const fl=curFl();if(fl&&fl.date){const s0=satOf(fl.date),a0=ageOf(s0);if(a0!=='')ks.push('age:'+s0)}}
-  if(!ks.length)return '';
-  ks.sort(function(x,y){return Math.abs(num(localStorage[x])-n)-Math.abs(num(localStorage[y])-n)});
-  const k=ks[0],a=num(localStorage[k]),d=new Date(k.slice(4)+'T12:00');
-  d.setDate(d.getDate()+(n-a)*7);
-  return iso(d);
+  try{
+    var nn=Math.round(num(n));if(!nn||nn<1)return '';
+    var t0=iso(new Date());
+    var w0=__weekIn(t0);
+    if(!w0)return '';
+    var sat0=satOf(t0);
+    var d=new Date(sat0+'T12:00');
+    d.setDate(d.getDate()+(nn-w0)*7);
+    return iso(d);
+  }catch(e){return ''}
 }
 function weekHasData(sat){try{const s=new Date(sat+'T12:00');
   for(let i=0;i<7;i++){const d=new Date(s);d.setDate(d.getDate()+i);const dd=load(iso(d));
@@ -2597,7 +2601,8 @@ function ageOf(sat){try{const k=Object.keys(localStorage).filter(k=>k.startsWith
   if(k)return num(localStorage[k])+Math.round((new Date(sat)-new Date(k.slice(4)))/6048e5);
   /* 2026-12-29.018000: مفيش عمر مسجل — نحسبه من بيانات القطيع المحفوظ */
   const __fl=curFl();
-  if(__fl&&__fl.date){const w0=Math.round((new Date(sat+'T12:00')-new Date(satOf(__fl.date)+'T12:00'))/6048e5);if(isFinite(w0))return w0*7}
+  /* 2026-12-30.202000: كان بيرجع أيام (أسابيع×7) فطلع 224 بدل 56 — بقى يرجّع رقم الأسبوع */
+  if(__fl&&__fl.date){const w0=Math.round((new Date(sat+'T12:00')-new Date(satOf(__fl.date)+'T12:00'))/6048e5);if(isFinite(w0)&&w0>=0)return w0+1}
   return ''}catch(e){return''}}
 function weekLines(w,endLabel){const cols=[...L.map(l=>[l,[l]]),['إناث',F],['ذكور',M]];
   const one=l=>{const days=w.filter(x=>EGG.some(([k])=>num(x.data[k+l]))).length,b=w.map(x=>num(x.data['birds'+l])).filter(Boolean),g=w.map(x=>num(x.data['gram'+l])).filter(Boolean);
@@ -10564,10 +10569,12 @@ function __weekIn(dk){
   try{
     var sat=satOf(dk||$('date').value);
     var hasAge=false;
-    try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&String(k).indexOf('age:')===0){hasAge=true;break}}}catch(e){}
+    try{for(var i=0;i<localStorage.length;i++){var k=String(localStorage.key(i)||'');if(k.indexOf('age:')===0&&k.slice(4)<=sat){hasAge=true;break}}}catch(e){}
     if(hasAge){var v=num(ageOf(sat));if(v>0)return v}
-    var fl=curFl(),b=(fl&&fl.bd)?String(fl.bd):((fl&&fl.date)?String(fl.date):'');
+    var fl=curFl(),b=(fl&&fl.bd)?String(fl.bd):'';
     if(b){var w2=num(__bdWeekAt(b,sat));if(w2>0)return w2}
+    var d0=(fl&&fl.date)?String(fl.date):'';
+    if(d0){var w3=Math.round((new Date(sat+'T12:00')-new Date(satOf(d0)+'T12:00'))/6048e5);if(isFinite(w3)&&w3>=0)return w3+1}
     var v2=num(ageOf(sat));return v2>0?v2:0;
   }catch(e){return 0}
 }
