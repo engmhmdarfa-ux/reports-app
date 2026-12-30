@@ -3148,11 +3148,11 @@ function render(){
       <div class="frow"><label>اشتراك التحديثات</label><b>${window.__pushSub?'متسجل':(window.__pushErr?('مش شغال — '+safe(window.__pushErr)):'لسه مش جاهزة')}</b></div>
       ${notifHint()?`<div class="aboutline" style="font-size:12.5px;line-height:1.9;font-weight:600">${notifHint()}</div>`:''}
       ${notifBtn()}`}
-      <button class="print abtn" data-tab="home">رجوع</button></div>`
-      +`<div class="card"><b>النسخة الاحتياطية</b>
+      <button class="print abtn" data-tab="home" style="margin-top:10px">رجوع</button></div>`
+      +`<div class="card"><b>النسخة الاحتياطية</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
       <button class="print abtn" data-bk>تصدير نسخة احتياطية</button>
       <button class="print abtn" data-bk2>استرجاع نسخة</button>
-      <button class="print abtn" data-bk3>تصدير CSV</button></div>`;
+      <button class="print abtn" data-bk3>تصدير CSV</button></div></div>`;
   }
   if($('mSave'))$('mSave').hidden=!(tab=='day');
   if($('mPrint'))$('mPrint').hidden=!(tab=='day'||tab=='wk'||tab=='week'||tab=='month');
@@ -12559,7 +12559,7 @@ body.devsmode #date,body.devsmode #prev,body.devsmode #next,body.devsmode #day,b
 #menu #lkBtn.on{background:#FDF6E4;color:#8A6A1F}
 
 /* 2026-12-29.111000: زرار صغيرة أزرق فاتح في صفحة «حول» */
-button.abtn{display:inline-block;width:auto;margin:8px 0 0 6px;padding:6px 12px;border-radius:9px;background:#EAF3FC;color:#2B5F9E;border:1px solid #D3E5F8;font-family:inherit;font-size:12px;font-weight:800;line-height:1.6;box-shadow:none}
+button.abtn{display:inline-block;width:auto;margin:0;padding:6px 12px;border-radius:9px;background:#EAF3FC;color:#2B5F9E;border:1px solid #D3E5F8;font-family:inherit;font-size:12px;font-weight:800;line-height:1.6;box-shadow:none}
 button.abtn:active{background:#DCEBFB}
 </style>
 </body></html>
