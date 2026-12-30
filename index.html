@@ -2555,7 +2555,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.207100';
+const BUILD='2026-12-29.207200';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -3949,9 +3949,6 @@ function render(){
       const calc=(k,o,v)=>o.g=='m'?pc(k,o,'',v):pc(k,o,v,'');
       const stF=std('f',ageN)||[],stM=std('m',ageN)||[];
       const __ftd0=ftOfWeek(w),__np=fnOf(ftSide(__ftd0.f,'f')),__nm=fnOf(ftSide(__ftd0.m,'m'));
-      /* 2026-12-30.207000: خطوط L15 / LS13 ملهاش بروتين ولا كالوري — شرطة بدل الحسبة */
-      /* 2026-12-30.207100: الشرطة في أعمدة الذكور بس (خطوط L15 / CM13 / LS13) — الإناث بتتحسب عادي */
-      const __dashLine=(o)=>{try{if(!o||o.g!=='m')return false;const ty=loadTypes();return /L15|LS13|CM13/i.test([ty.mf,ty.mm].filter(Boolean).join(' / '))}catch(e){return false}};
       const __ftLbl=(t)=>{const n=fnOf(t);return (FN_LABEL[String(t)]||'—')+' · '+n.p+'٪ · '+n.k};
       const __ftTxtF=__ftLbl(ftSide(__ftd0.f,'f')),__ftTxtM=__ftLbl(ftSide(__ftd0.m,'m'));
       const d0=v=>(v===undefined||v===null||v==='')?'':window.__n2(v);
@@ -3986,8 +3983,9 @@ function render(){
           ['Cumulative Feed Week (kg)',o=>pc('feedweek',o,n0(o.feedF),n0(o.feedM)),''],
           ['Cumulative Feed (kg)',o=>pc('cumfeed',o,n0(o.cumFF),n0(o.cumFM)),'tot'],
           ['Total Feed Per Hen (kg)',o=>pc('tfph',o,o.tfphF?window.__n2(o.tfphF):'',o.tfphM?window.__n2(o.tfphM):''),''],
-          ['Protein - Per Bird (g)',o=>__dashLine(o)?'—':pc('prot',o,o.gramF?window.__n2(o.gramF*__np.p/100):'',o.gramM?window.__n2(o.gramM*__nm.p/100):''),''],
-          ['Kilo Calories Per Bird',o=>__dashLine(o)?'—':pc('kcal',o,o.gramF?window.__n2(o.gramF*__np.k/1000):'',o.gramM?window.__n2(o.gramM*__nm.k/1000):''),'']]]];
+          /* 2026-12-30.207200: رجوع لحالة ما قبل .207000 — البروتين والطاقة بيتحسبوا في كل الأعمدة (مفيش شرطة) */
+          ['Protein - Per Bird (g)',o=>pc('prot',o,o.gramF?window.__n2(o.gramF*__np.p/100):'',o.gramM?window.__n2(o.gramM*__nm.p/100):''),''],
+          ['Kilo Calories Per Bird',o=>pc('kcal',o,o.gramF?window.__n2(o.gramF*__np.k/1000):'',o.gramM?window.__n2(o.gramM*__nm.k/1000):''),'']]]];
       A.forEach(([b,rs])=>{rows+=`<tr class="band"><th class="lbl bname">${b}</th>${cols.map(()=>'<td></td>').join('')}</tr>`;
         rs.forEach(([n,f,cls])=>rows+=row(n,f,cls))});
     }
