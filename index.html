@@ -633,6 +633,8 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 </head><body dir="rtl">
 <script>
 /* ES5 فقط — لازم يشتغل حتى لو باقي الصفحة ما اشتغلتش */
+/* 2026-12-30.207000: مفيش تقريب لرقم واحد — لأقرب رقمين بعد العلامة وبدون أصفار زيادة */
+try{window.__n2=function(v){if(v===undefined||v===null||v==='')return '';var n=Number(v);if(!isFinite(n))return '';return String(Math.round(n*100)/100)}}catch(e){}
 (function(){
   var shown=false;
   function say(msg){
@@ -2553,7 +2555,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.206000';
+const BUILD='2026-12-29.207000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2572,7 +2574,7 @@ function prodDen(d,ls){let den=0,full=true;ls.forEach(l=>{const has=EGG.some(([k
   return{den,full}}
 function stats(d,ls){const ok=sum(d,'ok',ls),total=EGG.reduce((s,[k])=>s+sum(d,k,ls),0);
   const P=prodDen(d,ls);
-  return{ok,total,bad:total-ok,prod:P.full&&P.den&&total?(total/P.den*100).toFixed(1)+'%':'—',hatch:total?(ok/total*100).toFixed(1)+'%':'—'}}
+  return{ok,total,bad:total-ok,prod:P.full&&P.den&&total?window.__n2(total/P.den*100)+'%':'—',hatch:total?window.__n2(ok/total*100)+'%':'—'}}
 function week(){const d=new Date($('date').value+'T12:00');d.setDate(d.getDate()-(d.getDay()+1)%7);
   return[...Array(7)].map(()=>{const k=iso(d),n=d.toLocaleDateString('ar-EG',{weekday:'long'});d.setDate(d.getDate()+1);return{k,n,data:load(k)}})}
 const satOf=k=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()-(d.getDay()+1)%7);return iso(d)};
@@ -2608,7 +2610,7 @@ function weekLines(w,endLabel){const cols=[...L.map(l=>[l,[l]]),['إناث',F],[
   const one=l=>{const days=w.filter(x=>EGG.some(([k])=>num(x.data[k+l]))).length,b=w.map(x=>num(x.data['birds'+l])).filter(Boolean),g=w.map(x=>num(x.data['gram'+l])).filter(Boolean);
     return{total:w.reduce((a,x)=>a+stats(x.data,[l]).total,0),ok:w.reduce((a,x)=>a+num(x.data['ok'+l]),0),days,start:b[0]||0,end:b[b.length-1]||0,kg:w.reduce((a,x)=>a+num(x.data['kg'+l]),0),gram:g.length?g.reduce((a,c)=>a+c,0)/g.length:0,res:w.reduce((a,x)=>{const r=x.data['r1_fr_'+l];return a+((r!==undefined&&r!==null&&String(r)!=='')?num(r):0)},0),hasRes:w.some(x=>{const r=x.data['r1_fr_'+l];return r!==undefined&&r!==null&&String(r)!==''})}};
   const c=cols.map(([n,ls])=>{const a=ls.map(one),t=k=>a.reduce((s,o)=>s+o[k],0),full=a.every(o=>!o.total||o.hasRes||o.end),den=a.reduce((s,o)=>s+(o.hasRes?o.res:o.end*o.days),0);
-    return{n,total:t('total'),ok:t('ok'),prod:full&&den?(t('total')/den*100).toFixed(1)+'%':'—',hatch:t('total')?(t('ok')/t('total')*100).toFixed(1)+'%':'—',end:t('end')||'',dead:a.every(o=>o.end)?t('start')-t('end'):'—',kg:t('kg')||'',gram:ls.length==1&&a[0].gram?a[0].gram.toFixed(0):''}});
+    return{n,total:t('total'),ok:t('ok'),prod:full&&den?window.__n2(t('total')/den*100)+'%':'—',hatch:t('total')?window.__n2(t('ok')/t('total')*100)+'%':'—',end:t('end')||'',dead:a.every(o=>o.end)?t('start')-t('end'):'—',kg:t('kg')||'',gram:ls.length==1&&a[0].gram?a[0].gram.toFixed(0):''}});
   const rows=[['total','إجمالي البيض'],['ok','صالح للتفريخ'],['prod','نسبة الإنتاج'],['hatch','نسبة التفريخ'],['end','الطيور آخر '+(endLabel||'الأسبوع')],['dead','نافق'],['kg','العلف (كجم)'],['gram','متوسط جم/طائر']];
   return`<div class="card scroll"><table style="min-width:640px"><tr><th class="lblc">البيان</th>${c.map(o=>`<th>${o.n}</th>`).join('')}</tr>${rows.map(([k,n])=>`<tr><th class="lblc">${n}</th>${c.map(o=>`<td>${o[k]}</td>`).join('')}</tr>`).join('')}</table></div>`}
 const tile=(t,v)=>`<div class="card"><small>${t}</small><b>${v}</b></div>`;
@@ -2689,7 +2691,7 @@ function findTab(){
     const b=sum(dd,'birds',L);if(b){if(!bFirst)bFirst=b;bLast=b}
     L.forEach(l=>{perLine[l].tot+=stats(dd,[l]).total;perLine[l].ok+=num(dd['ok'+l]);perLine[l].kg+=num(dd['kg'+l]);
       const bl=num(dd['birds'+l]);if(bl)perLine[l].birds=bl})});
-  const hatch=tot?(ok/tot*100).toFixed(1)+'%':'—',prod=pN?(pSum/pN*100).toFixed(1)+'%':'—',mort=(bFirst&&bLast)?bFirst-bLast:0;
+  const hatch=tot?window.__n2(ok/tot*100)+'%':'—',prod=pN?window.__n2(pSum/pN*100)+'%':'—',mort=(bFirst&&bLast)?bFirst-bLast:0;
   h+=`<div class="card"><small>إجمالي البيض في العمر ${N} أسبوع${fl?' — قطيع '+safe(fl.no):''}</small><br><b style="font-size:44px;line-height:1.2">${tot}</b><br><small>${days.length} يوم فيه بيانات — من ${days[0].k} إلى ${days[days.length-1].k}</small></div>`;
   h+=`<div class="grid">${tile('صالح للتفريخ',ok)}${tile('غير صالح',tot-ok)}${tile('نسبة الإنتاج',prod)}${tile('نسبة التفريخ',hatch)}</div>`;
   h+=`<div class="grid">${tile('عدد الأيام',days.length)}${tile('العلف كجم',f1(kg))}${tile('الطيور آخر يوم',bLast||'—')}${tile('النافق في العمر ده',mort)}</div>`;
@@ -3775,7 +3777,7 @@ function render(){
         const vals=av.map(p=>`<text x="${p.x.toFixed(1)}" y="${(p.y-9).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="800" fill="#214332" font-family="Cairo,sans-serif" paint-order="stroke" stroke="#fff" stroke-width="2.8" stroke-linejoin="round">${N(p.v)}</text>`).join('');
         const sline=stdDay?`<line x1="${(W-pad).toFixed(1)}" y1="${py(stdDay).toFixed(1)}" x2="${pad.toFixed(1)}" y2="${py(stdDay).toFixed(1)}" stroke="#D0A858" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>`:'';
         const lbl=w.map((x,i)=>{const f=fs_[i].total,m=ms_[i].total,t=f+m;
-          const pc=t?(f/t*100).toFixed(1)+'%':'—';
+          const pc=t?window.__n2(f/t*100)+'%':'—';
           const gp=(stdDay&&t)?t-stdDay:null;
           const gs=gp===null?'—':(gp>0?'+':gp<0?'\u2212':'')+N(Math.abs(gp));
           return `<div data-day="${x.k}"><b>${pc}</b><span class="nm">${x.n}</span><span class="gp${gp>0?' up':gp<0?' dn':''}">${gs}</span></div>`}).join('');
@@ -3817,6 +3819,11 @@ function render(){
       +`<div class="monacts"><button type="button" class="monact" data-print>طباعة التقرير الشهري</button>`
       +`<button type="button" class="monact" data-repshare="التقرير الشهري">ابعت صورة التقرير الشهري على واتساب</button></div>`;
     setTimeout(monTot,0);setTimeout(function(){try{__repPrep()}catch(e){}},1500)}
+  /* 2026-12-30.207000: بعد كل رسمة نعيد ضبط حجم الخط في خانات الأرقام (مرة بدري ومرة بعد ما الشكل يستقر) */
+  try{[60,300,900].forEach(function(ms){setTimeout(function(){
+    try{window.__fitRep&&window.__fitRep()}catch(e){}
+    try{window.__fitAll&&window.__fitAll()}catch(e){}
+  },ms)})}catch(e){}
   function wkReport(){
     const wchips=weekChips();
     if(WKFIND&&!weekHasData(WKFIND.sat))return wchips+`<div class="card"><b>الأسبوع ${WKFIND.n}</b><small style="display:block;margin-top:8px;line-height:1.9">مفيش أي بيانات مسجلة في الأسبوع ده — من السبت ${WKFIND.sat} إلى الجمعة ${iso(new Date(new Date(WKFIND.sat+'T12:00').getTime()+6*864e5))}.</small><button class="print" data-wkback style="margin-top:12px;background:var(--ink);color:#fff">رجوع</button></div>`;
@@ -3883,7 +3890,7 @@ function render(){
     });
     const head=`<div class="card"><div class="dhead">${wtab=='r1'?'Weekly Production Report 1':'Weekly Production Report 2'}<small>Week ${__wkOf($('date').value)||__ageShow||age||'—'}</small><small><span dir="ltr" style="unicode-bidi:isolate;display:inline-block">${w[0].k} → ${w[6].k}</span></small></div></div>`;
     const nf=v=>v?Math.round(v).toLocaleString('en-US'):'';
-    const d1=v=>v?v.toFixed(1):'';
+    const d1=v=>v?window.__n2(v):'';
     const inp=(k,n,fmt)=>`<tr><th class="lbl">${n}</th>${per.map((o,i)=>`<td><input data-m="${k}|${o.n}" inputmode="decimal" value="${safe(mval(w[0].k,k,o.n))}" class="cellin"></td>`).join('')}</tr>`;
     const row=(n,f,cls)=>`<tr class="${cls||''}${/Std/.test(n)?' stdrow':''}"><th class="lbl">${n}</th>${per.map((o,i)=>{const v=f(o,i);const sv=(v===null||v===undefined)?'':String(v);
       return `<td>${sv.indexOf('<')<0?`<input class="cellin" readonly tabindex="-1" value="${safe(sv)}">`:sv}</td>`}).join('')}</tr>`;
@@ -3941,9 +3948,11 @@ function render(){
       const calc=(k,o,v)=>o.g=='m'?pc(k,o,'',v):pc(k,o,v,'');
       const stF=std('f',ageN)||[],stM=std('m',ageN)||[];
       const __ftd0=ftOfWeek(w),__np=fnOf(ftSide(__ftd0.f,'f')),__nm=fnOf(ftSide(__ftd0.m,'m'));
+      /* 2026-12-30.207000: خطوط L15 / LS13 ملهاش بروتين ولا كالوري — شرطة بدل الحسبة */
+      const __dashLine=(o)=>{try{const ty=loadTypes();const ss=(o&&o.g==='m')?[ty.mf,ty.mm]:[ty.ff,ty.fm];return /L15|LS13/i.test(ss.filter(Boolean).join(' / '))}catch(e){return false}};
       const __ftLbl=(t)=>{const n=fnOf(t);return (FN_LABEL[String(t)]||'—')+' · '+n.p+'٪ · '+n.k};
       const __ftTxtF=__ftLbl(ftSide(__ftd0.f,'f')),__ftTxtM=__ftLbl(ftSide(__ftd0.m,'m'));
-      const d0=v=>(v===undefined||v===null||v==='')?'':Number(v).toFixed(1);
+      const d0=v=>(v===undefined||v===null||v==='')?'':window.__n2(v);
       const stdRow=(k,idx)=>o=>{const v=(o.g=='m'?stM:stF)[idx];return pc(k,o,(v!==undefined&&v!==null&&String(v)!==''&&+v>0)?d0(v):'—','');};
       const n0=v=>v?String(Math.round(v)):'';
       const smI=(o)=>{const gi=loadInit();
@@ -3971,12 +3980,12 @@ function render(){
           ['Feed/Bird Per Day (gram)',o=>pc('grampd',o,o.gramF?o.gramF.toFixed(0):'',o.gramM?o.gramM.toFixed(0):''),''],
           /* 2026-12-29.065000: صف Feed/Bird Per Day (gram) Std بيفضل مكانه بشرطة — ملوش ستاندرد */
           ['Feed/Bird Per Day (gram) Std',o=>'—',''],
-          ['Feed/Bird Per Pen (kg) day',o=>pc('perdaykg',o,o.perDayF?o.perDayF.toFixed(1):'',o.perDayM?o.perDayM.toFixed(1):''),''],
+          ['Feed/Bird Per Pen (kg) day',o=>pc('perdaykg',o,o.perDayF?window.__n2(o.perDayF):'',o.perDayM?window.__n2(o.perDayM):''),''],
           ['Cumulative Feed Week (kg)',o=>pc('feedweek',o,n0(o.feedF),n0(o.feedM)),''],
           ['Cumulative Feed (kg)',o=>pc('cumfeed',o,n0(o.cumFF),n0(o.cumFM)),'tot'],
-          ['Total Feed Per Hen (kg)',o=>pc('tfph',o,o.tfphF?o.tfphF.toFixed(1):'',o.tfphM?o.tfphM.toFixed(1):''),''],
-          ['Protein - Per Bird (g)',o=>pc('prot',o,o.gramF?(o.gramF*__np.p/100).toFixed(1):'',o.gramM?(o.gramM*__nm.p/100).toFixed(1):''),''],
-          ['Kilo Calories Per Bird',o=>pc('kcal',o,o.gramF?(o.gramF*__np.k/1000).toFixed(0):'',o.gramM?(o.gramM*__nm.k/1000).toFixed(0):''),'']]]];
+          ['Total Feed Per Hen (kg)',o=>pc('tfph',o,o.tfphF?window.__n2(o.tfphF):'',o.tfphM?window.__n2(o.tfphM):''),''],
+          ['Protein - Per Bird (g)',o=>__dashLine(o)?'—':pc('prot',o,o.gramF?window.__n2(o.gramF*__np.p/100):'',o.gramM?window.__n2(o.gramM*__nm.p/100):''),''],
+          ['Kilo Calories Per Bird',o=>__dashLine(o)?'—':pc('kcal',o,o.gramF?(o.gramF*__np.k/1000).toFixed(0):'',o.gramM?(o.gramM*__nm.k/1000).toFixed(0):''),'']]]];
       A.forEach(([b,rs])=>{rows+=`<tr class="band"><th class="lbl bname">${b}</th>${cols.map(()=>'<td></td>').join('')}</tr>`;
         rs.forEach(([n,f,cls])=>rows+=row(n,f,cls))});
     }
@@ -4118,7 +4127,7 @@ function brkLive(){
   COLS.forEach(([c,ls],i)=>{
     if(ls.length===1){
       const tp=brkTyped('h',c);
-      const a=cell('hatch_',i);if(a&&i!==10)a.textContent=(tp===null)?stats(d0,[c]).hatch:((Math.round(tp*10)/10).toFixed(1)+'%');
+      const a=cell('hatch_',i);if(a&&i!==10)a.textContent=(tp===null)?stats(d0,[c]).hatch:(window.__n2(tp)+'%');
       const b=cell('bad_',i);if(b)b.textContent=stats(d,[c]).bad||'';
       const t=cell('total_',i);if(t)t.textContent=stats(d,[c]).total||'';
       const pr=cell('prod_',i);if(pr&&i!==10)pr.textContent=stats(d,[c]).prod.replace(/[%—]/,'');
@@ -4152,7 +4161,7 @@ function slip(d0){
   const __brk=BRKROWS?L.filter(h=>brkCalcPen(d0,h)):[];
   const __isBrk=c=>__brk.indexOf(c)>=0;
   const inputRow=([k,n])=>`<tr><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>ls.length==1?`<td><input data-k="${k+c}" aria-label="${n} ${c}" inputmode="decimal" value="${safe(d[k+c])}"${(__isBrk(c)&&(k=='br'||k=='sp'))?' readonly tabindex="-1" style="background:#FDF6E4"':''}></td>`:`<td class="t" data-g="${k}|${i}">${(k=='fridge'&&i===10)?'':group(d,k,ls)}</td>`).join('')}</tr>`;
-  const calcRow=([k,n,f])=>`<tr class="${k=='prod_'||k=='hatch_'?'red':'t'}"><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>`<td data-c="${k}|${i}">${((k=='prod_'||k=='hatch_')&&i===10)?'':(k=='hatch_'&&ls.length==1&&__isBrk(c)?((Math.round(brkTyped('h',c)*10)/10).toFixed(1)+'%'):f(d,ls))}</td>`).join('')}</tr>`;
+  const calcRow=([k,n,f])=>`<tr class="${k=='prod_'||k=='hatch_'?'red':'t'}"><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>`<td data-c="${k}|${i}">${((k=='prod_'||k=='hatch_')&&i===10)?'':(k=='hatch_'&&ls.length==1&&__isBrk(c)?(window.__n2(brkTyped('h',c))+'%'):f(d,ls))}</td>`).join('')}</tr>`;
   return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:56px">${`<col style="width:46px">`.repeat(10)}<col style="width:54px"></colgroup><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}${BRKROWS?brkRows():''}${(!BRKROWS&&BRKSHOW)?brkSumRows():''}${BRKROWS?brkKRow():''}</table></div>${BRKROWS?brkNoteRow():''}</div>`+secBar(false,'eggs')+secBar(false,'fridge')+`<div style="margin:16px 0 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button data-brk="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">تثبيت نسبة بيض التفريخ</button>${BRKROWS?'':'<button data-brkshow="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">إظهار نسبة الكسر والتالف</button>'}</div>`+`<div style="margin:10px 0 22px;text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button data-nextday style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ وترحيل لليوم التالي</button>${(typeof __vaultOwner==='function'&&__vaultOwner())?'<button data-daysave style="display:inline-block;background:#214332;border:1.5px solid #214332;color:#fff;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ</button><button data-dayopen style="display:inline-block;background:#FDF6E4;border:1.5px solid #D0A858;color:#7A5A16;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">فتح</button>':''}</div>`}
 /* ===== الأوزان الأسبوعية: شاشة الأوزان (طريقتين في نفس الوقت) ===== */
 let WTXSEX=null;
@@ -4804,7 +4813,7 @@ function lineCmp(rows){
   let low=null;
   rows.forEach(function(o){if(!(o.eggs>0))return;if(low===null||o.prod<low.prod)low=o});
   const nf=v=>v?Math.round(v).toLocaleString('en-US'):'';
-  const pc=v=>(v||v===0)?(Math.round(v*10)/10).toFixed(1):'—';
+  const pc=v=>(v||v===0)?window.__n2(v):'—';
   const head=rows.map(function(o){return '<th'+(o.g==='m'?' style="background:#f7f4ea"':'')+'>'+o.n+'</th>'}).join('');
   const r1=rows.map(function(o){const isLow=(low&&o===low);
     return '<td style="padding:4px 1px;font-weight:800;color:'+(isLow?'#E24137':'#214332')+';'+(isLow?'background:#fdf2f1;':'')+'">'+(o.eggs>0?pc(o.prod):'—')+'</td>'}).join('');
@@ -11452,16 +11461,48 @@ window.addEventListener('popstate',function(e){
 });
 
 
+/* 2026-12-30.207000: كل خانة أرقام تستوعب لحد ٨ أرقام — الخط بيصغر لوحده والمربع زي ما هو */
+function __fitMeasure(el,txt,fs){
+  try{
+    if(!window.__fcv){window.__fcv=document.createElement('canvas');window.__fctx=window.__fcv.getContext('2d')}
+    var cs=getComputedStyle(el);
+    window.__fctx.font=(cs.fontWeight||'700')+' '+fs+'px '+(cs.fontFamily||'sans-serif');
+    return window.__fctx.measureText(String(txt)).width;
+  }catch(e){return 0}
+}
+function __fitCore(el,isInput){
+  try{
+    var txt=isInput?String(el.value||''):String(el.textContent||'');
+    el.style.removeProperty('letter-spacing');
+    el.style.removeProperty('font-size');
+    if(!txt||!txt.trim())return;
+    var cw=el.clientWidth||0;
+    if(cw<=10)return;
+    if(el.scrollWidth<=cw)return;                 /* الرقم بيبان كامل — مفيش تصغير */
+    var base=parseFloat(getComputedStyle(el).fontSize)||16;
+    var avail=cw-6,fs=base;
+    while(fs>6.5&&__fitMeasure(el,txt,fs)>avail)fs-=0.5;   /* تقدير سريع بالكانفس */
+    el.style.setProperty('font-size',fs+'px','important');
+    var g=0;
+    while(el.scrollWidth>el.clientWidth&&fs>6.5&&g<10){fs-=0.5;el.style.setProperty('font-size',fs+'px','important');g++}
+    if(fs<9.5){el.style.setProperty('letter-spacing','-0.3px','important');
+      g=0;while(el.scrollWidth>el.clientWidth&&fs>6.5&&g<6){fs-=0.5;el.style.setProperty('font-size',fs+'px','important');g++}}
+  }catch(e){}
+}
 function __fit(el){try{
   if(!el||el.tagName!=='INPUT')return;
-  /* 2026-12-30: تغيير حجم خط الخانة وهي في الفوكس بيقفل الكيبورد على أندرويد */
+  /* تغيير حجم خط الخانة وهي في الفوكس بيقفل الكيبورد على أندرويد */
   if(document.activeElement===el)return;
-  if(!el.dataset.fsb)el.dataset.fsb=getComputedStyle(el).fontSize.replace('px','');
-  const base=parseFloat(el.dataset.fsb)||14;
-  const w=el.clientWidth||60, len=String(el.value||'').length;
-  el.style.fontSize=(len?(Math.max(8,Math.min(base,Math.floor(w/(len*0.60))))):base)+'px';
+  __fitCore(el,true);
 }catch(e){}}
-function __fitAll(){try{document.querySelectorAll('.slip td input, table.drep:not(.compact) input, table.rep input.cellin').forEach(__fit)}catch(e){}}
+function __fitTd(el){try{if(!el)return;__fitCore(el,false)}catch(e){}}
+function __fitAll(){try{
+  document.querySelectorAll('#view td input, #view table.rep td, .slip td input').forEach(function(el){
+    if(el.tagName==='INPUT')__fit(el);
+    else if(!el.children.length)__fitTd(el);
+  });
+}catch(e){}}
+try{window.__fitAll=__fitAll;window.__fit=__fit;window.__fitTd=__fitTd}catch(e){}
 document.addEventListener('input',function(e){if(e.target&&e.target.tagName==='INPUT')__fit(e.target)},true);
 document.addEventListener('focusout',function(e){try{if(e.target&&e.target.tagName==='INPUT')setTimeout(function(){__fit(e.target)},60)}catch(x){}},true);
 try{new MutationObserver(function(){clearTimeout(window.__ft);window.__ft=setTimeout(__fitAll,80)}).observe(document.body,{subtree:true,childList:true})}catch(e){}
@@ -14130,21 +14171,11 @@ window.__ocrSeed=function(){
 /* 2026-12-29.196000: التقرير الأسبوعي — تصغير خط الخانة تلقائياً لحد ما الرقم يبان كامل */
 (function(){
   var pending=null, cv=null, ctx=null;
+  /* 2026-12-30.207000: بقى بيستخدم نفس المزوّد الموحّد تحت (__fit / __fitTd) */
   function fitEl(el){
     try{
-      var txt=(el.tagName==='INPUT')?el.value:(el.textContent||'');
-      if(!txt||!txt.trim()){el.style.removeProperty('font-size');return}
-      var cs=getComputedStyle(el);
-      var base=parseFloat(cs.fontSize)||12;
-      var avail=el.clientWidth-2;
-      if(avail<=4){el.style.removeProperty('font-size');return}
-      if(!ctx){cv=document.createElement('canvas');ctx=cv.getContext('2d')}
-      var fam=cs.fontFamily||'sans-serif',wt=cs.fontWeight||'400';
-      function w(fs){ctx.font=wt+' '+fs+'px '+fam;return ctx.measureText(txt).width}
-      if(w(base)<=avail){el.style.removeProperty('font-size');return}
-      var fs=base;
-      while(fs>7&&w(fs)>avail)fs-=0.5;
-      el.style.setProperty('font-size',fs+'px','important');
+      if(el.tagName==='INPUT'){if(window.__fit)window.__fit(el)}
+      else if(window.__fitTd)window.__fitTd(el);
     }catch(e){}
   }
   function fitCols(){
@@ -14192,8 +14223,7 @@ window.__ocrSeed=function(){
   window.addEventListener('resize',later);
   window.addEventListener('orientationchange',later);
   document.addEventListener('DOMContentLoaded',function(){
-    var v=document.getElementById('view');
-    if(v){try{new MutationObserver(later).observe(v,{childList:true,subtree:true})}catch(e){}}
+    try{new MutationObserver(later).observe(document.body,{childList:true,subtree:true})}catch(e){}
     later();
   });
   document.addEventListener('input',function(e){var t=e.target;if(t&&t.closest&&t.closest('table.rep[dir="ltr"]'))later()},true);
@@ -14209,6 +14239,20 @@ window.__ocrSeed=function(){
   document.addEventListener('input',function(e){var t=e.target;if(t&&t.tagName==='TEXTAREA'&&t.classList&&t.classList.contains('notebox'))fitNote(t)},true);
   document.addEventListener('DOMContentLoaded',function(){var v=document.getElementById('view');if(v){try{new MutationObserver(function(){setTimeout(fitAll,60)}).observe(v,{childList:true,subtree:true})}catch(e){}}setTimeout(fitAll,300)});
   window.addEventListener('resize',function(){setTimeout(fitAll,80)});
+})();
+</script>
+<script>
+/* 2026-12-30.207000: مضخة ضبط حجم الخط — بتعيد الضبط بعد أي لمسة أو تحميل لحد ما الشكل يستقر */
+(function(){
+  var t=null,n=0;
+  function pass(){try{window.__fitRep&&window.__fitRep()}catch(e){}try{window.__fitAll&&window.__fitAll()}catch(e){}}
+  function arm(){try{clearInterval(t)}catch(e){}n=0;t=setInterval(function(){n++;pass();if(n>=8)clearInterval(t)},180)}
+  window.__fitPump=arm;
+  document.addEventListener('click',function(){setTimeout(arm,60)},true);
+  document.addEventListener('change',function(){setTimeout(arm,60)},true);
+  document.addEventListener('DOMContentLoaded',function(){arm()},false);
+  window.addEventListener('load',function(){arm()});
+  setTimeout(arm,300);
 })();
 </script>
 </body></html>
