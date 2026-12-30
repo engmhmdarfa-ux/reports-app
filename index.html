@@ -2545,7 +2545,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.146000';
+const BUILD='2026-12-29.147000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -8748,10 +8748,10 @@ function __codeRename(code,name){
         var um=(typeof __uidsMap==='function')?__uidsMap():{};
         var hit=false,__o=__uidNrm(oldNm),__c=String(code);
         Object.keys(um).forEach(function(u){
-          var v=um[u],vc=__uidCode(v),vn=__uidName(v);
-          if((vc&&vc===__c)||(cUid&&String(u)===String(cUid))||(__o&&__uidNrm(vn)===__o)){
-            um[u]={n:nm,c:__c};hit=true;
-          }
+          var v=um[u],vc=__uidCode(v);
+          if(vc){ if(vc===__c){um[u]={n:nm,c:__c};hit=true} return }   /* مربوط بكود: الكود هو المصدر */
+          /* مهندس قديم مالوش كود: ربط لمرة واحدة بأقرب كود مطابق للاسم */
+          if((cUid&&String(u)===String(cUid))||(__o&&__uidNrm(__uidName(v))===__o)){um[u]={n:nm,c:__c};hit=true}
         });
         if(hit&&typeof __uidsSave==='function')__uidsSave(um);
       }catch(e){}
@@ -8966,7 +8966,7 @@ function vaultTab(){
       +'<button class="b-pill" onclick="try{window.__codeMake()}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>كود جديد</button></div>';
     if(__uk.length){
       h+=__uk.map(function(u){
-        var __nm=__uidName(__um[u])||'مهندس',__ini=__nm.trim().charAt(0)||'؟';
+        var __nm=__uidDisp(u)||'مهندس',__ini=__nm.trim().charAt(0)||'؟';
         return '<div class="b-row" data-uid="'+safe(String(u))+'" data-code="'+safe(__uidCode(__um[u]))+'"><div class="b-av">'+safe(__ini)+'</div>'
           +'<div class="b-nm">'+(window.__uidEdit===u
               ?('<input id="unm_'+safe(String(u))+'" class="cl-editin" value="'+safe(__nm==='مهندس'?'':__nm)+'" placeholder="اسم المهندس" inputmode="text" maxlength="40">')
@@ -9212,9 +9212,9 @@ document.addEventListener('click',function(e){
     var __el=document.getElementById('unm_'+__uu);
     var __nv=__el?String(__el.value||'').trim().replace(/\s+/g,' ').slice(0,40):'';
     try{
-      var __um2=__uidsMap(),__old2=__um2[__uu];
-      __um2[__uu]={n:__nv,c:__uidCode(__old2)};
-      __uidsSave(__um2);
+      var __um2=__uidsMap(),__old2=__um2[__uu],__cc=__uidCode(__old2);
+      if(__cc&&typeof __codeRename==='function'){__codeRename(__cc,__nv).catch(function(){})}
+      else{__um2[__uu]={n:__nv,c:''};__uidsSave(__um2)}
     }catch(x){}
     window.__uidEdit='';try{render()}catch(x){}
     try{toast(__nv?'تم تغيير الاسم':'تم مسح الاسم')}catch(x){}
@@ -12358,6 +12358,16 @@ function __codeJoinFields(){
 /* ===== 2026-12-29.008400: أعضاء الخزنة وحذف مهندس ===== */
 function __uidName(v){try{return (v&&typeof v==='object')?String(v.n==null?'':v.n):String(v==null?'':v)}catch(e){return ''}}
 function __uidCode(v){try{return (v&&typeof v==='object')?String(v.c==null?'':v.c):''}catch(e){return ''}}
+function __uidDisp(u){
+  try{
+    var m=__uidsMap(),v=m[u],c=__uidCode(v),nm=__uidName(v);
+    if(c&&typeof __codeIdx==='function'){
+      var a=__codeIdx();
+      for(var i=0;i<a.length;i++){if(String(a[i].c)===String(c)){var cn=String(a[i].n||'').trim();if(cn)return cn}}
+    }
+    return nm;
+  }catch(e){return ''}
+}
 function __uidNrm(x){try{var v=String(x==null?'':x).trim().replace(/\s+/g,' ').toLowerCase();
   v=v.replace(/^[\u0621-\u064Aa-z]\s+/,'');   /* بادئة حرف واحد زي «م» أو «أ» */
   return v.replace(/\s+/g,' ')}catch(e){return ''}}
