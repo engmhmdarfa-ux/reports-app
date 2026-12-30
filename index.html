@@ -250,7 +250,7 @@ body.wkmode table.cumt th.cumavl,table.cumt tr th.cumavl{background:#E7EEEC!impo
 /* ===== تصميم ٣: كبير وواضح من بعيد ===== */
 :root{--bg:#FDF6E4;--card:#ffffff;--ink:#214332;--mute:#6b7f78;--brand:#FDF6E4;--brandDark:#E7EEEC;--yolk:#D0A858;--yolkDark:#B08F42;--line:#efe6d4}
 html{background:var(--bg)}
-body{background:var(--bg);color:var(--ink);padding-bottom:64px}
+body{background:var(--bg);color:var(--ink);padding-bottom:92px}
 html,body{background:#F5F7F6}
 /* ---- الشريط العلوي ---- */
 .top{background:var(--bg);padding:12px 18px 8px;border-radius:0}
@@ -743,7 +743,7 @@ setTimeout(hide,2500);
 <style id="refsCSS">
 
 /* ===== بند «مراجع» ===== */
-.rfs{font-family:Cairo,Tahoma,sans-serif;color:var(--ink,#06231c);direction:rtl;padding-bottom:64px}
+.rfs{font-family:Cairo,Tahoma,sans-serif;color:var(--ink,#06231c);direction:rtl;padding-bottom:92px}
 .rfs *{box-sizing:border-box}
 .rfs .rfs-intro{background:var(--card,#fff);border:1px solid var(--line,#d5e8e1);border-radius:20px;padding:14px 15px;margin-bottom:12px}
 .rfs .rfs-intro b{font-size:16px;font-weight:800;display:block}
@@ -2552,7 +2552,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.116000';
+const BUILD='2026-12-29.117000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -12721,9 +12721,9 @@ try{if('serviceWorker' in navigator&&location.hostname!=='raw.githubusercontent.
 .hcok{color:var(--mute);font-weight:600}
 .hcok:before{content:""}
 /* شريط التنقل الثابت: صغير ومضغوط، ظاهر تحت كل الشاشات */
-#tabbar{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:none;box-sizing:border-box;z-index:150;display:flex;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 10px #21433214;padding:3px 4px calc(3px + env(safe-area-inset-bottom,0px))}
-#tabbar button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;background:none;font:inherit;font-size:9.5px;font-weight:800;color:var(--mute);padding:4px 1px;border-radius:9px;line-height:1.05;min-height:40px;white-space:nowrap}
-#tabbar button svg{width:14px;height:14px;display:block;flex:none}
+#tabbar{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:none;box-sizing:border-box;z-index:150;display:flex;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 10px #21433214;padding:7px 3px calc(8px + env(safe-area-inset-bottom,0px))}
+#tabbar button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;font:inherit;font-size:11.5px;font-weight:800;color:var(--mute);padding:6px 0;border-radius:11px;line-height:1.12;min-height:58px;white-space:nowrap;letter-spacing:-.2px}
+#tabbar button svg{width:26px;height:26px;display:block;flex:none}
 #tabbar button.on{color:var(--ink);background:var(--brand)}
 @media print{#tabbar{display:none!important}}
 /* loading card shown while the station data is still on its way */
@@ -12766,7 +12766,7 @@ table.egcsum td{font-weight:700}
 .vseg.on{background:#1f8a5b;color:#fff;border-color:#1f8a5b}
 #tabbar button{color:#5E7A6E}
 #tabbar button.on{color:#123A2A}
-#tabbar button svg{width:23px;height:23px}
+#tabbar button svg{width:27px;height:27px}
 #tabbar button svg .B{fill:#DFEDE6}
 #tabbar button.on svg .B{fill:#1F8A5B}
 #tabbar button svg .O{fill:none;stroke:#276248;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
