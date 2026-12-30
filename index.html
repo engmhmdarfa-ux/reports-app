@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.195000';
+const BUILD='2026-12-29.196000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -13940,9 +13940,90 @@ window.__ocrSeed=function(){
 #view .scroll>table.drep.r2 td,#view .scroll>table.drep.r2 th{min-width:50px!important;max-width:50px!important;padding:1px!important}
 #view .scroll>table.drep.r2 th.lblc{min-width:60px!important;max-width:60px!important;font-size:8.5px!important;white-space:normal!important;line-height:1.1!important}
 #view .scroll>table.drep.r2 td input{width:100%!important;min-width:0!important;height:28px!important;line-height:26px!important;font-size:12.5px!important;padding:0!important;box-sizing:border-box!important}
+/* 2026-12-29.196000: عدد الأعمدة الظاهرة مقفول على 5 (A–E) عند أي عرض شاشة — العرض محسوب من عرض الشاشة */
+#view .scroll>table.drep td:not([colspan]),#view .scroll>table.drep th:not([colspan]):not(.lblc){width:var(--colw,52px)!important;min-width:var(--colw,52px)!important;max-width:var(--colw,52px)!important}
+#view .scroll>table.rep[dir="ltr"] td:not([colspan]),#view .scroll>table.rep[dir="ltr"] th:not([colspan]):not(.lbl){width:var(--colw,52px)!important;min-width:var(--colw,52px)!important;max-width:var(--colw,52px)!important}
+#view .scroll>table.drep td input{max-width:64px!important;margin:0 auto!important;display:block!important}
+#view .scroll>table.drep td.split .sp input{display:inline-block!important;margin:0!important}
+#view .scroll>table.rep[dir="ltr"] td input.cellin{max-width:64px!important;margin:0 auto!important}
+
 /* 2026-12-29.192000: أي خانتين (إناث/ذكور) في الأسبوعي جنب بعض دايماً وبمقاس واحد */
 #view .scroll>table.rep[dir="ltr"] .sp2{display:flex!important;flex-direction:row!important;align-items:center!important;gap:2px!important}
 #view .scroll>table.rep[dir="ltr"] .sp2 input,#view .scroll>table.rep[dir="ltr"] .sp2 input.cellin{flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:none!important;height:34px!important;line-height:32px!important;font-size:16px!important;font-weight:800!important;padding:0!important;box-sizing:border-box!important}
 #view .scroll>table.rep[dir="ltr"] td>input{min-width:0!important;width:100%!important;height:32px!important;line-height:30px!important;font-size:13px!important;padding:0!important}
 </style>
+<script>
+/* 2026-12-29.196000: التقرير الأسبوعي — تصغير خط الخانة تلقائياً لحد ما الرقم يبان كامل */
+(function(){
+  var pending=null, cv=null, ctx=null;
+  function fitEl(el){
+    try{
+      var txt=(el.tagName==='INPUT')?el.value:(el.textContent||'');
+      if(!txt||!txt.trim()){el.style.removeProperty('font-size');return}
+      var cs=getComputedStyle(el);
+      var base=parseFloat(cs.fontSize)||12;
+      var avail=el.clientWidth-2;
+      if(avail<=4){el.style.removeProperty('font-size');return}
+      if(!ctx){cv=document.createElement('canvas');ctx=cv.getContext('2d')}
+      var fam=cs.fontFamily||'sans-serif',wt=cs.fontWeight||'400';
+      function w(fs){ctx.font=wt+' '+fs+'px '+fam;return ctx.measureText(txt).width}
+      if(w(base)<=avail){el.style.removeProperty('font-size');return}
+      var fs=base;
+      while(fs>7&&w(fs)>avail)fs-=0.5;
+      el.style.setProperty('font-size',fs+'px','important');
+    }catch(e){}
+  }
+  function fitCols(){
+    try{
+      var tabs=document.querySelectorAll('#view table.drep, #view table.rep[dir="ltr"]');
+      for(var i=0;i<tabs.length;i++){
+        var t=tabs[i];
+        var sc=t.closest('.scroll')||t.parentElement;
+        if(!sc)continue;
+        var lab=t.querySelector('th.lblc, th.lbl');
+        var labW=lab?lab.getBoundingClientRect().width:46;
+        var cw=sc.clientWidth-2;
+        var ncol=t.matches('table.rep[dir="ltr"]')?3:5;
+        var colw=Math.max(30,Math.floor((cw-labW)/ncol));
+        if(t.getAttribute('data-colw')!==String(colw)){
+          t.setAttribute('data-colw',colw);t.style.setProperty('--colw',colw+'px');
+          (function(sc2){
+            setTimeout(function(){try{
+              var wk=t.matches('table.rep[dir="ltr"]');
+              var rtl=getComputedStyle(sc2).direction==='rtl';
+              if(!wk){sc2.scrollLeft=0}
+              else if(sc2.scrollWidth>sc2.clientWidth){sc2.scrollLeft=rtl?-(sc2.scrollWidth-sc2.clientWidth):0}
+              else{sc2.scrollLeft=0}
+            }catch(e){}},40);
+          })(sc);
+        }
+      }
+    }catch(e){}
+  }
+  window.__fitCols=fitCols;
+  function fit(){
+    try{
+      fitCols();
+      var t=document.querySelector('#view table.rep[dir="ltr"]'); if(!t)return;
+      var cells=t.querySelectorAll('td');
+      for(var i=0;i<cells.length;i++){
+        var c=cells[i], ins=c.querySelectorAll('input.cellin');
+        if(ins.length){for(var j=0;j<ins.length;j++)fitEl(ins[j]);}
+        else if(!c.children.length&&!c.classList.contains('lbl'))fitEl(c);
+      }
+    }catch(e){}
+  }
+  window.__fitRep=fit;
+  function later(){clearTimeout(pending);pending=setTimeout(fit,90)}
+  window.addEventListener('resize',later);
+  window.addEventListener('orientationchange',later);
+  document.addEventListener('DOMContentLoaded',function(){
+    var v=document.getElementById('view');
+    if(v){try{new MutationObserver(later).observe(v,{childList:true,subtree:true})}catch(e){}}
+    later();
+  });
+  document.addEventListener('input',function(e){var t=e.target;if(t&&t.closest&&t.closest('table.rep[dir="ltr"]'))later()},true);
+  document.addEventListener('click',function(e){setTimeout(fit,150);setTimeout(fit,420)},true);
+})();
+</script>
 </body></html>
