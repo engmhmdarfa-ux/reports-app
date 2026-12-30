@@ -770,10 +770,7 @@ setTimeout(hide,2500);
 .rfs .rfs-p{background:#EEF5F2;color:#214332}
 .rfs .rfs-y{background:#F4FAF7;color:#3f5f58;border:1px solid #E4ECE9}
 .rfs .rfs-b{background:#FDF6E4;color:#8A6A1F}
-.rfs .rfs-x{background:#EAF1FA;color:#2B4A78}
-.rfs .rfs-acts{display:flex;gap:6px;margin-top:9px}
-.rfs .rfs-acts .rfs-b2{display:inline-block;font-family:inherit;font-size:11px;font-weight:800;line-height:1.5;border-radius:8px;padding:4px 12px;background:#E6F4FD;color:#1273A6;border:1px solid #C9E6F8;text-decoration:none}
-.rfs .rfs-acts .rfs-b2:active{background:#D8ECFB}
+.rfs .rfs-new{background:var(--yolk,#D0A858);color:#3b2a05}
 .rfs .rfs-s{font-size:12.5px;line-height:1.85;color:#3d554c;margin-top:6px}
 .rfs .rfs-empty{background:var(--card,#fff);border:1px dashed var(--brandDark,#bfe0d5);border-radius:16px;padding:18px 14px;text-align:center;color:var(--mute,#3f5f58);font-size:12.5px;font-weight:700;line-height:1.9}
 .rfs .rfs-empty b{display:block;font-size:14px;color:var(--ink,#06231c);margin-bottom:5px}
@@ -790,6 +787,11 @@ setTimeout(hide,2500);
 .rfs .rfs-actions{display:flex;gap:8px}
 .rfs .rfs-del{background:#fdeceb;color:#a8321f;font:inherit;font-size:11px;font-weight:800;border:0;border-radius:9px;padding:5px 10px;cursor:pointer;margin-top:8px}
 .rfs .rfs-note{font-size:11px;font-weight:700;color:#9BB0A7;margin:10px 4px 0;line-height:1.9}
+
+.rfs .rfs-x{background:#EAF1FA;color:#2B4A78}
+.rfs .rfs-acts{display:flex;gap:6px;margin-top:9px}
+.rfs .rfs-acts .rfs-b2{display:inline-block;font-family:inherit;font-size:11px;font-weight:800;line-height:1.5;border-radius:8px;padding:4px 12px;background:#E6F4FD;color:#1273A6;border:1px solid #C9E6F8;text-decoration:none}
+.rfs .rfs-acts .rfs-b2:active{background:#D8ECFB}
 
 </style>
 <template id="refsTpl">
@@ -811,14 +813,69 @@ setTimeout(hide,2500);
 /* ============================================================
    مراجع «تقارير المحطة» — بيانات بند «مراجع»
    كل مرجع: t = العنوان، p = الجهة/الناشر، y = السنة، u = الرابط، s = ملخص سطر بالعربي
+   n: true = مرجع حديث — بيظهر عليه شارة «جديد»
    u = docs/refs/xxx.pdf للـPDF المحمّل جوه الموقع، و src = الرابط الأصلي للتوثيق
    المراجع اللي مش PDF عليها ext:true وبتفتح على موقعها الخارجي
-   القسم «مراجعي» فاضي بالعربي — مراجع محمد بنتخزن في localStorage تحت المفتاح refsMy
+   القسم «مراجعي» فاضي بالعربي — مراجع محمد بتتخزن في localStorage تحت المفتاح refsMy
    ============================================================ */
 const REFS = [
  {
   "sec": "الجدود",
   "items": [
+   {
+    "t": "Achieving reproductive performance and quality chicks with modern broiler breeders",
+    "p": "Journal of Applied Poultry Research",
+    "y": "2025",
+    "u": "https://doi.org/10.1016/j.japr.2025.100539",
+    "s": "مراجعة 2025 لأحدث اللي بيحقق خصوبة وإنتاج كتكوت كويس من قطيع الأمهات/الجدود الحديث.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Worldwide researches on broiler breeders: A 25-year bibliometric review",
+    "p": "Poultry Science",
+    "y": "2025",
+    "u": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12455124/",
+    "s": "خريطة أبحاث الأمهات آخر 25 سنة — تعرف منها أهم الموضوعات والمراجع اللي تستحق القراءة.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Body weight optimization of broiler breeder hens. 2. Reproductive performance",
+    "p": "Poultry Science",
+    "y": "2025",
+    "u": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12510006/",
+    "s": "ضبط وزن الأمهات وأثره على الإنتاج والخصوبة — أرقام تجريبية تقارن بيها.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "How concerned should we be about broiler breeder fertility declines?",
+    "p": "Poultry Science",
+    "y": "2025",
+    "u": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11951003/",
+    "s": "انخفاض خصوبة الأمهات عالميًا: أسبابه وحدوده وردّه على المبالغات.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Terrestrial Animal Health Code — 33rd edition",
+    "p": "WOAH",
+    "y": "2025",
+    "u": "https://doi.org/10.20506/woah.3723",
+    "s": "الإصدار 33 من مدونة WOAH — المرجع الدولي المحدّث للأمن الحيوي والأمراض.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Managing Open-Sided Housing: Breeding Stock",
+    "p": "Aviagen",
+    "y": "2024",
+    "u": "docs/refs/aviagen-open-sided-housing-2024.pdf",
+    "s": "إدارة العنابر المفتوحة (تهوية، كثافة، فرشة، حرارة) — الأقرب لظروف المحطة في مصر.",
+    "n": true,
+    "src": "https://aviagen.com/assets/Tech_Center/BB_Resources_Tools/AviagenBookletOpen-sidedBreederHouses_EN_24.pdf"
+   },
    {
     "t": "COBB 500 Grandparent Management Guide",
     "p": "Cobb-Vantress",
@@ -858,14 +915,6 @@ const REFS = [
     "u": "docs/refs/aviagen-lighting-breeders-2009.pdf",
     "s": "برنامج الإضاءة بالتفصيل: عدد الساعات، شدة الإضاءة، والتحفيز الضوئي وأثره على العمر عند أول بيضة.",
     "src": "https://aviagen.com/assets/Tech_Center/Broiler_Breeder_Tech_Articles/English/Lighting_for_Breeders.pdf"
-   },
-   {
-    "t": "Managing Open-Sided Housing: Breeding Stock",
-    "p": "Aviagen",
-    "y": "2024",
-    "u": "docs/refs/aviagen-open-sided-housing-2024.pdf",
-    "s": "إدارة العنابر المفتوحة (تهوية، كثافة، فرشة، حرارة) — الأقرب لظروف المحطة في مصر.",
-    "src": "https://aviagen.com/assets/Tech_Center/BB_Resources_Tools/AviagenBookletOpen-sidedBreederHouses_EN_24.pdf"
    },
    {
     "t": "Broiler Breeder Growth Profile",
@@ -937,6 +986,96 @@ const REFS = [
   "sec": "معاملات الديوك",
   "items": [
    {
+    "t": "Commingled or sex-separate rearing on body composition, testicular development, and reproductive performance of broiler breeder cockerels",
+    "p": "Journal of Applied Poultry Research",
+    "y": "2026",
+    "u": "https://doi.org/10.1016/j.japr.2026.100667",
+    "s": "تربية الديوك مختلطة مع الفرخات ولا منفصلة — تأثيرها على الجسم وتطور الخصية والخصوبة.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Age and body weight as determinants of semen quality and sperm motility in Ross 308 broiler breeder males",
+    "p": "Revista Brasileira de Zootecnia",
+    "y": "2026",
+    "u": "https://rbz.org.br/article/age-and-body-weight-as-determinants-of-semen-quality-and-sperm-motility-in-ross-308-broiler-breeder-males/",
+    "s": "العمر والوزن وإزاي بيحددوا جودة السائل المنوي وحركة الحيوانات المنوية في ديك Ross 308.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Dietary supplementation with L-carnitine and L-arginine improves testicular development and reproductive potential on aged broiler breeder roosters",
+    "p": "Animal Reproduction Science",
+    "y": "2026",
+    "u": "https://doi.org/10.1016/j.anireprosci.2026.108124",
+    "s": "إضافة الكارنتين والأرجينين للعلف لتحسين خصوبة الديوك الكبيرة في السن.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Cobb MX Male Management Supplement",
+    "p": "Cobb-Vantress",
+    "y": "2026",
+    "u": "docs/refs/cobb-mx-male-supplement-2026.pdf",
+    "s": "أرقام وزن وعلف ديك MX أسبوع بأسبوع — المرجع اللي تقيس عليه دوكة القطيع.",
+    "n": true,
+    "src": "https://www.cobbgenetics.com/assets/Cobb-Files/Cobb-MX-Male-Supplement-3-13-2026-v2.pdf"
+   },
+   {
+    "t": "Management and Nutrition Factors that Impact Broiler Breeder Fertility",
+    "p": "Arkansas Poultry Science Symposium",
+    "y": "2026",
+    "u": "https://scholarworks.uark.edu/panc/vol2026/iss1/1",
+    "s": "ملخص مؤتمر عن عوامل الإدارة والتغذية اللي بتأثر في خصوبة قطيع الأمهات.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Physiological impacts of overweight on semen parameters and fertility in male broiler breeders",
+    "p": "Poultry Science",
+    "y": "2025",
+    "u": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11910707/",
+    "s": "زيادة وزن الديك وأثرها على السائل المنوي والخصوبة — أرقام تبرر ضبط العلف.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Effect of dietary supplementation of spray-dried plasma on performance and semen quality in aging broiler breeders",
+    "p": "Animal Reproduction",
+    "y": "2025",
+    "u": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12212462/",
+    "s": "تجربة تغذية على الديوك الكبيرة: بلازما مجففة بالرش وأثرها على جودة السائل المنوي.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Aggressive Mating Behavior in Roosters (Gallus gallus domesticus): A Narrative Review of Behavioral Patterns",
+    "p": "Life (MDPI)",
+    "y": "2025",
+    "u": "https://www.mdpi.com/2075-1729/15/8/1232",
+    "s": "السلوك الجنسي العدواني في الديوك — يفسر جروح الإناث ونسبة الذكور المطلوبة.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Relative Effectiveness of Spiking and Intra-spiking on Broiler Breeder Production, Hatchability and Fertility",
+    "p": "Archives of Razi Institute",
+    "y": "2025",
+    "u": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13222422/",
+    "s": "دراسة بتقارن spiking وintra-spiking بالأرقام — قرار عملي مش رأي.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Recent strategies to mitigate reproductive aging in male broiler breeders: A review",
+    "p": "Animal Reproduction Science",
+    "y": "2024",
+    "u": "https://doi.org/10.1016/j.anireprosci.2024.107570",
+    "s": "تدهور خصوبة الديك مع العمر — أسبابه والاستراتيجيات الحديثة لتقليله.",
+    "n": true,
+    "ext": true
+   },
+   {
     "t": "Managing the Modern Broiler Breeder Male",
     "p": "Aviagen",
     "y": "2008",
@@ -959,14 +1098,6 @@ const REFS = [
     "u": "docs/refs/cobb-spiking-tips.pdf",
     "s": "نسب الذكور والـspiking: إمتى تزوّد ذكور وإمتى تستبدل — قواعد Cobb.",
     "src": "https://cobbgenetics.tz/assets/Cobb-Files/SpikingTips.pdf"
-   },
-   {
-    "t": "Cobb MX Male Management Supplement",
-    "p": "Cobb-Vantress",
-    "y": "2026",
-    "u": "docs/refs/cobb-mx-male-supplement-2026.pdf",
-    "s": "أرقام وزن وعلف ديك MX أسبوع بأسبوع — المرجع اللي تقيس عليه دوكة القطيع.",
-    "src": "https://www.cobbgenetics.com/assets/Cobb-Files/Cobb-MX-Male-Supplement-3-13-2026-v2.pdf"
    },
    {
     "t": "CX1054 Male Management Supplement",
@@ -1009,27 +1140,11 @@ const REFS = [
     "ext": true
    },
    {
-    "t": "Recent strategies to mitigate reproductive aging in male broiler breeders: A review",
-    "p": "Animal Reproduction Science",
-    "y": "2024",
-    "u": "https://doi.org/10.1016/j.anireprosci.2024.107570",
-    "s": "تدهور خصوبة الديك مع العمر — أسبابه والاستراتيجيات الحديثة لتقليله.",
-    "ext": true
-   },
-   {
     "t": "Spiking applications in broiler breeders and its effect on reproduction performance",
     "p": "World's Poultry Science Journal",
     "y": "2023",
     "u": "https://doi.org/10.1080/00439339.2023.2208386",
     "s": "مراجعة علمية بتقارن طرق الـspiking وأثرها على الإنتاج والفقس.",
-    "ext": true
-   },
-   {
-    "t": "Relative Effectiveness of Spiking and Intra-spiking on Broiler Breeder Production, Hatchability and Fertility",
-    "p": "Archives of Razi Institute",
-    "y": "2025",
-    "u": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13222422/",
-    "s": "دراسة بتقارن spiking وintra-spiking بالأرقام — قرار عملي مش رأي.",
     "ext": true
    },
    {
@@ -1039,20 +1154,84 @@ const REFS = [
     "u": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7647795/",
     "s": "التغذية والفيتامينات والأحماض الدهنية وأثرها على خصوبة الديك.",
     "ext": true
-   },
-   {
-    "t": "Management and Nutrition Factors that Impact Broiler Breeder Fertility",
-    "p": "Arkansas Poultry Science Symposium",
-    "y": "2026",
-    "u": "https://scholarworks.uark.edu/panc/vol2026/iss1/1",
-    "s": "ملخص مؤتمر عن عوامل الإدارة والتغذية اللي بتأثر في خصوبة قطيع الأمهات.",
-    "ext": true
    }
   ]
  },
  {
   "sec": "معاملات الفرخات",
   "items": [
+   {
+    "t": "The effect of feed and water provision strategies on broiler breeder pullet performance and welfare",
+    "p": "Frontiers in Veterinary Science",
+    "y": "2025",
+    "u": "https://www.frontiersin.org/journals/veterinary-science/articles/10.3389/fvets.2025.1611967/full",
+    "s": "طرق تقديم العلف والمياه للفرخات وأثرها على الأداء والرفق والتجانس.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Brooding Practices to Optimize Broiler Breeder Development",
+    "p": "Alabama Cooperative Extension System",
+    "y": "2025",
+    "u": "https://www.aces.edu/blog/topics/commercial-poultry/brooding-practices-to-optimize-broiler-breeder-development/",
+    "s": "ممارسات الحضانة في أول أسبوعين اللي تبني فرخة سليمة — دليل إرشادي عملي.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Rearing enrichment affects perching behaviour and bone strength in pullets and in free-range hens",
+    "p": "Veterinary and Animal Science",
+    "y": "2025",
+    "u": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12144499/",
+    "s": "إثراء بيئة الرعاية (مجاثم وأدوات) وأثره على السلوك وقوة العظام.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Management Guide Parent Stock",
+    "p": "Lohmann Breeders",
+    "y": "2025",
+    "u": "docs/refs/lohmann-ps-guide-2025.pdf",
+    "s": "نفس المراحل لسلالات Lohmann — أرقام وزن وعلف وإضاءة للمقارنة.",
+    "n": true,
+    "src": "https://lohmann-breeders.com/files/downloads/MG/Parent%20Stock/LB_MG_PS_EN_02.25_V03-25_low.pdf"
+   },
+   {
+    "t": "Effects of different feeding strategies on behavior and performance in broiler breeder pullets",
+    "p": "Poultry Science",
+    "y": "2024",
+    "u": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11465149/",
+    "s": "مقارنة استراتيجيات علف مختلفة للفرخات: السلوك والوزن والتجانس.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Body weight optimization of broiler breeder hens. 1. Pullet growth, feed efficiency, carcass composition, and sexual maturation",
+    "p": "Poultry Science",
+    "y": "2024",
+    "u": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11564938/",
+    "s": "ضبط وزن الفرخة من الرعاية: النمو وكفاءة العلف وبداية البلوغ الجنسي.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Pocket Guide 2024 — Rearing 0 to 20 Weeks (Ross)",
+    "p": "Aviagen",
+    "y": "2024",
+    "u": "docs/refs/ross-pocket-guide-rearing-2024.pdf",
+    "s": "مختصر جيب للرعاية من 0 لـ20 أسبوع — سريع في الميدان.",
+    "n": true,
+    "src": "https://aviagen.com/assets/Tech_Center/Ross_PS/Ross_PS_PocketGuide_Rearing_2024-EN.pdf"
+   },
+   {
+    "t": "Pocket Guide 2024 — Rearing 0 to 20 Weeks (Arbor Acres)",
+    "p": "Aviagen",
+    "y": "2024",
+    "u": "docs/refs/aa-pocket-guide-rearing-2024.pdf",
+    "s": "نفس المختصر لسلالة Arbor Acres.",
+    "n": true,
+    "src": "https://aviagen.com/assets/Tech_Center/AA_Breeder_ParentStock/Arbor_Acres_PS_PocketGuide_Rearing_2024-EN.pdf"
+   },
    {
     "t": "Technical Update: Growing Management of Commercial Pullets",
     "p": "Hy-Line International",
@@ -1068,30 +1247,6 @@ const REFS = [
     "u": "docs/refs/hyline-brown-ps-guide-2023.pdf",
     "s": "دليل كامل لقطيع الأمهات البني: من الرعاية للإنتاج، بأرقام وزن وعلف.",
     "src": "https://www.hyline.com/filesimages/Hy-Line-Products/Hy-Line-Product-PDFs/Brown/BRN%20PS%20ENG.pdf"
-   },
-   {
-    "t": "Management Guide Parent Stock",
-    "p": "Lohmann Breeders",
-    "y": "2025",
-    "u": "docs/refs/lohmann-ps-guide-2025.pdf",
-    "s": "نفس المراحل لسلالات Lohmann — أرقام وزن وعلف وإضاءة للمقارنة.",
-    "src": "https://lohmann-breeders.com/files/downloads/MG/Parent%20Stock/LB_MG_PS_EN_02.25_V03-25_low.pdf"
-   },
-   {
-    "t": "Pocket Guide 2024 — Rearing 0 to 20 Weeks (Ross)",
-    "p": "Aviagen",
-    "y": "2024",
-    "u": "docs/refs/ross-pocket-guide-rearing-2024.pdf",
-    "s": "مختصر جيب للرعاية من 0 لـ20 أسبوع — سريع في الميدان.",
-    "src": "https://aviagen.com/assets/Tech_Center/Ross_PS/Ross_PS_PocketGuide_Rearing_2024-EN.pdf"
-   },
-   {
-    "t": "Pocket Guide 2024 — Rearing 0 to 20 Weeks (Arbor Acres)",
-    "p": "Aviagen",
-    "y": "2024",
-    "u": "docs/refs/aa-pocket-guide-rearing-2024.pdf",
-    "s": "نفس المختصر لسلالة Arbor Acres.",
-    "src": "https://aviagen.com/assets/Tech_Center/AA_Breeder_ParentStock/Arbor_Acres_PS_PocketGuide_Rearing_2024-EN.pdf"
    },
    {
     "t": "Cobb Breeder Management Guide",
@@ -1147,12 +1302,67 @@ const REFS = [
   "sec": "معاملات البيض",
   "items": [
    {
-    "t": "Hatchery Management Guide",
+    "t": "Effects of egg handling, storage, and incubation management on hatchability, embryo development, and chick quality in broiler chickens: A narrative review",
+    "p": "Open Veterinary Journal",
+    "y": "2026",
+    "u": "https://doi.org/10.5455/ovj.2026.v16.i8.3",
+    "s": "مراجعة 2026 لكل خطوات البيض من الجمع للتخزين للتفريخ وأثرها على الفقس وجودة الكتكوت.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Evaluating alternative disinfection methods for fertile broiler breeder eggs: a systematic review and meta-analysis",
+    "p": "World's Poultry Science Journal",
+    "y": "2025",
+    "u": "https://doi.org/10.1080/00439339.2025.2585416",
+    "s": "ميتا-تحليل لبدائل تطهير بيض التفريخ غير الفورمالدهيد — أرقام مقارنة.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Inactivation of Salmonella and avian pathogens on hatchery eggs using gas phase hydroxyl-radical process vs formaldehyde fumigation",
+    "p": "Poultry Science",
+    "y": "2025",
+    "u": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11995050/",
+    "s": "مقارنة تطهير بيض المعمل بالجذور الهيدروكسيلية مقابل الفورمالدهيد: الفاعلية والفقس.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Effects of hatching egg storage duration and warming rate from storage to incubation temperature on morphological broiler embryo development",
+    "p": "Poultry Science",
+    "y": "2025",
+    "u": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12414264/",
+    "s": "مدة التخزين وسرعة التسخين من المخزن لحرارة السيت — أثرها على تطور الجنين.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Formaldehyde Fumigation: Antibacterial Profile and Toxic Effects on Hatching Eggs",
+    "p": "Toxics (MDPI)",
+    "y": "2025",
+    "u": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12567859/",
+    "s": "الفورمالدهيد: فاعليته البكتيرية وسميته على البيضة — احتياطات واجبة.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Research Note: The influence of storage duration and short periods of incubation during egg storage on hatching performance",
+    "p": "Poultry Science",
+    "y": "2025",
+    "u": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12590130/",
+    "s": "فترات تفريخ قصيرة أثناء التخزين (SPIDES) مع مدة تخزين طويلة — أثرها على الفقس.",
+    "n": true,
+    "ext": true
+   },
+   {
+    "t": "Hatcher Management Program",
     "p": "Cobb-Vantress",
-    "y": "2020",
-    "u": "docs/refs/cobb-hatchery-guide-2020.pdf",
-    "s": "دليل المعمل الكامل: جمع البيض، التخزين، التفريخ، الفقس وإدارة الكتاكيت.",
-    "src": "https://alec.tamu.edu/wp-content/uploads/sites/3/2023/02/Hatchery_Management_Guide.pdf"
+    "y": "2025",
+    "u": "docs/refs/cobb-hatcher-management-2025.pdf",
+    "s": "إدارة الهاتشر: توقيت السحب، نافذة الفقس، وحرارة الطير عند السحب.",
+    "n": true,
+    "src": "https://www.cobbgenetics.com/assets/Cobb-Files/Hatcher-Management_2025_English.pdf"
    },
    {
     "t": "Management Guide Hatchery",
@@ -1160,7 +1370,16 @@ const REFS = [
     "y": "2024",
     "u": "docs/refs/lohmann-hatchery-guide-2024.pdf",
     "s": "نفس المراحل بأرقام تشغيل: حرارة، رطوبة، تقليب، تهوية.",
+    "n": true,
     "src": "https://lohmann-breeders.com/files/downloads/MG/e-Guides/Alternative/English/PDFs/LB_eMG_Hatchery_EN_05.24_V1-24_low.pdf"
+   },
+   {
+    "t": "Hatchery Management Guide",
+    "p": "Cobb-Vantress",
+    "y": "2020",
+    "u": "docs/refs/cobb-hatchery-guide-2020.pdf",
+    "s": "دليل المعمل الكامل: جمع البيض، التخزين، التفريخ، الفقس وإدارة الكتاكيت.",
+    "src": "https://alec.tamu.edu/wp-content/uploads/sites/3/2023/02/Hatchery_Management_Guide.pdf"
    },
    {
     "t": "Incubation Guide",
@@ -1185,14 +1404,6 @@ const REFS = [
     "u": "docs/refs/aviagen-spides-hatchery.pdf",
     "s": "تخزين البيض لفترة طويلة: تقنية SPIDES لتقليل الخسارة في نسبة الفقس.",
     "src": "https://aviagen.com/assets/Tech_Center/Ross_Tech_Articles/ROSS_Best_Practices_in_the-Hatchery_SPIDES_EN.pdf"
-   },
-   {
-    "t": "Hatcher Management Program",
-    "p": "Cobb-Vantress",
-    "y": "2025",
-    "u": "docs/refs/cobb-hatcher-management-2025.pdf",
-    "s": "إدارة الهاتشر: توقيت السحب، نافذة الفقس، وحرارة الطير عند السحب.",
-    "src": "https://www.cobbgenetics.com/assets/Cobb-Files/Hatcher-Management_2025_English.pdf"
    },
    {
     "t": "Hatching Egg Storage Period",
@@ -1337,13 +1548,19 @@ const REFS = [
     var nq = norm(q);
     return norm(it.t).indexOf(nq) >= 0 || norm(it.p).indexOf(nq) >= 0 || norm(it.s).indexOf(nq) >= 0;
   }
-  function cardLib(it, i){
+  function meta(it){
     var b = it.ext ? 'موقع خارجي' : badge(it.u);
     var bc = it.ext ? 'rfs-x' : 'rfs-b';
-    var inner = '<div class="rfs-t"><em>' + (i + 1) + '</em><span>' + esc(it.t) + '</span></div>'
-      + '<div class="rfs-m"><span class="rfs-p">' + esc(it.p || '—') + '</span>'
+    return '<div class="rfs-m">'
+      + (it.n ? '<span class="rfs-new">جديد</span>' : '')
+      + '<span class="rfs-p">' + esc(it.p || '—') + '</span>'
       + (it.y ? '<span class="rfs-y">' + esc(it.y) + '</span>' : '')
-      + (b ? '<span class="'+bc+'">' + b + '</span>' : '') + '</div>'
+      + (b ? '<span class="'+bc+'">' + b + '</span>' : '')
+      + '</div>';
+  }
+  function cardLib(it, i){
+    var inner = '<div class="rfs-t"><em>' + (i + 1) + '</em><span>' + esc(it.t) + '</span></div>'
+      + meta(it)
       + (it.s ? '<div class="rfs-s">' + esc(it.s) + '</div>' : '');
     if(!it.ext && /\.pdf$/i.test(it.u||'')){
       var fn=String(it.u).split('/').pop();
@@ -1357,15 +1574,12 @@ const REFS = [
     return '<a class="rfs-card" href="' + esc(it.u) + '" target="_blank" rel="noopener">' + inner + '</a>';
   }
   function cardMine(it, i){
-    var b = badge(it.u);
     var title = it.u
       ? '<a href="' + esc(it.u) + '" target="_blank" rel="noopener">' + esc(it.t) + '</a>'
       : esc(it.t);
     return '<div class="rfs-card">'
       + '<div class="rfs-t"><em>' + (i + 1) + '</em><span>' + title + '</span></div>'
-      + '<div class="rfs-m"><span class="rfs-p">' + esc(it.p || 'مرجعي') + '</span>'
-      + (it.y ? '<span class="rfs-y">' + esc(it.y) + '</span>' : '')
-      + (b ? '<span class="rfs-b">' + b + '</span>' : '') + '</div>'
+      + meta({ p: it.p || 'مرجعي', y: it.y, u: it.u, n: it.n })
       + (it.s ? '<div class="rfs-s">' + esc(it.s) + '</div>' : '')
       + '<button class="rfs-del" data-del="' + i + '">حذف</button>'
       + '</div>';
@@ -1380,7 +1594,7 @@ const REFS = [
       + '<div class="rfs-frow"><label>السنة</label><input data-f="y" inputmode="numeric" placeholder="2026"></div>'
       + '<div class="rfs-frow"><label>الرابط — اختياري</label><input data-f="u" inputmode="url" dir="ltr" placeholder="https://"></div>'
       + '<div class="rfs-frow"><label>ملخص سطر</label><textarea data-f="s" rows="2" placeholder="المرجع ده بيفيد في إيه"></textarea></div>'
-      + '<div class="rfs-actions"><button class="rfs-btn p" data-rfssave>حفظ المرجع</button><button class="rfs-btn s" data-cancel>إلغاء</button></div>'
+      + '<div class="rfs-actions"><button class="rfs-btn p" data-save>حفظ المرجع</button><button class="rfs-btn s" data-cancel>إلغاء</button></div>'
       + '</div>';
   }
   function mySection(){
@@ -1399,7 +1613,10 @@ const REFS = [
     var total = 0;
     R.forEach(function(s){ if (s.sec !== 'مراجعي') total += (s.items || []).length; });
 
+    var recentN = 0;
+    R.forEach(function(s){ recentN += (s.items || []).filter(function(it){ return it.n; }).length; });
     var ch = '<button class="rfs-chip' + (cur === 'all' ? ' on' : '') + '" data-chip="all">الكل<i>' + total + '</i></button>';
+    if (recentN) ch += '<button class="rfs-chip' + (cur === 'new' ? ' on' : '') + '" data-chip="new">جديد<i>' + recentN + '</i></button>';
     R.forEach(function(s, i){
       var n = (s.sec === 'مراجعي') ? mine().length : (s.items || []).length;
       ch += '<button class="rfs-chip' + (cur === String(i) ? ' on' : '') + '" data-chip="' + i + '">' + esc(s.sec) + '<i>' + n + '</i></button>';
@@ -1408,9 +1625,9 @@ const REFS = [
 
     var out = '', shown = 0;
     R.forEach(function(s, i){
-      if (cur !== 'all' && cur !== String(i)) return;
+      if (cur !== 'all' && cur !== 'new' && cur !== String(i)) return;
       if (s.sec === 'مراجعي') { out += mySection(); return; }
-      var list = (s.items || []).filter(hit);
+      var list = (s.items || []).filter(hit).filter(function(it){ return cur !== 'new' || it.n; });
       if (!list.length) return;
       shown += list.length;
       out += head(s.sec, list.length) + list.map(cardLib).join('');
@@ -1423,9 +1640,7 @@ const REFS = [
   }
   function onClick(e){
     var t = e.target, b;
-    if ((b = t.closest('[data-chip]'))) {
-      cur = b.getAttribute('data-chip'); adding = false; render(); return;
-    }
+    if ((b = t.closest('[data-chip]'))) { cur = b.getAttribute('data-chip'); adding = false; render(); return; }
     if (t.closest('[data-add]')) { adding = true; render(); return; }
     if (t.closest('[data-cancel]')) { adding = false; render(); return; }
     if ((b = t.closest('[data-del]'))) {
@@ -1433,7 +1648,7 @@ const REFS = [
       if (!confirm('تحذف المرجع ده؟')) return;
       var arr = mine(); arr.splice(i, 1); saveMine(arr); render(); return;
     }
-    if (t.closest('[data-rfssave]')) {
+    if (t.closest('[data-save]')) {
       var f = {}, ok = true;
       ['t','p','y','u','s'].forEach(function(k){
         var el = root.querySelector('[data-f="' + k + '"]');
@@ -3151,7 +3366,7 @@ function render(){
     const __cloudOn=(function(){try{var u=(typeof __authGet==='function')?__authGet():null;return !!(u&&u.currentUser&&String(u.currentUser.email||''))}catch(e){return false}})();
     $('view').innerHTML=`<div class="card"><b>تقارير المحطة</b>
       <div class="frow"><label>الإصدار</label><b>.${__ver}</b></div>
-      ${(typeof window!=='undefined'&&window.AndroidApp)?`<div class="frow"><label>تحديث التطبيق</label><button type="button" class="abtn" data-apkupd id="apkUpdBtn" style="padding:5px 12px;font-size:12px">تحديث التطبيق</button></div>`:''}
+      ${(typeof window!=='undefined'&&window.AndroidApp)?`<div class="frow"><label>تحديث التطبيق</label><button type="button" class="abtn" data-apkupd id="apkUpdBtn" style="padding:5px 12px;font-size:12px">تحديث التطبيق</button></div>`:`<div class="frow"><label>التحديث التلقائي</label><button type="button" class="abtn" data-au>${__autoOn("autoUpd")?"مفعّل":"مقفول"}</button></div><div class="frow"><label>التنزيل التلقائي</label><button type="button" class="abtn" data-ad>${__autoOn("autoDl")?"مفعّل":"مقفول"}</button></div>`:''}
       <div class="frow"><label>الحساب السحابي</label><b>${__cloudOn?'متصل بحساب':'غير متصل بحساب'}</b></div>
       <div class="frow"><label>المحطة</label><b>${safe(String(stn||'—'))}</b></div>
       ${inAppShell()
@@ -12574,4 +12789,52 @@ body.devsmode #date,body.devsmode #prev,body.devsmode #next,body.devsmode #day,b
 button.abtn{display:inline-block;width:auto;margin:0;padding:4px 10px;border-radius:8px;background:#E6F4FD;color:#1273A6;border:1px solid #C9E6F8;font-family:inherit;font-size:11px;font-weight:800;line-height:1.5;box-shadow:none}
 button.abtn:active{background:#D8ECFB}
 </style>
+
+<script>
+/* 2026-12-29.114000: سويتشين التحديث/التنزيل التلقائي + جسور الشل */
+window.__autoOn=function(k){try{return window.localStorage.getItem(k)==='1'}catch(e){return false}};
+function __syncPrefs(){
+  try{
+    var u=window.__autoOn('autoUpd'), d=window.__autoOn('autoDl');
+    if(window.AndroidApp&&typeof window.AndroidApp.setUpdatePrefs==='function') window.AndroidApp.setUpdatePrefs(!!u,!!d);
+  }catch(e){}
+}
+window.__syncPrefs=__syncPrefs;
+function __bar(msg,btn,fn){
+  try{
+    var b=document.getElementById('__updNote');
+    if(!b){ b=document.createElement('div'); b.id='__updNote';
+      b.style.cssText='position:fixed;left:10px;right:10px;bottom:76px;z-index:9998;background:#fff;border:1px solid #C9E6F8;border-radius:12px;padding:10px 12px;box-shadow:0 6px 18px #0000001f;display:flex;align-items:center;gap:8px;font-family:Cairo,Tahoma,sans-serif;direction:rtl';
+      document.body.appendChild(b); }
+    b.innerHTML='<span style="flex:1 1 auto;font-size:12px;font-weight:800;color:#214332">'+msg+'</span>';
+    if(btn){ var x=document.createElement('button'); x.textContent=btn;
+      x.style.cssText='flex:0 0 auto;font-family:inherit;font-size:11px;font-weight:800;border-radius:8px;padding:4px 10px;border:1px solid #C9E6F8;background:#E6F4FD;color:#1273A6';
+      x.onclick=fn; b.appendChild(x); }
+    var c=document.createElement('button'); c.textContent='×';
+    c.style.cssText='flex:0 0 auto;background:transparent;border:0;font-size:16px;font-weight:800;color:#6E857A;cursor:pointer';
+    c.onclick=function(){b.remove()}; b.appendChild(c);
+  }catch(e){}
+}
+window.__updateAvailable=function(v){
+  __bar('توجد نسخة جديدة'+(v?(' ('+v+')'):''),'تحديث',function(){
+    try{ if(window.AndroidApp&&typeof window.AndroidApp.checkUpdate==='function') return window.AndroidApp.checkUpdate(); }catch(e){}
+    try{ location.href='https://engmhmdarfa-ux.github.io/reports-app/apk/reports-app.apk'; }catch(e){}
+  });
+};
+window.__updateDownloaded=function(){
+  __bar('النسخة الجديدة اتنزّلت — دوس تثبيت','تثبيت',function(){
+    try{ if(window.AndroidApp&&typeof window.AndroidApp.installUpdate==='function') return window.AndroidApp.installUpdate(); }catch(e){}
+    try{ if(window.AndroidApp&&typeof window.AndroidApp.openUrl==='function') return window.AndroidApp.openUrl('https://engmhmdarfa-ux.github.io/reports-app/apk/reports-app.apk'); }catch(e){}
+  });
+};
+document.addEventListener('click',function(e){
+  var t=e.target.closest?e.target.closest('[data-au],[data-ad]'):null;
+  if(!t) return;
+  var k=t.hasAttribute('data-au')?'autoUpd':'autoDl';
+  try{ window.localStorage.setItem(k, window.__autoOn(k)?'0':'1'); }catch(x){}
+  __syncPrefs();
+  try{ render(); }catch(x){}
+});
+try{ if(window.__autoOn('autoUpd')||window.__autoOn('autoDl')) setTimeout(__syncPrefs,800); }catch(e){}
+</script>
 </body></html>
