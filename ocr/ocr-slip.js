@@ -127,7 +127,7 @@
     for (x = 0; x < cw; x++) {
       i = 0;
       while (i < ch) {
-        if (sub[i * cw + x]) { j = i; while (j < ch && sub[j * cw + x]) j++; if (j - i > ch * 0.6) for (k = i; k < j; k++) sub[k * cw + x] = 0; i = j; }
+        if (sub[i * cw + x]) { j = i; while (j < ch && sub[j * cw + x]) j++; if ((j - i > ch * 0.6 && (x <= 2 || x >= cw - 3)) || (j - i > ch * 0.9 && i <= 1 && j >= ch - 1)) for (k = i; k < j; k++) sub[k * cw + x] = 0; i = j; }
         else i++;
       }
     }
@@ -151,6 +151,7 @@
       if (ys < 0 || ink < 22) continue;
       var bw = b - a, bh = ye - ys + 1;
       if (bh <= 9 && bw >= 8 && ink < 260) continue;                 // شرطة أفقية
+      if (bw <= 3 && bh >= 0.85 * ch && (a <= 3 || b >= cw - 3)) continue;  // بقايا خط رأسي عند الحد
       if (ink < 0.16 * bw * bh && bh < 0.8 * ch) continue;            // خط رفيع = مش رقم
       groups.push({ a: a, b: b, y0: ys, y1: ye + 1, ink: ink });
     }
@@ -356,7 +357,10 @@
                 okd++; tx += c2.label; ds += c2.dist;
               }
               if (!okd) continue;
-              var sc2 = (ds / okd) + (Ld && LL !== Ld ? 0.6 : 0);   // ميل خفيف للتقدير القديم
+              var wsum = 0, wmax = 1, wmin = 1e9;
+              for (var wq = 0; wq < sg.length; wq++) { var wd = sg[wq][1] - sg[wq][0]; wsum += wd; if (wd > wmax) wmax = wd; if (wd < wmin) wmin = wd; }
+              var wmean = wsum / Math.max(1, sg.length);
+              var sc2 = (ds / okd) + (Ld && LL !== Ld ? 0.6 : 0) + 0.45 * (LL - 1) + (wmean > 0 ? 0.25 * ((wmax - wmin) / wmean) : 0) + (wmean > 0 && wmin < 0.35 * wmean ? 1.0 : 0);   // ميل خفيف للتقدير القديم
               if (!best || sc2 < best.sc) best = { sc: sc2, tx: tx, ds: ds, n: okd, segs: sg };
             }
             if (best) { text = best.tx; dist = best.ds; n = best.n; segs = best.segs; }
