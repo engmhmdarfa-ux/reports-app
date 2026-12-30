@@ -2555,7 +2555,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.208200';
+const BUILD='2026-12-30.208300';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -5035,26 +5035,34 @@ function lineCmp(rows){
   const r1=rows.map(function(o){const isLow=(low&&o===low);
     return '<td style="padding:4px 1px;font-weight:800;color:'+(isLow?'#E24137':'#214332')+';'+(isLow?'background:#fdf2f1;':'')+'">'+(o.eggs>0?pc(o.prod):'—')+'</td>'}).join('');
   const r2=rows.map(function(o){return '<td style="padding:4px 1px;font-weight:700;color:#4A5F55">'+(o.eggs>0?nf(o.eggs):'—')+'</td>'}).join('');
+  /* 2026-12-30.208300: سطرين صغيرين — إناث وأيام — عشان يبان الطيور اللي الحسبة ماشية عليها */
+  const r3=rows.map(function(o){return '<td style="padding:3px 1px;font-size:10px;font-weight:700;color:#B08F42">'+(o.fem>0?nf(o.fem):'—')+'</td>'}).join('');
+  const r4=rows.map(function(o){return '<td style="padding:3px 1px;font-size:10px;font-weight:700;color:#8A9A93">'+(o.days>0?o.days:'—')+'</td>'}).join('');
   const note=low?'أقل خط: <b style="color:#E24137">'+low.n+' — '+pc(low.prod)+'%</b>':'';
   return '<div class="card"><div class="wtxhead" style="margin:0 0 6px"><b>مقارنة الخطوط</b><span style="font-size:11px;color:#6E857A">الأسبوع الحالي</span></div>'
     +'<div class="scroll"><table style="table-layout:fixed;font-size:11.5px"><tr><th class="lblc" style="width:54px">الخط</th>'+head+'</tr>'
     +'<tr><th class="lblc">إنتاج %</th>'+r1+'</tr>'
-    +'<tr><th class="lblc">بيض</th>'+r2+'</tr></table></div>'
+    +'<tr><th class="lblc">بيض</th>'+r2+'</tr>'
+    +'<tr style="border-top:1px dashed #DCE5E1"><th class="lblc" style="font-size:10px">إناث</th>'+r3+'</tr>'
+    +'<tr><th class="lblc" style="font-size:10px">أيام</th>'+r4+'</tr></table></div>'
     +(note?'<div style="margin-top:8px;font-size:12px;font-weight:700;line-height:1.7">'+note+'</div>':'')
-    +'<div class="wkhint" style="margin:6px 0 0">الخلية الحمرا = أقل خط · إنتاج % = البيض ÷ الطيور ÷ أيام الأسبوع</div></div>';
+    +'<div class="wkhint" style="margin:6px 0 0">الخلية الحمرا = أقل خط · إنتاج % = البيض ÷ الإناث ÷ أيام الأسبوع</div></div>';
 }
 
 /* ===== شاشة «متابعة وتحليل»: منحنى الوزن + تنبيهات التحصينات + مقارنة الخطوط + تصدير الشهر ===== */
 function lineProd(){
+  /* 2026-12-30.208300: إنتاج % على الإناث بس زي التقرير الأسبوعي (آخر عدد إناث مسجل في الأسبوع، ولو مفيش خالص بياخد عدد الطيور) */
   const w=week(),out=[];
   L.forEach(function(h){
-    let eggs=0,days=0,end=0;
+    let eggs=0,days=0,end=0,fem=0;
     w.forEach(function(x){
       const st=stats(x.data,[h]);
       if(st.total){days++;eggs+=st.total}
       const b=num(x.data['birds'+h]);if(b)end=b;
+      const f=num(x.data['r1_fr_'+h]);if(f)fem=f;
     });
-    out.push({n:h,g:(h==='G'||h==='H')?'m':'f',eggs:eggs,days:days,end:end,prod:(end&&days)?eggs/(end*days)*100:0});
+    if(!fem)fem=end;
+    out.push({n:h,g:(h==='G'||h==='H')?'m':'f',eggs:eggs,days:days,end:end,fem:fem,prod:(fem&&days)?eggs/(fem*days)*100:0});
   });
   return out;
 }
