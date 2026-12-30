@@ -145,9 +145,12 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 
   var rz=null; window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){applySize();},250);});
   msgTxt.textContent='بيحمّل الملف…';
-  var task=pdfjsLib.getDocument({url:'docs/refs/'+f, standardFontDataUrl:'vendor/pdfjs/standard_fonts/'});
+  function openDoc(url){ return pdfjsLib.getDocument({url:url, standardFontDataUrl:'vendor/pdfjs/standard_fonts/'}); }
+  var REMOTE='https://engmhmdarfa-ux.github.io/reports-app/docs/refs/'+f;
+  var task=openDoc('docs/refs/'+f);
   task.onProgress=function(p){ if(p&&p.total){msgTxt.textContent='بيحمّل الملف… '+Math.round(p.loaded/p.total*100)+'%';} };
-  task.promise.then(function(doc){ pdf=doc; pages=doc.numPages; pageNo=1; pg.textContent='1 من '+pages; render(); })
+  task.promise.catch(function(){ return openDoc(REMOTE).promise; })
+    .then(function(doc){ pdf=doc; pages=doc.numPages; pageNo=1; pg.textContent='1 من '+pages; render(); })
     .catch(function(){ fail('الملف مش راضي يفتح'); });
 })();
 </script>
