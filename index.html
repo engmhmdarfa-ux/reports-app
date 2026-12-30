@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.200000';
+const BUILD='2026-12-29.201000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -3726,8 +3726,10 @@ function render(){
   var __ageShow=age;
   try{var __wi=__weekIn($('date').value);if(__wi>0)__ageShow=String(__wi)}catch(e){}
   var __wdone=0;try{__wdone=__weeksDone($('date').value)}catch(e){__wdone=0}
-  /* 2026-12-30.199000: «عمر القطيع بالأسبوع» = الأسابيع الكاملة اللي خلصت بس (الأسبوع الحالي لسه مفتوح) */
-  if(document.activeElement!=$('age'))$('age').value=(__wdone||'');
+  /* 2026-12-30.199000: «عمر القطيع بالأسبوع» = الأسابيع الكاملة اللي خلصت بس (الأسبوع الحالي لسه مفتوح)
+     2026-12-30.201000: في صفحة الأسبوعي بس بنكتب الأسبوع اللي إحنا فيه، لأن القياسات اللي تحته بتاعته */
+  var __ageDisp=(tab==='week')?(__ageShow||''):(__wdone||'');
+  if(document.activeElement!=$('age'))$('age').value=__ageDisp;
   if(tab=='home'){const s=stats(d,L),t=w.map(x=>stats(x.data,L).total),max=Math.max(...t,1);
     $('view').innerHTML=homeAya()+bkTomorrow()+syncLine()+flHero(d)
       +flHome(__wdone)+homeAdds()
