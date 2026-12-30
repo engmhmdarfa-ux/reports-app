@@ -2545,7 +2545,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.126000';
+const BUILD='2026-12-29.127000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -8688,6 +8688,7 @@ function codesTab(){
         +'</div>';
     }).join('');
   }
+  h+='<div style="height:96px"></div>';
   h+='<button class="cl-back" data-tab="home">رجوع</button>';
   setTimeout(function(){try{__codeStatLoad()}catch(e){}},60)
   return h;
@@ -8743,7 +8744,6 @@ function __codeRename(code,name){
       window.__codeEdit=null;
       if(window.__db){try{window.__db.collection('codes').doc(String(code)).update({n:nm}).catch(function(){try{window.__db.collection('codes').doc(String(code)).set({n:nm},{merge:true})}catch(e){}})}catch(e){}}
       try{render()}catch(e){}
-      try{toast(nm?('اتحفظ الاسم: '+nm):'اتشال الاسم')}catch(e){}
       res({ok:true,nm:nm});
     }catch(e){res({ok:false,msg:'حصلت مشكلة — جرّب تاني'})}
   });
@@ -12808,6 +12808,10 @@ main,#view{max-width:100%;overflow-x:clip}
 .cl-row .cl-nm{min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
 .cl-code{flex:0 0 auto}
 .cl-editin{max-width:100%!important;box-sizing:border-box}
+#view .card .card{width:100%!important;max-width:100%!important;margin:0 0 12px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#view .card .card>.devrow{width:100%;padding:10px 0}
+#view .card .card .devrow .devl{flex:1 1 auto;min-width:0}
+#view .card .card .devrow .devm{flex:0 0 auto}
 @media print{#tabbar{display:none!important}}
 /* loading card shown while the station data is still on its way */
 #view .pspin{margin:0 auto;border-color:#CBD9D4;border-top-color:#214332}
