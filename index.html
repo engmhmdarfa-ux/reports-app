@@ -571,7 +571,8 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 <style>
 /* ---- سجل الأكواد ---- */
 .cl-by{display:block;font-style:normal;text-decoration:none;font-size:9.6px;font-weight:700;color:#8CA396;margin-top:2px}
-.dbfixchip{flex:0 0 auto;font:inherit;font-size:11px;font-weight:800;color:#0E6E7D;background:#E0F4F7;border:1px solid #B7E3EA;border-radius:999px;padding:6px 10px;line-height:1.2;white-space:nowrap}
+.dbfixchip{flex:0 0 auto;font:inherit;font-size:10.5px;font-weight:800;color:#0E6E7D;background:#E0F4F7;border:1px solid #B7E3EA;border-radius:999px;padding:5px 8px;line-height:1.2;white-space:nowrap}
+@media (max-width:400px){.chips{gap:5px}.chips>button{font-size:11px;padding:6px 7px}.dbfixchip{font-size:9.5px;padding:5px 6px}}
 .cl-mail{display:block;font-style:normal;text-decoration:none;font-size:9.6px;font-weight:700;color:#7E9B8C;margin-top:2px;letter-spacing:.2px;overflow-wrap:anywhere}
 .cl-dbg{font-size:10.6px;font-weight:700;color:#8A6A2A;background:#FBF3DF;border:1px solid #E8D9B4;border-radius:10px;padding:7px 10px;margin:0 0 8px;text-align:center}
 .cl-lead{font-size:11.5px;font-weight:700;color:var(--mute);line-height:1.9;padding:0 4px 12px}
@@ -2552,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.160000';
+const BUILD='2026-12-29.163000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -13275,6 +13276,11 @@ body.devsmode #date,body.devsmode #prev,body.devsmode #next,body.devsmode #day,b
 /* 2026-12-29.111000: زرار صغيرة أزرق فاتح في صفحة «حول» */
 button.abtn{display:inline-block;width:auto;margin:0;padding:4px 10px;border-radius:8px;background:#E6F4FD;color:#1273A6;border:1px solid #C9E6F8;font-family:inherit;font-size:11px;font-weight:800;line-height:1.5;box-shadow:none}
 button.abtn:active{background:#D8ECFB}
+
+/* شريط تابات اليوم: صف واحد + زرار تصحيح صغير */
+#view .chips{flex-wrap:nowrap!important;gap:5px!important}
+#view .chips>button{flex:1 1 0!important;min-width:0!important;font-size:10.5px!important;padding:6px 4px!important;min-height:44px!important}
+#view .chips>button.dbfixchip{flex:0 0 auto!important;font-size:9.5px!important;padding:5px 7px!important;min-height:0!important;height:auto!important;background:#E0F4F7!important;color:#0E6E7D!important;border:1px solid #B7E3EA!important;border-radius:999px!important;line-height:1.2!important}
 </style>
 
 <script>
