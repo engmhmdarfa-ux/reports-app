@@ -145,7 +145,7 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 
   var rz=null; window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){applySize();},250);});
   msgTxt.textContent='بيحمّل الملف…';
-  function openDoc(url){ return pdfjsLib.getDocument({url:url, standardFontDataUrl:'vendor/pdfjs/standard_fonts/'}); }
+  function openDoc(url){ return pdfjsLib.getDocument({url:url, cMapUrl:'vendor/pdfjs/cmaps/', cMapPacked:true, standardFontDataUrl:'vendor/pdfjs/standard_fonts/', useSystemFonts:false}); }
   var REMOTE='https://engmhmdarfa-ux.github.io/reports-app/docs/refs/'+f;
   var task=openDoc('docs/refs/'+f);
   task.onProgress=function(p){ if(p&&p.total){msgTxt.textContent='بيحمّل الملف… '+Math.round(p.loaded/p.total*100)+'%';} };
