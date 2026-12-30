@@ -10794,15 +10794,7 @@ function rep2(d,pr){
 }
 
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-dtab],[data-wtab],[data-st],[data-cdel],[data-fm],[data-spk],[data-feed],[data-flsave],[data-flnew],[data-flcancel],[data-flm],[data-line],[data-day],[data-print],[data-save],#prev,#next,#menuBtn,[data-bk],[data-bk2],[data-bk3],[data-upd],[data-apkupd]');if(!t)return;
-  if(t.dataset&&t.dataset.apkupd!==undefined){
-    const __APKURL='https://engmhmdarfa-ux.github.io/reports-app/apk/reports-app.apk';
-    try{t.textContent='بنزّل…'}catch(x){}
-    setTimeout(function(){try{t.textContent='تحديث التطبيق'}catch(x){}},2000);
-    try{if(window.AndroidApp&&typeof window.AndroidApp.checkUpdate==='function'){window.AndroidApp.checkUpdate();return}}catch(x){}
-    /* 2026-12-29.069000: التنزيل المباشر قبل openUrl — الـWebView بيمررها لـDownloadListener في الشل */
-    try{location.href=__APKURL;return}catch(x){}
-    try{if(window.AndroidApp&&typeof window.AndroidApp.openUrl==='function'){window.AndroidApp.openUrl(__APKURL);return}}catch(x){}
-    return}
+  if(t.dataset&&t.dataset.apkupd!==undefined){try{window.__askUpdate&&window.__askUpdate()}catch(x){}return}
   const __st=t.dataset&&t.dataset.st;
   if(__st){if(__st==='new'||__st==='cont'){window.__stMode=__st;window.__stSaved=0;render();return}if(__st==='back'){window.__stMode='';render();return}if(__st==='save'){if(window.__startSave)window.__startSave();return}}
   const __cd=e.target&&e.target.closest?e.target.closest('[data-cdel]'):null;
@@ -12793,49 +12785,71 @@ button.abtn:active{background:#D8ECFB}
 </style>
 
 <script>
-/* 2026-12-29.114000: سويتشين التحديث/التنزيل التلقائي + جسور الشل */
+/* 2026-12-29.114000: سويتشين التحديث/التنزيل التلقائي + جسور الشل
+   قاعدة: مفيش أي تنبيه أو فحص تلقائي. التنبيه بيظهر بس لما محمد يدوس «تحديث التطبيق»،
+   أو لما يكون هو بنفسه فعّل «التحديث التلقائي»/«التنزيل التلقائي». */
 window.__autoOn=function(k){try{return window.localStorage.getItem(k)==='1'}catch(e){return false}};
+var APK_URL='https://engmhmdarfa-ux.github.io/reports-app/apk/reports-app.apk';
 function __syncPrefs(){
   try{
-    var u=window.__autoOn('autoUpd'), d=window.__autoOn('autoDl');
-    if(window.AndroidApp&&typeof window.AndroidApp.setUpdatePrefs==='function') window.AndroidApp.setUpdatePrefs(!!u,!!d);
+    if(!window.__autoOn('autoUpd')&&!window.__autoOn('autoDl')) return;
+    if(window.AndroidApp&&typeof window.AndroidApp.setUpdatePrefs==='function')
+      window.AndroidApp.setUpdatePrefs(!!window.__autoOn('autoUpd'),!!window.__autoOn('autoDl'));
   }catch(e){}
 }
 window.__syncPrefs=__syncPrefs;
-function __bar(msg,btn,fn){
+function __closeBar(){var b=document.getElementById('__updNote');if(b)b.remove();}
+function __bar(msg,primaryLabel,primaryFn,secondLabel,secondFn){
   try{
-    var b=document.getElementById('__updNote');
-    if(!b){ b=document.createElement('div'); b.id='__updNote';
-      b.style.cssText='position:fixed;left:10px;right:10px;bottom:76px;z-index:9998;background:#fff;border:1px solid #C9E6F8;border-radius:12px;padding:10px 12px;box-shadow:0 6px 18px #0000001f;display:flex;align-items:center;gap:8px;font-family:Cairo,Tahoma,sans-serif;direction:rtl';
-      document.body.appendChild(b); }
-    b.innerHTML='<span style="flex:1 1 auto;font-size:12px;font-weight:800;color:#214332">'+msg+'</span>';
-    if(btn){ var x=document.createElement('button'); x.textContent=btn;
-      x.style.cssText='flex:0 0 auto;font-family:inherit;font-size:11px;font-weight:800;border-radius:8px;padding:4px 10px;border:1px solid #C9E6F8;background:#E6F4FD;color:#1273A6';
-      x.onclick=fn; b.appendChild(x); }
-    var c=document.createElement('button'); c.textContent='×';
-    c.style.cssText='flex:0 0 auto;background:transparent;border:0;font-size:16px;font-weight:800;color:#6E857A;cursor:pointer';
-    c.onclick=function(){b.remove()}; b.appendChild(c);
+    __closeBar();
+    var b=document.createElement('div'); b.id='__updNote';
+    b.style.cssText='position:fixed;left:10px;right:10px;bottom:76px;z-index:9998;background:#fff;border:1px solid #C9E6F8;border-radius:12px;padding:10px 12px;box-shadow:0 6px 18px #0000001f;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:Cairo,Tahoma,sans-serif;direction:rtl';
+    b.innerHTML='<span style="flex:1 1 100%;font-size:12.5px;font-weight:800;color:#214332;line-height:1.7">'+msg+'</span>';
+    if(primaryLabel){var x=document.createElement('button');x.textContent=primaryLabel;
+      x.style.cssText='flex:0 0 auto;font-family:inherit;font-size:11px;font-weight:800;border-radius:8px;padding:4px 12px;border:1px solid #C9E6F8;background:#E6F4FD;color:#1273A6';
+      x.onclick=function(){__closeBar();try{primaryFn&&primaryFn()}catch(e){}};b.appendChild(x);}
+    if(secondLabel){var y=document.createElement('button');y.textContent=secondLabel;
+      y.style.cssText='flex:0 0 auto;font-family:inherit;font-size:11px;font-weight:800;border-radius:8px;padding:4px 12px;border:1px solid #DCE5E1;background:#F5F7F6;color:#4A5F55';
+      y.onclick=function(){__closeBar();try{secondFn&&secondFn()}catch(e){}};b.appendChild(y);}
+    document.body.appendChild(b);
   }catch(e){}
 }
-window.__updateAvailable=function(v){
-  __bar('توجد نسخة جديدة'+(v?(' ('+v+')'):''),'تحديث',function(){
-    try{ if(window.AndroidApp&&typeof window.AndroidApp.checkUpdate==='function') return window.AndroidApp.checkUpdate(); }catch(e){}
-    try{ location.href='https://engmhmdarfa-ux.github.io/reports-app/apk/reports-app.apk'; }catch(e){}
-  });
+function __download(){try{if(window.AndroidApp&&typeof window.AndroidApp.checkUpdate==='function'){window.AndroidApp.checkUpdate();return}}catch(e){} try{location.href=APK_URL}catch(e){}}
+/* زرار «تحديث التطبيق» في «حول» */
+window.__askUpdate=function(){
+  try{
+    if(window.AndroidApp&&typeof window.AndroidApp.checkUpdateSilent==='function'){
+      window.__pendingAsk=1;
+      window.AndroidApp.checkUpdateSilent();
+      return;
+    }
+  }catch(e){}
+  __bar('توجد نسخة جديدة — تحديث؟','تحديث',__download,'مش دلوقتي',null);
 };
+/* جسور الشل — بتشتغل بس لو محمد فعّل السويتشات */
 window.__updateInfo=function(j){
   try{
-    if(!j) return;
-    if(j.error){ return; }
-    if(j.downloaded){ window.__updateDownloaded(); return; }
-    if(j.newer){ window.__updateAvailable(j.versionName||(''+j.latest)); return; }
+    if(!j||j.error) return;
+    if(window.__pendingAsk){
+      window.__pendingAsk=0;
+      if(j.newer){ __bar('توجد نسخة جديدة — تحديث؟','تحديث',__download,'مش دلوقتي',null); return; }
+      try{toast('إنت على أحدث نسخة')}catch(e){}
+      return;
+    }
+    if(j.downloaded && window.__autoOn('autoDl')){ window.__updateDownloaded(); return; }
+    if(j.newer && window.__autoOn('autoUpd')){ window.__updateAvailable(j.versionName||(''+j.latest)); return; }
   }catch(e){}
 };
+window.__updateAvailable=function(v){
+  if(!window.__autoOn('autoUpd')) return;
+  __bar('توجد نسخة جديدة'+(v?(' ('+v+')'):''),'تحديث',__download,'مش دلوقتي',null);
+};
 window.__updateDownloaded=function(){
+  if(!window.__autoOn('autoDl')) return;
   __bar('النسخة الجديدة اتنزّلت — دوس تثبيت','تثبيت',function(){
     try{ if(window.AndroidApp&&typeof window.AndroidApp.installUpdate==='function') return window.AndroidApp.installUpdate(); }catch(e){}
-    try{ if(window.AndroidApp&&typeof window.AndroidApp.openUrl==='function') return window.AndroidApp.openUrl('https://engmhmdarfa-ux.github.io/reports-app/apk/reports-app.apk'); }catch(e){}
-  });
+    try{ location.href=APK_URL; }catch(e){}
+  },'مش دلوقتي',null);
 };
 document.addEventListener('click',function(e){
   var t=e.target.closest?e.target.closest('[data-au],[data-ad]'):null;
@@ -12845,6 +12859,7 @@ document.addEventListener('click',function(e){
   __syncPrefs();
   try{ render(); }catch(x){}
 });
-try{ if(window.__autoOn('autoUpd')||window.__autoOn('autoDl')) setTimeout(__syncPrefs,800); }catch(e){}
+/* مفيش أي فحص أو تنبيه عند تحميل الصفحة — بس مزامنة الاختيارات لو هو مفعّلها */
+try{ setTimeout(__syncPrefs,800); }catch(e){}
 </script>
 </body></html>
