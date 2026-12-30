@@ -12821,6 +12821,14 @@ window.__updateAvailable=function(v){
     try{ location.href='https://engmhmdarfa-ux.github.io/reports-app/apk/reports-app.apk'; }catch(e){}
   });
 };
+window.__updateInfo=function(j){
+  try{
+    if(!j) return;
+    if(j.error){ return; }
+    if(j.downloaded){ window.__updateDownloaded(); return; }
+    if(j.newer){ window.__updateAvailable(j.versionName||(''+j.latest)); return; }
+  }catch(e){}
+};
 window.__updateDownloaded=function(){
   __bar('النسخة الجديدة اتنزّلت — دوس تثبيت','تثبيت',function(){
     try{ if(window.AndroidApp&&typeof window.AndroidApp.installUpdate==='function') return window.AndroidApp.installUpdate(); }catch(e){}
