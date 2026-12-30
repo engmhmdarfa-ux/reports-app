@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.204000';
+const BUILD='2026-12-29.205000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2931,13 +2931,20 @@ const cumCells=()=>{const co=loadCumOpen(),lk=cumLocked();
   return `<div class="card scroll"><table class="drep cumt"><tr><th class="lblc">العنبر</th><th>علف<br>إناث</th><th>علف<br>ذكور</th><th>بيض<br>كلي</th><th>بيض<br>تفريخ</th></tr>${H8.map(row).join('')}${tot('F',F,'A.V إجمالي A–F')}${tot('M',M,'A.V إجمالي G–H')}</table></div>`};
 function cumTab(){
   const ch=weekChips();
-  if(flockMode()!=='cont'){
-    return ch+`<div class="card"><b>التراكمي قبل التطبيق</b><small style="display:block;margin-top:8px;line-height:1.8">القطيع ده جديد، فتراكميه بيبدأ من صفر — مفيش أرقام قديمة تتكتب. لو حوّلت القطيع لـ«استكمال على القطيع الحالي» من الإدخالات أول مرة، الجدول هيظهر هنا.</small></div>`;
-  }
-  const co=loadCumOpen(),lk=cumLocked();
-  return ch+`<div class="card"><b>التراكمي قبل التطبيق</b><small style="display:block;margin-top:6px;line-height:1.7">اكتب اللي عندك من الأسابيع اللي فاتت لكل عنبر لوحده — مرة واحدة للقطيع ده.</small>${co._a?`<small style="display:block;margin-top:4px">التراكمي بيتحسب من ${co._a} — الأيام اللي قبله داخلة في أرقامك ومش بتتضاف تاني.</small>`:''}</div>`
+  /* 2026-12-30.205000: البند بقى ظاهر دايماً لكل قطيع (مش بس وضع الاستكمال) */
+
+  const co=loadCumOpen(),lk=cumLocked(),__a=String(co._a||'');
+  /* 2026-12-30.205000: تاريخ بداية التسجيل بقى بيتحدد من هنا — قبله الأرقام اللي كتبتها، وبعده كل أسبوع بيتجمع */
+  const __note=(__a?('التراكمي بيبدأ من <b>'+safe(__a)+'</b> — كل أسبوع بعده بيتجمع على الأرقام اللي تحت.'):'حدّد التاريخ الأول، وبعدها اكتب الأرقام اللي وصلت لها قبل التاريخ ده.');
+  const __dateCard='<div class="card"><b>بدأت أسجل في التطبيق من</b>'
+    +'<div style="display:flex;gap:8px;align-items:center;margin-top:10px">'
+    +'<input id="cumStart" type="date" value="'+safe(__a)+'"'+(lk?' disabled':'')+' style="flex:1;min-width:0;font:inherit;font-size:14px;font-weight:800;border:1.5px solid #214332;border-radius:11px;padding:9px 10px;background:#fff;color:#214332">'
+    +'</div>'
+    +'<small style="display:block;margin-top:8px;line-height:1.8">'+__note+'</small></div>';
+  return ch+`<div class="card"><b>التراكمي قبل التطبيق</b><small style="display:block;margin-top:6px;line-height:1.7">اكتب اللي عندك من الأسابيع اللي فاتت لكل عنبر لوحده — مرة واحدة للقطيع ده.</small></div>`
+    +__dateCard
     +cumCells()
-    +`<div class="wkhint">العلف بالكيلو، والبيض بالعدد · التطبيق بيزوّد اللي بيتسجل من أول الأسبوع · اللي تسيبه فاضي بيتحسب <b>صفر</b></div>`;
+    +`<div class="wkhint">العلف بالكيلو، والبيض بالعدد · الأرقام دي هي اللي وصلت لها <b>قبل</b> التاريخ اللي فوق · التطبيق بيزوّد اللي بيتسجل بعد كده · اللي تسيبه فاضي بيتحسب <b>صفر</b></div>`;
 }
 /* ===== قفل بيانات التراكمي (باسورد محفوظ كهاش بس) ===== */
 const LOCKKEY='cumLock';
@@ -10687,7 +10694,7 @@ const saveCumOpen=o=>{const a=__allCum(),k=__initKey(),clean={},keep={};
   Object.keys(o||{}).forEach(x=>{if(/^(feedf|feedm|eggs|hatch)_[A-H]$/.test(x))keep[x]=o[x]});
   if(o&&o._a)keep._a=o._a;
   clean[k]=keep;try{localStorage.setItem(CUMKEY,JSON.stringify(clean))}catch(e){}};
-const cumOpenV=()=>{const o=loadCumOpen(),on=(flockMode()==='cont'),v={};
+const cumOpenV=()=>{const o=loadCumOpen(),on=true,v={};
   if(on)['feedf','feedm','eggs','hatch'].forEach(k=>H8.forEach(h=>{if(__has(o[k+'_'+h]))v[k+'_'+h]=num(o[k+'_'+h])}));
   v.any=on&&Object.keys(v).length>0;
   v.get=(k,h)=>v[k+'_'+h]||0;
@@ -11456,6 +11463,7 @@ document.addEventListener('input',e=>{if(e.target.dataset&&(e.target.dataset.fnp
   if(e.target.dataset&&e.target.dataset.q!==undefined)return;
   if(e.target.id=='date'){if(e.target.value)render();return}
   if(e.target.id=='age'){try{localStorage.setItem('age:'+week()[0].k,e.target.value)}catch(x){}if(tab=='week')render();else sheet();return}
+  if(e.target.id==='cumStart'){if(cumLocked())return;var __o=loadCumOpen();__o._a=String(e.target.value||'');saveCumOpen(__o);try{render()}catch(x){};return}
   const date=$('date').value,d=load(date);d[e.target.dataset.k]=e.target.value;
   try{localStorage.setItem('day:'+date,JSON.stringify(d))}catch(x){}
   if(feedStable()&&FEEDRE.test(String(e.target.dataset.k||''))){
