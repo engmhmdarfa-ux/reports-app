@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.196000';
+const BUILD='2026-12-29.197000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -3858,7 +3858,8 @@ function render(){
     const nf=v=>v?Math.round(v).toLocaleString('en-US'):'';
     const d1=v=>v?v.toFixed(1):'';
     const inp=(k,n,fmt)=>`<tr><th class="lbl">${n}</th>${per.map((o,i)=>`<td><input data-m="${k}|${o.n}" inputmode="decimal" value="${safe(mval(w[0].k,k,o.n))}" class="cellin"></td>`).join('')}</tr>`;
-    const row=(n,f,cls)=>`<tr class="${cls||''}${/Std/.test(n)?' stdrow':''}"><th class="lbl">${n}</th>${per.map((o,i)=>`<td>${f(o,i)}</td>`).join('')}</tr>`;
+    const row=(n,f,cls)=>`<tr class="${cls||''}${/Std/.test(n)?' stdrow':''}"><th class="lbl">${n}</th>${per.map((o,i)=>{const v=f(o,i);const sv=(v===null||v===undefined)?'':String(v);
+      return `<td>${sv.indexOf('<')<0?`<input class="cellin" readonly tabindex="-1" value="${safe(sv)}">`:sv}</td>`}).join('')}</tr>`;
     const band=(n,rows)=>`<tr class="band"><th rowspan="${rows}" class="bandc">${n}</th>${''}</tr>`;
     const hdr=`<tr><th class="lbl"></th><th colspan="2">H.(1)</th><th colspan="2">H.(2)</th><th colspan="2">H.(3)</th><th class="avh">A.V Females<br><small>A.B.C.D.E.F</small></th><th colspan="2">H.(4)</th><th class="avh">A.V Males<br><small>G.H</small></th></tr>
       <tr><th class="lbl">Line</th>${cols.map((c,i)=>`<th>${(i==6||i==9)?'':c[0]}</th>`).join('')}</tr>`;
@@ -13946,6 +13947,18 @@ window.__ocrSeed=function(){
 #view .scroll>table.drep td input{max-width:64px!important;margin:0 auto!important;display:block!important}
 #view .scroll>table.drep td.split .sp input{display:inline-block!important;margin:0!important}
 #view .scroll>table.rep[dir="ltr"] td input.cellin{max-width:64px!important;margin:0 auto!important}
+/* 2026-12-29.197000: الأسبوعي — أرقام أوضح (16px) وأسماء صفوف أكبر، والتصغير التلقائي خط أخير بس */
+#view .scroll>table.rep[dir="ltr"] td{font-size:16px!important;font-weight:700!important;padding:2px 2px!important;line-height:1.2!important}
+#view .scroll>table.rep[dir="ltr"] th{font-size:10px!important;line-height:1.15!important}
+#view .scroll>table.rep[dir="ltr"] th.lbl{font-size:10px!important;min-width:64px!important;max-width:64px!important;white-space:normal!important;line-height:1.15!important}
+#view .scroll>table.rep[dir="ltr"] td input.cellin{font-size:16px!important;font-weight:700!important;width:100%!important;max-width:100%!important;height:28px!important;line-height:26px!important;margin:0!important}
+#view .scroll>table.rep[dir="ltr"] td .sp2{display:flex!important;flex-direction:row!important;gap:2px!important;width:100%!important}
+#view .scroll>table.rep[dir="ltr"] td .sp2 input{font-size:14px!important;font-weight:700!important;width:calc(50% - 1px)!important;max-width:calc(50% - 1px)!important;min-width:0!important;height:28px!important;line-height:26px!important;padding:1px 2px!important;border:1.5px solid #214332!important;border-radius:6px!important;background:#fff!important;color:#214332!important}
+/* 2026-12-29.197000: توحيد شكل خانات الإدخال — نفس الستايل بالظبط في تقرير ١ و٢ والأسبوعي */
+#view .scroll>table.drep td input,#view .scroll>table.rep[dir="ltr"] td input.cellin{background:#fff!important;border:1.5px solid #214332!important;border-radius:6px!important;padding:1px 2px!important;color:#214332!important;font-weight:700!important;box-shadow:none!important;-webkit-appearance:none!important;appearance:none!important}
+#view .scroll>table.drep td input:focus,#view .scroll>table.rep[dir="ltr"] td input.cellin:focus{outline:0!important;border-color:#D0A858!important;background:#fffdf6!important}
+
+
 
 /* 2026-12-29.192000: أي خانتين (إناث/ذكور) في الأسبوعي جنب بعض دايماً وبمقاس واحد */
 #view .scroll>table.rep[dir="ltr"] .sp2{display:flex!important;flex-direction:row!important;align-items:center!important;gap:2px!important}
