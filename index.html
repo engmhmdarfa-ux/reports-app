@@ -2551,7 +2551,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.149000';
+const BUILD='2026-12-29.150000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -8980,9 +8980,11 @@ function vaultTab(){
           +'<div class="b-nm">'+(window.__uidEdit===u
               ?('<input id="unm_'+safe(String(u))+'" class="cl-editin" value="'+safe(__nm==='مهندس'?'':__nm)+'" placeholder="اسم المهندس" inputmode="text" maxlength="40">')
               :('<b>'+safe(__nm)+'</b>'))+'</div>'
-          +(window.__uidEdit===u
-              ?('<button class="b-kick cl-save" data-uidsave="'+safe(String(u))+'">حفظ</button><button class="b-kick" data-uidcancel="1">إلغاء</button>')
-              :('<button class="b-kick" data-uidname="'+safe(String(u))+'">تعديل الاسم</button>'))
+          +((window.__vaultOwner&&window.__vaultOwner())
+              ?(window.__uidEdit===u
+                ?('<button class="b-kick cl-save" data-uidsave="'+safe(String(u))+'">حفظ</button><button class="b-kick" data-uidcancel="1">إلغاء</button>')
+                :('<button class="b-kick" data-uidname="'+safe(String(u))+'">تعديل الاسم</button>'))
+              :'')
           +((window.__vaultOwner&&window.__vaultOwner())?'<button class="b-kick'+(window.__kickUidPending===u?' on':'')+'" data-kickuid="'+safe(u)+'">'+(window.__kickUidPending===u?'متأكد؟':'حذف')+'</button>':'')
           +'<span class="b-on '+(__uidOn(u)?'on':'off')+'">'+(__uidOn(u)?'متصل':'غير متصل')+'</span></div>'}).join('');
     }else{
