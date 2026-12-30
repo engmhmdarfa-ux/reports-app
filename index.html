@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.203000';
+const BUILD='2026-12-29.204000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -3873,24 +3873,27 @@ function render(){
     const hdr=`<tr><th class="lbl"></th><th colspan="2">H.(1)</th><th colspan="2">H.(2)</th><th colspan="2">H.(3)</th><th class="avh">A.V Females<br><small>A.B.C.D.E.F</small></th><th colspan="2">H.(4)</th><th class="avh">A.V Males<br><small>G.H</small></th></tr>
       <tr><th class="lbl">Line</th>${cols.map((c,i)=>`<th>${(i==6||i==9)?'':c[0]}</th>`).join('')}</tr>`;
     let rows='';
+    /* 2026-12-30.204000: صفوف Std بقت على عدد الإناث نفسه — قبل كده كانت بتاخد مجموع العنبر كله
+       (إناث + ذكور) وتضربه في نسبة الإناث، فالسطر القياسي كان بيطلع أكبر من الحقيقي.
+       الصفوف زي ما هي لكل الأعمدة، اللي اتغير بس إن حساب الإناث بقى بعدد الإناث. */
     if(wtab=='r1'){
       const A=[
         ['TOTAL EGGS',[
           ['Total Eggs-No',o=>nf(o.eggs),'tot gold'],
-          ['Total Eggs-No Std',o=>nf(o.end*o.days*(o.st[1]||0)/100),''],
+          ['Total Eggs-No Std',o=>nf((o.g==='m'?o.endM:o.endF)*o.days*(o.st[1]||0)/100),''],
           ['Total Eggs %',o=>d1(o.prod),''],
           ['Total Eggs % Std',o=>d1(o.st[1]),''],
           ['Cum.Tot.Eggs H.H',o=>nf(o.cum.t),'tot'],
-          ['Cum.Tot.Eggs H.H - Std',o=>nf(o.init*(o.st[2]||0)),''],
+          ['Cum.Tot.Eggs H.H - Std',o=>nf((o.g==='m'?o.initM:o.initF)*(o.st[2]||0)),''],
           ['Tot.Eggs No Per Hen',o=>d1(o.perHen),''],
           ['Tot.Eggs No Per Hen - Std',o=>d1(o.st[2]),'']]],
         ['HATCHING EGGS',[
           ['Tot.Hatching Eggs-No',o=>nf(o.hatch),'tot gold'],
-          ['Tot.Hatching Eggs-No Std',o=>nf(o.end*o.days*(o.st[3]||0)/100),''],
+          ['Tot.Hatching Eggs-No Std',o=>nf((o.g==='m'?o.endM:o.endF)*o.days*(o.st[3]||0)/100),''],
           ['Hatching Eggs %',o=>d1(o.hatchPct),''],
           ['Hatching Eggs % Std',o=>d1(o.st[3]),''],
           ['Cum Tot. Hatch Eggs',o=>nf(o.cum.ok),'tot'],
-          ['Cum Tot. Hatch Eggs Std',o=>nf(o.init*(o.st[4]||0)),''],
+          ['Cum Tot. Hatch Eggs Std',o=>nf((o.g==='m'?o.initM:o.initF)*(o.st[4]||0)),''],
           ['Total Hatch.Eggs No Per Hen',o=>d1(o.hatchPerHen),''],
           ['Total Hatch.Eggs No Per Hen Std',o=>d1(o.st[4]),'']]],
         ['BODY',[
