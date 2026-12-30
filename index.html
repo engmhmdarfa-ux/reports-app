@@ -2555,7 +2555,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.207000';
+const BUILD='2026-12-29.207100';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -3905,20 +3905,21 @@ function render(){
       const A=[
         ['TOTAL EGGS',[
           ['Total Eggs-No',o=>nf(o.eggs),'tot gold'],
-          ['Total Eggs-No Std',o=>nf((o.g==='m'?o.endM:o.endF)*o.days*(o.st[1]||0)/100),''],
+          /* 2026-12-30.207100: الصف بيقرأ عدد الإناث في كل الأعمدة (النسبة زي ما هي لكل عمود) */
+          ['Total Eggs-No Std',o=>nf(o.endF*o.days*(o.st[1]||0)/100),''],
           ['Total Eggs %',o=>d1(o.prod),''],
           ['Total Eggs % Std',o=>d1(o.st[1]),''],
           ['Cum.Tot.Eggs H.H',o=>nf(o.cum.t),'tot'],
-          ['Cum.Tot.Eggs H.H - Std',o=>nf((o.g==='m'?o.initM:o.initF)*(o.st[2]||0)),''],
+          ['Cum.Tot.Eggs H.H - Std',o=>nf(o.initF*(o.st[2]||0)),''],
           ['Tot.Eggs No Per Hen',o=>d1(o.perHen),''],
           ['Tot.Eggs No Per Hen - Std',o=>d1(o.st[2]),'']]],
         ['HATCHING EGGS',[
           ['Tot.Hatching Eggs-No',o=>nf(o.hatch),'tot gold'],
-          ['Tot.Hatching Eggs-No Std',o=>nf((o.g==='m'?o.endM:o.endF)*o.days*(o.st[3]||0)/100),''],
+          ['Tot.Hatching Eggs-No Std',o=>nf(o.endF*o.days*(o.st[3]||0)/100),''],
           ['Hatching Eggs %',o=>d1(o.hatchPct),''],
           ['Hatching Eggs % Std',o=>d1(o.st[3]),''],
           ['Cum Tot. Hatch Eggs',o=>nf(o.cum.ok),'tot'],
-          ['Cum Tot. Hatch Eggs Std',o=>nf((o.g==='m'?o.initM:o.initF)*(o.st[4]||0)),''],
+          ['Cum Tot. Hatch Eggs Std',o=>nf(o.initF*(o.st[4]||0)),''],
           ['Total Hatch.Eggs No Per Hen',o=>d1(o.hatchPerHen),''],
           ['Total Hatch.Eggs No Per Hen Std',o=>d1(o.st[4]),'']]],
         ['BODY',[
@@ -3949,7 +3950,8 @@ function render(){
       const stF=std('f',ageN)||[],stM=std('m',ageN)||[];
       const __ftd0=ftOfWeek(w),__np=fnOf(ftSide(__ftd0.f,'f')),__nm=fnOf(ftSide(__ftd0.m,'m'));
       /* 2026-12-30.207000: خطوط L15 / LS13 ملهاش بروتين ولا كالوري — شرطة بدل الحسبة */
-      const __dashLine=(o)=>{try{const ty=loadTypes();const ss=(o&&o.g==='m')?[ty.mf,ty.mm]:[ty.ff,ty.fm];return /L15|LS13/i.test(ss.filter(Boolean).join(' / '))}catch(e){return false}};
+      /* 2026-12-30.207100: الشرطة في أعمدة الذكور بس (خطوط L15 / CM13 / LS13) — الإناث بتتحسب عادي */
+      const __dashLine=(o)=>{try{if(!o||o.g!=='m')return false;const ty=loadTypes();return /L15|LS13|CM13/i.test([ty.mf,ty.mm].filter(Boolean).join(' / '))}catch(e){return false}};
       const __ftLbl=(t)=>{const n=fnOf(t);return (FN_LABEL[String(t)]||'—')+' · '+n.p+'٪ · '+n.k};
       const __ftTxtF=__ftLbl(ftSide(__ftd0.f,'f')),__ftTxtM=__ftLbl(ftSide(__ftd0.m,'m'));
       const d0=v=>(v===undefined||v===null||v==='')?'':window.__n2(v);
@@ -3985,7 +3987,7 @@ function render(){
           ['Cumulative Feed (kg)',o=>pc('cumfeed',o,n0(o.cumFF),n0(o.cumFM)),'tot'],
           ['Total Feed Per Hen (kg)',o=>pc('tfph',o,o.tfphF?window.__n2(o.tfphF):'',o.tfphM?window.__n2(o.tfphM):''),''],
           ['Protein - Per Bird (g)',o=>__dashLine(o)?'—':pc('prot',o,o.gramF?window.__n2(o.gramF*__np.p/100):'',o.gramM?window.__n2(o.gramM*__nm.p/100):''),''],
-          ['Kilo Calories Per Bird',o=>__dashLine(o)?'—':pc('kcal',o,o.gramF?(o.gramF*__np.k/1000).toFixed(0):'',o.gramM?(o.gramM*__nm.k/1000).toFixed(0):''),'']]]];
+          ['Kilo Calories Per Bird',o=>__dashLine(o)?'—':pc('kcal',o,o.gramF?window.__n2(o.gramF*__np.k/1000):'',o.gramM?window.__n2(o.gramM*__nm.k/1000):''),'']]]];
       A.forEach(([b,rs])=>{rows+=`<tr class="band"><th class="lbl bname">${b}</th>${cols.map(()=>'<td></td>').join('')}</tr>`;
         rs.forEach(([n,f,cls])=>rows+=row(n,f,cls))});
     }
