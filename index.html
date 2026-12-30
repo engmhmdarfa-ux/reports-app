@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.163000';
+const BUILD='2026-12-29.164000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -3517,7 +3517,27 @@ function histTab(){
   <div style="margin:12px 0 22px;text-align:center"><button data-histgo style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">افتح تقرير اليوم ده</button></div>`;
 }
 function __cmtKey(dk){return 'cmt:'+String(dk||'')}
-function __isCommitted(dk){try{if(!dk)return false;var k=__cmtKey(dk);try{if(typeof __cache!=='undefined'&&__cache.has(k))return String(__cache.get(k))==='1'}catch(e){}return String(window.localStorage.getItem(k)||'')==='1'}catch(e){return false}}
+function __isCommitted(dk){
+  try{
+    if(!dk)return false;
+    var k=__cmtKey(dk),flag=false;
+    try{if(typeof __cache!=='undefined'&&__cache.has(k))flag=String(__cache.get(k))==='1'}catch(e){}
+    if(!flag)flag=String(window.localStorage.getItem(k)||'')==='1';
+    if(flag)return true;
+    /* 2026-12-29.164000: أي يوم فيه بيانات محفوظة يبقى مرحّل حتى لو اتسجل قبل القفل */
+    var d=null;try{d=(typeof load==='function')?load(dk):null}catch(e){d=null}
+    if(!d||typeof d!=='object')return false;
+    var ks=Object.keys(d);
+    for(var i=0;i<ks.length;i++){
+      var kk=String(ks[i]);
+      if(/^(r1_|r2_|birds|eggs|eg_|ok$|small$|bad$|dbl$|br$|sp$|fridge$|u1_|s1_|fco|fgm)/.test(kk)){
+        var v=d[kk];
+        if(v!==undefined&&v!==null&&String(v).trim()!=='')return true;
+      }
+    }
+    return false;
+  }catch(e){return false}
+}
 function __lockApply(){
   try{
     if(tab!=='day')return;
