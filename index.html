@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.164000';
+const BUILD='2026-12-29.166000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -9030,7 +9030,7 @@ function vaultTab(){
                 :('<button class="b-kick" data-uidname="'+safe(String(u))+'">تعديل الاسم</button>'))
               :'')
           +((window.__vaultOwner&&window.__vaultOwner())?'<button class="b-kick'+(window.__kickUidPending===u?' on':'')+'" data-kickuid="'+safe(u)+'">'+(window.__kickUidPending===u?'متأكد؟':'حذف')+'</button>':'')
-          +'<span class="b-on '+(__uidOn(u)?'on':'off')+'">'+(__uidOn(u)?'متصل':'غير متصل')+'</span></div>'}).join('');
+          +((String(u)===String(__myUid()||window.__uidMe||'')&&__vaultOwner())?'<span class="b-on own">مدير المحطة</span>':'<span class="b-on '+(__uidOn(u)?'on':'off')+'">'+(__uidOn(u)?'متصل':'غير متصل')+'</span>')+'</div>'}).join('');
     }else{
       h+='<div class="b-empty"><b>مفيش مهندسين على الخزنة لسه</b><small>أول واحد يدخل بكود منك هيظهر هنا.</small></div>';
     }
@@ -13301,6 +13301,8 @@ button.abtn:active{background:#D8ECFB}
 #view .chips{flex-wrap:nowrap!important;gap:5px!important}
 #view .chips>button{flex:1 1 0!important;min-width:0!important;font-size:10.5px!important;padding:6px 4px!important;min-height:44px!important}
 #view .chips>button.dbfixchip{flex:0 0 auto!important;font-size:9.5px!important;padding:5px 7px!important;min-height:0!important;height:auto!important;background:#E0F4F7!important;color:#0E6E7D!important;border:1px solid #B7E3EA!important;border-radius:999px!important;line-height:1.2!important}
+
+.b-on.own{background:#EFE7D3;color:#7A5A16;min-width:74px}
 </style>
 
 <script>
