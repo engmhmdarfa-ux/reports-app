@@ -2656,7 +2656,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-30.209100';
+const BUILD='2026-12-30.209200';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4859,6 +4859,127 @@ function shufflePairs(rows){
   }
   return a;
 }
+function wtxMixCounts(rows,band,W){
+  /* 2026-12-30.209200: خلط عمود التكرارات.
+     كل سطرين متقابلين حوالين المتوسط (W-d و W+d) = «زوج». بنجمع كل زوج، وبعدين بنوزّع
+     مجاميع الأزواج بالتبادل (الأكبر جنب الأصغر) جوّه نفس المدى، وبنقسّم كل زوج بالتساوي على الجهتين.
+     كده: المجموع زي ما هو، المتوسط مضبوط بالظبط (كل زوج بيساوي نفسه)، التجانس زي ما هو، والعمود مخلوط. */
+  const n=rows.length;
+  const groups={in:[],out:[]};
+  const seen={};
+  for(let i=0;i<n;i++){
+    const d=rows[i][0]-W;
+    if(!d)continue;
+    const k=Math.abs(d);
+    if(!seen[k])seen[k]={m:-1,p:-1};
+    if(d<0)seen[k].m=i;else seen[k].p=i;
+  }
+  const keys=Object.keys(seen).map(Number).sort(function(x,y){return x-y});
+  keys.forEach(function(k){
+    const o=seen[k];
+    if(o.m<0||o.p<0)return;
+    (k<=band?groups.in:groups.out).push([o.m,o.p]);
+  });
+  const tot=function(pr){return rows[pr[0]][1]+rows[pr[1]][1]};
+  const fixParity=function(list){
+    let g=0;
+    while(g++<300){
+      const odds=[];
+      list.forEach(function(pr,i){if(tot(pr)%2)odds.push(i)});
+      if(odds.length<2)return;
+      const i=odds[0],j=odds[1];
+      const a=list[i],b=list[j];
+      if(rows[a[0]][1]>1){rows[a[0]][1]--;rows[b[0]][1]++}
+      else if(rows[b[0]][1]>1){rows[b[0]][1]--;rows[a[0]][1]++}
+      else return;
+    }
+  };
+  const badCount=function(){
+    let b=0;
+    for(let i=1;i<n;i++)if(rows[i][1]===rows[i-1][1])b++;
+    for(let i=2;i<n;i++){
+      if((rows[i][1]>rows[i-1][1]&&rows[i-1][1]>rows[i-2][1])||(rows[i][1]<rows[i-1][1]&&rows[i-1][1]<rows[i-2][1]))b++;
+    }
+    return b;
+  };
+  const apply=function(list,totals){
+    let hi=0,lo=totals.length-1;
+    list.forEach(function(pr,t){
+      const v=(t%2===0)?totals[hi++]:totals[lo--];
+      const half=Math.floor(v/2);
+      rows[pr[0]][1]=half;
+      rows[pr[1]][1]=v-half;
+    });
+  };
+  [groups.in,groups.out].forEach(function(list){
+    if(list.length<2)return;
+    fixParity(list);
+    const sorted=list.map(tot).sort(function(x,y){return y-x});
+    apply(list,sorted);
+  });
+  /* بنجرّب ترتيبات تانية (كلها بتحافظ على المجموع والمتوسط والتجانس) ونختار أنضف واحد */
+  /* لو فيه سطر في النص: السطرين اللي جنبه لازم يختلفوا عنه، وده بيتعمل بميل بسيط
+     في الزوجين الأقرب للمتوسط (d و 2d) بيتقاصّوا مع بعض فالمتوسط يفضل مضبوط */
+  const nearFix=function(k1){
+    const p1=seen[k1],p2=seen[k1*2];
+    if(!p1||!p2)return false;
+    if(p1.m<0||p1.p<0||p2.m<0||p2.p<0)return false;
+    if(rows[p1.m][1]<2||rows[p1.p][1]<2||rows[p2.m][1]<2||rows[p2.p][1]<2)return false;
+    rows[p1.m][1]--;rows[p1.p][1]++;
+    rows[p2.m][1]++;rows[p2.p][1]--;
+    return true;
+  };
+  let bestBad=badCount(),guard=0;
+  const snapshot=function(){return rows.map(function(r){return r[1]})};
+  const restore=function(v){for(let i=0;i<n;i++)rows[i][1]=v[i]};
+  const bestV=snapshot();
+  while(bestBad>0&&guard++<240){
+    restore(bestV);
+    [groups.in,groups.out].forEach(function(list){
+      if(list.length<2)return;
+      const totals=list.map(tot);
+      for(let t=totals.length-1;t>0;t--){const j=Math.floor(Math.random()*(t+1));const tmp=totals[t];totals[t]=totals[j];totals[j]=tmp}
+      apply(list,totals);
+    });
+    let b=badCount();
+    if(b>0){
+      const ks=Object.keys(seen).map(Number).filter(function(k){return k<=band&&seen[k*2]});
+      for(let tries=0;tries<6&&b>0;tries++){
+        if(!ks.length)break;
+        const k1=ks[Math.floor(Math.random()*ks.length)];
+        if(!nearFix(k1))continue;
+        const b2=badCount();
+        if(b2<b)b=b2;
+      }
+    }
+    if(b<bestBad){bestBad=b;const v=snapshot();restore(bestV);for(let i=0;i<n;i++)bestV[i]=v[i]}
+  }
+  restore(bestV);
+  return rows;
+}
+function wtxFixMean(rows,W,band){
+  /* بيرجّع المتوسط بالظبط بعد الخلط: نقل طير بين سطرين في نفس المدى (جوّه/بره ±10%) */
+  const n=rows.length;
+  const inOf=function(i){return Math.abs(rows[i][0]-W)<=band};
+  const Sf=function(){let s=0;for(let i=0;i<n;i++)s+=(rows[i][0]-W)*rows[i][1];return s};
+  let guard=0;
+  while(Sf()!==0&&guard++<6000){
+    const cur=Sf();let moved=false;
+    for(let i=0;i<n&&!moved;i++){
+      if(rows[i][1]<=1)continue;
+      for(let j=0;j<n&&!moved;j++){
+        if(i===j||inOf(i)!==inOf(j))continue;
+        const d=rows[j][0]-rows[i][0];
+        if(d===0)continue;
+        if(Math.abs(cur+d)>=Math.abs(cur))continue;
+        rows[i][1]--;rows[j][1]++;
+        moved=true;
+      }
+    }
+    if(!moved)break;
+  }
+  return rows;
+}
 function wtxBuild(W,N,U,K,noHint){
   const hint=function(){if(noHint)return '';for(let d=1;d<=20;d++){for(const u2 of [U-d,U+d]){if(u2<0||u2>100)continue;const r=wtxBuild(W,N,u2,K,true);if(r&&r.ok)return ' — أقرب تجانس ممكن: '+u2+'%'}}return ''};
   const step=20;
@@ -4867,72 +4988,140 @@ function wtxBuild(W,N,U,K,noHint){
   U=Math.max(0,Math.min(100,Math.round(U)));
   K=Math.max(1,Math.round(K||1));
   if(!(W>0))return {ok:false,msg:'اكتب الوزن'};
-  if(K>N)return {ok:false,msg:'عدد الأوزان أكبر من عدد العينات — قلّل الأوزان أو زوّد العينات'};
-  const Nin0=Math.round(N*U/100);
+  /* 2026-12-30.209200: عدد السطور بيتحدد من عدد العينات والتجانس، و«عدد الأوزان» سقف أقصى */
+  const need=Math.max(9,Math.min(61,Math.round(N/3.2)));
+  const Kcap=Math.min(K,need);
+  const Nin=Math.round(N*U/100);
   const band=Math.floor((W*0.10)/step)*step;
-  const maxInPairs=Math.max(1,Math.floor(band/step));
-  const pairsTotal=Math.floor(K/2);
-  const odd=K%2;
-  let Nin=Nin0;
-  let centreC=0;
-  if(odd){
-    centreC=(Nin%2)?1:0;
-    if(centreC===0&&Nin>0&&pairsTotal*2<Nin)centreC=2;
-  }
-  if(((Nin-centreC)%2)!==0)Nin-=1;
-  if(Nin<centreC)Nin=centreC;
-  const Out=N-Nin;
-  if(Out<0)return {ok:false,msg:'التجانس والعدد مش متوافقين'};
-  if(Out%2!==0)return {ok:false,msg:'التجانس '+U+'% مش ممكن بالظبط مع '+N+' عينة'+hint()};
-  let q=(Out>0)?Math.max(1,Math.min(Math.max(1,pairsTotal-2),Math.round(pairsTotal*((100-U)/100)*2))):0;
-  let p=pairsTotal-q;
-  if(p<1){p=1;q=pairsTotal-p}
-  if(p>maxInPairs){q+=p-maxInPairs;p=maxInPairs}
-  if(q<0)q=0;
-  if(p+q!==pairsTotal)return {ok:false,msg:'عدد الأوزان كبير على التجانس المطلوب — قلّل عدد الأوزان'+hint()};
-  const inSide=(Nin-centreC)/2;
-  const outSide=Out/2;
-  if(q>0&&outSide>0&&q>outSide){q=outSide;p=pairsTotal-q}
-  if(q>0&&p>maxInPairs){q+=p-maxInPairs;p=maxInPairs}
-  const Dout=band/step+1;
-  const assemble=function(rand){
-    let A={cp:[],cm:[]},B={cp:[],cm:[]};
-    if(p>0){
-      if(rand){const r=wtxAlloc2(inSide,p,1);if(!r)return null;A=r}
-      else{const a=wtxAlloc(inSide,p);if(!a)return null;A={cp:a,cm:a}}
+  const countBad=function(rows){
+    let b=0;
+    for(let i=1;i<rows.length;i++)if(rows[i][1]===rows[i-1][1])b++;
+    for(let i=2;i<rows.length;i++){
+      if((rows[i][1]>rows[i-1][1]&&rows[i-1][1]>rows[i-2][1])||(rows[i][1]<rows[i-1][1]&&rows[i-1][1]<rows[i-2][1]))b++;
     }
-    if(q>0){
-      if(rand){const r=wtxAlloc2(outSide,q,Dout);if(!r)return null;B=r}
-      else{const b=wtxAlloc(outSide,q);if(!b)return null;B={cp:b,cm:b}}
-    }
-    const rows=[];
-    for(let i=0;i<p;i++){const d=step*(i+1);rows.push([W-d,A.cm[i]]);rows.push([W+d,A.cp[i]])}
-    for(let j=0;j<q;j++){const d=band+step*(j+1);rows.push([W-d,B.cm[j]]);rows.push([W+d,B.cp[j]])}
-    if(centreC>0)rows.push([W,centreC]);
-    rows.sort(function(a,b){return a[0]-b[0]});
-    return rows;
+    return b;
   };
-  const exact=function(rows){
-    if(!rows||rows.length!==K)return false;
+  const exact=function(rows,KK){
+    if(!rows||rows.length!==KK)return false;
     const st=wtxStats(rows);
     const sum=rows.reduce(function(a,r){return a+r[1]},0);
     return !!(st&&sum===N&&st.av===W&&Math.round(st.hg)===U);
   };
-  const good=function(rows){
-    if(!exact(rows))return false;
-    let run=1,maxrun=1,allsame=true;
-    for(let i=1;i<rows.length;i++){
-      if(rows[i][1]===rows[i-1][1]){run++;if(run>maxrun)maxrun=run}else run=1;
-      if(rows[i][1]!==rows[0][1])allsame=false;
+  const buildFor=function(KK){
+    if(KK<9||KK>need)return null;
+    const maxInPairs=Math.max(1,Math.floor(band/step));
+    const pairsTotal=Math.floor(KK/2);
+    const odd=KK%2;
+    let NinK=Nin;
+    let centreC=0;
+    if(odd){
+      centreC=(NinK%2)?1:0;
+      if(centreC===0&&NinK>0&&pairsTotal*2<NinK)centreC=2;
     }
-    return !(maxrun>2||allsame);
+    if(((NinK-centreC)%2)!==0)NinK-=1;
+    if(NinK<centreC)NinK=centreC;
+    const Out=N-NinK;
+    if(Out<0||Out%2!==0)return null;
+    let q=(Out>0)?Math.max(1,Math.min(Math.max(1,pairsTotal-2),Math.round(pairsTotal*((100-U)/100)*2))):0;
+    let p=pairsTotal-q;
+    if(p<1){p=1;q=pairsTotal-p}
+    if(p>maxInPairs){q+=p-maxInPairs;p=maxInPairs}
+    if(q<0)q=0;
+    if(p+q!==pairsTotal)return null;
+    const inSide=(NinK-centreC)/2;
+    const outSide=Out/2;
+    if(q>0&&outSide>0&&q>outSide){q=outSide;p=pairsTotal-q}
+    if(q>0&&p>maxInPairs){q+=p-maxInPairs;p=maxInPairs}
+    const Dout=band/step+1;
+    const assemble=function(rand){
+      let A={cp:[],cm:[]},B={cp:[],cm:[]};
+      if(p>0){
+        if(rand){const r=wtxAlloc2(inSide,p,1);if(!r)return null;A=r}
+        else{const a=wtxAlloc(inSide,p);if(!a)return null;A={cp:a,cm:a}}
+      }
+      if(q>0){
+        if(rand){const r=wtxAlloc2(outSide,q,Dout);if(!r)return null;B=r}
+        else{const b=wtxAlloc(outSide,q);if(!b)return null;B={cp:b,cm:b}}
+      }
+      const rows=[];
+      for(let i=0;i<p;i++){const d=step*(i+1);rows.push([W-d,A.cm[i]]);rows.push([W+d,A.cp[i]])}
+      for(let j=0;j<q;j++){const d=band+step*(j+1);rows.push([W-d,B.cm[j]]);rows.push([W+d,B.cp[j]])}
+      if(centreC>0)rows.push([W,centreC]);
+      rows.sort(function(a,b){return a[0]-b[0]});
+      return rows;
+    };
+    let best=null,bestScore=1e9;
+    for(let t=0;t<40;t++){
+      const base=assemble(true)||assemble(false);
+      if(!base)continue;
+      if(!exact(base,KK))continue;
+      const mixed=wtxMixCounts(base.map(function(r){return [r[0],r[1]]}),band,W);
+      if(!exact(mixed,KK))continue;
+      const sc=countBad(mixed);
+      if(sc<bestScore){bestScore=sc;best=mixed}
+      if(sc===0)break;
+    }
+    if(!best){
+      for(let t=0;t<50;t++){const r=assemble(false);if(r&&exact(r,KK)){best=r;break}}
+    }
+    if(best&&bestScore>0){
+      /* تنضيف موضعي: بنبدّل مجموعي زوجين في نفس المدى ونشوف الترتيب بيتحسّن ولا لأ */
+      const pairsAll=[];
+      const seenK={};
+      for(let i=0;i<best.length;i++){
+        const d=best[i][0]-W;if(!d)continue;
+        const k=Math.abs(d);
+        if(!seenK[k])seenK[k]={m:-1,p:-1};
+        if(d<0)seenK[k].m=i;else seenK[k].p=i;
+      }
+      Object.keys(seenK).map(Number).forEach(function(k){
+        const o=seenK[k];
+        if(o.m>=0&&o.p>=0)pairsAll.push([o.m,o.p,k<=band]);
+      });
+      let cur=bestScore,g2=0;
+      while(cur>0&&g2++<600){
+        const i=Math.floor(Math.random()*pairsAll.length),j=Math.floor(Math.random()*pairsAll.length);
+        if(i===j||pairsAll[i][2]!==pairsAll[j][2])continue;
+        const A=pairsAll[i],B=pairsAll[j];
+        const t1=best[A[0]][1]+best[A[1]][1],t2=best[B[0]][1]+best[B[1]][1];
+        if(t1===t2||t1%2||t2%2)continue;
+        const h1=Math.floor(t1/2),h2=Math.floor(t2/2);
+        best[A[0]][1]=h2;best[A[1]][1]=t1-h2;
+        best[B[0]][1]=h1;best[B[1]][1]=t2-h1;
+        const c=countBad(best);
+        if(c<cur)cur=c;
+        else{
+          best[A[0]][1]=h1;best[A[1]][1]=t1-h1;
+          best[B[0]][1]=h2;best[B[1]][1]=t2-h2;
+        }
+      }
+      bestScore=cur;
+    }
+    return best?{rows:best,bad:bestScore}:null;
   };
-  let rows=null;
-  for(let t=0;t<50&&!rows;t++){const r=assemble(true);if(good(r))rows=r}
-  if(!rows){const r=assemble(false);if(exact(r))rows=r}
-  if(!rows)return {ok:false,msg:'مش ممكن أطلع نفس الأرقام بالظبط من غير ما أغيّرها'+hint()};
-  const st=wtxStats(rows);
-  return {ok:true,rows:rows,stats:st,sum:N,msg:''};
+  /* بنجرّب نفس العدد وبعده سطرين زيادة/ناقصين لحد ما نلاقي ترتيب نضيف */
+  const tries=[Kcap];
+  for(let d=1;d<=12;d++){tries.push(Kcap-d);tries.push(Kcap+d)}
+  let best=null;
+  for(let i=0;i<tries.length;i++){
+    const r=buildFor(tries[i]);
+    if(!r)continue;
+    if(!best||r.bad<best.bad)best=r;
+    if(best.bad===0)break;
+  }
+  if(!best)return {ok:false,msg:'مش ممكن أطلع نفس الأرقام بالظبط من غير ما أغيّرها'+hint()};
+  /* أمان أخير: الأرقام لازم تكون مضبوطة قبل أي رجوع */
+  if(!exact(best.rows,best.rows.length)){
+    let safe=null;
+    for(let i=0;i<tries.length&&!safe;i++){
+      const r=buildFor(tries[i]);
+      if(r&&exact(r.rows,r.rows.length))safe=r.rows;
+    }
+    if(!safe)return {ok:false,msg:'مش ممكن أطلع نفس الأرقام بالظبط من غير ما أغيّرها'+hint()};
+    best={rows:safe,bad:countBad(safe)};
+  }
+  const st=wtxStats(best.rows);
+  return {ok:true,rows:best.rows,stats:st,sum:N,msg:''};
 }
 let GENDIRTY={};
 function wtxGenDlg(){
