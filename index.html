@@ -2545,7 +2545,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.132000';
+const BUILD='2026-12-29.133000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -11561,7 +11561,18 @@ window.__renderForce=function(){try{window.__pending=false;render()}catch(e){con
 window.__rerender=function(){try{
   if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)){window.__pending=true;return}
   render()}catch(e){console.warn('rr',e)}};
-document.addEventListener('focusout',function(){if(window.__pending){window.__pending=false;setTimeout(function(){try{render()}catch(e){}},400)}});
+document.addEventListener('input',function(e){try{if(e.target&&e.target.dataset&&e.target.dataset.k)window.__lastCellKey=e.target.dataset.k}catch(x){}},true);
+document.addEventListener('focusout',function(){if(window.__pending){setTimeout(function(){try{
+  /* 2026-12-30: مفيش render كامل والمستخدم لسه بيكتب — بنحدّث المجاميع في مكانها بس */
+  var ae=document.activeElement;
+  var inField=!!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&ae.closest&&ae.closest('#view,#sheet'));
+  if(inField){try{live()}catch(e){}return}
+  window.__pending=false;
+  var sy=0;try{sy=window.scrollY}catch(e){}
+  render();
+  try{window.scrollTo(0,sy)}catch(e){}
+  try{var k=window.__lastCellKey;if(k){var el=document.querySelector('[data-k="'+k+'"]');if(el){el.focus({preventScroll:true});try{var L=String(el.value||'').length;el.setSelectionRange&&el.setSelectionRange(L,L)}catch(e){}}}}catch(e){}
+}catch(e){}},400)}});
 };
 /* 2026-12-29.009400: لو السحابة بقت فاضية لخزنة، بنمسح نسختها القديمة من الجهاز — بدل ما نرفعها تاني أو نعرضها */
 function __vaultLocalPurge(){
