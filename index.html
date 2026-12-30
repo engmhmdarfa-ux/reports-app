@@ -2545,7 +2545,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.137000';
+const BUILD='2026-12-29.138000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -11564,6 +11564,7 @@ window.__renderForce=function(){try{window.__pending=false;render()}catch(e){con
 window.__rerender=function(){try{
   if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)){window.__pending=true;return}
   render()}catch(e){console.warn('rr',e)}};
+try{window.__app={secDef:secDef,IMPPENS:IMPPENS,impKey:impKey,render:render,load:load,SECDEF:SECDEF};window.__appErr='';}catch(e){window.__appErr=String(e&&e.message);}
 document.addEventListener('input',function(e){try{if(e.target&&e.target.dataset&&e.target.dataset.k)window.__lastCellKey=e.target.dataset.k}catch(x){}},true);
 document.addEventListener('focusout',function(){if(window.__pending){setTimeout(function(){try{
   /* 2026-12-30: مفيش render كامل والمستخدم لسه بيكتب — بنحدّث المجاميع في مكانها بس */
@@ -12703,6 +12704,7 @@ document.addEventListener('click',function(e){
 },true);
 window.addEventListener('online',function(){try{__resend()}catch(e){}});
 try{if('serviceWorker' in navigator&&location.hostname!=='raw.githubusercontent.com'&&(location.protocol==='https:'||location.hostname==='127.0.0.1'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(function(){})}}catch(e){}
+
 </script>
 <style id="monscreen">
 /* 2026-12-29.037000: شكل التقرير الشهري على الشاشة بشكل التطبيق — الطباعة والفورم الورقي زي ما هما */
@@ -13277,7 +13279,7 @@ window.__ocrBusy=function(on,msg,tech){
     try{
       if(!window.OcrSlip||!window.OcrReview){try{window.__ocrBusy(true,'قراءة الصور مش متاحة على النسخة دي','الملفات: OcrSlip='+(typeof window.OcrSlip)+' · OcrReview='+(typeof window.OcrReview)+' — دوس «تحديث التطبيق»')}catch(e){};return}
       try{window.__ocrBusy(true,'بقرا الصورة…')}catch(e){}
-      var d=secDef(sec);if(!d){try{window.__ocrBusy(true,'القسم ده مش متعرف','sec='+sec)}catch(e){};return}
+      var A=window.__app||{};var d=(A.secDef||function(){return null})(sec);if(!d){try{window.__ocrBusy(true,'القسم ده مش متعرف','sec='+sec)}catch(e){};return}
       var w=0,h=0,c=null,errTxt='';
       try{
         var sc=Math.min(1,2800/img.width),w2=Math.round(img.width*sc),h2=Math.round(img.height*sc);
@@ -13287,7 +13289,7 @@ window.__ocrBusy=function(on,msg,tech){
       if(!c){try{window.__ocrBusy(true,'مش قادر أجهّز الصورة',errTxt+' · '+img.width+'×'+img.height)}catch(e){};return}
       var prior=null;try{prior=window.__ocrPrior(sec)}catch(e){}
       var res=null;
-      try{res=OcrSlip.read(c,{rows:d.rows.length,pens:IMPPENS.join(''),prior:prior});}
+      try{res=OcrSlip.read(c,{rows:d.rows.length,pens:(A.IMPPENS||['A','B','C','D','E','F','G','H']).join(''),prior:prior});}
       catch(e){errTxt='read: '+String((e&&e.name)||'Error')+': '+String((e&&e.message)||e)}
       var cells=res&&res.ok?res.cells:null;
       if(!cells||!cells.length){
@@ -13296,18 +13298,19 @@ window.__ocrBusy=function(on,msg,tech){
         return;
       }
       try{window.__ocrBusy(false)}catch(e){}
+      var PENS=A.IMPPENS||['A','B','C','D','E','F','G','H'];
       OcrReview.open({
         title:'مراجعة أرقام — '+d.n,
         sub:d.n+' · '+d.rows.length+' صفوف × '+IMPPENS.length+' عنابر',
         rows:d.rows.map(function(r){return {key:r[0],name:r[1]}}),
-        pens:IMPPENS,
+        pens:PENS,
         cells:cells,
         onApply:function(grid){
           try{
-            var dk=$('date').value,rec=load(dk),tpl=[];
+            var dk=document.getElementById('date').value,rec=(A.load||function(){return{}})(dk),tpl=[];
             d.rows.forEach(function(row,ri){
-              IMPPENS.forEach(function(pen,ci){
-                var base=row[0],key=(base.indexOf('r1_')===0)?impKey(base,pen):(base+pen);
+              PENS.forEach(function(pen,ci){
+                var base=row[0],key=(base.indexOf('r1_')===0)?(A.impKey?A.impKey(base,pen):base+pen):(base+pen);
                 var v=String((grid[ri]||[])[ci]||'').trim();
                 if(v===''||v==='-')rec[key]='';else rec[key]=v;
                 if(v&&cells[ri]&&cells[ri][ci]&&cells[ri][ci]._cd){
@@ -13317,11 +13320,11 @@ window.__ocrBusy=function(on,msg,tech){
             });
             try{localStorage.setItem('day:'+dk,JSON.stringify(rec))}catch(e){}
             if(tpl.length){try{OcrSlip.addTemplates(tpl)}catch(e){}window.__ocrTplSave(tpl);}
-            render();
+            (A.render||window.__rerender||function(){})();
           }catch(e){}
         }
       });
-    }catch(e){}
+    }catch(e){try{window.__ocrBusy(true,'حصل خطأ في القراءة',String((e&&e.name)||'Error')+': '+String((e&&e.message)||e))}catch(x){}}
   };
   setTimeout(function(){try{window.__ocrTplLoad()}catch(e){}},2500);
 })();
