@@ -571,6 +571,7 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 <style>
 /* ---- سجل الأكواد ---- */
 .cl-by{display:block;font-style:normal;text-decoration:none;font-size:9.6px;font-weight:700;color:#8CA396;margin-top:2px}
+.dbfixchip{flex:0 0 auto;font:inherit;font-size:11px;font-weight:800;color:#0E6E7D;background:#E0F4F7;border:1px solid #B7E3EA;border-radius:999px;padding:6px 10px;line-height:1.2;white-space:nowrap}
 .cl-mail{display:block;font-style:normal;text-decoration:none;font-size:9.6px;font-weight:700;color:#7E9B8C;margin-top:2px;letter-spacing:.2px;overflow-wrap:anywhere}
 .cl-dbg{font-size:10.6px;font-weight:700;color:#8A6A2A;background:#FBF3DF;border:1px solid #E8D9B4;border-radius:10px;padding:7px 10px;margin:0 0 8px;text-align:center}
 .cl-lead{font-size:11.5px;font-weight:700;color:var(--mute);line-height:1.9;padding:0 4px 12px}
@@ -2551,7 +2552,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.157000';
+const BUILD='2026-12-29.160000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -3220,7 +3221,6 @@ function dbHome(){
    +`<div class="card"><b>حد تنبيه الإنتاج</b><small style="display:block;margin-top:6px;color:#6E857A">لو إنتاج اليوم قلّ عن النسبة دي من القياسي، بيظهر تنبيه ويوصلك إشعار.</small><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input data-pmin inputmode="decimal" dir="ltr" value="${prodMin()}" style="flex:1;font:inherit;border:1px solid #E4ECE9;border-radius:11px;padding:8px 10px;text-align:center;font-weight:800;color:#214332"><span style="font-weight:800;color:#6E857A;white-space:nowrap">% من القياسي</span></div></div>`
    +`<div class="card"><b>قاعدة البيانات</b><small style="display:block;margin-top:8px;line-height:1.8">من هنا تصلّح بيانات يوم اتسجلت غلط. التطبيق يعيد حساب رصيد اليوم ده، ويرحّل الأيام اللي بعده لوحده.</small></div>`
    +`<div class="card"><button class="print" data-wksum style="margin-top:0;background:#214332;color:#D0A858">ملخص الأسبوع</button>`
-   +`<button class="print" data-dblist style="margin-top:8px;background:#214332;color:#D0A858">تصحيح بيانات يوم</button>`
    +`<button class="print" data-tab="data" style="margin-top:8px;background:#F4FAF7;color:#214332;border:1px solid #E4ECE9">بيانات القطيع</button>`
    +`<button class="print" data-tab="find" style="margin-top:8px;background:#F4FAF7;color:#214332;border:1px solid #E4ECE9">البحث بالعمر</button>`
    +`<button class="print" data-cumlock="lock" style="margin-top:8px;background:#F4FAF7;color:#214332;border:1px solid #E4ECE9">${appLocked()?'فتح البيانات':'قفل البيانات'}</button>`
@@ -3365,7 +3365,7 @@ document.addEventListener('click',function(e){
   const d=t.dataset;
   if((d.dblist!==undefined||d.dbopen!==undefined||d.dbreview!==undefined||d.dbcommit!==undefined)&&appLocked()){
     try{toast('البيانات مقفولة — افتحها من زرار «فتح البيانات» فوق')}catch(x){}return}
-  if(d.dblist!==undefined){if(window.__corrPass){window.__corrPass=0;DBSHOW='list';render();try{window.scrollTo(0,0)}catch(x){};return}__corrGate();return}
+  if(d.dblist!==undefined){if(window.__corrPass){window.__corrPass=0;tab='db';DBSHOW='list';render();try{window.scrollTo(0,0)}catch(x){};return}__corrGate();return}
   if(d.wksum!==undefined){DBSHOW='wksum';render();try{window.scrollTo(0,0)}catch(x){}return}
   if(d.dbhome!==undefined){DBSHOW='home';render();try{window.scrollTo(0,0)}catch(x){}return}
   if(d.devs!==undefined){tab='devs';render();try{window.scrollTo(0,0)}catch(x){}return}
@@ -3515,6 +3515,28 @@ function histTab(){
   <div class="card"><b>ملاحظات</b><div style="margin-top:8px;line-height:1.9;color:${d.r2_note?'#214332':'#6E857A'};font-weight:${d.r2_note?'700':'600'}">${d.r2_note?safe(d.r2_note):'مفيش ملاحظات'}</div></div>
   <div style="margin:12px 0 22px;text-align:center"><button data-histgo style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">افتح تقرير اليوم ده</button></div>`;
 }
+function __cmtKey(dk){return 'cmt:'+String(dk||'')}
+function __isCommitted(dk){try{if(!dk)return false;var k=__cmtKey(dk);try{if(typeof __cache!=='undefined'&&__cache.has(k))return String(__cache.get(k))==='1'}catch(e){}return String(window.localStorage.getItem(k)||'')==='1'}catch(e){return false}}
+function __lockApply(){
+  try{
+    if(tab!=='day')return;
+    var dk=$('date').value,v=$('view');if(!v)return;
+    var corr=(DBFIX&&DBFIX.on&&String(DBFIX.date||'')===String(dk));
+    var lk=__isCommitted(dk)&&!corr;
+    var ob=document.getElementById('__lkBanner');
+    if(!lk){if(ob)ob.remove();return}
+    Array.prototype.forEach.call(v.querySelectorAll('input,textarea,select'),function(el){try{el.disabled=true}catch(e){}});
+    Array.prototype.forEach.call(v.querySelectorAll('[data-k],[data-init]'),function(el){try{el.disabled=true}catch(e){}});
+    if(!ob){
+      ob=document.createElement('div');ob.id='__lkBanner';
+      ob.style.cssText='margin:8px 0 12px;background:#FFF4D6;border:1.5px solid #D0A858;border-radius:14px;padding:12px;text-align:center;font-size:12.5px;font-weight:800;color:#7A5A16;line-height:1.8';
+      ob.innerHTML='اليوم ده مرحّل واتقفل — للقراءة بس.<br>عايز تعدّل؟ من «تصحيح بيانات يوم» واكتب كود التصحيح.';
+      v.insertBefore(ob,v.firstChild);
+    }
+    try{if($('mSave'))$('mSave').hidden=true}catch(e){}
+  }catch(e){}
+}
+
 function render(){
   try{if(window.__stGo){window.__stGo=0;tab='start'}}catch(e){}
   try{var __dg=document.querySelector('button[data-tab="devs"]');if(__dg)__dg.style.display=__mainOwner()?'':'none'}catch(e){}
@@ -3657,9 +3679,10 @@ function render(){
     let body='';
     if(dtab=='slip')body=slip(d);
     else if(dtab=='init')body=initTab();
-    else if(dtab=='d1')body=rep1(DBFIX.on?load($('date').value):birdRoll($('date').value),false,!!DBFIX.on||__openDay($('date').value));
+    else if(dtab=='d1')body=rep1(DBFIX.on?load($('date').value):birdRoll($('date').value),false,(DBFIX.on&&String(DBFIX.date||'')===String($('date').value))||(!__isCommitted($('date').value)&&__openDay($('date').value)));
     else if(dtab=='d2')body=rep2(d,false);
-    $('view').innerHTML=`<div class="chips">${dtabs.map(([k,n])=>`<button data-dtab="${k}" class="${k==dtab?'on':''}">${n}</button>`).join('')}</div>`+__openBar()+`<div id="repBody">`+body+(dtab==='d2'?noteCard():'')+`</div>`+(dtab==='d1'?__repShareBtn('تقرير يومي ١'):dtab==='d2'?__repShareBtn('تقرير يومي ٢'):dtab==='slip'?__repShareBtn('القسيمة','ابعت صورة القسيمة على واتساب'):'');}
+    $('view').innerHTML=`<div class="chips">${dtabs.map(([k,n])=>`<button data-dtab="${k}" class="${k==dtab?'on':''}">${n}</button>`).join('')}<button class="dbfixchip" data-dblist>تصحيح بيانات يوم</button></div>`+__openBar()+`<div id="repBody">`+body+(dtab==='d2'?noteCard():'')+`</div>`+(dtab==='d1'?__repShareBtn('تقرير يومي ١'):dtab==='d2'?__repShareBtn('تقرير يومي ٢'):dtab==='slip'?__repShareBtn('القسيمة','ابعت صورة القسيمة على واتساب'):'');}
+  try{__lockApply()}catch(e){}
   try{__ayaRun()}catch(e){}
   try{if(tab=='day'&&(dtab=='d1'||dtab=='slip'))setTimeout(function(){try{window.__secAll()}catch(e){}},0)}catch(e){}
   try{__hdRun()}catch(e){}
@@ -11164,7 +11187,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
   const mn=$('menu');if(t.id=='menuBtn'){mn.hidden=!mn.hidden;return}if(mn)mn.hidden=true;
   if(t.id=='prev'||t.id=='next'){const dd=new Date($('date').value+'T12:00');dd.setDate(dd.getDate()+(t.id=='next'?1:-1));$('date').value=iso(dd);render();navPushed(__navBefore);return}
   if(t.dataset.print!==undefined){const pd=load($('date').value);__pg(tab!='month');if(tab=='day'&&dtab=='d1')$('sheet').innerHTML=rep1(birdRoll($('date').value),true);else if(tab=='day'&&dtab=='d2')$('sheet').innerHTML=rep2(pd,true);else if(tab=='month')$('sheet').innerHTML=monForm();else sheet();return print();}
-  if(t.dataset.save!==undefined){const k=$('date').value;if(window.__sanityAsk&&window.__sanityAsk(k))return;try{localStorage.setItem('day:'+k,JSON.stringify(load(k)))}catch(x){}
+  if(t.dataset.save!==undefined){const k=$('date').value;if(window.__sanityAsk&&window.__sanityAsk(k))return;try{localStorage.setItem('day:'+k,JSON.stringify(load(k)))}catch(x){};try{__put(__cmtKey(k),'1');try{__cache.set(__cmtKey(k),'1')}catch(e){}}catch(x){}
     const nd=new Date(k+'T12:00');nd.setDate(nd.getDate()+1);$('date').value=iso(nd);render();
     toast('تم حفظ '+new Date(k+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})+' '+k+' ✓ — إدخل بيانات '+new Date($('date').value+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'}));
     try{const __al=alertScan(k);if(__al.length)setTimeout(function(){try{toast('⚠ '+__al[0].txt)}catch(x){}},2600)}catch(x){}
