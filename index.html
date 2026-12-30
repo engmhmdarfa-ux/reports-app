@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.177000';
+const BUILD='2026-12-29.178000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -3708,7 +3708,12 @@ function render(){
       +`<div class="card"><b>النسخة الاحتياطية</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
       <button class="print abtn" data-bk>تصدير نسخة احتياطية</button>
       <button class="print abtn" data-bk2>استرجاع نسخة</button>
-      <button class="print abtn" data-bk3>تصدير CSV</button></div></div>`;
+      <button class="print abtn" data-bk3>تصدير CSV</button></div></div>`
+      +`<div class="card"><b>مسح بيانات الخزنة</b>`
+      +`<small style="display:block;margin-top:8px;font-size:11.5px;color:#6E857A;line-height:1.9">المسح بيتطلب «كود مسح بيانات الخزنة». لو لسه مش محدد، حدده الأول من تاب «أرقامك السرية».</small>`
+      +(__vaultOwner()?`<div style="margin-top:10px"><button class="print abtn" data-wipe style="color:#B4442F;border-color:#B4442F">مسح بيانات الخزنة</button></div>`:'')
+      +(window.__wipeMsg?('<div class="b-wmsg">'+safe(String(window.__wipeMsg))+'</div>'):'')
+      +`</div>`;
   }
   if($('mSave'))$('mSave').hidden=!(tab=='day');
   if($('mPrint'))$('mPrint').hidden=!(tab=='day'||tab=='wk'||tab=='week'||tab=='month');
@@ -4117,7 +4122,7 @@ function slip(d0){
   const __isBrk=c=>__brk.indexOf(c)>=0;
   const inputRow=([k,n])=>`<tr><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>ls.length==1?`<td><input data-k="${k+c}" aria-label="${n} ${c}" inputmode="decimal" value="${safe(d[k+c])}"${(__isBrk(c)&&(k=='br'||k=='sp'))?' readonly tabindex="-1" style="background:#FDF6E4"':''}></td>`:`<td class="t" data-g="${k}|${i}">${(k=='fridge'&&i===10)?'':group(d,k,ls)}</td>`).join('')}</tr>`;
   const calcRow=([k,n,f])=>`<tr class="${k=='prod_'||k=='hatch_'?'red':'t'}"><th class="lblc">${n}</th>${COLS.map(([c,ls],i)=>`<td data-c="${k}|${i}">${((k=='prod_'||k=='hatch_')&&i===10)?'':(k=='hatch_'&&ls.length==1&&__isBrk(c)?((Math.round(brkTyped('h',c)*10)/10).toFixed(1)+'%'):f(d,ls))}</td>`).join('')}</tr>`;
-  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:56px">${`<col style="width:46px">`.repeat(10)}<col style="width:54px"></colgroup><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}${BRKROWS?brkRows():''}${(!BRKROWS&&BRKSHOW)?brkSumRows():''}${BRKROWS?brkKRow():''}</table></div>${BRKROWS?brkNoteRow():''}</div>`+secBar(false,'eggs')+secBar(false,'fridge')+`<div style="margin:16px 0 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button data-brk="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">تثبيت نسبة بيض التفريخ</button>${BRKROWS?'':'<button data-brkshow="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">إظهار نسبة الكسر والتالف</button>'}</div>`+`<div style="margin:10px 0 22px;text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button data-nextday style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ وترحيل لليوم التالي</button>${(typeof __vaultOwner==='function'&&__vaultOwner())?'<button data-daysave style="display:inline-block;background:#214332;border:1.5px solid #214332;color:#fff;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ</button><button data-dayopen style="display:inline-block;background:#FDF6E4;border:1.5px solid #D0A858;color:#7A5A16;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">فتح</button>':''}</div>`}
+  return`<div class="card slip"><div>الشركة الوطنية لجدود الدواجن<br>إدارة الإنتاج</div><h3>قسيمة إنتاج وتدرج البيض</h3><p>${(()=>{const cf=curFl();return cf?`قطيع رقم ${safe(cf.no)} — ${safe(cf.station||"")}`:`قطيع رقم <input data-k="flock" aria-label="قطيع رقم" value="${safe(d.flock)}"> محطة رقم <input data-k="station" aria-label="محطة رقم" value="${safe(d.station||__stName())}">`})()}</p><div class="scroll"><table><colgroup><col style="width:27%">${`<col style="width:6.6%">`.repeat(10)}<col style="width:7%"></colgroup><tr><th rowspan="2" class="lblc">البيان</th><th colspan="7">خط الإناث</th><th colspan="3">خط الذكور</th><th rowspan="2">الإجمالي</th></tr><tr>${COLS.slice(0,10).map(c=>`<th>${c[0]}</th>`).join('')}</tr>${EGG.map(inputRow).join('')}${CALC.map(calcRow).join('')}${[MORE[0]].map(inputRow).join('')}${BRKROWS?brkRows():''}${(!BRKROWS&&BRKSHOW)?brkSumRows():''}${BRKROWS?brkKRow():''}</table></div>${BRKROWS?brkNoteRow():''}</div>`+secBar(false,'eggs')+secBar(false,'fridge')+`<div style="margin:16px 0 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button data-brk="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">تثبيت نسبة بيض التفريخ</button>${BRKROWS?'':'<button data-brkshow="1" style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">إظهار نسبة الكسر والتالف</button>'}</div>`+`<div style="margin:10px 0 22px;text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button data-nextday style="display:inline-block;background:transparent;border:1.5px solid #214332;color:#214332;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ وترحيل لليوم التالي</button>${(typeof __vaultOwner==='function'&&__vaultOwner())?'<button data-daysave style="display:inline-block;background:#214332;border:1.5px solid #214332;color:#fff;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">حفظ</button><button data-dayopen style="display:inline-block;background:#FDF6E4;border:1.5px solid #D0A858;color:#7A5A16;border-radius:999px;padding:9px 22px;font:inherit;font-size:12px;font-weight:800">فتح</button>':''}</div>`}
 /* ===== الأوزان الأسبوعية: شاشة الأوزان (طريقتين في نفس الوقت) ===== */
 let WTXSEX=null;
 const wtxKey=(sat,sex)=>'wtx:'+sat+':'+sex;
@@ -9108,11 +9113,6 @@ function vaultTab(){
         +'<b style="display:block;font-size:13px;font-weight:800;color:#7A5A16;line-height:1.9">احفظ كود التصحيح ده كويس<br>لو نسيته مش هتقدر تصحح بيانات أي يوم</b>'
         +'<button type="button" class="b-pill" data-corrseen="1" style="margin-top:8px">حفظته</button></div>'):'');
   }
-  if(__in&&__vaultOwner()){
-    h+='<button class="b-wipe'+(window.__wipePending?' on':'')+'" onclick="try{window.__vaultWipeTap()}catch(e){}">'
-      +(window.__wipeBusy?'بيمسح…':(window.__wipePending?'متأكد؟ الحذف نهائي':'مسح بيانات الخزنة'))+'</button>';
-    if(window.__wipeMsg)h+='<div class="b-wmsg">'+safe(String(window.__wipeMsg))+'</div>';
-  }
   h+='<div class="b-note">'+(__in?'لو حذفت واحد، حسابه يتقفل ومش هيفتح التطبيق ولا يقرا البيانات. هيرجع بكود جديد منك.':'الكود بيظهرلك هنا، وانت اللي بتديه لمين تحب.').replace('</','&lt;/')+'</div>';
   h+='<button class="b-back" data-tab="home">رجوع</button>';
   return h;
@@ -13780,7 +13780,7 @@ window.__ocrSeed=function(){
     var rows=[
       ['dayopen','كود فتح اليوم','بيفتح اليوم بعد ما تقفله بزرار «حفظ».'],
       ['corrcode','كود تصحيح بيانات يوم','بيفتح تعديل بيانات يوم قديم.'],
-      ['wipecode','كود مسح بيانات الخزنة','لسه مش مستخدم — مسح الخزنة دلوقتي بزرار «مسح بيانات الخزنة» في تاب الخزنة.']
+      ['wipecode','كود مسح بيانات الخزنة','بيتطلب قبل مسح بيانات الخزنة (زرار المسح في «حول»).']
     ];
     var h='<div class="card"><b>أرقامك السرية</b>'
       +'<small style="display:block;margin-top:8px;font-size:12px;color:#6E857A;line-height:1.9">كل رقم بتحدده بيتحفظ هنا لوحده، وبيبان على كل أجهزتك.</small>';
@@ -13817,15 +13817,56 @@ window.__ocrSeed=function(){
   };
 
   document.addEventListener('click',function(e){
-    var t=e.target&&e.target.closest?e.target.closest('[data-daysave],[data-dayopen],[data-secset]'):null;
+    var t=e.target&&e.target.closest?e.target.closest('[data-daysave],[data-dayopen],[data-secset],[data-wipe]'):null;
     if(!t)return;
     e.preventDefault();
+  window.__wipeAsk=function(){
+    var code=__secGet('wipecode');
+    if(!code){
+      __dlg('مسح بيانات الخزنة',
+        '<small style="display:block;font-size:12px;color:#6E857A;line-height:1.9">لسه مفيش «كود مسح بيانات الخزنة».<br>حدده الأول من تاب «أرقامك السرية» في القايمة، وبعدها المسح يشتغل.</small>',
+        'تمام','إغلاق',function(g){g.close()});
+      return;
+    }
+    __dlg('مسح بيانات الخزنة',
+      '<small style="display:block;font-size:12px;color:#6E857A;line-height:1.9">اكتب كود مسح بيانات الخزنة.</small>'
+      +'<input id="__wp" type="text" autocomplete="off" placeholder="كود المسح" style="'+IN+';margin-top:9px">',
+      'مسح','إلغاء',function(g){
+        var v=g.val('__wp');
+        if(v!==code){g.err('الرقم غلط');return}
+        g.close();
+        __dlg('تأكيد المسح',
+          '<small style="display:block;font-size:12px;color:#B4442F;line-height:1.9">الكود صح. المسح نهائي — بيانات الخزنة كلها هتتمسح. متأكد؟</small>',
+          'امسح','إلغاء',function(h){
+            h.close();
+            try{if(window.__vaultWipeTap)window.__vaultWipeTap()}catch(e){}
+            setTimeout(function(){try{if(window.__vaultWipeTap)window.__vaultWipeTap()}catch(e){}R()},600);
+          });
+      });
+    setTimeout(function(){try{var i=document.getElementById('__wp');if(i)i.focus()}catch(e){}},80);
+  };
+
     if(t.hasAttribute('data-daysave')){try{window.__daySaveAsk()}catch(x){};return}
     if(t.hasAttribute('data-dayopen')){try{window.__dayOpenAsk()}catch(x){};return}
+    if(t.hasAttribute('data-wipe')){try{window.__wipeAsk()}catch(x){};return}
     var k=String(t.getAttribute('data-secset')||'');
     var nm=(k==='dayopen')?'كود فتح اليوم':(k==='corrcode')?'كود تصحيح بيانات يوم':(k==='wipecode')?'كود مسح بيانات الخزنة':k;
     try{window.__secAsk(k,nm)}catch(x){}
   },true);
 })();
 </script>
+<style>
+/* 2026-12-29.178000: جداول شاشة اليوم على عرض الشاشة — مفيش قص ومفيش سكرول أفقي */
+body.daymode #view .scroll{overflow-x:hidden!important;padding:4px 0!important}
+body.daymode #view .dhead{margin:0 0 10px!important;width:100%!important;box-sizing:border-box!important;border-radius:14px!important;padding:11px 12px!important}
+body.daymode #view .dhead small:nth-of-type(2){margin:8px -12px 0!important;padding:5px 12px!important}
+body.daymode #view .scroll>table{width:100%!important;min-width:0!important;max-width:none!important;table-layout:fixed!important}
+body.daymode #view .scroll>table th,body.daymode #view .scroll>table td{min-width:0!important;max-width:none!important;padding:1px 0!important;font-size:10px!important;white-space:nowrap;overflow:hidden}
+body.daymode #view .scroll>table th.lblc{width:27%!important;min-width:0!important;font-size:8px!important;line-height:1.05;white-space:normal!important;padding:1px 2px!important;overflow:hidden!important}
+body.daymode #view .scroll>table th.avg,body.daymode #view .scroll>table td.avgc{min-width:0!important;font-size:8.5px!important;line-height:1.05;white-space:normal!important}
+body.daymode #view .scroll>table input{min-width:0!important;width:100%!important;font-size:10px!important;padding:0!important;border-radius:4px!important;height:20px;line-height:20px;letter-spacing:-.3px}
+body.daymode #view .scroll>table td.split{min-width:0!important}
+body.daymode #view .scroll>table td.split input{width:50%!important}
+body.daymode #view .scroll>table td.totc,body.daymode #view .scroll>table td.spkc{min-width:0!important;font-size:9.5px!important}
+</style>
 </body></html>
