@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.178000';
+const BUILD='2026-12-29.179000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -8874,7 +8874,17 @@ function __codeRename(code,name){
         if(hit&&typeof __uidsSave==='function')__uidsSave(um);
       }catch(e){}
       window.__codeEdit=null;
-      if(window.__db){try{window.__db.collection('codes').doc(String(code)).update({n:nm}).catch(function(){try{window.__db.collection('codes').doc(String(code)).set({n:nm},{merge:true})}catch(e){}})}catch(e){}}
+      /* 2026-12-29.179000: الاسم لازم يتحفظ في السحابة فعلاً. update() لو فشلت (صلاحيات/نت)
+         بنكتبها set(merge) ونقول للمستخدم لو الاتنين فشلوا، بدل ما نسكت والاسم يرجع تاني. */
+      window.__renameMsg='';
+      if(window.__db){
+        try{
+          var __ref=window.__db.collection('codes').doc(String(code));
+          __ref.set({n:nm},{merge:true}).catch(function(e){
+            try{window.__renameMsg='الاسم اتغير على الجهاز بس — السحابة مش بتقبل الحفظ ('+String((e&&e.code)||(e&&e.message)||'فشل')+')';render()}catch(x){}
+          });
+        }catch(e){window.__renameMsg='الاسم اتغير على الجهاز بس — السحابة مش متاحة';}
+      }
       try{render()}catch(e){}
       res({ok:true,nm:nm});
     }catch(e){res({ok:false,msg:'حصلت مشكلة — جرّب تاني'})}
@@ -9073,13 +9083,27 @@ function __startSave(){
   }catch(e){}
 }
 window.__startSave=__startSave;
+/* 2026-12-29.179000: صاحب الخزنة ليه سطر باسمه الحقيقي، مرة واحدة بس، وبيتعدل بعدها من «تعديل الاسم» */
+function __ownNmFix(){
+  try{
+    var uid=String(__myUid()||'');
+    if(!uid)return;
+    if(String(window.localStorage.getItem('ownNm1')||'')==='1')return;
+    var m=__uidsMap(),cur=m[uid];
+    var nm=String(__uidName(cur)||'').trim();
+    if(!cur||!nm){ m[uid]={n:'محمد السيد عرفة',c:__uidCode(cur)||''}; if(typeof __uidsSave==='function')__uidsSave(m); }
+    window.localStorage.setItem('ownNm1','1');
+  }catch(e){}
+}
 function vaultTab(){
   if(!__vaultOwner())return '';
   var __in=__isVaultAcct();
   var h='';
   h+='<div class="b-lead">'+(__in?'كود الخزنة بيدخل صاحبه على نفس بياناتك، وكل واحد له كلمة سر لوحده محدش يشوفها.':'كود الخزنة بيدخل صاحبه على بيانات لوحده وكلمة سر لوحده.')+'</div>';
   if(__in){
+    try{if(typeof __ownNmFix==='function')__ownNmFix()}catch(e){}
     var __um=__uidsMap(),__uk=Object.keys(__um);
+    try{var __me=String(__myUid()||'');__uk.sort(function(a,b){return ((String(a)===__me)?0:1)-((String(b)===__me)?0:1)})}catch(e){}
     h+='<div class="b-bar"><b>المهندسين على الخزنة'+(__uk.length?' ('+__uk.length+')':'')+'</b>'
       +(__vaultOwner()?'<button class="b-pill" onclick="try{window.__codeMake()}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>كود جديد</button>':'')+'</div>';
     if(__uk.length){
@@ -9088,7 +9112,7 @@ function vaultTab(){
         return '<div class="b-row" data-uid="'+safe(String(u))+'" data-code="'+safe(__uidCode(__um[u]))+'"><div class="b-av">'+safe(__ini)+'</div>'
           +'<div class="b-nm">'+(window.__uidEdit===u
               ?('<input id="unm_'+safe(String(u))+'" class="cl-editin" value="'+safe(__nm==='مهندس'?'':__nm)+'" placeholder="اسم المهندس" inputmode="text" maxlength="40">')
-              :('<b>'+safe(__nm)+'</b>'))+(window.__uidEdit===u?'':('<span class="b-role">'+((String(u)===String(__myUid()||window.__uidMe||''))?'مدير محطة':'مهندس')+'</span>'))+'</div>'
+              :('<b>'+safe(__nm)+'</b>'))+(window.__uidEdit===u?'':('<span class="b-role">'+((__vaultOwner()&&String(u)===String(__myUid()||window.__uidMe||''))?'مدير محطة':'مهندس')+'</span>'))+'</div>'
           +((window.__vaultOwner&&window.__vaultOwner())
               ?(window.__uidEdit===u
                 ?('<button class="b-kick cl-save" data-uidsave="'+safe(String(u))+'">حفظ</button><button class="b-kick" data-uidcancel="1">إلغاء</button>')
@@ -12610,12 +12634,16 @@ function __uidOn(u){
 }
 function __uidDisp(u){
   try{
-    var m=__uidsMap(),v=m[u],c=__uidCode(v),nm=__uidName(v);
+    /* 2026-12-29.179000: اسم العضو اللي بيتكتب من «تعديل الاسم» هو المصدر الأول،
+       واسم الكود بديل بس لو مفيش اسم متسجل للعضو. قبل كده كان العكس، فأي اسم قديم
+       على الكود كان بيغطّي على الاسم اللي محمد كتبه. */
+    var m=__uidsMap(),v=m[u],c=__uidCode(v),nm=String(__uidName(v)||'').trim();
+    if(nm)return nm;
     if(c&&typeof __codeIdx==='function'){
       var a=__codeIdx();
       for(var i=0;i<a.length;i++){if(String(a[i].c)===String(c)){var cn=String(a[i].n||'').trim();if(cn)return cn}}
     }
-    return nm;
+    return '';
   }catch(e){return ''}
 }
 function __uidNrm(x){try{var v=String(x==null?'':x).trim().replace(/\s+/g,' ').toLowerCase();
