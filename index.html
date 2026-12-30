@@ -2555,7 +2555,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.208000';
+const BUILD='2026-12-29.208100';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4851,6 +4851,178 @@ function wtsCurve(){
     +'<div class="wkhint" style="margin:6px 0 0">كل نقطة = متوسط أوزان الأسبوع · الخط المتقطع = معيار العمر · الأحمر = وزنك تحت المعيار</div></div>';
 }
 
+/* ===== 2026-12-30.208100: منحنى الإنتاج — أعداد البيض ونسبه مقابل القياسي ===== */
+let PCVSEX='',PCVOPEN=false;
+const pcvSexNow=function(){if(PCVSEX)return PCVSEX;try{PCVSEX=localStorage.getItem('pcvSex')||'f'}catch(e){PCVSEX='f'}return PCVSEX};
+const pcvSexSet=function(v){PCVSEX=(v==='m'?'m':'f');try{localStorage.setItem('pcvSex',PCVSEX)}catch(e){}};
+function pcvFirstSat(){
+  let st='';
+  try{const fl=curFl();if(fl&&fl.date)st=satOf(fl.date)}catch(e){}
+  try{
+    const ks=Object.keys(localStorage).filter(function(k){return k.indexOf('day:')===0}).map(function(k){return k.slice(4)}).sort();
+    for(let i=0;i<ks.length;i++){
+      const dd=load(ks[i]);
+      if(L.some(function(h){return num(dd['ok'+h])||num(dd['small'+h])||num(dd['bad'+h])||num(dd['birds'+h])})){
+        const s=satOf(ks[i]);if(!st||s<st)st=s;break;
+      }
+    }
+  }catch(e){}
+  return st;
+}
+function pcvLastSat(cur){
+  try{
+    const ks=Object.keys(localStorage).filter(function(k){return k.indexOf('day:')===0&&k.slice(4)<=cur}).map(function(k){return k.slice(4)}).sort().reverse();
+    for(let i=0;i<ks.length;i++){
+      const dd=load(ks[i]);
+      if(L.some(function(h){return num(dd['ok'+h])}))return satOf(ks[i]);
+    }
+  }catch(e){}
+  return '';
+}
+function pcvWeek(sat,lines){
+  const base=new Date(sat+'T12:00');
+  let eggs=0,hatch=0,days=0,endF=0;
+  for(let i=0;i<7;i++){
+    const d=new Date(base);d.setDate(d.getDate()+i);
+    const dd=load(iso(d));
+    let de=0,dh=0,any=false;
+    lines.forEach(function(h){
+      const s=stats(dd,[h]);
+      if(s.total){de+=s.total;any=true}
+      dh+=s.ok;
+    });
+    if(any){days++;eggs+=de;hatch+=dh}
+    const bf=lines.reduce(function(a,h){return a+num(dd['r1_fr_'+h])},0)||lines.reduce(function(a,h){return a+num(dd['birds'+h])},0);
+    if(bf)endF=bf;
+  }
+  return{eggs:eggs,hatch:hatch,days:days,endF:endF};
+}
+function pcvRows(lines,sex,cur){
+  const first=pcvFirstSat()||cur,last=pcvLastSat(cur)||cur,out=[];
+  let sat=first,guard=0;
+  while(sat<=last&&guard<130){
+    const w=pcvWeek(sat,lines),ag=num(ageOf(sat)),st=ag?(std(sex,ag)||[]):[];
+    const den=(w.endF&&w.days)?w.endF*w.days:0;
+    out.push({sat:sat,age:ag,eggs:w.eggs,hatch:w.hatch,days:w.days,endF:w.endF,
+      se:(st[1]&&den)?den*st[1]/100:null,
+      sh:(st[3]&&den)?den*st[3]/100:null,
+      pe:(den&&w.eggs)?w.eggs/den*100:null,
+      ph:(den&&w.eggs)?w.hatch/den*100:null,
+      pse:(st[1]||null),
+      psh:(st[3]||null)});
+    const d=new Date(sat+'T12:00');d.setDate(d.getDate()+7);sat=iso(d);guard++;
+  }
+  return out;
+}
+function pcvXL(n){
+  const out=[],step=Math.max(1,Math.ceil((n-1)/6));
+  for(let i=0;i<n;i+=step)out.push(i);
+  if(!out.length)return [0];
+  if(out[out.length-1]!==n-1){if(n-1-out[out.length-1]<2)out.pop();out.push(n-1)}
+  return out;
+}
+function pcvSVG(rows,mode){
+  const K=mode==='n'?{a:'eggs',as:'se',b:'hatch',bs:'sh'}:{a:'pe',as:'pse',b:'ph',bs:'psh'};
+  const isP=mode==='p';
+  const vals=[];
+  rows.forEach(function(r){[K.a,K.as,K.b,K.bs].forEach(function(k){const v=r[k];if(v!==null&&v!==undefined)vals.push(v)})});
+  if(!vals.length)return '';
+  let hi=Math.max.apply(null,vals),lo=0;
+  if(isP){hi=Math.max(20,Math.ceil(hi/10)*10);if(hi<=Math.max.apply(null,vals))hi+=10}
+  else{hi=Math.max(500,Math.ceil(hi/500)*500);if(hi<=Math.max.apply(null,vals))hi+=500}
+  const W=336,H=190,pl=46,pr=10,pt=12,pb=34,iw=W-pl-pr,ih=H-pt-pb;
+  const n=rows.length;
+  const X=function(i){return n===1?pl+iw/2:pl+iw*i/(n-1)};
+  const Y=function(v){return pt+ih-(v-lo)/(hi-lo)*ih};
+  const fv=function(v){return isP?(Math.round(v*10)/10)+'%':Math.round(v).toLocaleString('en-US')};
+  let g='';
+  for(let k=0;k<3;k++){const v=lo+(hi-lo)*k/2,y=Y(v);
+    g+='<line x1="'+pl+'" y1="'+y.toFixed(1)+'" x2="'+(W-pr)+'" y2="'+y.toFixed(1)+'" stroke="#E4ECE9" stroke-width="1"/>'
+      +'<text x="'+(pl-5)+'" y="'+(y+3).toFixed(1)+'" font-size="8.5" fill="#6E857A" text-anchor="end">'+fv(v)+'</text>'}
+  const seg=function(key,stroke,width,dash){
+    let s='';
+    for(let i=1;i<n;i++){
+      const a=rows[i-1][key],b=rows[i][key];
+      if(a===null||b===null||a===undefined||b===undefined)continue;
+      s+='<line x1="'+X(i-1).toFixed(1)+'" y1="'+Y(a).toFixed(1)+'" x2="'+X(i).toFixed(1)+'" y2="'+Y(b).toFixed(1)+'" stroke="'+stroke+'" stroke-width="'+width+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+' stroke-linecap="round"/>';
+    }
+    return s;
+  };
+  const dots=function(key,fill){
+    let s='';
+    rows.forEach(function(r,i){const v=r[key];if(v===null||v===undefined)return;
+      s+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="2.4" fill="'+fill+'" stroke="#fff" stroke-width="1"/>'});
+    return s;
+  };
+  return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" style="display:block;width:100%;height:auto;direction:ltr" role="img" aria-label="منحنى الإنتاج مقابل القياسي">'
+    +g
+    +seg(K.as,'#9AAFA6',1.6,'4 4')
+    +seg(K.bs,'#C9A96A',1.6,'4 4')
+    +seg(K.a,'#214332',2.6)
+    +seg(K.b,'#D0A858',2.4)
+    +dots(K.a,'#214332')+dots(K.b,'#D0A858')
+    +pcvXL(n).map(function(i){return '<text x="'+X(i).toFixed(1)+'" y="'+(H-18)+'" font-size="8.5" fill="#6E857A" text-anchor="middle">'+(rows[i].age||'—')+'</text>'}).join('')
+    +'<text x="'+((W-pl-pr)/2+pl).toFixed(1)+'" y="'+(H-3)+'" font-size="8.5" fill="#9AAFA6" text-anchor="middle">عمر القطيع بالأسبوع</text>'
+    +'</svg>';
+}
+function pcvChart(){
+  const sex=pcvSexNow(),lines=sex==='m'?M:F,cur=satOf(iso(new Date()));
+  const rows=pcvRows(lines,sex,cur);
+  const chips='<div class="chips" style="margin:2px 0 8px">'
+    +[['f','خط الإناث'],['m','خط الذكور']].map(function(x){return '<button type="button" data-pcvsex="'+x[0]+'" class="'+(sex===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
+  const live=rows.filter(function(r){return r.eggs||r.hatch});
+  if(!live.length)return chips+'<div class="wkhint" style="margin:0">لسه مفيش بيض مسجل على '+(sex==='m'?'خط الذكور':'خط الإناث')+' — الرسم هيظهر أول ما تسجّل بيض.</div>';
+  const leg='<div style="display:flex;gap:10px;font-size:10.5px;color:#4A5F55;font-weight:700;margin:0 0 2px;flex-wrap:wrap">'
+    +'<span><i style="display:inline-block;width:14px;border-top:3px solid #214332;vertical-align:middle;margin-inline-end:4px"></i>البيض الكلي</span>'
+    +'<span><i style="display:inline-block;width:14px;border-top:2px dashed #9AAFA6;vertical-align:middle;margin-inline-end:4px"></i>قياسي الكلي</span>'
+    +'<span><i style="display:inline-block;width:14px;border-top:3px solid #D0A858;vertical-align:middle;margin-inline-end:4px"></i>بيض التفريخ</span>'
+    +'<span><i style="display:inline-block;width:14px;border-top:2px dashed #C9A96A;vertical-align:middle;margin-inline-end:4px"></i>قياسي التفريخ</span></div>';
+  const ttl=function(t){return '<div style="font-size:11.5px;font-weight:800;color:#214332;margin:8px 0 0">'+t+'</div>'};
+  const last=live[live.length-1];
+  const nf=function(v){return Math.round(v).toLocaleString('en-US')};
+  const pc1=function(v){return (Math.round(v*10)/10)+'%'};
+  const pt1=function(d){return (Math.round(d*10)/10)};
+  const lineTxt=function(lab,act,actP,stdC,stdP){
+    let t=lab+': '+nf(act)+(actP!==null&&actP!==undefined?' ('+pc1(actP)+')':'');
+    if(stdC===null||stdC===undefined){return t+' · مفيش قياسي للعمر ده'}
+    t+=' · قياسي '+nf(stdC)+(stdP!==null&&stdP!==undefined?' ('+pc1(stdP)+')':'');
+    const d=Math.round(act-stdC);
+    t+=' · '+(d<0?'ناقص '+nf(-d)+' بيضة':(d>0?'زيادة '+nf(d)+' بيضة':'على القياسي'));
+    if(actP!==null&&actP!==undefined&&stdP!==null&&stdP!==undefined){
+      const dp=pt1(actP-stdP);
+      t+=' و'+(dp<0?Math.abs(dp):dp)+' نقطة';
+    }
+    return t;
+  };
+  const sum='<div style="margin-top:10px;font-size:12.5px;line-height:1.9;font-weight:800;color:#214332">'
+    +'آخر أسبوع مسجل'+(last.age?' (عمر '+last.age+')':'')+':<br>'
+    +lineTxt('البيض الكلي',last.eggs,last.pe,last.se,last.pse)+'<br>'
+    +lineTxt('بيض التفريخ',last.hatch,last.ph,last.sh,last.psh)+'</div>';
+  const under=live.filter(function(r){return r.se&&r.eggs<r.se}).length;
+  const note='<div class="wkhint" style="margin:6px 0 0">كل نقطة = أسبوع كامل (السبت → الجمعة) · النسبة = البيض ÷ (عدد الإناث × أيام التسجيل) · القياسي من جدول العمر'
+    +(under?' · '+under+' من '+live.length+' أسابيع تحت قياسي البيض الكلي':'')+'</div>';
+  return chips+leg
+    +ttl('أعداد البيض')+pcvSVG(rows,'n')
+    +ttl('النسب %')+pcvSVG(rows,'p')
+    +sum+note;
+}
+function prodCurveCard(){
+  return '<div class="card"><div class="wtxhead" style="margin:0 0 6px"><b>منحنى الإنتاج</b>'
+    +'<span style="font-size:11px;color:#6E857A">الكلي والتفريخ مقابل القياسي</span></div>'
+    +'<div class="wkhint" style="margin:0 0 8px">إجمالي البيض وبيض التفريخ بالعدد وبالنسبة، وكل واحد مقابل القياسي بتاعه، من أول القطيع لحد آخر أسبوع مسجل — لكل خط لوحده.</div>'
+    +'<button type="button" class="print" data-pcv style="margin:0;background:#214332;color:#D0A858">منحنى الإنتاج</button>'
+    +'<div id="pcvBox">'+(PCVOPEN?pcvChart():'')+'</div></div>';
+}
+document.addEventListener('click',function(e){
+  const t=e.target&&e.target.closest?e.target.closest('[data-pcv],[data-pcvsex]'):null;
+  if(!t)return;
+  const box=document.getElementById('pcvBox');
+  if(!box)return;
+  const sx=t.getAttribute('data-pcvsex');
+  if(sx){pcvSexSet(sx);PCVOPEN=true;box.innerHTML=pcvChart();return}
+  PCVOPEN=!PCVOPEN;box.innerHTML=PCVOPEN?pcvChart():'';
+});
+
 /* ===== مقارنة الخطوط: إنتاج كل خط ===== */
 function lineCmp(rows){
   rows=(rows||[]).filter(function(o){return o&&o.n});
@@ -4919,7 +5091,7 @@ function exportCard(){
     +'<div class="wkhint" style="margin:6px 0 0">لسه بيتظبط — بعد ما نموذج التقرير الشهري يطابق فورم الشركة بالظبط، عشان الملف يطلع بنفس الشكل.</div></div>';
 }
 function watchTab(){
-  return wtsCurve()+vaxCard()+lineCmp(lineProd())+exportCard();
+  return prodCurveCard()+wtsCurve()+vaxCard()+lineCmp(lineProd())+exportCard();
 }
 
 /* ===== سجل جمعات البيض: ٥ جمعات × (سير / أرضي) لكل عنبر A–H ===== */
