@@ -32,7 +32,7 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
 <div class="bar">
   <button class="btn" id="back">رجوع</button>
   <div class="ttl" id="ttl">مرجع</div>
-  <div class="pg" id="pg">— / —</div>
+  <div class="pg" id="pg">—</div>
 </div>
 <div class="wrap">
   <div id="stage"><canvas id="cv"></canvas></div>
@@ -84,7 +84,7 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
       return page.render({canvasContext:ctx,viewport:vp,transform:t2}).promise;
     }).then(function(){
       rendering=false;
-      pg.textContent=pageNo+' / '+pages;
+      pg.textContent=pageNo+' من '+pages;
       msg.classList.add('hide');
       $('prev').disabled=pageNo<=1; $('next').disabled=pageNo>=pages;
       if(pending){pending=false; render();}
@@ -109,7 +109,7 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidd
   task.onProgress=function(p){ if(p&&p.total){ msgTxt.textContent='بيحمّل الملف… '+Math.round(p.loaded/p.total*100)+'%'; } else if(p&&p.loaded){ msgTxt.textContent='بيحمّل الملف… '+Math.round(p.loaded/1048576)+' ميجا'; } };
   task.promise.then(function(doc){
     pdf=doc; pages=doc.numPages; pageNo=1;
-    pg.textContent='1 / '+pages;
+    pg.textContent='1 من '+pages;
     render();
   }).catch(function(e){ fail('الملف مش راضي يفتح'); });
 })();
