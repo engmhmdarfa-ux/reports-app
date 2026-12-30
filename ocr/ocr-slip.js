@@ -180,9 +180,16 @@
   }
 
   /* ---------- قوالب ---------- */
-  var TPL = [];
-  function setTemplates(l) { TPL = (l || []).filter(function (t) { return t && t.vec && t.vec.length === N * N; }); }
-  function addTemplates(l) { for (var i = 0; i < l.length; i++) TPL.push(l[i]); }
+  var TPL = [], MEDAR = 0.75;
+  function recalcAR() {
+    var a = [];
+    for (var i = 0; i < TPL.length; i++) if (TPL[i].ar) a.push(TPL[i].ar);
+    if (a.length < 8) return;
+    a.sort(function (p, q) { return p - q; });
+    MEDAR = a[Math.floor(a.length / 2)] || 0.75;
+  }
+  function setTemplates(l) { TPL = (l || []).filter(function (t) { return t && t.vec && t.vec.length === N * N; }); recalcAR(); }
+  function addTemplates(l) { for (var i = 0; i < l.length; i++) TPL.push(l[i]); recalcAR(); }
   function nearest(vec, excludeCell) {
     var bd = 1e9, bl = '', i, j;
     for (i = 0; i < TPL.length; i++) {
@@ -335,7 +342,7 @@
           var bx0 = -1, bx1 = -1, by0 = -1, by1 = -1;
           for (var yy = 0; yy < cd.ch; yy++) for (var xx = 0; xx < cd.cw; xx++) if (cd.sub[yy * cd.cw + xx]) { if (by0 < 0) by0 = yy; by1 = yy; if (bx0 < 0 || xx < bx0) bx0 = xx; if (xx > bx1) bx1 = xx; }
           var Ld = pv ? pv.length : 0;
-          if (!Ld && by0 >= 0) Ld = Math.max(1, Math.min(5, Math.round((bx1 - bx0 + 1) / Math.max(8, 0.62 * (by1 - by0 + 1)))));
+          if (!Ld && by0 >= 0) Ld = Math.max(1, Math.min(5, Math.round((bx1 - bx0 + 1) / Math.max(8, MEDAR * (by1 - by0 + 1)))));
           if (TPL.length && Ld) segs = segsToL(cd, Ld);
           for (var q = 0; q < segs.length; q++) {
             var cr = classifySeg(cd, segs[q], id);
@@ -417,7 +424,7 @@
     for (var i = 0; i < segs.length && i < digits.length; i++) {
       var b = segs[i];
       var vec = crop28(cd.sub, cd.cw, b[0], b[1], b[2], b[3]);
-      if (vec) out.push({ label: digits.charAt(i), vec: vec, cell: cellId });
+      if (vec) out.push({ label: digits.charAt(i), vec: vec, cell: cellId, ar: (b[1] - b[0]) / Math.max(1, b[3] - b[2]) });
     }
     return out;
   }
