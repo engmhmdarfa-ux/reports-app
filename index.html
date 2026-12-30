@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.198000';
+const BUILD='2026-12-29.199000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -8858,7 +8858,8 @@ function __codeStatLoad(__force){
 function __codeRename(code,name){
   return new Promise(function(res){
     try{
-      if(typeof __mainOwner==='function'&&!__mainOwner())return res({ok:false,msg:'مش مسموح'});
+      /* 2026-12-30.198000: صاحب الخزنة (__vaultOwner) مسموح له يغيّر الاسم، مش شرط يكون الحساب الرئيسي */
+      if(typeof __vaultOwner==='function'&&!__vaultOwner())return res({ok:false,msg:'مش مسموح — الحساب ده مش صاحب الخزنة'});
       var nm=String(name||'').trim().replace(/\s+/g,' ').slice(0,40);
       var a=__codeIdx(),found=false,oldNm='',cUid='';
       a.forEach(function(x){if(String(x.c)===String(code)){oldNm=String(x.n||'');cUid=String(x.uid||x.u||'');x.n=nm;found=true}});
@@ -9108,6 +9109,12 @@ function vaultTab(){
     try{var __me=String(__myUid()||'');__uk.sort(function(a,b){return ((String(a)===__me)?0:1)-((String(b)===__me)?0:1)})}catch(e){}
     h+='<div class="b-bar"><b>المهندسين على الخزنة'+(__uk.length?' ('+__uk.length+')':'')+'</b>'
       +(__vaultOwner()?'<button class="b-pill" onclick="try{window.__codeMake()}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>كود جديد</button>':'')+'</div>';
+    if(window.__uidMsg){
+      var __mg=window.__uidMsg,__mgOk=(__mg.t==='ok'),__mgW=(__mg.t==='warn');
+      h+='<div style="margin:8px 0;border-radius:12px;padding:10px 12px;font-size:12px;font-weight:800;line-height:1.85;text-align:center;'
+        +(__mgOk?'background:#E7F3EC;border:1.5px solid #214332;color:#214332':(__mgW?'background:#FDF6E4;border:1.5px solid #D0A858;color:#7A5A16':'background:#FDECEA;border:1.5px solid #E24137;color:#A11B12'))
+        +'">'+safe(String(__mg.m||''))+'</div>';
+    }
     if(__uk.length){
       h+=__uk.map(function(u){
         var __nm=__uidDisp(u)||'مهندس',__ini=__nm.trim().charAt(0)||'؟';
@@ -9365,22 +9372,30 @@ document.addEventListener('click',function(e){
     return;
   }
   const un=e.target&&e.target.closest?e.target.closest('[data-uidname]'):null;
-  if(un){window.__uidEdit=String(un.getAttribute('data-uidname')||'');try{render()}catch(x){}
+  if(un){window.__uidEdit=String(un.getAttribute('data-uidname')||'');window.__uidMsg=null;try{render()}catch(x){}
     try{var __i0=document.getElementById('unm_'+window.__uidEdit);if(__i0){__i0.focus();__i0.select()}}catch(x){};return}
   const uc=e.target&&e.target.closest?e.target.closest('[data-uidcancel]'):null;
   if(uc){window.__uidEdit='';try{render()}catch(x){};return}
   const us=e.target&&e.target.closest?e.target.closest('[data-uidsave]'):null;
   if(us){
+    /* 2026-12-30.198000: الاسم بيتحفظ على الجهاز الأول ونتأكد إنه اتغير، والسحابة بعد كده.
+       مفيش «تم تغيير الاسم» غير لما الاسم يترجع مقروء صح — ولو فشل بنقول السبب. */
     var __uu=String(us.getAttribute('data-uidsave')||'');
     var __el=document.getElementById('unm_'+__uu);
     var __nv=__el?String(__el.value||'').trim().replace(/\s+/g,' ').slice(0,40):'';
+    window.__uidEdit='';window.__uidMsg=null;try{render()}catch(x){}
     try{
-      var __um2=__uidsMap(),__old2=__um2[__uu],__cc=__uidCode(__old2);
-      if(__cc&&typeof __codeRename==='function'){__codeRename(__cc,__nv).catch(function(){})}
-      else{__um2[__uu]={n:__nv,c:''};__uidsSave(__um2)}
-    }catch(x){}
-    window.__uidEdit='';try{render()}catch(x){}
-    try{toast(__nv?'تم تغيير الاسم':'تم مسح الاسم')}catch(x){}
+      window.__uidRename(__uu,__nv).then(function(r){
+        if(r&&r.ok){
+          window.__uidMsg={t:(r.cloud===false?'warn':'ok'),m:(r.cloud===false
+            ?((r.nm?'الاسم اتغير لـ «'+r.nm+'»':'اتشال الاسم')+' على الجهاز — '+String(r.msg||'السحابة مش بتقبل الحفظ'))
+            :(r.nm?'الاسم اتغير لـ «'+r.nm+'»':'اتشال الاسم'))};
+        }else{
+          window.__uidMsg={t:'err',m:String((r&&r.msg)||'مقدرتش أحفظ الاسم — جرّب تاني')};
+        }
+        try{render()}catch(x){}
+      });
+    }catch(x){window.__uidMsg={t:'err',m:'حصلت مشكلة — جرّب تاني'};try{render()}catch(x){}}
     return;
   }
   const ku=e.target&&e.target.closest?e.target.closest('[data-kickuid]'):null;
@@ -12669,10 +12684,37 @@ function __uidsSave(m){
   try{
     var v=JSON.stringify(m||{});
     try{if(typeof __put==='function')__put('uids',v);else window.localStorage.setItem('uids',v)}catch(e){}
+    /* 2026-12-30.198000: __put بيرجع من غير كتابة لو الكتابة مقفولة أو البيانات لسه بتحمل،
+       فبنكتب على الجهاز مباشرة كضمان إن اسم المهندس مايضيعش بعد إعادة التحميل. */
+    try{if(window.localStorage.getItem('uids')!==v){window.localStorage.setItem('uids',v);try{if(typeof __srcTag==='function')window.localStorage.setItem('__src:uids',__srcTag())}catch(e){}}}catch(e){}
     try{__cache.set('uids',v)}catch(e){}
     return true;
   }catch(e){return false}
 }
+/* 2026-12-30.198000: تعديل اسم مهندس — حفظ محلي + تأكيد قراءة + محاولة سحابة، ونتيجة واضحة */
+function __uidRename(uid,nm){
+  return new Promise(function(res){
+    try{
+      var u=String(uid||''),n2=String(nm==null?'':nm).trim().replace(/\s+/g,' ').slice(0,40);
+      var um=__uidsMap(),cur=um[u],code=__uidCode(cur);
+      um[u]={n:n2,c:code};
+      __uidsSave(um);
+      var back=__uidsMap()[u];
+      if(String(__uidName(back)||'')!==n2)return res({ok:false,local:false,msg:'مقدرتش أحفظ الاسم على الجهاز — جرّب تاني'});
+      if(!code)return res({ok:true,local:true,cloud:'skip',nm:n2});
+      window.__renameMsg='';
+      var done=false,fin=function(r){if(done)return;done=true;res(r)};
+      try{
+        Promise.resolve(__codeRename(code,n2)).then(function(r){
+          if(window.__renameMsg)return fin({ok:true,local:true,cloud:false,nm:n2,msg:String(window.__renameMsg)});
+          if(r&&r.ok)return fin({ok:true,local:true,cloud:true,nm:n2});
+          fin({ok:true,local:true,cloud:false,nm:n2,msg:'السحابة مش بتقبل الحفظ ('+String((r&&r.msg)||'السبب مش معروف')+')'});
+        }).catch(function(e){fin({ok:true,local:true,cloud:false,nm:n2,msg:'السحابة مش بتقبل الحفظ ('+String((e&&e.code)||(e&&e.message)||'فشل')+')'})});
+      }catch(e){fin({ok:true,local:true,cloud:false,nm:n2,msg:'السحابة مش متاحة'})}
+    }catch(e){res({ok:false,msg:'حصلت مشكلة — جرّب تاني'})}
+  });
+}
+window.__uidRename=__uidRename;
 async function __uidsSeed(){
   try{
     if(!__isVaultAcct())return false;
