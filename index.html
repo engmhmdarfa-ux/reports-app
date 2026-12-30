@@ -2551,7 +2551,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.151000';
+const BUILD='2026-12-29.152000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -8669,7 +8669,7 @@ function codesTab(){
   var a=__codeIdx();
   var st=window.__codeStat||{};
   var h='';
-  h+='<div class="cl-lead">كل كود اتعمل من حسابك بيتسجل هنا. الالحالة بتتقري من السحابة: «متصل» يعني الكود لسه بيفتح، و«غير متصل» يعني اتقفل ومحدش يقدر يدخل بيه.</div>';
+  h+='<div class="cl-lead">كل كود اتعمل من حسابك بيتسجل هنا. الحالة بتتقري من السحابة: «متصل» يعني الكود لسه بيفتح، و«غير متصل» يعني اتقفل ومحدش يقدر يدخل بيه.</div>';
   var __dg=window.__codeDbg||{};
   h+='<div class="cl-dbg">السحابة: <b>'+safe(String(__dg.s||'لسه ماقرأتش'))+'</b>'+(typeof __dg.n==='number'?(' · '+__dg.n+' كود'):'')+(__dg.tm?(' · '+String(__dg.tm)):'')+'</div>';
   if(!a.length){
