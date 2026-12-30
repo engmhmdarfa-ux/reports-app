@@ -2504,7 +2504,7 @@ let __started=false,__auth=null,__authWired=0;
 function __fbInit(){
   try{if(typeof __setupLogin==='function')__setupLogin()}catch(e){}
   if(__col)return;
-  try{firebase.initializeApp(__FBCFG);__db=firebase.firestore();var __ae=String(__authEmail()||'');__col=__ae?__db.collection('kv_'+__vid()):null;window.__fbErr=''}catch(e){window.__fbErr='initializeApp: '+String((e&&e.name)||'Error')+': '+String((e&&e.message)||e);console.warn('fb',e)}
+  try{firebase.initializeApp(__FBCFG);__db=firebase.firestore();var __ae=String(__authEmail()||'');__col=__ae?__db.collection('kv_'+__vid()):null;window.__db=__db;window.__fbErr=''}catch(e){window.__fbErr='initializeApp: '+String((e&&e.name)||'Error')+': '+String((e&&e.message)||e);console.warn('fb',e)}
   if(!__col)return;
   try{__resend()}catch(e){}
   if(window.__booted&&!window.__syncOK&&!window.__fbRe){window.__fbRe=1;try{__go()}catch(e){}}
@@ -2553,7 +2553,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-29.171000';
+const BUILD='2026-12-29.172000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -12799,7 +12799,7 @@ function __codeMake(){
     var au=(typeof __authGet==='function')?__authGet():(window.__authGet?window.__authGet():null);
     if(!au||!au.currentUser){__corrNotice('لازم تكون مسجل دخول الأول عشان أقدر أولّد كود');return}
     __step='الاتصال بالسحابة';
-    var db=window.__db||null;
+    var db=null;try{db=(typeof __db!=='undefined'&&__db)?__db:(window.__db||null)}catch(e){db=window.__db||null}
     if(!db){
       window.__fbExplain(function(msg){
         __corrNotice('مش قادر أولّد كود دلوقتي\n\n'+msg,'حاول تاني',function(){try{window.__fbRetry()}catch(e){};setTimeout(function(){try{__codeMake()}catch(e){}},2200)});
