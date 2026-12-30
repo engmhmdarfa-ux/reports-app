@@ -313,6 +313,7 @@ small,label{font-size:13px}
 .wxadv div.wind{color:#7A5A12}
 .wxadv div.ok{color:#1F5B3C}
 .wxfoot{margin-top:8px;font-size:10.5px;font-weight:700;color:var(--mute);text-align:start}
+.wxnote{margin-top:8px;font-size:10.5px;font-weight:800;line-height:1.55;color:#7A5A12;background:#FDF4DC;border:1px solid #F0E2BC;border-radius:12px;padding:6px 10px}
 .wxoff{margin-top:10px;font-size:12.5px;font-weight:800;line-height:1.6;color:var(--mute);background:var(--brand);border:1px dashed var(--line);border-radius:16px;padding:10px 12px}
 .bars{height:118px;gap:8px;overflow-x:auto;overflow-y:hidden;padding-bottom:2px}
 .bars div{font-size:11px}
@@ -2618,7 +2619,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-30.208600';
+const BUILD='2026-12-30.208700';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -3541,7 +3542,7 @@ function hcArrow(d,unit){
    بيشتغل أوفلاين: آخر قراءة محفوظة في الجهاز بتتعرض على طول،
    ولو مفيش نت ومفيش قراءة قديمة بيكتب سطر صغير — الصفحة مبتتكسرش. */
 const WX_KEY='wx1',WX_LOC='wxloc1',WX_DEF={lat:31.2001,lon:29.9187,name:'الإسكندرية (تقريبي)'};
-let WX_BUSY=false,WX_FAIL=false;
+let WX_BUSY=false,WX_FAIL=false,WX_ASKING=false,WX_NEED=false;
 function wxGet(k){try{const o=JSON.parse(localStorage.getItem(k)||'null');return o||null}catch(e){return null}}
 function wxSet(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function wxEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -3583,8 +3584,15 @@ function wxAdvice(w){
 function wxCard(){
   try{
     const w=wxStored(),loc=wxLocNow();
-    const place=wxEsc((loc&&loc.name)||(w&&w.place)||'');
-    let h='<div class="card wx" id="wxCard"><div class="wxh"><small class="hct">الطقس</small><span class="wxplace">'+place+'</span><button class="wxbtn" type="button" data-wxgo>مكاني</button><button class="wxbtn wxrbtn" type="button" data-wxref aria-label="تحديث"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11a8.5 8.5 0 1 0-2.4 5.9"/><path d="M20.5 4.6V11h-6.4"/></svg></button></div>';
+    const approx=!(loc&&!loc.approx);
+    let place=wxEsc((loc&&loc.name)||(w&&w.place)||'');
+    if(!place)place=wxEsc(approx?WX_DEF.name:'مكانك');
+    let note='';
+    if(WX_ASKING)note='بجيب مكانك دلوقتي — وافق على إذن الموقع لما المتصفح يسأل';
+    else if(WX_NEED&&approx)note='محتاج إذن الموقع — دوس «مكاني» واختار «سماح» عشان يجيب مكانك';
+    else if(WX_NEED&&!approx)note='مقدرتش أجيب مكانك دلوقتي — لسه على آخر مكان محفوظ';
+    else if(approx)note='المكان تقريبي — دوس «مكاني» عشان يجيب مكانك';
+    let h='<div class="card wx" id="wxCard"><div class="wxh"><small class="hct">الطقس</small><span class="wxplace">'+place+'</span><button class="wxbtn" type="button" data-wxgo>مكاني</button><button class="wxbtn wxrbtn" type="button" data-wxref aria-label="تحديث"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11a8.5 8.5 0 1 0-2.4 5.9"/><path d="M20.5 4.6V11h-6.4"/></svg></button></div>'+(note?'<div class="wxnote">'+note+'</div>':'');
     if(!w){
       const off=(WX_FAIL||(typeof navigator!=='undefined'&&navigator.onLine===false));
       h+='<div class="wxoff">'+(off?'مفيش إنترنت دلوقتي — كارت الطقس هيتحدّث لوحده أول ما النت يرجع.':'بيجيب الطقس…')+'</div></div>';
@@ -3622,8 +3630,9 @@ function wxName(loc){
 }
 function wxUpdate(force){
   if(WX_BUSY)return;
-  const loc=wxLocNow();
-  if(!loc){wxAskPlace();return}
+  let loc=wxLocNow();
+  if(!loc){wxApprox();loc=wxLocNow()}
+  if(!loc)return;
   WX_BUSY=true;
   const u='https://api.open-meteo.com/v1/forecast?latitude='+loc.lat.toFixed(4)+'&longitude='+loc.lon.toFixed(4)
     +'&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,is_day'
@@ -3646,15 +3655,25 @@ function wxUpdate(force){
     }).catch(function(){WX_BUSY=false;WX_FAIL=true;wxPaint()});
   }catch(e){WX_BUSY=false;WX_FAIL=true}
 }
+/* 2026-12-30.208700: «مكاني» بيطلب إذن الموقع ويجيب المكان الحقيقي، ولو اترفض بيفضل التقريبي مع رسالة */
+function wxApprox(){const c=wxLocNow();if(c&&!c.approx)return;wxSet(WX_LOC,{lat:WX_DEF.lat,lon:WX_DEF.lon,name:WX_DEF.name,approx:true})}
 function wxAskPlace(){
-  const fallback=function(){wxSet(WX_LOC,{lat:WX_DEF.lat,lon:WX_DEF.lon,name:WX_DEF.name,approx:true});wxUpdate(true)};
-  if(typeof navigator==='undefined'||!navigator.geolocation){fallback();return}
+  WX_NEED=false;WX_ASKING=true;wxPaint();
+  const fail=function(){
+    WX_ASKING=false;WX_NEED=true;
+    if(!wxLocNow())wxApprox();
+    wxPaint();
+    if(!wxStored())wxUpdate(true);
+  };
+  if(typeof navigator==='undefined'||!navigator.geolocation){fail();return}
   try{
     navigator.geolocation.getCurrentPosition(function(p){
-      wxSet(WX_LOC,{lat:p.coords.latitude,lon:p.coords.longitude,name:'',approx:false});
+      WX_ASKING=false;WX_NEED=false;
+      wxSet(WX_LOC,{lat:p.coords.latitude,lon:p.coords.longitude,name:'',approx:false,
+        acc:Math.round((p.coords&&p.coords.accuracy)||0),at:Date.now()});
       wxPaint();wxUpdate(true);wxName(wxLocNow());
-    },function(){fallback()},{timeout:9000,maximumAge:30*60000,enableHighAccuracy:false});
-  }catch(e){fallback()}
+    },fail,{timeout:15000,maximumAge:0,enableHighAccuracy:true});
+  }catch(e){fail()}
 }
 window.__wxMaybe=function(){
   try{
@@ -3669,7 +3688,7 @@ try{
     const t=e.target&&e.target.closest?e.target.closest('[data-wxgo],[data-wxref]'):null;
     if(!t)return;
     e.preventDefault();e.stopPropagation();
-    if(t.hasAttribute('data-wxgo')){wxSet(WX_LOC,null);wxSet(WX_KEY,null);wxPaint();wxAskPlace();}
+    if(t.hasAttribute('data-wxgo')){wxAskPlace();}
     else wxUpdate(true);
   },true);
   window.addEventListener('online',function(){try{wxPaint();window.__wxMaybe()}catch(e){}});
@@ -4046,7 +4065,7 @@ function render(){
   var __ageDisp=(tab==='week')?(__ageShow||''):(__wdone||'');
   if(document.activeElement!=$('age'))$('age').value=__ageDisp;
   if(tab=='home'){const s=stats(d,L),t=w.map(x=>stats(x.data,L).total),max=Math.max(...t,1);
-    $('view').innerHTML=homeAya()+wxCard()+bkTomorrow()+syncLine()+flHero(d)
+    $('view').innerHTML=homeAya()+bkTomorrow()+wxCard()+syncLine()+flHero(d)
       +flHome(__wdone)+homeAdds()
       +`<div class="card w1card"><small>إنتاج الأسبوع</small>${(()=>{
         const N=v=>v?v.toLocaleString('en-US'):'0';
