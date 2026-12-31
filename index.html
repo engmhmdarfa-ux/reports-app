@@ -2761,7 +2761,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.226000';
+const BUILD='2026-12-31.227000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -11778,6 +11778,9 @@ window.__lvVoiceOk=function(){try{
 }catch(e){}};
 /* ===== 2026-12-31.226000: التحويل على تطبيق مينا مي (MenaME Plus+) ===== */
 function __menaStore(){return 'https://play.google.com/store/apps/details?id=com.menaitech.mename'}
+function __menaIntent(){
+  return 'intent://#Intent;package=com.menaitech.mename;scheme=mename;S.browser_fallback_url='+encodeURIComponent(__menaStore())+';end';
+}
 function __menaOpen(){
   const store=__menaStore();
   let left=false;
@@ -11791,11 +11794,15 @@ function __menaOpen(){
     try{w=window.open(store,'_blank')}catch(e){}
     if(!w){try{window.location.href=store}catch(e){}}
   };
-  /* جوه تطبيقنا (WebView) الـintent مش مدعوم وبيطلع صفحة بيضا — بنروح على صفحة المتجر اللي فيها «فتح» */
-  if(window.AndroidApp&&typeof window.AndroidApp.openUrl==='function'){fallback();return}
-  const intent='intent://#Intent;package=com.menaitech.mename;S.browser_fallback_url='+encodeURIComponent(store)+';end';
+  /* 2026-12-31.227000: شل الأندرويد بقى بيفهم intent:// — بنستخدمه من جواه كمان، ولو مفتحش بنروح المتجر */
+  const intent=__menaIntent();
+  if(window.AndroidApp&&typeof window.AndroidApp.openUrl==='function'){
+    try{window.AndroidApp.openUrl(intent)}catch(e){try{window.open(intent)}catch(x){}}
+    setTimeout(fallback,1800);
+    return;
+  }
   try{window.location.href=intent}catch(e){}
-  setTimeout(fallback,1600);
+  setTimeout(fallback,1800);
 }
 window.__menaOpen=__menaOpen;
 function leaveTab(){
