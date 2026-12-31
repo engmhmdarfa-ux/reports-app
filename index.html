@@ -2717,7 +2717,15 @@ let __started=false,__auth=null,__authWired=0;
 function __fbInit(){
   try{if(typeof __setupLogin==='function')__setupLogin()}catch(e){}
   if(__col)return;
-  try{firebase.initializeApp(__FBCFG);__db=firebase.firestore();var __ae=String(__authEmail()||'');__col=__ae?__db.collection('kv_'+__vid()):null;window.__db=__db;window.__fbErr=''}catch(e){window.__fbErr='initializeApp: '+String((e&&e.name)||'Error')+': '+String((e&&e.message)||e);console.warn('fb',e)}
+  /* 2026-12-31.238000: initializeApp تاني بيرمي duplicate-app فيسيب __col فاضي — والنتيجة إن التطبيق بيفضل محلي بعد الدخول.
+     بنستخدم نفس الـapp لو موجود، وبنحدّد __col من الحساب الحالي. */
+  try{
+    if(!firebase.apps||!firebase.apps.length){firebase.initializeApp(__FBCFG)}
+    __db=firebase.firestore();
+    var __ae=String(__authEmail()||'');
+    __col=__ae?__db.collection('kv_'+__vid()):null;
+    window.__db=__db;window.__fbErr=''
+  }catch(e){window.__fbErr='initializeApp: '+String((e&&e.name)||'Error')+': '+String((e&&e.message)||e);console.warn('fb',e)}
   if(!__col)return;
   try{__resend()}catch(e){}
   if(window.__booted&&!window.__syncOK&&!window.__fbRe){window.__fbRe=1;try{__go()}catch(e){}}
@@ -2766,7 +2774,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.237000';
+const BUILD='2026-12-31.238000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4183,6 +4191,8 @@ function render(){
       <div class="frow"><label>الإصدار</label><b>.${__ver}</b></div>
       <div class="frow"><label>نسخة التطبيق</label><b>${safe(__appVer()||'متصفح')}</b></div>
             <div class="frow"><label>الحساب السحابي</label><b>${__cloudOn?'متصل بحساب':'غير متصل بحساب'}</b></div>
+      <div class="frow"><label>آخر رفع للسحابة</label><b>${safe(syncTxt())}</b></div>
+      ${(window.__cloudState==='fail')?`<div class="frow"><label>حالة الرفع</label><b>فشل — ${safe(String(window.__fbErr||'مش عارف السبب').slice(0,60))}</b></div>`:''}
       <div class="frow"><label>المحطة</label><b>${safe(String(stn||'—'))}</b></div>
       ${inAppShell()
         ? ``
