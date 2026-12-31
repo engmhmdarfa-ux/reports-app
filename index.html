@@ -2117,8 +2117,11 @@ function __vid(){
     var u=(typeof __authGet==='function')?__authGet():null;
     var m=u&&u.currentUser?String(u.currentUser.email||''):'';
     if(m){
-      var l=String(m.split('@')[0]).split('.')[0];
+      var full=String(m.split('@')[0]);
+      var l=String(full.split('.')[0]);
       if(/^s[1-8]$/.test(l))return 'st'+l.slice(1);
+      /* 2026-12-31.236000: الحساب العادي (من غير .c) خزنته بمعرّف المستخدم uid — مفيش تداخل بسبب النقطة */
+      if(full.indexOf('.c')<0){var uid=String(u.currentUser.uid||'');if(uid)return 'u'+uid}
       if(l)return l;
     }
   }catch(e){}
@@ -15290,7 +15293,6 @@ window.__signup=function(){
       const p2=String((document.getElementById('suPw2')||{}).value||'');
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(em)){err('الإيميل مش مظبوط');return}
       const lp=(em.split('@')[0]||'');
-      if(lp.indexOf('.')>=0){err('اكتب الإيميل من غير نقط في الجزء اللي قبل @ — النقطة بتخلي خزنتك تتداخل مع حساب تاني');return}
       if(/^s[1-8]$/.test(lp)||/^st[1-8]$/.test(lp)){err('الإيميل ده محجوز للنظام — جرّب إيميل تاني');return}
       if(p1.length<6){err('كلمة السر ٦ حروف على الأقل');return}
       if(p1!==p2){err('تأكيد كلمة السر مش زي كلمة السر');return}
