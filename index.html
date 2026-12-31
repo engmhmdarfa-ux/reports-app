@@ -2761,7 +2761,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.229000';
+const BUILD='2026-12-31.230000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -11484,6 +11484,9 @@ function empTab(){
       +__emRoles(String(ed.r||'')).map(function(r){return '<option value="'+r+'"'+(String(ed.r||'')===r?' selected':'')+'>'+(r||'بدون')+'</option>'}).join('')
     +'</select></label>'
     +'<label class="lvf"><span>الكود الوظيفي (اختياري)</span><input id="emCode" inputmode="numeric" maxlength="12" placeholder="مثال: 1024" value="'+safe(String(ed.c||''))+'"></label>'
+    +'<label class="lvf"><span>كود مينا مي</span><span style="display:flex;gap:6px;align-items:center"><input id="emMena" inputmode="numeric" autocomplete="off" placeholder="كود الدخول في مينا مي" value="'+safe(String(ed.mc||''))+'" style="flex:1;min-width:0"><button type="button" class="lvmgb" data-mnacopy="emMena" style="flex:0 0 auto">نسخ</button></span></label>'
+    +'<label class="lvf"><span>باسورد مينا مي</span><span style="display:flex;gap:6px;align-items:center"><input id="emMenaP" type="password" autocomplete="new-password" placeholder="باسورد مينا مي" value="'+safe(String(ed.mp||''))+'" style="flex:1;min-width:0"><button type="button" class="lvmgb" data-mnashow="emMenaP" style="flex:0 0 auto">إظهار</button><button type="button" class="lvmgb" data-mnacopy="emMenaP" style="flex:0 0 auto">نسخ</button></span></label>'
+    +'<div style="font-size:11.5px;color:#6E857A;line-height:1.7;margin:-2px 0 8px">الكود والباسورد بيتحفظوا على التليفون بس — مش بيروحوا للسحابة ولا في النسخة الاحتياطية.</div>'
     +'<div class="lvbtns"><button class="print" data-empadd style="margin:0;background:#214332;color:#D0A858">'+(__empEdit?'حفظ التعديل':'إضافة موظف')+'</button>'
     +(__empEdit?'<button class="print" data-empcancel style="margin:0;background:#F4FAF7;color:#214332;border:1px solid #E4ECE9">إلغاء</button>':'')
     +'</div></div></div>';
@@ -11491,7 +11494,9 @@ function empTab(){
     +(emps.length?emps.map(function(e){
         return '<div class="emrow"><div class="eml"><span class="emnm">'+safe(String(e.n||''))+'</span>'
           +(empMeta(e)?'<span class="emrl">'+safe(empMeta(e))+'</span>':'')
-          +'</div><div class="lvbtns2"><button class="lvedit" data-empedit="'+safe(String(e.id))+'">تعديل</button>'
+          +(String(e.mc||'').trim()?'<span class="emrl">مينا مي: '+safe(String(e.mc))+'</span>':'')
+          +'</div><div class="lvbtns2"><button class="lvedit" data-menaemp="'+safe(String(e.id))+'">مينا مي</button>'
+          +'<button class="lvedit" data-empedit="'+safe(String(e.id))+'">تعديل</button>'
           +'<button class="lvdel" data-empdel="'+safe(String(e.id))+'">حذف</button></div></div>';
       }).join('')
       :'<div class="lgnone">لسه مفيش موظفين. ضيف أول اسم من فوق.</div>')
@@ -11775,10 +11780,43 @@ window.__lvVoiceOk=function(){try{
   try{lvDaysUpd()}catch(e){}
   const __saved=lvAdd();
   /* 2026-12-31.226000: بعد ما الإجازة تتسجل عندنا — بنحوّله على مينا مي */
-  if(__saved)setTimeout(function(){try{window.__menaOpen()}catch(e){}},350);
+  if(__saved)setTimeout(function(){
+    try{const __e=__menaEmpByName(name);if(__e)__menaCopyCode(__e.id)}catch(e){}
+    try{window.__menaOpen()}catch(e){}
+  },350);
 }catch(e){}};
 /* ===== 2026-12-31.226000: التحويل على تطبيق مينا مي (MenaME Plus+) ===== */
 function __menaStore(){return 'https://play.google.com/store/apps/details?id=com.menaitech.mename'}
+/* ===== 2026-12-31.230000: كود وباسورد مينا مي لكل موظف — على الجهاز بس (localStorage) ===== */
+function __menaEmp(id){try{return empAll().filter(function(e){return String(e.id)===String(id)})[0]||null}catch(e){return null}}
+function __menaEmpByName(nm){
+  try{
+    const roster=lvEmpsSorted();
+    const names=roster.map(function(e){return String(e.n||'')}).filter(Boolean);
+    const m=lvMatchName(String(nm||''),names);
+    if(!m.name)return null;
+    return roster.filter(function(e){return String(e.n||'')===m.name})[0]||null;
+  }catch(e){return null}
+}
+function __copyText(txt){
+  txt=String(txt||'');
+  if(!txt)return false;
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt);return true}}catch(e){}
+  try{
+    const ta=document.createElement('textarea');ta.value=txt;
+    ta.style.position='fixed';ta.style.top='-1000px';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.focus();ta.select();
+    const ok=document.execCommand('copy');ta.remove();return !!ok;
+  }catch(e){return false}
+}
+function __menaCopyCode(id){
+  const e=__menaEmp(id);
+  const c=String((e&&e.mc)||'').trim();
+  if(!c){toast('مفيش كود مينا مي للموظف ده');return ''}
+  const ok=__copyText(c);
+  toast(ok?'الكود اتنسخ':'مقدرتش أنسخ — انسخه بالإيد');
+  return c;
+}
 /* 2026-12-31.229000: نسخة التطبيق من البريدج نفسه */
 function __appVer(){
   try{
@@ -11837,6 +11875,28 @@ function __menaOpen(){
   setTimeout(fallback,1800);
 }
 window.__menaOpen=__menaOpen;
+/* 2026-12-31.230000: لو فيه أكواد متسجلة — بنسأله عن الموظف الأول عشان ننسخ كوده، وبعدها بيفتح */
+window.__menaPick=function(){
+  try{
+    const emps=lvEmpsSorted().filter(function(e){return String(e.mc||'').trim()});
+    if(!emps.length){__menaOpen();return}
+    const old=document.getElementById('menaPick');if(old)old.remove();
+    const o=document.createElement('div');o.id='menaPick';o.className='impov';
+    o.innerHTML='<div class="impbox"><b>مينا مي — لمين؟</b>'
+      +'<div style="font-size:12px;color:#6E857A;line-height:1.7;margin-top:4px">اختار الموظف، وهيتنسخ كوده وبعدها هيفتح مينا مي</div>'
+      +'<div style="max-height:52vh;overflow:auto;margin-top:10px">'
+      +emps.map(function(e){return '<button type="button" class="lvmgb" data-menapick="'+safe(String(e.id))+'" style="display:block;width:100%;text-align:right;margin:0 0 8px;padding:12px 14px;font-size:14px">'+safe(String(e.n||''))+'</button>'}).join('')
+      +'</div>'
+      +'<div class="impacts"><button type="button" class="impb sec" onclick="window.__menaPickClose()">إلغاء</button></div></div>';
+    document.body.appendChild(o);
+  }catch(e){__menaOpen()}
+};
+window.__menaPickClose=function(){const o=document.getElementById('menaPick');if(o)o.remove()};
+window.__menaPickGo=function(id){
+  const o=document.getElementById('menaPick');if(o)o.remove();
+  __menaCopyCode(id);
+  setTimeout(function(){try{window.__menaOpen()}catch(e){}},450);
+};
 function leaveTab(){
   if(__lvMg)return empTab();
   const rows=lvAll().slice().sort(function(a,b){
@@ -11859,7 +11919,7 @@ function leaveTab(){
   let h='<div class="card lvtop"><div class="lvhd"><b>إجازات المحطة</b>'
     +'<button class="lvmgb" data-lvmg type="button">الموظفين'+(emps.length?' ('+emps.length+')':'')+'</button>'
     +'<button class="lvmgb" type="button" onclick="window.__lvVoice()" style="margin-inline-start:6px">🎤</button>'
-    +'<button class="lvmgb menab" type="button" onclick="window.__menaOpen()" style="margin-inline-start:6px;background:#0B5C4B;color:#FFF">مينا مي</button></div>'
+    +'<button class="lvmgb menab" type="button" onclick="window.__menaPick()" style="margin-inline-start:6px;background:#0B5C4B;color:#FFF">مينا مي</button></div>'
     +'<small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">سجّل مين أخد إجازة ومن إمتى لإمتى. الحفظ بيشتغل من غير نت وهيرفع لوحده.</small>'
     +'<div class="lvcount">'+(act?('<b>'+act+'</b> في إجازة النهاردة'):'محدش في إجازة النهاردة')+'</div>'
     +(lvBackToday().length?'<div class="lvret"><div style="font-weight:800;margin-bottom:6px">راجعين النهاردة</div>'+lvBackToday().map(function(r){return '<div class="bkline"><b>'+safe(String(r.n||''))+'</b> راجع النهاردة</div>'}).join('')+'</div>':'')
@@ -11963,15 +12023,17 @@ function empSubmit(){
     const nm=String(($('emName')||{}).value||'').trim().replace(/\s+/g,' ');
     const rl=String(($('emRole')||{}).value||'');
     const cd=String(($('emCode')||{}).value||'').trim().slice(0,12);
+    const mc=String(($('emMena')||{}).value||'').trim().slice(0,40);
+    const mp=String(($('emMenaP')||{}).value||'').slice(0,80);
     if(nm.length<2){toast('اكتب الاسم');return}
     const a=empAll();
     if(__empEdit){
       const i=a.findIndex(function(e){return e.id===__empEdit});
-      if(i>=0)a[i]=Object.assign({},a[i],{n:nm,r:rl,c:cd});
+      if(i>=0)a[i]=Object.assign({},a[i],{n:nm,r:rl,c:cd,mc:mc,mp:mp});
       __empEdit='';empSave(a);toast('اتحفظ');render();return;
     }
     if(a.some(function(e){return String(e.n||'').trim()===nm})){toast('الاسم موجود في القايمة');return}
-    a.push({id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:nm,r:rl,c:cd});
+    a.push({id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:nm,r:rl,c:cd,mc:mc,mp:mp});
     empSave(a);toast('اتضاف');render();
   }catch(e){}
 }
@@ -11994,6 +12056,14 @@ document.addEventListener('click',function(e){
   if(t.closest('[data-lvcancel]')){__lvEdit='';__lvNew=0;render();return}
   if(t.closest('[data-lvmg]')){__lvMg=1;__lvEdit='';__empEdit='';render();try{window.scrollTo(0,0)}catch(x){};return}
   if(t.closest('[data-lvmgback]')){__lvMg=0;__empEdit='';render();try{window.scrollTo(0,0)}catch(x){};return}
+  const __cp=t.closest('[data-mnacopy]');
+  if(__cp){const el=$(__cp.getAttribute('data-mnacopy'));const v=el?String(el.value||''):'';if(!v){toast('مفيش حاجة تتنسخ');return}toast(__copyText(v)?'اتنسخ':'مقدرتش أنسخ');return}
+  const __mp=t.closest('[data-menapick]');
+  if(__mp){window.__menaPickGo(__mp.getAttribute('data-menapick'));return}
+  const __sh=t.closest('[data-mnashow]');
+  if(__sh){const el=$(__sh.getAttribute('data-mnashow'));if(el){const p=el.type==='password';el.type=p?'text':'password';__sh.textContent=p?'إخفاء':'إظهار'}return}
+  const __me=t.closest('[data-menaemp]');
+  if(__me){__menaCopyCode(__me.getAttribute('data-menaemp'));window.__menaOpen();return}
   if(t.closest('[data-empadd]')){empSubmit();return}
   if(t.closest('[data-empcancel]')){__empEdit='';render();return}
   const ee=t.closest('[data-empedit]');
