@@ -2814,7 +2814,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.248000';
+const BUILD='2026-12-31.249000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -10126,6 +10126,26 @@ function devMemberDoc(uid){return 'member_'+uid}
 function devCtlKey(){return 'devctl:s'+(devStation()||'1')}
 function devCtlAll(){try{const o=JSON.parse(localStorage.getItem(devCtlKey())||'{}');return (o&&typeof o==='object'&&!Array.isArray(o))?o:{}}catch(e){return {}}}
 function devCtlGet(id){const o=devCtlAll();return (id&&o[id])?o[id]:null}
+/* 2026-12-31.249000: حذف جهاز من قايمة الأجهزة — الحذف مسموح لحساب المحطة بس حسب القواعد */
+function devDel(id){
+  try{
+    if(!id)return;
+    const key='dev:'+id;
+    const done=function(ok,err){
+      if(ok){
+        try{__cache.delete(key)}catch(e){}
+        try{window.localStorage.removeItem(key)}catch(e){}
+        try{const o=devCtlAll();if(o&&o[id]){delete o[id];window.localStorage.setItem(devCtlKey(),JSON.stringify(o))}}catch(e){}
+        try{toast('اتحذف الجهاز')}catch(e){};try{render()}catch(e){}
+      }else{
+        try{toast('مقدرتش أحذف — الحذف من حساب المحطة بس')}catch(e){}
+      }
+    };
+    if(window.__db&&typeof __coll==='function'){__coll().doc(__fid(__sk(key))).delete().then(function(){done(true)}).catch(function(e){done(false,String((e&&(e.code||e.message))||e))})}
+    else done(false,'مفيش اتصال');
+  }catch(e){}
+}
+window.__devDel=devDel;
 function devCtlSet(id,patch){
   const o=devCtlAll();const cur=o[id]||{};
   o[id]=Object.assign({},cur,patch||{});
@@ -10760,12 +10780,15 @@ function devTab(){
         +'<div class="devm"><span class="devlast'+(d.off?'':(now-d.last<DEV_ON?' on':''))+'">'+(d.off?'موقوف':devAgo(d.last))+'</span>'
         +(d.plat?'<i class="devplat">'+(d.plat==='mob'?'موبايل':'كمبيوتر')+'</i>':'')
         +(owner?'<div class="devbtns"><button class="devoffb'+(d.off?' on':'')+'" data-devoff="'+safe(d.id)+'">'+(d.off?'تشغيل':'إيقاف')+'</button>'
-        +'<button class="devkick'+(__devKickId===d.id?' on':'')+'" data-devkick="'+safe(d.id)+'">'+(__devKickId===d.id?'متأكد؟':'اطرد')+'</button></div>':'')
+        +'<button class="devkick'+(__devKickId===d.id?' on':'')+'" data-devkick="'+safe(d.id)+'">'+(__devKickId===d.id?'متأكد؟':'اطرد')+'</button>'
+        +'<button class="devdel'+(__devDelId===d.id?' on':'')+'" data-devdel="'+safe(d.id)+'">'+(__devDelId===d.id?'متأكد؟':'حذف')+'</button></div>':'')
       +'</div></div>'}).join('')
     +'</div>';
   h+='<div class="card"><b>كل المحطات</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">كل جهاز سجّل على أي محطة، والرقم اللي جنبه هو محطته.</small>'
     +__all.map(function(d){return '<div class="devrow"><div class="devl"><span class="devname" style="font-weight:700">'+safe(d.label)+'</span><i class="devmeta">محطة '+safe(String(d.st||'؟'))+'</i></div>'
-      +'<div class="devm"><span class="devlast">'+devAgo(d.last)+'</span></div></div>'}).join('')
+      +'<div class="devm"><span class="devlast">'+devAgo(d.last)+'</span>'
+      +(owner?'<div class="devbtns"><button class="devdel'+(__devDelId===d.id?' on':'')+'" data-devdel="'+safe(d.id)+'">'+(__devDelId===d.id?'متأكد؟':'حذف')+'</button></div>':'')
+      +'</div></div>'}).join('')
     +'</div>';
   const pends=list.filter(d=>d.pend);
   const mx=devMaxInfo(),stn=devStation()||'1';
@@ -10878,7 +10901,7 @@ document.addEventListener('change',function(e){
   try{if(appLocked())return}catch(x){}
   devRename(id,t.value);
 });
-let __devKickId='',__devKickT=null,__devOpenLog=-1;
+let __devKickId='',__devKickT=null,__devDelId='',__devDelT=null,__devOpenLog=-1;
 document.addEventListener('change',function(e){
   const t=e.target;if(!t||!t.getAttribute||t.getAttribute('data-devmax')===null)return;
   const n=Math.max(1,Math.min(20,Math.round(num(t.value)||3)));
@@ -10936,6 +10959,13 @@ document.addEventListener('click',function(e){
     const i=+lr.getAttribute('data-devlog');
     __devOpenLog=(__devOpenLog===i)?-1:i;
     render();return;
+  }
+  const __dl=e.target&&e.target.closest?e.target.closest('[data-devdel]'):null;
+  if(__dl){
+    const __did=__dl.getAttribute('data-devdel');
+    if(__devDelId===__did){clearTimeout(__devDelT);__devDelId='';devDel(__did);return}
+    __devDelId=__did;clearTimeout(__devDelT);__devDelT=setTimeout(function(){__devDelId='';try{render()}catch(x){}},5000);
+    render();try{toast('دوس تاني عشان تتأكد')}catch(x){};return;
   }
   const k=e.target&&e.target.closest?e.target.closest('[data-devkick]'):null;
   if(k){
