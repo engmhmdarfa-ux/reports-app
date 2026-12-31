@@ -2814,7 +2814,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.253000';
+const BUILD='2026-12-31.254000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -14639,7 +14639,15 @@ function __idFix(){
     }
   }catch(e){}
 }
-async function __enter(){ try{__idFix()}catch(e){}; try{var __vu=(typeof __authGet==='function')?__authGet():null;var __vm=__vu&&__vu.currentUser?String(__vu.currentUser.email||''):'';var __vl=__vm?String(__vm.split('@')[0]).split('.')[0]:'';if(__vl&&/^v/.test(__vl)){localStorage.setItem('__vault',__vl);if(!/^[1-8]$/.test(localStorage.getItem('__st')||''))localStorage.setItem('__st',__OWNER_ST)}else if(__vm){localStorage.removeItem('__vault')}}catch(e){}; try{var __sv=localStorage.getItem('__st');if(/^[1-8]$/.test(__sv||''))localStorage.setItem('__stLock',__sv)}catch(e){}; try{localStorage.removeItem('__loggedOut')}catch(e){}; try{if(__fix5Restore())return}catch(e){}; try{__ownSeed()}catch(e){}; try{__aliasSeed()}catch(e){}; try{__kickedCheck()}catch(e){}; try{__bossSeed()}catch(e){}; try{__uidsSeed()}catch(e){}; if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)}
+async function __enter(){
+  /* 2026-12-31.254000: ممنوع الدخول من غير جلسة — لو مفيش مستخدم مسجل ومفيش بيانات محفوظة على الجهاز، شاشة الدخول بس */
+  try{
+    var __au9=(typeof __authGet==='function')?__authGet():null;
+    var __cu9=__au9&&__au9.currentUser;
+    var __lo9=false;try{__lo9=(localStorage.getItem('__loggedOut')==='1')}catch(e){__lo9=false}
+    if((!__cu9||__lo9)&&!__hasData()){try{__showLogin('')}catch(e){};return}
+  }catch(e){}
+  try{__idFix()}catch(e){}; try{var __vu=(typeof __authGet==='function')?__authGet():null;var __vm=__vu&&__vu.currentUser?String(__vu.currentUser.email||''):'';var __vl=__vm?String(__vm.split('@')[0]).split('.')[0]:'';if(__vl&&/^v/.test(__vl)){localStorage.setItem('__vault',__vl);if(!/^[1-8]$/.test(localStorage.getItem('__st')||''))localStorage.setItem('__st',__OWNER_ST)}else if(__vm){localStorage.removeItem('__vault')}}catch(e){}; try{var __sv=localStorage.getItem('__st');if(/^[1-8]$/.test(__sv||''))localStorage.setItem('__stLock',__sv)}catch(e){}; try{localStorage.removeItem('__loggedOut')}catch(e){}; try{if(__fix5Restore())return}catch(e){}; try{__ownSeed()}catch(e){}; try{__aliasSeed()}catch(e){}; try{__kickedCheck()}catch(e){}; try{__bossSeed()}catch(e){}; try{__uidsSeed()}catch(e){}; if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)}
   try{if(__fix5Restore())return}catch(e){}
   try{__ownSeed()}catch(e){}
   try{__aliasSeed()}catch(e){}
@@ -15738,12 +15746,13 @@ function __setupLogin(){
   if(pwEl&&!pwEl.__lgKey){pwEl.__lgKey=1;pwEl.addEventListener('keydown',function(e){if(e.key==='Enter'){const x=document.getElementById('lgBtn');if(x)x.click()}})}
   const au=__authGet();
   if(au&&!__authWired){__authWired=1;
-    try{au.onAuthStateChanged(function(u){ if(u){ if(localStorage.getItem('__loggedOut')==='1'){__showLogin('')} else {__enter()} } else { if(!__started)__showLogin('') } })}catch(e){}
+    try{au.onAuthStateChanged(function(u){ if(u){ if(localStorage.getItem('__loggedOut')==='1'){__showLogin('')} else {__enter()} } else { try{window.__started=0}catch(e){}; __showLogin('') } })}catch(e){}
   }
   if(__started||window.__needNet)return;
   const lo=localStorage.getItem('__loggedOut')==='1';
-  if(au){ if(lo)__showLogin(''); else __enter(); }
-  else { if(lo)__showLogin('مفيش اتصال بالسحابة — دوس دخول تكمّل بالبيانات المحفوظة'); else __enter(); }
+  /* 2026-12-31.254000: __enter مايتناداش غير لو فيه مستخدم مسجل فعلاً — قبل كده كان بيدخل التطبيق من غير جلسة */
+  if(au){ if(lo||!au.currentUser)__showLogin(''); else __enter(); }
+  else { if(lo||!__hasData())__showLogin('مفيش اتصال بالسحابة — دوس دخول تكمّل بالبيانات المحفوظة'); else __enter(); }
 }
 try{window.__setupLogin=__setupLogin}catch(e){}
 __setupLogin();
