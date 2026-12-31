@@ -858,7 +858,7 @@ setTimeout(hide,2500);
 <div id="lgMsg" style="color:#d61f2b;font-size:13px;margin-top:10px;min-height:18px;text-align:center"></div>
 <div id="lgWho" style="text-align:center;font-size:12px;color:#6E857A;margin-top:6px;min-height:16px"></div>
 </div></div>
-<main id="view"></main>
+<div id="updStrip" hidden><span class="usic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.4v9.4M8.4 10.6 12 14.2l3.6-3.6" fill="none" stroke="#FDF6E4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 16.6v2.6h12.8v-2.6" fill="none" stroke="#FDF6E4" stroke-width="2" stroke-linecap="round"/></svg></span><span class="ustx"><b id="usNew">نسخة جديدة</b> <span id="usDot">·</span> <i id="usHave"></i></span><button id="usGo" class="usgo" type="button">تحديث</button><button id="usLater" class="uslater" type="button">مش دلوقتي</button></div><main id="view"></main>
 <nav id="tabbar" aria-label="التنقل"><button id="mHome" type="button" data-tab="home" aria-label="الرئيسية"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4.5 9.6h15v9.9c0 1.2-.98 2.2-2.2 2.2H6.7a2.2 2.2 0 0 1-2.2-2.2z" fill="#FBF0DC"/><path d="M10.7 2.9a1.9 1.9 0 0 1 2.6 0l8.5 7.1c.7.58.29 1.7-.6 1.7H2.8c-.89 0-1.3-1.12-.6-1.7z" fill="#4F46E5"/><path d="M10.2 15.1h3.6c.44 0 .8.36.8.8v5.8h-5.2v-5.8c0-.44.36-.8.8-.8z" fill="#E9A93A"/><rect x="6.1" y="12.1" width="2.3" height="2.3" rx="0.8" opacity=".85" fill="#E9A93A"/><rect x="15.6" y="12.1" width="2.3" height="2.3" rx="0.8" opacity=".85" fill="#E9A93A"/></svg><span>الرئيسية</span></button><button id="mDay" type="button" data-tab="day" aria-label="يومي"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="3.9" y="3.1" width="17" height="5.9" rx="2.1" fill="#FBF0DC"/><rect x="7.1" y="3.1" width="13.8" height="5.9" rx="2.1" fill="#E9A93A"/><rect x="3.4" y="9.15" width="17" height="5.9" rx="2.1" fill="#FBF0DC"/><rect x="6.6" y="9.15" width="13.8" height="5.9" rx="2.1" fill="#E9A93A"/><rect x="2.9" y="15.2" width="17" height="5.9" rx="2.1" fill="#FBF0DC"/><rect x="6.1" y="15.2" width="13.8" height="5.9" rx="2.1" fill="#4F46E5"/><rect x="15.4" y="5.2" width="3.3" height="1.4" rx="0.7" opacity=".95" fill="#FFFFFF"/><rect x="14.9" y="11.3" width="3.3" height="1.4" rx="0.7" opacity=".95" fill="#FFFFFF"/><rect x="14.4" y="17.4" width="3.3" height="1.4" rx="0.7" opacity=".95" fill="#FFFFFF"/></svg><span>يومي</span></button><button id="mWk" type="button" data-tab="week" aria-label="أسبوعي"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3.4 11.9c-1.5-1.1-2.3.9-1.7 2.2.6 1.3 1.9 2.2 3.2 1.9z" fill="#D3922A"/><ellipse cx="8.7" cy="14" rx="5.9" ry="5.1" fill="#E9A93A"/><path d="M7.4 18.7v2M10.6 18.7v2" fill="none" stroke="#D3922A" stroke-width="1.5" stroke-linecap="round"/><circle cx="13.5" cy="8.5" r="3" fill="#E9A93A"/><path d="M11.5 6.1a1.05 1.05 0 0 1 1.7-.35 1.05 1.05 0 0 1 1.5-.1 1.05 1.05 0 0 1 1.35.6l.35 1.4h-5.2z" fill="#D3922A"/><path d="M16.4 8.4 18.9 9.4l-2.5 1.1z" fill="#D3922A"/><circle cx="14.5" cy="8.1" r="0.62" fill="#2A2350"/><circle cx="15.7" cy="10.9" r="0.85" fill="#D3922A"/><ellipse cx="19.2" cy="16.8" rx="3" ry="3.9" fill="#E7C489"/><ellipse cx="19.2" cy="16.2" rx="3" ry="3.9" fill="#F7DCAE"/></svg><span>أسبوعي</span></button><button id="mMon" type="button" data-tab="month" aria-label="شهري"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="6.3" y="2.7" width="1.9" height="4.1" rx="0.95" fill="#D3922A"/><rect x="15.8" y="2.7" width="1.9" height="4.1" rx="0.95" fill="#D3922A"/><rect x="2.6" y="4.9" width="18.8" height="16.4" rx="3.3" fill="#FBF0DC"/><path d="M2.6 8.2a3.3 3.3 0 0 1 3.3-3.3h12.2a3.3 3.3 0 0 1 3.3 3.3v2.9H2.6z" fill="#4F46E5"/><rect x="4.9" y="12.4" width="2.4" height="2.4" rx="0.9" fill="#4F46E5"/><rect x="8.6" y="12.4" width="2.4" height="2.4" rx="0.9" fill="#E9A93A"/><rect x="12.3" y="12.4" width="2.4" height="2.4" rx="0.9" fill="#E9A93A"/><rect x="16" y="12.4" width="2.4" height="2.4" rx="0.9" fill="#D3922A"/><rect x="4.9" y="16.2" width="2.4" height="2.4" rx="0.9" fill="#E9A93A"/><rect x="8.6" y="16.2" width="2.4" height="2.4" rx="0.9" fill="#E9A93A"/><rect x="12.3" y="16.2" width="2.4" height="2.4" rx="0.9" fill="#4F46E5"/><rect x="16" y="16.2" width="2.4" height="2.4" rx="0.9" fill="#E9A93A"/></svg><span>شهري</span></button><button id="mEggs" type="button" data-tab="eggs" aria-label="الجمعة"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 3.1c3.7 0 7 6.05 7 10.8A7 7 0 0 1 5 13.9c0-4.75 3.3-10.8 7-10.8z" fill="#E7C489"/><path d="M12 2.4c3.7 0 7 6.05 7 10.8A7 7 0 0 1 5 13.2c0-4.75 3.3-10.8 7-10.8z" fill="#F7DCAE"/><path d="M12 2.4c3.7 0 7 6.05 7 10.8A7 7 0 0 1 5 13.2c0-4.75 3.3-10.8 7-10.8z" fill="none" stroke="#E7C489" stroke-width="0.8" stroke-linecap="round"/><ellipse cx="9.2" cy="7.6" rx="1.5" ry="2.35" opacity=".9" transform="rotate(-18 9.2 7.6)" fill="#FFFFFF"/></svg><span>الجمعة</span></button><button id="mLv" type="button" data-tab="leaves" aria-label="إجازات"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M8.8 7.3V5.7A1.7 1.7 0 0 1 10.5 4h3a1.7 1.7 0 0 1 1.7 1.7v1.6" fill="none" stroke="#D3922A" stroke-width="2" stroke-linecap="round"/><rect x="2.6" y="7" width="18.8" height="13.4" rx="3.2" fill="#4F46E5"/><path d="M2.6 10.2a3.2 3.2 0 0 1 3.2-3.2h12.4a3.2 3.2 0 0 1 3.2 3.2v1.5H2.6z" fill="#6366F1"/><rect x="7.5" y="7" width="1.9" height="13.4" rx="0" fill="#E9A93A"/><rect x="14.6" y="7" width="1.9" height="13.4" rx="0" fill="#E9A93A"/><circle cx="18.2" cy="16.9" r="1.15" fill="#FBF0DC"/></svg><span>إجازات</span></button><button id="mWts" type="button" data-tab="wts" aria-label="الوزن"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="11.05" y="4.4" width="1.9" height="13.2" rx="0" fill="#4F46E5"/><circle cx="12" cy="4.3" r="1.15" fill="#E9A93A"/><rect x="3.2" y="5.9" width="17.6" height="1.9" rx="0.95" fill="#E9A93A"/><path d="M5.6 7.6v1.9M18.4 7.6v1.9" fill="none" stroke="#4F46E5" stroke-width="1.2" stroke-linecap="round"/><path d="M2.9 9.4a2.7 2.7 0 0 0 5.4 0z" fill="#E9A93A"/><path d="M15.7 9.4a2.7 2.7 0 0 0 5.4 0z" fill="#E9A93A"/><path d="M7.7 17.6h8.6l1.6 2.7a1.4 1.4 0 0 1-1.2 2.1H7.3a1.4 1.4 0 0 1-1.2-2.1z" fill="#4F46E5"/></svg><span>الوزن</span></button></nav><div id="sheet"></div><div id="load" hidden><div id="cring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#DCE5E1" stroke-width="7"/><circle id="carc" cx="50" cy="50" r="44" fill="none" stroke="#D0A858" stroke-width="7" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="276.46" transform="rotate(-90 50 50)"/></svg><b id="loadpct">0%</b></div><div id="loadtxt">بيحدّث…</div><div id="loadbar" hidden style="display:none"><i id="loadfill"></i></div><div id="loaddua"></div><div id="loadaya"></div></div><div id="toast" hidden></div><div id="updbar" hidden data-upd role="button"><span class="ic">&#8635;</span><span id="updmsg">في تحديث جديد — دوس التحديث</span></div><div id="exitbar" hidden><span>تخرج من التطبيق؟</span><button class="no" type="button">كمّل</button><button class="go" type="button">خروج</button></div>
 
 <style id="refsCSS">
@@ -2701,7 +2701,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.209700';
+const BUILD='2026-12-31.209800';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -14708,6 +14708,20 @@ button.abtn:active{background:#D8ECFB}
 .b-on.own{background:#EFE7D3;color:#7A5A16;min-width:74px}
 
 .b-role{display:inline-block;margin-top:3px;font-size:9.5px;font-weight:800;color:#7A5A16;background:#EFE7D3;border-radius:999px;padding:1px 8px;line-height:1.6}
+
+/* 2026-12-31.209800: شريط «فيه نسخة جديدة» تحت الهيدر (منفصل عن كارت التنبيه القديم وعن سويتشات التحديث) */
+#updStrip{display:flex;align-items:center;gap:8px;background:#FDF6E4;border-bottom:1px solid #E9D9B4;padding:6px 12px;min-height:46px;box-sizing:border-box;direction:rtl;font-family:inherit}
+#updStrip[hidden]{display:none!important}
+#updStrip .usic{flex:0 0 auto;width:26px;height:26px;border-radius:9px;background:#D0A858;display:flex;align-items:center;justify-content:center}
+#updStrip .usic svg{width:15px;height:15px;display:block}
+#updStrip .ustx{flex:1 1 auto;min-width:0;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
+#updStrip .ustx b{display:inline;font-size:11.5px;font-weight:800;color:#5A4614}
+#updStrip .ustx i{display:inline;font-style:normal;font-size:11px;font-weight:700;color:#8A6A1F}
+#updStrip button{font-family:inherit;box-shadow:none;margin:0;width:auto;flex:0 0 auto;min-height:0}
+#updStrip .usgo{background:#214332;color:#fff;border:0;border-radius:9px;padding:7px 12px;font-size:11.5px;font-weight:800;line-height:1.2}
+#updStrip .usgo:active{background:#183428}
+#updStrip .uslater{background:none;border:0;color:#8A6A1F;padding:6px 2px;font-size:11px;font-weight:800;line-height:1.2}
+@media print{#updStrip{display:none!important}}
 </style>
 
 <script>
@@ -14788,6 +14802,86 @@ document.addEventListener('click',function(e){
 });
 /* مفيش أي فحص أو تنبيه عند تحميل الصفحة — بس مزامنة الاختيارات لو هو مفعّلها */
 try{ setTimeout(__syncPrefs,800); }catch(e){}
+</script>
+<script>
+/* 2026-12-31.209800: شريط «فيه نسخة جديدة من التطبيق» تحت الهيدر
+   - بيظهر بس جوه التطبيق (لو AndroidApp.getVersionCode موجود) ولو version.json أحدث منه.
+   - فحص أول ما التطبيق يفتح + مرة كل ساعة، بـ cache:no-store.
+   - «تحديث» بينادي AndroidApp.checkUpdate(). «مش دلوقتي» بيخفيه لحد ما التطبيق يتقفل ويفتح تاني.
+   - في المتصفح أو على نسخة 2.0.23 (من غير الجسر) الشريط ما يظهرش خالص.
+   - مفيش أي لمس لسويتشات «التحديث التلقائي» القديمة. */
+(function(){
+  var APP_VER='2.0.23';   /* نسخة التطبيق المثبّتة — تتغيّر مع كل APK */
+  var HOUR=3600000, later=false, busy=false, last=0;
+  function el(id){return document.getElementById(id)}
+  function instCode(){
+    try{
+      if(!(window.AndroidApp&&typeof window.AndroidApp.getVersionCode==='function'))return 0;
+      var c=Number(window.AndroidApp.getVersionCode());
+      return isFinite(c)&&c>0?c:0;
+    }catch(e){return 0}
+  }
+  function instName(){
+    try{
+      if(window.AndroidApp&&typeof window.AndroidApp.getVersionName==='function'){
+        var v=String(window.AndroidApp.getVersionName()||'').trim();
+        if(v)return v;
+      }
+    }catch(e){}
+    try{
+      if(window.AndroidApp&&typeof window.AndroidApp.appVersion==='function'){
+        var a=String(window.AndroidApp.appVersion()||'').trim();
+        var m=a.match(/\d+(?:\.\d+)+/);   /* «2.0.23 (25)» → «2.0.23» */
+        if(m)return m[0];
+        if(a)return a;
+      }
+    }catch(e){}
+    return APP_VER;
+  }
+  function hideStrip(){var s=el('updStrip');if(s)s.hidden=true}
+  function showStrip(code,name){
+    if(later)return;
+    var s=el('updStrip');if(!s)return;
+    var nb=el('usNew'),hv=el('usHave');
+    if(nb)nb.textContent='نسخة جديدة '+(name||('كود '+code));
+    if(hv)hv.textContent='عندك '+instName();
+    s.hidden=false;
+  }
+  function checkNow(){
+    if(busy)return;
+    var ic=instCode();
+    if(!ic){hideStrip();return}
+    busy=true;
+    fetch('version.json?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){return r&&r.ok?r.json():null})
+      .then(function(j){
+        busy=false;last=Date.now();
+        if(!j){hideStrip();return}
+        var rc=Number(j.versionCode)||0;
+        if(rc&&rc>ic) showStrip(rc,String(j.versionName||'').trim());
+        else hideStrip();
+      })
+      .catch(function(){busy=false;hideStrip()});
+  }
+  window.__updStripCheck=checkNow;
+  function boot(){
+    try{
+      var g=el('usGo'),l=el('usLater');
+      if(g)g.addEventListener('click',function(){
+        try{if(window.AndroidApp&&typeof window.AndroidApp.checkUpdate==='function')window.AndroidApp.checkUpdate()}catch(e){}
+      });
+      if(l)l.addEventListener('click',function(){later=true;hideStrip()});
+    }catch(e){}
+    checkNow();
+    try{setInterval(checkNow,HOUR)}catch(e){}
+    try{
+      document.addEventListener('visibilitychange',function(){
+        if(document.visibilityState==='visible'&&Date.now()-last>HOUR)checkNow();
+      });
+    }catch(e){}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
 </script>
 
 <script src="ocr/ocr-slip.js"></script>
