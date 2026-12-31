@@ -11349,6 +11349,8 @@ function offRetryBtn(){
 }
 function offLine(){
   try{
+    /* 2026-12-31.251000: جهاز زيادة عن حد المحطة — لازم يعرف إن تعديلاته مش بتترفع */
+    if(window.__devPendNow)return '<div class="offline" id="offLine">⛔ الجهاز ده مستني موافقة صاحب المحطة — تعديلاتك بتتحفظ على الجهاز بس ومش بتترفع لحد ما يوافق.</div>';
     const n=offPend(),on=(navigator.onLine!==false),down=offCloudDown();
     if(!n&&on&&!down)return '';
     if(!n&&!on)return '<div class="offline" id="offLine">📴 مفيش نت — أي حاجة بتكتبها بتتحفظ على الجهاز وهترفع لوحدها لما النت يرجع.</div>';
