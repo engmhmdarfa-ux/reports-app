@@ -904,6 +904,7 @@ setTimeout(hide,2500);
 <input id="lgEmail" type="email" inputmode="email" autocomplete="username" dir="ltr" placeholder="الإيميل" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center;margin-top:14px">
 <input id="lgPw" type="password" autocomplete="current-password" placeholder="كلمة السر" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center">
 <button id="lgBtn" type="button" style="width:100%;margin-top:12px;padding:13px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:16px">دخول المالك</button>
+<button id="lgForgot" type="button" style="display:block;margin:6px auto 0;padding:4px 8px;background:none;border:0;color:#214332;font:inherit;font-size:12.5px;font-weight:800;text-decoration:underline">نسيت كلمة السر؟</button>
 <div style="text-align:center;margin:16px 0 2px;font-size:12px;font-weight:700;color:#6E857A">أو عندك كود؟</div>
 <input id="lgCodeVal" type="text" inputmode="numeric" maxlength="6" dir="ltr" placeholder="الكود (٦ أرقام)" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center">
 <input id="lgCodePw" type="password" placeholder="كلمة سر الحساب (٦ حروف على الأقل)" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center">
@@ -2739,7 +2740,7 @@ else{document.addEventListener('DOMContentLoaded',__fbInit);window.addEventListe
 const __q=new Map();let __qt=null;
 function __flush(){if(!__col||!__q.size)return;
   /* 2026-12-31.241000: مفيش رفع من غير مستخدم مسجل فعلاً — الرفع من غير توكن بيرجع permission-denied مضلل */
-  try{var __au0=__authGet();if(!__au0||!__au0.currentUser){clearTimeout(__qt);__qt=setTimeout(__flush,15000);return}}catch(e0){}
+  try{var __au0=__authGet();if(!__au0||!__au0.currentUser){clearTimeout(__qt);__qt=setTimeout(__flush,15000);return};if(typeof __needVerify==='function'&&__needVerify()){clearTimeout(__qt);__qt=setTimeout(__flush,15000);return}}catch(e0){}
   /* 2026-12-31.242000: أي مفتاح ببادئة خزنة تانية (من حساب اتغير) ميتكتبش في الخزنة الحالية */
   var __pre0='';try{__pre0=String(__stPrefix())}catch(e1){__pre0=''}
   var __drop=[];
@@ -2814,7 +2815,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.254000';
+const BUILD='2026-12-31.255000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -14646,6 +14647,7 @@ async function __enter(){
     var __cu9=__au9&&__au9.currentUser;
     var __lo9=false;try{__lo9=(localStorage.getItem('__loggedOut')==='1')}catch(e){__lo9=false}
     if((!__cu9||__lo9)&&!__hasData()){try{__showLogin('')}catch(e){};return}
+    if(__cu9&&typeof __needVerify==='function'&&__needVerify()){try{__showVerify('')}catch(e){};return}
   }catch(e){}
   try{__idFix()}catch(e){}; try{var __vu=(typeof __authGet==='function')?__authGet():null;var __vm=__vu&&__vu.currentUser?String(__vu.currentUser.email||''):'';var __vl=__vm?String(__vm.split('@')[0]).split('.')[0]:'';if(__vl&&/^v/.test(__vl)){localStorage.setItem('__vault',__vl);if(!/^[1-8]$/.test(localStorage.getItem('__st')||''))localStorage.setItem('__st',__OWNER_ST)}else if(__vm){localStorage.removeItem('__vault')}}catch(e){}; try{var __sv=localStorage.getItem('__st');if(/^[1-8]$/.test(__sv||''))localStorage.setItem('__stLock',__sv)}catch(e){}; try{localStorage.removeItem('__loggedOut')}catch(e){}; try{if(__fix5Restore())return}catch(e){}; try{__ownSeed()}catch(e){}; try{__aliasSeed()}catch(e){}; try{__kickedCheck()}catch(e){}; try{__bossSeed()}catch(e){}; try{__uidsSeed()}catch(e){}; if(__started)return; __started=true; __hideLogin(); try{await __go()}catch(e){console.error(e)}
   try{if(__fix5Restore())return}catch(e){}
@@ -15685,7 +15687,7 @@ window.__signup=function(){
     const IN='width:100%;margin-top:9px;padding:11px;border-radius:11px;border:1px solid #E4ECE9;font:inherit;font-size:14px;background:#fff;color:#0c1a17;text-align:center';
     const o=document.createElement('div');o.id='suOv';o.className='impov';
     o.innerHTML='<div class="impbox" style="max-width:360px"><b>إنشاء حساب جديد</b>'
-      +'<div style="font-size:12px;color:#6E857A;line-height:1.8;margin-top:6px">حسابك بإيميلك — محطة خاصة بيك، وبياناتك تبدأ فاضية، وتقدر بعدها تعمل أكواد مالك وموظف من تاب «الخزنة».</div>'
+      +'<div style="font-size:12px;color:#6E857A;line-height:1.8;margin-top:6px">حسابك بإيميلك — محطة خاصة بيك، وبياناتك تبدأ فاضية ومحدش غيرك يشوفها. بعد ما تعمل الحساب هنبعتلك رسالة تأكيد على إيميلك، افتحها الأول وبعدها تدخل.</div>'
       +'<input id="suMail" type="email" dir="ltr" autocomplete="email" placeholder="الإيميل" style="'+IN+'">'
       +'<input id="suPw" type="password" autocomplete="new-password" placeholder="كلمة السر (٦ حروف على الأقل)" style="'+IN+'">'
       +'<input id="suPw2" type="password" autocomplete="new-password" placeholder="تأكيد كلمة السر" style="'+IN+'">'
@@ -15708,7 +15710,8 @@ window.__signup=function(){
       if(!au||!au.createUserWithEmailAndPassword){err('محتاج نت عشان أعمل الحساب');return}
       const bt=document.getElementById('suGo');if(bt){bt.disabled=true;bt.textContent='بيعمل الحساب…'}
       au.createUserWithEmailAndPassword(em,p1).then(function(){
-        const uid=String((au.currentUser||{}).uid||'');
+        const u9=au.currentUser;
+        const uid=String((u9||{}).uid||'');
         try{const v=String(__vid()||'');if(v)__vOwnMark(v,uid)}catch(e){}
         try{localStorage.removeItem('__loggedOut')}catch(e){}
         /* محاولة أخد ملكية الخزنة (boss) — بتنجح لو القواعد بتسمح */
@@ -15716,8 +15719,10 @@ window.__signup=function(){
           const db=window.__db;
           if(db){db.collection('kv_'+__vid()).doc('boss').set({uid:uid}).catch(function(){})}
         }catch(e){}
+        /* 2026-12-31.255000: رسالة تأكيد الإيميل — مفيش وصول للبيانات قبل التأكيد */
+        try{if(u9&&u9.sendEmailVerification)u9.sendEmailVerification().catch(function(){})}catch(e){}
         try{o.remove()}catch(e){}
-        try{location.replace(location.pathname+location.search)}catch(e){}
+        try{window.__showVerify(em)}catch(e){try{location.replace(location.pathname+location.search)}catch(x){}}
       }).catch(function(e){
         const c=String((e&&e.code)||'');
         if(bt){bt.disabled=false;bt.textContent='إنشاء الحساب'}
@@ -15732,11 +15737,112 @@ window.__signup=function(){
   }catch(e){}
 };
 
+/* ===== 2026-12-31.255000: تأكيد الإيميل + استرجاع كلمة السر ===== */
+function __needVerify(){
+  try{
+    var au=__authGet();var u=au&&au.currentUser;if(!u)return false;
+    if(u.emailVerified)return false;
+    var em=String(u.email||'');var lp=String(em.split('@')[0]||'');
+    if(!lp||lp.indexOf('.')>=0)return false;               /* حسابات المحطة والأكواد مش محتاجة تأكيد */
+    if(/^s[1-8]$/.test(lp)||/^st[1-8]$/.test(lp))return false;
+    return true;
+  }catch(e){return false}
+}
+window.__needVerify=__needVerify;
+function __verClear(){try{if(window.__verT){clearInterval(window.__verT);window.__verT=null}}catch(e){}}
+function __hideVerify(){__verClear();try{var o=document.getElementById('verOv');if(o)o.remove()}catch(e){}}
+window.__hideVerify=__hideVerify;
+window.__showVerify=function(mail){
+  try{
+    __verClear();
+    try{__hideLogin()}catch(e){}
+    var old=document.getElementById('verOv');if(old)old.remove();
+    var o=document.createElement('div');o.id='verOv';o.className='impov';o.style.background='var(--bg)';o.style.zIndex='99999';o.style.alignItems='center';
+    o.innerHTML='<div class="impbox" style="max-width:360px"><b style="font-size:17px">أكّد إيميلك الأول</b>'
+      +'<div style="font-size:12.5px;color:#6E857A;line-height:1.95;margin-top:8px">بعتنالك رسالة تأكيد على<br><b id="verMail" dir="ltr" style="color:#214332;display:inline-block;margin-top:4px"></b><br>افتح الإيميل ودوس على اللينك اللي فيه، وبعدها دوس «أكّدت».</div>'
+      +'<div id="verMsg" style="display:none;margin-top:10px;font-size:12.5px;font-weight:800;text-align:center;line-height:1.7"></div>'
+      +'<div class="impacts" style="flex-direction:column;gap:8px"><button type="button" class="impb" id="verOk">أكّدت — افتح التطبيق</button>'
+      +'<button type="button" class="impb sec" id="verAgain">ابعت الرسالة تاني</button>'
+      +'<button type="button" class="impb sec" id="verOut">خروج / حساب بإيميل تاني</button></div>'
+      +'<div style="font-size:11px;color:#6E857A;margin-top:9px;line-height:1.85;text-align:center">مفيش وصول لبياناتك قبل التأكيد. لو الرسالة مش لاقيها، بص في «الرسائل غير المرغوبة».</div></div>';
+    document.body.appendChild(o);
+    var em=String(mail||'');
+    if(!em){try{var au0=__authGet();em=String((au0&&au0.currentUser&&au0.currentUser.email)||'')}catch(e){}}
+    var mEl=document.getElementById('verMail');if(mEl)mEl.textContent=em;
+    var msg=function(t,ok){var e=document.getElementById('verMsg');if(!e)return;e.style.display='block';e.textContent=String(t||'');e.style.color=ok?'#214332':'#B4442F'};
+    var au=__authGet();
+    var okBtn=document.getElementById('verOk');
+    var check=function(){
+      try{
+        var u=au&&au.currentUser;if(!u)return;
+        u.reload().then(function(){
+          var u2=au.currentUser;
+          if(u2&&u2.emailVerified){__hideVerify();try{__enter()}catch(e){}}
+          else msg('لسه مش متأكد — افتح اللينك اللي في الإيميل الأول',false);
+        }).catch(function(){msg('محتاج نت عشان أتأكد',false)});
+      }catch(e){}
+    };
+    if(okBtn)okBtn.onclick=function(){okBtn.disabled=true;okBtn.textContent='بيتأكد…';check();setTimeout(function(){if(okBtn){okBtn.disabled=false;okBtn.textContent='أكّدت — افتح التطبيق'}},4000)};
+    var ag=document.getElementById('verAgain');
+    if(ag)ag.onclick=function(){
+      try{
+        var u=au&&au.currentUser;if(!u)return;
+        if(ag.__cd)return;
+        ag.__cd=1;var n=60;ag.textContent='اتبعتت — استنى '+n+' ثانية';
+        var t=setInterval(function(){n--;if(n<=0){clearInterval(t);ag.__cd=0;ag.textContent='ابعت الرسالة تاني';return}ag.textContent='اتبعتت — استنى '+n+' ثانية'},1000);
+        if(u.sendEmailVerification)u.sendEmailVerification().then(function(){msg('بعتناها تاني — بص على الإيميل',true)}).catch(function(){msg('مقدرتش أبعت دلوقتي — جرّب بعد شوية',false)});
+      }catch(e){}
+    };
+    var out=document.getElementById('verOut');
+    if(out)out.onclick=function(){
+      try{__hideVerify();var u=au&&au.currentUser;if(u&&au.signOut)au.signOut().then(function(){try{__showLogin('')}catch(e){}}).catch(function(){try{__showLogin('')}catch(e){}});else __showLogin('')}catch(e){}
+    };
+    window.__verT=setInterval(function(){try{var u=au&&au.currentUser;if(!u){__hideVerify();__showLogin('');return}u.reload().then(function(){var u2=au.currentUser;if(u2&&u2.emailVerified){__hideVerify();try{__enter()}catch(e){}}}).catch(function(){})}catch(e){}},6000);
+  }catch(e){}
+};
+window.__forgotPw=function(){
+  try{
+    var old=document.getElementById('fgOv');if(old)old.remove();
+    var IN='width:100%;margin-top:9px;padding:11px;border-radius:11px;border:1px solid #E4ECE9;font:inherit;font-size:14px;background:#fff;color:#0c1a17;text-align:center';
+    var o=document.createElement('div');o.id='fgOv';o.className='impov';
+    o.innerHTML='<div class="impbox" style="max-width:360px"><b style="font-size:17px">نسيت كلمة السر</b>'
+      +'<div style="font-size:12.5px;color:#6E857A;line-height:1.9;margin-top:8px">اكتب إيميلك وهنبعتلك لينك تغيّر بيه كلمة السر.</div>'
+      +'<input id="fgMail" type="email" dir="ltr" autocomplete="email" placeholder="الإيميل" style="'+IN+'">'
+      +'<div id="fgMsg" style="display:none;margin-top:9px;font-size:12.5px;font-weight:800;text-align:center;line-height:1.7"></div>'
+      +'<div class="impacts"><button type="button" class="impb" id="fgGo">ابعت اللينك</button><button type="button" class="impb sec" id="fgNo">إلغاء</button></div></div>';
+    document.body.appendChild(o);
+    var emEl=document.getElementById('fgMail');
+    try{var le=document.getElementById('lgEmail');if(le&&le.value&&emEl)emEl.value=String(le.value).trim()}catch(e){}
+    var msg=function(t,ok){var e=document.getElementById('fgMsg');if(!e)return;e.style.display='block';e.textContent=String(t||'');e.style.color=ok?'#214332':'#B4442F'};
+    document.getElementById('fgNo').onclick=function(){try{o.remove()}catch(e){}};
+    document.getElementById('fgGo').onclick=function(){
+      var em=String((emEl||{}).value||'').trim().toLowerCase();
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(em)){msg('الإيميل مش مظبوط',false);return}
+      var au=__authGet();
+      if(!au||!au.sendPasswordResetEmail){msg('محتاج نت عشان أبعت اللينك',false);return}
+      var bt=document.getElementById('fgGo');if(bt){bt.disabled=true;bt.textContent='بيبعت…'}
+      au.sendPasswordResetEmail(em).then(function(){
+        if(bt){bt.disabled=false;bt.textContent='ابعت اللينك'}
+        msg('لو الإيميل ده مسجل عندنا، اللينك في السكة — بص على صندوقك (والـspam)',true);
+      }).catch(function(e){
+        if(bt){bt.disabled=false;bt.textContent='ابعت اللينك'}
+        var c=String((e&&e.code)||'');
+        if(c==='auth/invalid-email'){msg('الإيميل مش مظبوط',false);return}
+        if(c==='auth/too-many-requests'){msg('طلبات كتير — استنى شوية وجرّب تاني',false);return}
+        if(c==='auth/network-request-failed'){msg('النت قطع — جرّب تاني',false);return}
+        if(c==='auth/user-not-found'){msg('لو الإيميل ده مسجل عندنا، اللينك في السكة — بص على صندوقك (والـspam)',true);return}
+        msg('مقدرتش أبعت دلوقتي'+(c?(' ('+c+')'):''),false);
+      });
+    };
+  }catch(e){}
+};
+
 function __setupLogin(){
   __needNetCheck();
   const lb=document.getElementById('lgBtn');
   if(lb&&!lb.__lgBound){lb.__lgBound=1;lb.addEventListener('click',function(){try{__lgClick()}catch(e){}})}
   const nb=document.getElementById('lgNew');if(nb&&!nb.__nb){nb.__nb=1;nb.addEventListener('click',function(e){e.preventDefault();try{window.__signup()}catch(x){}})}
+  const fb2=document.getElementById('lgForgot');if(fb2&&!fb2.__fb){fb2.__fb=1;fb2.addEventListener('click',function(e){e.preventDefault();try{window.__forgotPw()}catch(x){}})}
   const lc=document.getElementById('lgCode');if(lc&&!lc.__bound){lc.__bound=1;lc.addEventListener('click',function(e){e.preventDefault();try{__codeJoin()}catch(x){}})}
   const cb=document.getElementById('lgCodeBtn');if(cb&&!cb.__bound){cb.__bound=1;cb.addEventListener('click',function(e){e.preventDefault();try{__codeJoinFields()}catch(x){}})}
   const cp=document.getElementById('lgCodePw');if(cp&&!cp.__k2){cp.__k2=1;cp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();try{__codeJoinFields()}catch(x){}}})}
@@ -15746,12 +15852,12 @@ function __setupLogin(){
   if(pwEl&&!pwEl.__lgKey){pwEl.__lgKey=1;pwEl.addEventListener('keydown',function(e){if(e.key==='Enter'){const x=document.getElementById('lgBtn');if(x)x.click()}})}
   const au=__authGet();
   if(au&&!__authWired){__authWired=1;
-    try{au.onAuthStateChanged(function(u){ if(u){ if(localStorage.getItem('__loggedOut')==='1'){__showLogin('')} else {__enter()} } else { try{window.__started=0}catch(e){}; __showLogin('') } })}catch(e){}
+    try{au.onAuthStateChanged(function(u){ if(u){ if(localStorage.getItem('__loggedOut')==='1'){__showLogin('')} else if(__needVerify()){__showVerify('')} else {__enter()} } else { try{window.__started=0}catch(e){}; __showLogin('') } })}catch(e){}
   }
   if(__started||window.__needNet)return;
   const lo=localStorage.getItem('__loggedOut')==='1';
   /* 2026-12-31.254000: __enter مايتناداش غير لو فيه مستخدم مسجل فعلاً — قبل كده كان بيدخل التطبيق من غير جلسة */
-  if(au){ if(lo||!au.currentUser)__showLogin(''); else __enter(); }
+  if(au){ if(lo||!au.currentUser)__showLogin(''); else if(__needVerify())__showVerify(''); else __enter(); }
   else { if(lo||!__hasData())__showLogin('مفيش اتصال بالسحابة — دوس دخول تكمّل بالبيانات المحفوظة'); else __enter(); }
 }
 try{window.__setupLogin=__setupLogin}catch(e){}
