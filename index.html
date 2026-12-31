@@ -11584,11 +11584,21 @@ function lvFindDays(t){
   const s=lvSayNorm(t);
   let m=s.match(/(\d{1,3})\s*(?:يوم|ايام)/);
   if(m)return parseInt(m[1],10);
+  /* 2026-12-31.224000: خمسه عشر / ست عشر … */
+  const teens={'خمسه':15,'ست':16,'سبع':17,'تمان':18,'تسع':19,'تلات':13,'ثلاث':13,'اربعه':14,'حد':11,'اتن':12};
+  const tm=s.match(new RegExp('(?:'+Object.keys(teens).join('|')+')\\s+عشر\\s*(?:يوم|ايام)'));
+  if(tm){const tw=tm[0].split(/\s+/)[0];if(teens[tw])return teens[tw]}
   const re=new RegExp('(?:'+LVWORDS.join('|')+')\\s*(?:يوم|ايام)');
   m=s.match(re);
   if(m){const w=m[0].replace(/\s*(?:يوم|ايام).*$/,'').trim();if(LVW[w])return LVW[w]}
+  /* 2026-12-31.224000: يومين / أسبوع / أسبوعين */
+  if(/يومين|يومان/.test(s))return 2;
+  if(/اسبوعين|اسبوعان/.test(s))return 14;
+  if(/اسبوع/.test(s))return 7;
   m=s.match(/(?:مده|مدة|لمده|لمدة)\s*(\d{1,3})/);
   if(m)return parseInt(m[1],10);
+  m=s.match(new RegExp('(?:مده|مدة|لمده|لمدة)\\s*(?:'+LVWORDS.join('|')+')'));
+  if(m){const parts=m[0].split(/\s+/);const w=parts[parts.length-1].trim();if(LVW[w])return LVW[w]}
   return 0;
 }
 function lvFindDate(t,today){
@@ -11606,29 +11616,68 @@ function lvFindDate(t,today){
   if(/النهارده|النهاردة|اليوم/.test(s))return today;
   return '';
 }
+/* ===== 2026-12-31.224000: استخراج الاسم من أي صيغة — «اعمل إجازة لـ…» / «إجازة …» / «إجازة لـ…» / الاسم لوحده ===== */
+function lvCleanName(n){
+  const toks=String(n||'').trim().split(/\s+/).filter(Boolean);
+  const out=[];
+  for(let i=0;i<toks.length;i++){
+    const w=toks[i], s=lvSayNorm(w), k=s.replace(/[^\u0621-\u064A]/g,'');
+    if(/^[\d\u0660-\u0669]/.test(s))break;
+    if(/^(من|مده|لمده|تاريخ|يوم|ايام|يومين|يومان|اسبوع|اسبوعين|اسابيع|شهر|لغايه|لحد|يبدا|تبدا|بعد|بكره|النهارده|اليوم|الساعه)$/.test(k))break;
+    if(out.length&&LVW[k])break;
+    out.push(w);
+    if(out.length>=5)break;
+  }
+  return out.join(' ').replace(/[\s،,.]+$/,'').trim();
+}
+function lvFindName(t){
+  const toks=[];const re=/\S+/g;let m;
+  while((m=re.exec(t)))toks.push(m[0]);
+  const say=function(w){return lvSayNorm(w)};
+  const CMD=/^(اعمل|اعمللي|سجل|سجللي|ضيف|ضيفلي|احسب|عايز|عاوز|عايزه|عاوزه|لو|سمحت|من|فضلك|ياريت|يريت|الله|بتاع|بتاعت)$/;
+  const STOP=function(w){
+    const s=say(w),k=s.replace(/[^\u0621-\u064A]/g,'');
+    if(/^[\d\u0660-\u0669]/.test(s))return true;
+    if(s.indexOf('/')>=0)return true;
+    if(/^(من|مده|لمده|تاريخ|يوم|ايام|يومين|يومان|اسبوع|اسبوعين|اسابيع|شهر|لغايه|لحد|يبدا|تبدا|بعد|بكره|النهارده|اليوم|الساعه)$/.test(k))return true;
+    return !!LVW[k];
+  };
+  let k=0;
+  while(k<toks.length&&CMD.test(say(toks[k])))k++;
+  /* كلمة «إجازة» في الأول (بعد أمر أو لوحدها) */
+  if(k<toks.length){
+    const s0=say(toks[k]).replace(/[^\u0621-\u064A]/g,'');
+    if(s0==='اجازه')k++;
+  }
+  let alt='';
+  /* «لـ» ملزوقة أو لوحدها */
+  if(k<toks.length){
+    const s1=say(toks[k]);
+    if(s1==='ل'||s1==='لـ'){k++}
+    else if(s1.length>3&&s1.charAt(0)==='ل'&&!STOP(toks[k])){
+      alt=toks.slice(k).join(' ');
+      toks[k]=toks[k].slice(1);
+    }
+  }
+  const rest=toks.slice(k).join(' ');
+  return {name:lvCleanName(rest),alt:lvCleanName(alt)};
+}
 function lvVoiceParse(txt){
   try{
     const today=iso(new Date());
     let t=String(txt||'').replace(/\s+/g,' ').trim();
     const nn=t.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه');
-    let name='';
-    const grab=(re)=>{const m=nn.match(re);if(!m)return '';const off=m[0].indexOf(m[1]);return (off>=0)?t.substr(m.index+off,m[1].length).trim():''};
-    name=grab(/اجازه\s+ل\s*([^]+?)\s+من\s/);
-    if(!name)name=grab(/اجازه\s+ل\s*([^]+)$/);
-    if(!name)name=grab(/\sل\s*([^]+?)\s+من\s/);
-    if(!name){
-      /* 2026-12-31.221000: لو الجملة من غير «إجازة لـ» — بناخد الكلام اللي قبل «من» أو «مدة» */
-      const m2=nn.match(/^(?:اعمل|سجل|ضيف|احسب|عايز|عاوز)?\s*(?:اجازه|إجازة)?\s*(?:ل|لـ)?\s*([\u0600-\u06FF\s]{3,40}?)\s+(?:من|مده|مدة|لمده|لمدة|يبدا|يبدأ|تبدا|تبدأ|لمدة)/);
-      if(m2)name=m2[1];
-    }
-    name=String(name||'').replace(/^(المهندس|مهندس|الاستاذ|الأستاذ)\s*/,'').trim();
-    /* 2026-12-31.222000: تنضيف الاسم من أي كلام زيادة بعد الاسم (مدة/أيام/أرقام/تواريخ) */
-    name=name
-      .replace(/(?:^|\s)(?:مده|مدة|لمده|لمدة|تاريخ|من|الي|إلى|لغايه|لحد|ايام|أيام|يوم|يومين|اسبوع|أسابيع)(?=\s|$).*$/,'')
-      .replace(/[\d\u0660-\u0669].*$/,'')
-      .replace(new RegExp('\\s+(?:'+LVWORDS.join('|')+')\\s*$'),'')
-      .replace(/[\s،,.]+$/,'')
-      .trim();
+    /* 2026-12-31.224000: الاسم من أي صيغة — «اعمل إجازة لـ…» / «إجازة …» / «إجازة لـ…» / الاسم لوحده */
+    const nm=lvFindName(t);
+    let name=String(nm.name||'').replace(/^(المهندس|مهندس|الاستاذ|الأستاذ|الاستاذه)\s*/,'').trim();
+    /* لو شيلنا «لـ» ملزوقة والاسم مطابقش حد في القايمة، نجرّب الاسم زي ما هو */
+    try{
+      const roster=(typeof lvEmpsSorted==='function')?lvEmpsSorted().map(function(e){return String(e.n||'')}).filter(Boolean):[];
+      if(roster.length&&name&&nm.alt){
+        const s1=lvMatchName(name,roster).score;
+        if(s1<60&&lvMatchName(nm.alt,roster).score>s1)name=nm.alt;
+      }
+    }catch(e){}
     /* 2026-12-31.223000: المدة والتاريخ من الكلام نفسه (كلام أو أرقام) */
     let from=lvFindDate(t,today)||today;
     let days=lvFindDays(t)||1;
