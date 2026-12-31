@@ -2810,7 +2810,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.245000';
+const BUILD='2026-12-31.246000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -10677,7 +10677,7 @@ function vaultTab(){
   if(!__vaultOwner())return '';
   var __in=__isVaultAcct();
   var h='';
-  h+='<div class="b-lead">'+(__in?'كود الخزنة بيدخل صاحبه على نفس بياناتك، وكل واحد له كلمة سر لوحده محدش يشوفها.':'كود الخزنة بيدخل صاحبه على بيانات لوحده وكلمة سر لوحده.')+'</div>';
+  h+='<div class="b-lead">'+(__in?'كود الخزنة بيدخل صاحبه على نفس بياناتك، وكل واحد له كلمة سر لوحده محدش يشوفها.':'كود الخزنة بيدخل صاحبه على بيانات المحطة نفسها، وكل واحد له كلمة سر لوحده محدش يشوفها.')+'</div>';
   if(__in){
     try{if(typeof __ownNmFix==='function')__ownNmFix()}catch(e){}
     var __um=__uidsMap(),__uk=Object.keys(__um);
@@ -10685,7 +10685,7 @@ function vaultTab(){
     h+='<div class="b-bar"><b>المهندسين على الخزنة'+(__uk.length?' ('+__uk.length+')':'')+'</b>'
       +(__vaultOwner()?('<button class="b-pill" onclick="try{window.__codeMake(\'owner\')}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>كود مالك</button>'
         +'<button class="b-pill" onclick="try{window.__codeMake(\'member\')}catch(e){}" style="margin-inline-start:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>كود موظف</button>'):'')+'</div>'
-      +(__vaultOwner()?'<div class="b-note" style="margin-top:-2px"><b>كود مالك</b> = اللي يدخل بيه يبقى صاحب محطة (يولّد أكواد ويطرد). <b>كود موظف</b> = يشتغل عادي من غير أي صلاحية إدارة.</div>':'');
+      +(__vaultOwner()?'<div class="b-note" style="margin-top:-2px"><b>كود مالك</b> = اللي يدخل بيه يبقى صاحب محطة (يولّد أكواد ويطرد). <b>كود موظف</b> = يشتغل عادي من غير أي صلاحية إدارة. الاتنين بيدخلوا على بيانات المحطة نفسها.</div>':'');
     if(window.__uidMsg){
       var __mg=window.__uidMsg,__mgOk=(__mg.t==='ok'),__mgW=(__mg.t==='warn');
       h+='<div style="margin:8px 0;border-radius:12px;padding:10px 12px;font-size:12px;font-weight:800;line-height:1.85;text-align:center;'
@@ -10714,7 +10714,7 @@ function vaultTab(){
       +'<button class="b-pill" onclick="try{window.__codeMake(\'owner\')}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>كود مالك</button>'
       +'<button class="b-pill" onclick="try{window.__codeMake(\'member\')}catch(e){}" style="margin-inline-start:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>كود موظف</button></div>'
       +'<div class="b-note" style="margin-top:-2px"><b>كود مالك</b> = صلاحيات صاحب المحطة كاملة. <b>كود موظف</b> = شغل عادي بس، من غير توليد أكواد ولا طرد ولا مسح بيانات.</div>'
-      +'<div class="b-empty"><b>الكود بيدخل صاحبه على بياناته هو</b><small>مش على بيانات محطتك، وكلمة سرّه لوحده.</small></div>';
+      +'<div class="b-empty"><b>الكود بيدخل صاحبه على بيانات المحطة نفسها</b><small>يقرا ويكتب على نفس بياناتك، وكلمة سرّه لوحده.</small></div>';
   }
   if(__vaultOwner()){
     var __hasC=!!__corrGet();
@@ -15291,9 +15291,9 @@ function __codeMake(kind){
     /* 2026-12-31.244000: القواعد بتشترط وجود مستند boss للخزنة قبل توليد الكود — بننشئه لو ناقص (لخزنة الحساب نفسه بس، مش للمحطة) */
     var __bossP=Promise.resolve();
     if(/^u/.test(String(myv||''))){try{__bossP=db.collection('kv_'+myv).doc('boss').set({uid:__uid0}).catch(function(){})}catch(e1){__bossP=Promise.resolve()}}
-    __bossP.then(function(){return db.collection('codes').doc(code).set({v:myv,vn:vid,st:(__kind==='member'?stN:''),exp:0,by:__uid0,vo:(__kind==='owner'?1:0),kind:__kind,n:nm,at:Date.now(),bn:bn,r:rl})}).then(function(){
-      try{__codeLogAdd(code,nm,vid,rl,(__kind==='member'?stN:''))}catch(e){}
-      __corrNotice((__kind==='owner'?'كود مالك: ':'كود موظف: ')+code+'\n\n'+(__kind==='owner'?'ده كود صاحب المحطة — اللي يدخل بيه يبقى صاحب المحطة (يولّد أكواد ويطرد أعضاء).':'ده كود موظف — اللي يدخل بيه يشتغل عادي من غير أي صلاحية إدارة.')+'\n\n'+((__kind==='member'&&stN)?'الكود بيفتح خزنة المحطة نفسها — اللي يدخل بيه هيشتغل على بيانات المحطة، من غير أي صلاحية إدارة.':(own?'الكود بيفتح خزنتك انت، فاللي هيستخدمه هيشتغل على نفس بياناتك.':'الكود بيعمل خزنة لوحده للشخص اللي هيستخدمه، ومش هيشوف بياناتك.'))+'\n\nالكود شغال على طول، فاحتفظ بيه.');
+    __bossP.then(function(){return db.collection('codes').doc(code).set({v:myv,vn:vid,st:stN,exp:0,by:__uid0,vo:(__kind==='owner'?1:0),kind:__kind,n:nm,at:Date.now(),bn:bn,r:rl})}).then(function(){
+      try{__codeLogAdd(code,nm,vid,rl,stN)}catch(e){}
+      __corrNotice((__kind==='owner'?'كود مالك: ':'كود موظف: ')+code+'\n\n'+(__kind==='owner'?'ده كود صاحب المحطة — اللي يدخل بيه يبقى صاحب المحطة (يولّد أكواد ويطرد أعضاء).':'ده كود موظف — اللي يدخل بيه يشتغل عادي من غير أي صلاحية إدارة.')+'\n\n'+(stN?'الكود بيفتح خزنة المحطة نفسها (kv_st'+stN+') — اللي يدخل بيه يقرا ويكتب على نفس بيانات المحطة.':(own?'الكود بيفتح خزنتك انت، فاللي هيستخدمه هيشتغل على نفس بياناتك.':'الكود بيعمل خزنة لوحده للشخص اللي هيستخدمه، ومش هيشوف بياناتك.'))+'\n\nالكود شغال على طول، فاحتفظ بيه.');
       try{render()}catch(e){}
     }).catch(function(e){
       __corrNotice('مقدرتش أحفظ الكود على السحابة\nالحساب: '+String((typeof __authEmail==='function'?__authEmail():'')||'')+'\nالخزنة: kv_'+String(myv||'')+'\n'+String((e&&e.code)||'')+' '+String((e&&e.message)||e));
@@ -15325,14 +15325,14 @@ function __codeJoin(aCode,aPw){
       if(!o.v){if(msg)msg.textContent='الكود مش سليم';return}
       /* 2026-12-31.243000: كود موظف من حساب محطة -> الموظف يدخل خزنة المحطة نفسها (s5.c<كود>) */
       var stN=String(o.st||'');
-      var isStMbr=(String(o.kind||'')==='member' && /^[1-8]$/.test(stN));
+      var isStMbr=(/^[1-8]$/.test(stN));
       var mail=(isStMbr?('s'+stN):('v'+String(o.vn||o.v)))+'.c'+code+'@reports.app';
       var au=__authGet();
       if(!au||!au.createUserWithEmailAndPassword){if(msg)msg.textContent='مش عارف أفتح حساب دلوقتي';return}
       au.createUserWithEmailAndPassword(mail,String(pw)).then(function(){
         /* 2026-12-31.234000: كود مالك = صلاحية صاحب المحطة. الأكواد القديمة (بدون kind) بتتعامل كمالك */
-      if(String(o.kind||'')!=='member')__vOwnMark('v'+String(o.vn||o.v),(au.currentUser||{}).uid);
-        if(isStMbr){try{localStorage.removeItem('__vault')}catch(e){}}else{try{localStorage.setItem('__vault','v'+String(o.vn||o.v))}catch(e){}}try{__myCodeSet(code)}catch(e){}
+      if(isStMbr){if(String(o.kind||'')!=='member')__vOwnMark('st'+stN,(au.currentUser||{}).uid);try{localStorage.removeItem('__vault')}catch(e){}}
+        else{if(String(o.kind||'')!=='member')__vOwnMark('v'+String(o.vn||o.v),(au.currentUser||{}).uid);try{localStorage.setItem('__vault','v'+String(o.vn||o.v))}catch(e){}}try{__myCodeSet(code)}catch(e){}
         try{localStorage.setItem('__st',isStMbr?stN:__OWNER_ST)}catch(e){}
         try{localStorage.removeItem('__loggedOut')}catch(e){}
         try{location.replace(location.pathname+location.search)}catch(e){}
@@ -15341,8 +15341,8 @@ function __codeJoin(aCode,aPw){
         if(c==='auth/email-already-in-use'){
           au.signInWithEmailAndPassword(mail,String(pw)).then(function(){
             /* 2026-12-31.234000: كود مالك = صلاحية صاحب المحطة. الأكواد القديمة (بدون kind) بتتعامل كمالك */
-      if(String(o.kind||'')!=='member')__vOwnMark('v'+String(o.vn||o.v),(au.currentUser||{}).uid);
-            if(isStMbr){try{localStorage.removeItem('__vault')}catch(e){}}else{try{localStorage.setItem('__vault','v'+String(o.vn||o.v))}catch(e){}}try{__myCodeSet(code)}catch(e){}
+      if(isStMbr){if(String(o.kind||'')!=='member')__vOwnMark('st'+stN,(au.currentUser||{}).uid);try{localStorage.removeItem('__vault')}catch(e){}}
+            else{if(String(o.kind||'')!=='member')__vOwnMark('v'+String(o.vn||o.v),(au.currentUser||{}).uid);try{localStorage.setItem('__vault','v'+String(o.vn||o.v))}catch(e){}}try{__myCodeSet(code)}catch(e){}
         try{localStorage.setItem('__st',isStMbr?stN:__OWNER_ST)}catch(e){}
         try{localStorage.removeItem('__loggedOut')}catch(e){}
             try{location.replace(location.pathname+location.search)}catch(e){}
