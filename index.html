@@ -743,6 +743,11 @@ body.daymode #view .card>.dhead small:nth-of-type(2){max-width:none!important}
 body:has(.impov) #vmBtn,body:has(.phov) #vmBtn{display:none}
 @media print{#vmBtn,#vmBub{display:none!important}}
 </style>
+<style id="s209600">
+/* 2026-12-31.209600: جوه التطبيق (APK) مايك الشل (#__micFab من res/raw/voice.js) هو الشغال،
+   فبنخفي مايكنا وفقعتنا هناك بس. في المتصفح مفيش AndroidApp، فالمايك بتاعنا بيفضل ظاهر. */
+html[data-apk] #vmBtn,html[data-apk] #vmBub{display:none!important}
+</style>
 </head><body dir="rtl">
 <script>
 /* ES5 فقط — لازم يشتغل حتى لو باقي الصفحة ما اشتغلتش */
@@ -2696,7 +2701,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.209500';
+const BUILD='2026-12-31.209600';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -15321,10 +15326,10 @@ window.__ocrSeed=function(){
 
   function btn(){return document.getElementById('vmBtn')}
   function bub(){return document.getElementById('vmBub')}
-  function paint(){var b=btn();if(!b)return;b.className=(S.tgt?'':'off')+(S.listening?' lis':'');b.setAttribute('aria-label',S.listening?'وقف السمع':'اكتب بالصوت')}
+  function paint(){var b=btn();if(!b)return;if(S.off){b.style.display='none';return}b.className=(S.tgt?'':'off')+(S.listening?' lis':'');b.setAttribute('aria-label',S.listening?'وقف السمع':'اكتب بالصوت')}
   function hideBub(){var b=bub();if(b){b.className='';b.innerHTML=''}}
-  function showBub(html,cls){var b=bub();if(b){b.className='show '+(cls||'');b.innerHTML=html}}
-  function flash(t){showBub('<div>'+esc(t)+'</div>');if(S.flashT)clearTimeout(S.flashT);S.flashT=setTimeout(function(){if(!S.listening&&!S.pending)hideBub()},2600)}
+  function showBub(html,cls){if(S.off)return;var b=bub();if(b){b.className='show '+(cls||'');b.innerHTML=html}}
+  function flash(t){if(S.off)return;showBub('<div>'+esc(t)+'</div>');if(S.flashT)clearTimeout(S.flashT);S.flashT=setTimeout(function(){if(!S.listening&&!S.pending)hideBub()},2600)}
 
   function isNum(el){
     if(!el||el.tagName!=='INPUT')return false;
@@ -15394,6 +15399,7 @@ window.__ocrSeed=function(){
   }
 
   function setTgt(el){
+    if(S.off)return;
     var old=document.querySelectorAll('.vmtgt');
     for(var i=0;i<old.length;i++)old[i].classList.remove('vmtgt');
     S.tgt=el;
@@ -15516,6 +15522,7 @@ window.__ocrSeed=function(){
     listenOnce();
   }
   function tap(){
+    if(S.off)return;
     if(S.listening){stopAll('اتوقف');return}
     if(S.pending){S.pending=null;hideBub()}
     startLoop();
@@ -15558,6 +15565,19 @@ window.__ocrSeed=function(){
     if(t.closest('[data-vmmode]')){e.preventDefault();toggleMode();return}
   },true);
   document.addEventListener('keydown',function(e){if(e.key==='Escape'){stopAll()}},true);
+  /* جوه التطبيق: مايك الشل هو اللي بيشتغل، فبنوقف مايكنا خالص (زرار + فقاعة + إطار الخانة) */
+  function apkOn(){
+    try{
+      if(!window.AndroidApp)return;
+      if(S.off)return;
+      S.off=true;stopListening();S.pending=null;hideBub();
+      try{document.documentElement.setAttribute('data-apk','1')}catch(e){}
+      paint();
+    }catch(e){}
+  }
+  apkOn();
+  setTimeout(apkOn,600);
+  setTimeout(apkOn,2000);
   paint();
 })();
 </script>
