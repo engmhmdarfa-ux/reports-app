@@ -2761,7 +2761,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.232000';
+const BUILD='2026-12-31.233000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -6439,7 +6439,7 @@ function egTable(d,dp,ro){
       +'</tr>';
   });
   return '<div class="scroll"><table class="egct"><tr><th class="lblc" style="width:44px">العنبر</th>'
-    +'<th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th class="egcth2" style="width:60px">مجموع<br>الجمعات</th><th style="width:56px">الإجمالي</th></tr>'
+    +'<th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th class="egcth2">مجموع<br>الجمعات</th><th class="egclast">الإجمالي</th></tr>'
     +rows+'</table></div>';
 }
 
@@ -6697,7 +6697,7 @@ function eggsTab(){
     const pd=iso(new Date(new Date(dt+'T12:00').getTime()-864e5));
     const dp=egSavedGet(pd)||load(pd);
     return '<div class="card egroc"><b>سجل محفوظ — '+dt+'</b><span>للقراءة فقط</span><button data-egclose>رجوع</button></div>'
-      +'<div class="card"><div class="wtxhead" style="margin:0 0 6px"><b>'+dt+'</b>'
+      +'<div class="card egcard"><div class="wtxhead" style="margin:0 0 6px"><b>'+dt+'</b>'
       +'<span style="font-size:11px;color:#6E857A">5 جمعات في اليوم</span></div>'
       +egTable(d,dp,true)+'</div>'
       +'<div class="card"><div class="wtxhead" style="margin:0 0 6px"><b>الإجمالي والمقارنة</b>'
@@ -6707,7 +6707,7 @@ function eggsTab(){
   const d=load(date);
   try{egLastSave(date,d)}catch(e){}
   const pd=iso(new Date(new Date(date+'T12:00').getTime()-864e5)),dp=load(pd);
-  return '<div class="card"><div class="wtxhead" style="margin:0 0 6px"><b>'+date+'</b>'
+  return '<div class="card egcard"><div class="wtxhead" style="margin:0 0 6px"><b>'+date+'</b>'
     +'<span style="font-size:11px;color:#6E857A">5 جمعات في اليوم</span></div>'
     +egMissingLine(d)
     +egTable(d,dp,false)+'</div>'
@@ -16458,6 +16458,33 @@ window.__ocrSeed=function(){
 #view .scroll>table.rep[dir="ltr"] .sp2 input,#view .scroll>table.rep[dir="ltr"] .sp2 input.cellin{flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:none!important;height:34px!important;line-height:32px!important;font-size:16px!important;font-weight:800!important;padding:0!important;box-sizing:border-box!important}
 #view .scroll>table.rep[dir="ltr"] td>input{min-width:0!important;width:100%!important;height:32px!important;line-height:30px!important;font-size:13px!important;padding:0!important}
 .wtxgen.wtsaybtn,body.wtsmode .wtxgen.wtsaybtn{background:#D0A858!important;color:#214332!important;border-color:#D0A858!important;display:inline-flex!important;align-items:center;gap:4px;font-weight:800}
+
+/* ===== 2026-12-31.233000: جدول جمعات البيض — عمود العنبر أضيق، خلايا الأيام أعرض، والجدول على قد الشاشة ===== */
+.card.egcard{padding-left:0!important;padding-right:0!important;padding-bottom:6px!important}
+.card.egcard .wtxhead{padding-left:14px;padding-right:14px}
+.card.egcard .scroll{overflow-x:auto;padding:0 4px!important}
+table.egct{width:100%;table-layout:fixed;font-size:13px}
+table.egct th,table.egct td{padding:3px 1px}
+table.egct th.lblc,table.egct td.lblc{width:38px!important;min-width:38px!important;max-width:38px!important;font-size:11.5px!important;padding:2px 0!important;white-space:normal!important;line-height:1.1}
+table.egct th.lblc small{font-size:8px!important;line-height:1.05}
+table.egct th.egcth2{width:52px!important;font-size:9.5px;line-height:1.12;padding:3px 0}
+table.egct th.egclast{width:54px!important;font-size:10.5px;padding:3px 0}
+table.egct td.egci{padding:2px 1px}
+table.egct td.egci input{font-size:14px;font-weight:800;padding:7px 0;font-variant-numeric:tabular-nums}
+table.egct td.egctot{font-size:13px;font-variant-numeric:tabular-nums}
+table.egct td.egcpen b{font-size:13px;font-variant-numeric:tabular-nums}
+table.egct td.egcpen i{font-size:9.5px}
+/* شاشات ضيقة (360 مثلًا): نصغّر شوية بسيط عشان الجدول يبان كامل من غير زحلقة */
+@media (max-width:400px){
+  table.egct{font-size:12.5px}
+  table.egct th.lblc,table.egct td.lblc{width:34px!important;min-width:34px!important;max-width:34px!important;font-size:10.5px!important}
+  table.egct th.lblc small{font-size:7.5px!important}
+  table.egct th.egcth2{width:46px!important;font-size:8.5px}
+  table.egct th.egclast{width:46px!important;font-size:9.5px}
+  table.egct td.egci input{font-size:13px;padding:6px 0}
+  table.egct td.egctot{font-size:12px}
+  table.egct td.egcpen b{font-size:12px}
+}
 </style>
 <script>
 /* 2026-12-29.196000: التقرير الأسبوعي — تصغير خط الخانة تلقائياً لحد ما الرقم يبان كامل */
