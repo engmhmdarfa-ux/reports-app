@@ -2761,7 +2761,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.221000';
+const BUILD='2026-12-31.223000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -11569,6 +11569,43 @@ function lvMatchName(spoken,names){
   const top=list.filter(function(x){return x.s===best});
   return {name:(best>=60&&top.length)?top[0].n:'',score:best,ties:best>=60?top.length:0,list:list};
 }
+/* ===== 2026-12-31.223000: فهم المدة والتاريخ من الكلام (أرقام وكلام) ===== */
+function lvArDigits(t){
+  return String(t||'')
+    .replace(/[\u0660-\u0669]/g,function(d){return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d))})
+    .replace(/[\u06F0-\u06F9]/g,function(d){return String('\u06F0\u06F1\u06F2\u06F3\u06F4\u06F5\u06F6\u06F7\u06F8\u06F9'.indexOf(d))});
+}
+function lvSayNorm(t){
+  return lvArDigits(t).replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+}
+const LVW={'واحد':1,'اتنين':2,'اثنين':2,'تلاته':3,'ثلاثه':3,'تلات':3,'ثلاث':3,'اربعه':4,'أربعة':4,'خمسه':5,'خمس':5,'سته':6,'ست':6,'سبعه':7,'سبع':7,'تمانيه':8,'ثمانيه':8,'تسعه':9,'تسع':9,'عشره':10,'عشر':10,'حداشر':11,'اتناشر':12,'خمستاشر':15,'عشرين':20,'تلاتين':30};
+const LVWORDS=Object.keys(LVW).sort(function(a,b){return b.length-a.length});
+function lvFindDays(t){
+  const s=lvSayNorm(t);
+  let m=s.match(/(\d{1,3})\s*(?:يوم|ايام)/);
+  if(m)return parseInt(m[1],10);
+  const re=new RegExp('(?:'+LVWORDS.join('|')+')\\s*(?:يوم|ايام)');
+  m=s.match(re);
+  if(m){const w=m[0].replace(/\s*(?:يوم|ايام).*$/,'').trim();if(LVW[w])return LVW[w]}
+  m=s.match(/(?:مده|مدة|لمده|لمدة)\s*(\d{1,3})/);
+  if(m)return parseInt(m[1],10);
+  return 0;
+}
+function lvFindDate(t,today){
+  const s=lvSayNorm(t);
+  const add=function(n){const d=new Date(today+'T12:00');d.setDate(d.getDate()+n);return iso(d)};
+  let m=s.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})(?:\s*[\/\-.]\s*(\d{2,4}))?/);
+  if(m){
+    const dd=parseInt(m[1],10),mm=parseInt(m[2],10);
+    let y=m[3]?parseInt(m[3],10):new Date(today+'T12:00').getFullYear();
+    if(y<100)y+=2000;
+    if(dd>=1&&dd<=31&&mm>=1&&mm<=12)return y+'-'+String(mm).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
+  }
+  if(/بعد بكره|بعد بكرة/.test(s))return add(2);
+  if(/بكره|بكرة|غدا/.test(s))return add(1);
+  if(/النهارده|النهاردة|اليوم/.test(s))return today;
+  return '';
+}
 function lvVoiceParse(txt){
   try{
     const today=iso(new Date());
@@ -11585,13 +11622,17 @@ function lvVoiceParse(txt){
       if(m2)name=m2[1];
     }
     name=String(name||'').replace(/^(المهندس|مهندس|الاستاذ|الأستاذ)\s*/,'').trim();
-    let from=today,to=today,days=0;
-    const sm=t.match(/من\s+(?:تاريخ\s+)?([^]+?)\s+(?:مده|مدة|لمده|لمدة|ل\s*\d|$)/);
-    if(sm)from=lvVoiceDate(sm[1],today); else {const sm2=t.match(/من\s+(?:تاريخ\s+)?(بكره|بكرة|النهاردة|النهارده|اليوم)/);if(sm2)from=lvVoiceDate(sm2[1],today)}
-    const dm=t.match(/(?:مده|مدة|لمده|لمدة)\s*([^]+)$/);
-    if(dm)days=lvVoiceNum(dm[1]);
-    if(!days){const dm2=t.match(/(\d+)\s*(?:يوم|ايام|أيام)/);if(dm2)days=parseInt(dm2[1],10)}
-    if(!days)days=1;
+    /* 2026-12-31.222000: تنضيف الاسم من أي كلام زيادة بعد الاسم (مدة/أيام/أرقام/تواريخ) */
+    name=name
+      .replace(/(?:^|\s)(?:مده|مدة|لمده|لمدة|تاريخ|من|الي|إلى|لغايه|لحد|ايام|أيام|يوم|يومين|اسبوع|أسابيع)(?=\s|$).*$/,'')
+      .replace(/[\d\u0660-\u0669].*$/,'')
+      .replace(new RegExp('\\s+(?:'+LVWORDS.join('|')+')\\s*$'),'')
+      .replace(/[\s،,.]+$/,'')
+      .trim();
+    /* 2026-12-31.223000: المدة والتاريخ من الكلام نفسه (كلام أو أرقام) */
+    let from=lvFindDate(t,today)||today;
+    let days=lvFindDays(t)||1;
+    if(days<1)days=1;
     const d=new Date(from+'T12:00');d.setDate(d.getDate()+Math.max(0,days-1));to=iso(d);
     window.__lvVoiceV={name:name,from:from,to:to,days:days,text:t};
     lvVoiceCard();
@@ -11641,11 +11682,12 @@ function lvVoiceCard(){
     } else {
       pick='<div class="impwarn">مفيش أسماء مسجلة — الاسم هيتسجل زي ما هو: '+safe(v.name||'—')+'</div>';
     }
-    const note=(m.name&&v.name&&lvNormName(m.name)!==lvNormName(v.name))?(' <small style="color:#6E857A">(قلت: '+safe(v.name)+')</small>'):'';
+    const said=(m.name&&v.name&&lvNormName(m.name)!==lvNormName(v.name))?String(v.name):'';
+    const note=said?('<div id="lvVNote" style="font-size:11.5px;color:#6E857A;line-height:1.5;margin-top:-2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">قلت: '+safe(said)+'</div>'):'<div id="lvVNote"></div>';
     const hint=(m.ties>1)?('<div class="impwarn" style="background:#FDF6E4;color:#6B5320;border-color:#E8D9B4">فيه '+m.ties+' احتمال بالاسم ده — اختار الصح من القايمة</div>'):'';
     o.innerHTML='<div class="impbox"><b>مراجعة الإجازة</b>'
       +'<div style="margin-top:10px;line-height:2.2;font-size:14px">'
-      +'<div>الاسم: <b id="lvVShow">'+safe(m.name||v.name||'—')+'</b><span id="lvVNote">'+note+'</span></div>'
+      +'<div>الاسم: <b id="lvVShow">'+safe(m.name||v.name||'—')+'</b></div>'+note
       +'<div>من: <b>'+safe(lvFmt(v.from))+'</b></div>'
       +'<div>إلى: <b>'+safe(lvFmt(v.to))+'</b></div>'
       +'<div>المدة: <b>'+(v.days===1?'يوم واحد':v.days===2?'يومين':(v.days+' أيام'))+'</b></div>'
@@ -11664,7 +11706,7 @@ window.__lvVoicePick=function(val){
     const el=document.getElementById('lvVShow');
     if(el)el.textContent=v.pick||v.name||'—';
     const nt=document.getElementById('lvVNote');
-    if(nt)nt.innerHTML=(v.pick&&v.name&&lvNormName(v.pick)!==lvNormName(v.name))?(' <small style="color:#6E857A">(قلت: '+safe(v.name)+')</small>'):'';
+    if(nt)nt.innerHTML=(v.pick&&v.name&&lvNormName(v.pick)!==lvNormName(v.name))?('قلت: '+safe(v.name)):'';
   }catch(e){}
 };
 window.__lvVoiceOk=function(){try{
