@@ -2835,7 +2835,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.260000';
+const BUILD='2026-12-31.261000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -15819,7 +15819,7 @@ window.__signup=function(){
           try{const db=window.__db;if(db){__bossDone=db.collection('kv_'+__vid()).doc('boss').set({uid:uid}).catch(function(){})}}catch(e){}
           /* 2026-12-31.256000: لو دخل بكود تفعيل يبقى خلاص مش محتاج تأكيد إيميل، والعكس */
           if(cd){__bossDone.then(function(){try{window.__joinRequest(cd).then(function(j){try{if(j&&j.ok)window.__showPending()}catch(e){}})}catch(e){}})}
-          else{try{if(u9&&u9.sendEmailVerification)u9.sendEmailVerification().catch(function(){})}catch(e){}}
+          else{try{if(u9&&u9.sendEmailVerification)u9.sendEmailVerification().catch(function(e){try{window.localStorage.setItem('__verErr',String((e&&e.code)||''))}catch(x){}})}catch(e){}}
           try{localStorage.setItem('__actCode',cd)}catch(e){}
           try{o.remove()}catch(e){}
           try{location.replace(location.pathname+location.search)}catch(e){}
@@ -15994,6 +15994,15 @@ function __actGrant(){
   }catch(e){}
 }
 window.__actGrant=__actGrant;
+function __verMsg(c){
+  c=String(c||'');
+  if(c==='auth/too-many-requests')return 'الإرسال اتأخر — استنى دقيقة وجرّب «ابعت الرسالة تاني»';
+  if(c==='auth/network-request-failed')return 'النت قطع — اتأكد من الاتصال وجرّب تاني';
+  if(c==='auth/user-disabled')return 'الحساب مقفول — كلم صاحب المحطة';
+  if(c)return 'مقدرتش أبعت الرسالة دلوقتي — استنى دقيقة وجرّب «ابعت تاني»';
+  return '';
+}
+window.__verMsg=__verMsg;
 function __gateClear(){try{if(window.__gtT){clearInterval(window.__gtT);window.__gtT=null}}catch(e){}}
 window.__hideGate=function(){__gateClear();try{var o=document.getElementById('gtOv');if(o)o.remove()}catch(e){}};
 window.__showGate=function(mail){
@@ -16008,25 +16017,29 @@ window.__showGate=function(mail){
     o.innerHTML='<div class="impbox" style="max-width:360px"><b style="font-size:17px">فعّل حسابك الأول</b>'
       +'<div style="font-size:12px;color:#6E857A;line-height:1.85;margin-top:6px">أي واحدة من الاتنين تكفي — مش لازم الاتنين.</div>'
       +'<div style="margin-top:10px;background:#F7FBF9;border:1px solid #E4ECE9;border-radius:13px;padding:11px">'
-        +'<b style="font-size:13px">١) أكّد إيميلك</b>'
-        +'<div style="font-size:11.5px;color:#6E857A;line-height:1.85;margin-top:5px">بعتنالك رسالة على <b id="gtMail" dir="ltr" style="color:#214332"></b><br>افتحها ودوس اللينك، وبعدها «أكّدت».</div>'
-        +'<button type="button" class="impb" id="gtOk" style="margin-top:8px;width:100%">أكّدت — افتح التطبيق</button>'
-        +'<button type="button" class="impb sec" id="gtAgain" style="margin-top:6px;width:100%">ابعت الرسالة تاني</button>'
+        +'<b style="font-size:13px">١) رسالة تأكيد الإيميل</b>'
+        +'<div style="font-size:11.5px;color:#6E857A;line-height:1.9;margin-top:5px">ابعتنا رسالة تأكيد على <b id="gtMail" dir="ltr" style="color:#214332"></b><br>لو مش لاقيها بص في <b>Spam</b>، أو استنى دقيقة ودوس «ابعت تاني».</div>'
+        +'<button type="button" class="impb sec" id="gtAgain" style="margin-top:8px;width:100%">ابعت الرسالة تاني</button>'
+        +'<button type="button" class="impb" id="gtOk" style="margin-top:6px;width:100%">أكّدت — افتح التطبيق</button>'
       +'</div>'
-      +'<div style="margin-top:9px;background:#FDF6E4;border:1px solid #EADFC0;border-radius:13px;padding:11px">'
-        +'<b style="font-size:13px">٢) أو معاك كود تفعيل؟</b>'
-        +'<div style="font-size:11.5px;color:#7A5A16;line-height:1.85;margin-top:5px">اكتب الكود اللي صاحب المحطة بعتهولك.</div>'
-        +'<input id="gtCode" type="text" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="off" placeholder="كود التفعيل (٦ أرقام)" style="'+IN+'">'
-        +'<button type="button" class="impb" id="gtGo" style="margin-top:8px;width:100%">دخول بالكود</button>'
+      +'<div style="margin-top:9px;background:#FFF8E1;border:2px solid #D0A858;border-radius:13px;padding:12px">'
+        +'<b style="font-size:14px">٢) معاك كود تفعيل؟ ادخل بيه على طول</b>'
+        +'<div style="font-size:11.5px;color:#7A5A16;line-height:1.85;margin-top:5px">الكود بيدخّلك فورًا من غير أي رسالة إيميل — اطلبه من صاحب المحطة.</div>'
+        +'<input id="gtCode" type="text" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="off" placeholder="كود التفعيل (٦ أرقام)" style="'+IN+';font-size:16px;font-weight:800;letter-spacing:3px;border:1.5px solid #D0A858">'
+        +'<button type="button" class="impb" id="gtGo" style="margin-top:8px;width:100%;background:#B8860B">دخول بالكود</button>'
       +'</div>'
       +'<div id="gtMsg" style="display:none;margin-top:9px;font-size:12.5px;font-weight:800;text-align:center;line-height:1.75"></div>'
-      +'<button type="button" class="impb sec" id="gtOut" style="margin-top:9px;width:100%">خروج / حساب بإيميل تاني</button>'
+      +'<button type="button" class="impb sec" id="gtOut" style="margin-top:9px;width:100%">الإيميل غلط؟ خروج وحساب بإيميل تاني</button>'
       +'<div style="font-size:11px;color:#6E857A;margin-top:8px;line-height:1.8;text-align:center">مفيش وصول لبياناتك قبل ما تفعّل الحساب.</div></div>';
     document.body.appendChild(o);
     var em=String(mail||'');
     if(!em){try{var au0=__authGet();em=String((au0&&au0.currentUser&&au0.currentUser.email)||'')}catch(e){}}
     var mEl=document.getElementById('gtMail');if(mEl)mEl.textContent=em;
     var msg=function(t,ok){var e=document.getElementById('gtMsg');if(!e)return;e.style.display='block';e.textContent=String(t||'');e.style.color=ok?'#214332':'#B4442F'};
+    try{
+      var __ve='';try{__ve=String(window.localStorage.getItem('__verErr')||'')}catch(e){__ve=''}
+      if(__ve!==''){try{window.localStorage.removeItem('__verErr')}catch(e){};var __vm=__verMsg(__ve);if(__vm)msg(__vm,false)}
+    }catch(e){}
     var au=__authGet();
     var okB=document.getElementById('gtOk');
     var check=function(){
@@ -16042,7 +16055,7 @@ window.__showGate=function(mail){
         var u=au&&au.currentUser;if(!u||ag.__cd)return;
         ag.__cd=1;var n=60;ag.textContent='اتبعتت — استنى '+n+' ثانية';
         var t=setInterval(function(){n--;if(n<=0){clearInterval(t);ag.__cd=0;ag.textContent='ابعت الرسالة تاني';return}ag.textContent='اتبعتت — استنى '+n+' ثانية'},1000);
-        if(u.sendEmailVerification)u.sendEmailVerification().then(function(){msg('بعتناها تاني — بص على الإيميل',true)}).catch(function(){msg('مقدرتش أبعت دلوقتي — جرّب بعد شوية',false)});
+        if(u.sendEmailVerification)u.sendEmailVerification().then(function(){msg('بعتناها تاني — بص على الإيميل والـSpam',true)}).catch(function(e){var __m=__verMsg(String((e&&e.code)||''));msg(__m||'مقدرتش أبعت دلوقتي — جرّب بعد شوية',false)});
       }catch(e){}
     };
     var go=document.getElementById('gtGo');
