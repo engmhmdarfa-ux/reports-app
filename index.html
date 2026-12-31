@@ -2814,7 +2814,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.251000';
+const BUILD='2026-12-31.252000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -10918,15 +10918,6 @@ function devTab(){
   const op=devOpens(),oids=Object.keys(op).sort(function(a,b){return String(op[b].last||'').localeCompare(String(op[a].last||''))});
   const today=iso(new Date());
   const todayIds=oids.filter(k=>op[k]&&op[k].last===today);
-  if(owner){
-    const mem=devMembers();
-    h+='<div class="card"><b>الحسابات</b>'+whoLine()+'<small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">كل واحد يدخل بحسابه على جهازه من شاشة الدخول (اسم + كلمة سر، من غير إيميل). غيرك بيسجل بيانات بس — الإعدادات والموافقة والطرد ليك إنت.</small>'
-      +(mem.length?mem.map(function(m){
-          return '<div class="lgrow accrow"><span class="lgl">'+safe(m.n)+'</span><span class="lgw">'+(m.weak?'لازم باسورد جديد':(m.on?'شغال':'موقوف'))+'</span><span class="lgt"><button class="devoffb'+(m.on?'':' on')+'" data-acc="'+safe(m.uid)+'">'+(m.on?'إيقاف':'تشغيل')+'</button> <button class="devkick devpw" data-accpwset="'+safe(m.uid)+'">باسورد</button> <button class="devkick" data-accdel="'+safe(m.uid)+'">حذف</button></span></div>'
-        }).join(''):'<div class="lgnone">لسه مفيش حسابات.</div>')
-      +'<div class="accform"><input data-accname placeholder="الاسم" maxlength="24"><input data-accpw type="password" autocomplete="new-password" placeholder="كلمة السر" maxlength="24"><button type="button" class="acceye" data-acceye aria-label="إظهار كلمة السر"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M2.6 12S6.2 5.9 12 5.9 21.4 12 21.4 12 17.8 18.1 12 18.1 2.6 12 2.6 12z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button><button class="print" data-accadd style="margin:0;background:#214332;color:#D0A858">إضافة حساب</button></div>'
-      +'</div>';
-  }
   h+='<div class="card"><b>ربط جهاز جديد</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">صوّر الكود ده بكاميرا الجهاز الجديد — التطبيق هيفتح على المحطة دي لوحده، وتكتب كلمة السر مرة واحدة بس.</small>'
     +( __devShowQr
         ?'<div class="qrbox">'+devQrSvg(devPairURL())+'</div><div class="qrhint">'+safe(devPairURL())+'</div>'
