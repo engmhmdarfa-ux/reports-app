@@ -2835,7 +2835,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.264000';
+const BUILD='2026-12-31.265000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -15799,7 +15799,7 @@ window.__signup=function(){
     const IN='width:100%;margin-top:9px;padding:11px;border-radius:11px;border:1px solid #E4ECE9;font:inherit;font-size:14px;background:#fff;color:#0c1a17;text-align:center';
     const o=document.createElement('div');o.id='suOv';o.className='impov';
     o.innerHTML='<div class="impbox" style="max-width:360px"><b>إنشاء حساب جديد</b>'
-      +'<div style="font-size:12px;color:#6E857A;line-height:1.8;margin-top:6px">حسابك بإيميلك — محطة خاصة بيك، وبياناتك تبدأ فاضية ومحدش غيرك يشوفها. تفعيل الحساب بكود من صاحب المحطة أو بتأكيد إيميلك — أي واحدة تكفي.</div>'
+      +'<div style="font-size:12px;color:#6E857A;line-height:1.8;margin-top:6px">حسابك بإيميلك — محطة خاصة بيك، وبياناتك تبدأ فاضية ومحدش غيرك يشوفها. تفعيل الحساب بكود من '+__ownerName()+' أو بتأكيد إيميلك — أي واحدة تكفي.</div>'
       +'<input id="suCode" type="text" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="off" placeholder="كود التفعيل (٦ أرقام)" style="'+IN+'">'
       +'<input id="suMail" type="email" dir="ltr" autocomplete="email" placeholder="الإيميل" style="'+IN+'">'
       +'<input id="suPw" type="password" autocomplete="new-password" placeholder="كلمة السر (٦ حروف على الأقل)" style="'+IN+'">'
@@ -15863,7 +15863,7 @@ window.__signup=function(){
           if(c==='auth/invalid-email'){err('الإيميل مش مظبوط');return}
           if(c==='auth/weak-password'){err('كلمة السر ضعيفة — ٦ حروف على الأقل');return}
           if(c==='auth/network-request-failed'){err('النت قطع — جرّب تاني');return}
-          if(c==='auth/operation-not-allowed'||c==='auth/admin-restricted-operation'){err('إنشاء الحسابات بالإيميل مقفول في إعدادات المشروع — كلم صاحب المحطة');return}
+          if(c==='auth/operation-not-allowed'||c==='auth/admin-restricted-operation'){err('إنشاء الحسابات بالإيميل مقفول في إعدادات المشروع — كلم '+__ownerName());return}
           err('مقدرتش أعمل الحساب دلوقتي'+(c?(' ('+c+')'):''));
         });
       };
@@ -15949,6 +15949,18 @@ window.__joinDecide=function(id,ok){
 };
 function __joinId(){try{return String(window.localStorage.getItem('__joinId')||'')}catch(e){return ''}}
 window.__joinId=__joinId;
+/* ===== 2026-12-31.265000: اسم المالك في نصوص الانتظار — من بيانات المحطة، وإلا الاسم الافتراضي ===== */
+function __ownerName(){
+  try{
+    var n='';
+    try{var cf=(typeof curFl==='function')?curFl():null;if(cf)n=String(cf.mgr||'')}catch(e){}
+    if(!n){try{var d=window.__stDraft||null;if(d&&d.mgr)n=String(d.mgr)}catch(e){}}
+    n=String(n||'').replace(/\s+/g,' ').trim();
+    if(n.length>1&&n.length<48)return n;
+  }catch(e){}
+  return 'المهندس محمد عرفه';
+}
+window.__ownerName=__ownerName;
 /* ===== 2026-12-31.264000: كتابة احتياطية على فايرستور بـREST لو SDK مش جاهز أو فشل ===== */
 function __fbRestWrite(col,docId,fields,u){
   return new Promise(function(res){
@@ -16024,8 +16036,8 @@ window.__showPending=function(){
     var o=document.createElement('div');o.id='pdOv';o.className='impov';
     o.style.background='var(--bg)';o.style.zIndex='99999';o.style.alignItems='center';
     o.innerHTML='<div class="impbox" style="max-width:360px;text-align:center">'
-      +'<b style="font-size:17px">طلبك مستني موافقة صاحب المحطة</b>'
-      +'<div style="font-size:12.5px;color:#6E857A;line-height:1.95;margin-top:9px">الحساب اتعمل، والطلب وصل.<br>أول ما صاحب المحطة يوافق، التطبيق هيفتح لوحده.<br><b id="pdMail" dir="ltr" style="color:#214332;display:inline-block;margin-top:4px"></b></div>'
+      +'<b style="font-size:17px">طلبك مستني موافقة '+__ownerName()+'</b>'
+      +'<div style="font-size:12.5px;color:#6E857A;line-height:1.95;margin-top:9px">الحساب اتعمل، والطلب وصل.<br>أول ما '+__ownerName()+' يوافق، التطبيق هيفتح لوحده.<br><b id="pdMail" dir="ltr" style="color:#214332;display:inline-block;margin-top:4px"></b></div>'
       +'<div id="pdMsg" style="display:none;margin-top:10px;font-size:12.5px;font-weight:800;line-height:1.75"></div>'
       +'<button type="button" class="impb" id="pdCheck" style="margin-top:12px;width:100%">تحقق من الموافقة</button>'
       +'<button type="button" class="impb sec" id="pdOut" style="margin-top:8px;width:100%">خروج</button>'
@@ -16043,8 +16055,8 @@ window.__showPending=function(){
         db.collection('codes').doc(jid+'a').get().then(function(da){
           if(da&&da.exists){__actGrant();__hidePending();try{__enter()}catch(e){};return}
           return db.collection('codes').doc(jid+'b').get().then(function(db2){
-            if(db2&&db2.exists){msg('صاحب المحطة رفض الطلب — كلمه لو ده مش مقصود',false);return}
-            msg('لسه مستني موافقة صاحب المحطة…',false);
+            if(db2&&db2.exists){msg(__ownerName()+' رفض الطلب — كلمه لو ده مش مقصود',false);return}
+            msg('لسه مستني موافقة '+__ownerName()+'…',false);
           });
         }).catch(function(){msg('مش قادر أقرا حالة الطلب — اتأكد من النت',false)});
       }catch(e){}
@@ -16075,7 +16087,7 @@ function __actDocVerdict(o,em){
   o=o||{};
   if(String(o.kind||'')!=='act')return {ok:false,msg:'الكود ده مش كود تفعيل حساب'};
   if(String(o.r||'')==='used')return {ok:false,msg:'الكود ده اتستخدم خلاص — اطلب كود جديد'};
-  var ex=Number(o.exp||0);if(ex>0&&Date.now()>ex)return {ok:false,msg:'انتهى وقت الكود — اطلب كود جديد من صاحب المحطة'};
+  var ex=Number(o.exp||0);if(ex>0&&Date.now()>ex)return {ok:false,msg:'انتهى وقت الكود — اطلب كود جديد من '+__ownerName()};
   var em0=String(o.em||'').trim().toLowerCase();
   if(em0&&em0!==String(em||'').trim().toLowerCase())return {ok:false,msg:'الكود ده متعمل لإيميل تاني — اكتب نفس الإيميل اللي الكود اتعمل عليه'};
   return {ok:true,msg:''};
@@ -16093,7 +16105,7 @@ function __checkActCode(cd,em){
         if(!key){fin({ok:false,msg:'مش عارف أتأكد من الكود'+(sdkErr?' ('+sdkErr+')':'')+' — جرّب تاني'});return}
         var url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(prj)+'/databases/(default)/documents/codes/'+encodeURIComponent(String(cd))+'?key='+encodeURIComponent(key);
         fetch(url,{cache:'no-store'}).then(function(r){
-          if(r.status===404){fin({ok:false,msg:'كود التفعيل غلط — اطلب كود من صاحب المحطة'});return}
+          if(r.status===404){fin({ok:false,msg:'كود التفعيل غلط — اطلب كود من '+__ownerName()});return}
           if(!r.ok){fin({ok:false,msg:'مش عارف أتأكد من الكود ('+(sdkErr||'شبكة')+' / rest '+r.status+') — جرّب تاني'});return}
           return r.json().then(function(j){
             var f=(j&&j.fields)||{};
@@ -16107,7 +16119,7 @@ function __checkActCode(cd,em){
       var db=null;try{db=__db||window.__db}catch(e){db=window.__db||null}
       if(!db){byRest('');return}
       db.collection('codes').doc(String(cd)).get().then(function(d){
-        if(!d||!d.exists){fin({ok:false,msg:'كود التفعيل غلط — اطلب كود من صاحب المحطة'});return}
+        if(!d||!d.exists){fin({ok:false,msg:'كود التفعيل غلط — اطلب كود من '+__ownerName()});return}
         fin(__actDocVerdict(d.data()||{},em));
       }).catch(function(e){byRest(String((e&&e.code)||(e&&e.message)||'sdk'))});
     }catch(e){byRest('err')}
@@ -16126,7 +16138,7 @@ function __verMsg(c){
   c=String(c||'');
   if(c==='auth/too-many-requests')return 'الإرسال اتأخر — استنى دقيقة وجرّب «ابعت الرسالة تاني»';
   if(c==='auth/network-request-failed')return 'النت قطع — اتأكد من الاتصال وجرّب تاني';
-  if(c==='auth/user-disabled')return 'الحساب مقفول — كلم صاحب المحطة';
+  if(c==='auth/user-disabled')return 'الحساب مقفول — كلم '+__ownerName();
   if(c)return 'مقدرتش أبعت الرسالة دلوقتي — استنى دقيقة وجرّب «ابعت تاني»';
   return '';
 }
@@ -16161,7 +16173,7 @@ window.__showGate=function(mail){
       +'</div>'
       +'<div style="margin-top:9px;background:#FFF8E1;border:2px solid #D0A858;border-radius:13px;padding:12px">'
         +'<b style="font-size:14px">٢) معاك كود تفعيل؟ ادخل بيه على طول</b>'
-        +'<div style="font-size:11.5px;color:#7A5A16;line-height:1.85;margin-top:5px">الكود بيدخّلك فورًا من غير أي رسالة إيميل — اطلبه من صاحب المحطة.</div>'
+        +'<div style="font-size:11.5px;color:#7A5A16;line-height:1.85;margin-top:5px">الكود بيدخّلك فورًا من غير أي رسالة إيميل — اطلبه من '+__ownerName()+'.</div>'
         +'<input id="gtCode" type="text" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="off" placeholder="كود التفعيل (٦ أرقام)" style="'+IN+';font-size:16px;font-weight:800;letter-spacing:3px;border:1.5px solid #D0A858">'
         +'<button type="button" class="impb" id="gtGo" style="margin-top:8px;width:100%;background:#B8860B">دخول بالكود</button>'
       +'</div>'
