@@ -2733,12 +2733,43 @@ function __fbInit(){
 if(window.firebase){__fbInit()}
 else{document.addEventListener('DOMContentLoaded',__fbInit);window.addEventListener('load',__fbInit);setTimeout(__fbInit,7000)}
 const __q=new Map();let __qt=null;
-function __flush(){if(!__col||!__q.size)return;const items=[...__q];__q.clear();
-  const again=()=>{items.forEach(it=>{if(!__q.has(it[0]))__q.set(it[0],it[1])});clearTimeout(__qt);__qt=setTimeout(__flush,5000)};
-  try{const b=__db.batch();items.forEach(it=>{b.set(__coll().doc(__fid(it[0])),{v:it[1],ts:Date.now()})});
-  b.commit().then(function(){window.__upOk=true;window.__cloudState='ok';try{window.localStorage.setItem('syncAt',String(Date.now()));if(window.__syncLineUpd)window.__syncLineUpd()}catch(e){}
-  try{const p=JSON.parse(window.localStorage.getItem('pend')||'[]').filter(function(k){return items.every(function(it){return it[0]!==k})});window.localStorage.setItem('pend',JSON.stringify(p))}catch(e){};try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){}})
-  .catch(e=>{console.warn('write',e);window.__cloudState='fail';try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){};again()})}catch(e){console.warn('write2',e);window.__cloudState='fail';try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){};again()}}
+function __flush(){if(!__col||!__q.size)return;
+  /* 2026-12-31.241000: مفيش رفع من غير مستخدم مسجل فعلاً — الرفع من غير توكن بيرجع permission-denied مضلل */
+  try{var __au0=__authGet();if(!__au0||!__au0.currentUser){clearTimeout(__qt);__qt=setTimeout(__flush,15000);return}}catch(e0){}
+  const items=[...__q];__q.clear();
+  const retry=function(list,ms){list.forEach(function(it){if(!__q.has(it[0]))__q.set(it[0],it[1])});clearTimeout(__qt);__qt=setTimeout(__flush,ms||5000)};
+  const ok=function(){window.__upOk=true;window.__cloudState='ok';try{window.localStorage.setItem('syncAt',String(Date.now()));if(window.__syncLineUpd)window.__syncLineUpd()}catch(e){}
+    try{const p=JSON.parse(window.localStorage.getItem('pend')||'[]').filter(function(k){return items.every(function(it){return it[0]!==k})});window.localStorage.setItem('pend',JSON.stringify(p))}catch(e){};try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){}};
+  const bad=function(e,keys){console.warn('write',e);window.__cloudState='fail';
+    try{window.__fbErr=String((e&&(e.code||e.message))||e).slice(0,120);
+        var __cl='';try{__cl=String('kv_'+__vid())}catch(x2){}
+        var __ms=String((e&&e.message)||'').slice(0,160);
+        window.localStorage.setItem('__lastUpErr',JSON.stringify({t:Date.now(),c:window.__fbErr,m:__ms,col:__cl,op:'set',
+          k:(keys||items.map(function(it){return String(it[0])})).slice(0,6),
+          p:(keys||[]).slice(0,3).map(function(kk){return __cl+'/'+String(__fid(kk))})}))}catch(x){}
+    try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){};try{if(window.__syncLineUpd)window.__syncLineUpd()}catch(x){}};
+  const put=function(it){const b=__db.batch();b.set(__coll().doc(__fid(it[0])),{v:it[1],ts:Date.now()});return b.commit()};
+  /* 2026-12-31.241000: الرفع على دفعات 400، ولو دفعة فشلت بنجرّب كل مستند لوحده —
+     نرفع السليم ونعرف اسم المرفوض بالظبط بدل ما مستند واحد يعطّل كل حاجة */
+  const CH=400;let i2=0;
+  const step=function(){ if(i2>=items.length)return Promise.resolve();
+    const part=items.slice(i2,i2+CH);i2+=CH;
+    const b=__db.batch();part.forEach(function(it){b.set(__coll().doc(__fid(it[0])),{v:it[1],ts:Date.now()})});
+    return b.commit().then(step); };
+  step().then(ok).catch(function(e){
+    let j=0;const failed=[];
+    const one=function(){
+      if(j>=items.length){
+        if(failed.length){bad(e,failed.map(function(f){return f.k}));retry(items.filter(function(it){return failed.some(function(f){return f.k===String(it[0])})}),60000)}
+        else{ok()}
+        return;
+      }
+      const it=items[j++];
+      return put(it).then(one).catch(function(e2){failed.push({k:String(it[0]),c:String((e2&&(e2.code||e2.message))||e2)});return one()});
+    };
+    return one();
+  });
+}
 function __resend(){try{const p=JSON.parse(window.localStorage.getItem('pend')||'[]');if(!p.length||!__col||!__cache)return;
   p.forEach(function(k){if(String(k).indexOf('__')===0)return;if(__cache.has(k))__q.set(__sk(k),__cache.get(k))});
   if(__q.size){clearTimeout(__qt);__qt=setTimeout(__flush,600)}}catch(e){}}
@@ -2774,7 +2805,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.239000';
+const BUILD='2026-12-31.241000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4191,8 +4222,8 @@ function render(){
       <div class="frow"><label>الإصدار</label><b>.${__ver}</b></div>
       <div class="frow"><label>نسخة التطبيق</label><b>${safe(__appVer()||'متصفح')}</b></div>
             <div class="frow"><label>الحساب السحابي</label><b>${__cloudOn?'متصل بحساب':'غير متصل بحساب'}</b></div>
-      <div class="frow"><label>آخر رفع للسحابة</label><b>${safe(syncTxt())}</b></div>
-      ${(window.__cloudState==='fail')?`<div class="frow"><label>حالة الرفع</label><b>فشل — ${safe(String(window.__fbErr||'مش عارف السبب').slice(0,60))}</b></div>`:''}
+      <div class="frow"><label>آخر رفع للسحابة</label><b>${(function(){const ck=syncClock();if(ck)return safe(ck);try{return __col?'لسه مرفعتش من الجهاز ده':'مش متسجل على السحابة'}catch(e){return 'مش معروف'}})()}</b></div>
+      ${(function(){try{const le=JSON.parse(window.localStorage.getItem('__lastUpErr')||'null');const t=+(window.localStorage.getItem('syncAt')||0);if(le&&le.t>t)return `<div class="frow"><label>حالة الرفع</label><b>فشل — ${safe(String(le.c||'').slice(0,50))}</b></div><div class="frow"><label>مستندات فشلت</label><b>${safe(String((le.k||[]).join(', ')).slice(0,70))}</b></div>${le.p&&le.p.length?`<div class="frow"><label>المسار</label><b dir="ltr" style="font-size:11px">${safe(String(le.p.join(' | ')).slice(0,90))}</b></div>`:''}${le.m?`<div class="frow"><label>نص الخطأ</label><b style="font-size:11px">${safe(String(le.m).slice(0,90))}</b></div>`:''}`}catch(e){}return ''})()}
       <div class="frow"><label>المحطة</label><b>${safe(String(stn||'—'))}</b></div>
       ${inAppShell()
         ? ``
@@ -7210,17 +7241,24 @@ function flHero(d){
     +tile('ذكور',N(m),'m',dl(m,pm))
     +'</div></div>';
 }
+function syncClock(){
+  try{const t=+(window.localStorage.getItem('syncAt')||0);if(!t)return '';
+    const dt=new Date(t);let h=dt.getHours();const mi=dt.getMinutes();const ap=h<12?'ص':'م';h=h%12;if(!h)h=12;
+    return h+':'+(mi<10?'0':'')+mi+' '+ap}catch(e){return ''}
+}
 function syncTxt(){
-  /* 2026-12-31.239000: سطر الرئيسية بيوري حالة الرفع بصراحة — فشل / وقت آخر رفع / مش متسجل / لسه مرفعتش */
-  if((window.__cloudState||'')==='fail'){
-    const e=String(window.__fbErr||'').replace(/^initializeApp:\s*/,'').slice(0,40);
-    return 'آخر رفع: فشل'+(e?(' — '+e):'');
+  /* 2026-12-31.240000: الفشل بيظهر بس لو آخر خطأ أحدث من آخر رفع ناجح — مش مجرد إن الحالة اتعلقت */
+  let le=null;try{le=JSON.parse(window.localStorage.getItem('__lastUpErr')||'null')}catch(e){le=null}
+  let t=0;try{t=+(window.localStorage.getItem('syncAt')||0)}catch(e){t=0}
+  if(le&&le.t>(t||0)){
+    const c=String(le.c||'خطأ').replace(/^initializeApp:\s*/,'').slice(0,40);
+    const kk=(le.k&&le.k[0])?(' ('+String(le.k[0]).slice(0,20)+')'):'';
+    return 'آخر رفع: فشل — '+c+kk;
   }
   let signed=false;try{signed=!!__col}catch(x){signed=false}
-  let t=0;try{t=+(window.localStorage.getItem('syncAt')||0)}catch(e){t=0}
-  if(!t)return signed?'لسه مرفعتش من الجهاز ده':'مش متسجل على السحابة — بياناتك على الموبايل';
-  const dt=new Date(t);let h=dt.getHours();const mi=dt.getMinutes();const ap=h<12?'ص':'م';h=h%12;if(!h)h=12;
-  return 'آخر رفع للسحابة: '+h+':'+(mi<10?'0':'')+mi+' '+ap;
+  const ck=syncClock();
+  if(!ck)return signed?'لسه مرفعتش من الجهاز ده':'مش متسجل على السحابة — بياناتك على الموبايل';
+  return 'آخر رفع للسحابة: '+ck;
 }
 function syncLine(){
   return '<div class="syncrow'+(((window.__cloudState||'')==='fail')?' syncwarn':'')+'" id="syncRow">'+syncTxt()+'</div>';
