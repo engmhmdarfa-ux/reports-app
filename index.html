@@ -2766,7 +2766,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.235000';
+const BUILD='2026-12-31.237000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -13902,9 +13902,11 @@ async function checkUpd(){
     await anim(100,600);
     if(!__ok){
       try{sessionStorage.removeItem('expB')}catch(x){}
-      T.textContent='النسخة الجديدة لسه بترفع على السيرفر — دوس «تحديث» تاني بعد دقيقة';
+      /* 2026-12-31.237000: نقول النسختين بالظبط — يبان لو الملف اللي على السيرفر لسه قديم أو لو فيه عدم تطابق */
+      let __srv='';try{__srv=await probeBuild()}catch(x){}
+      T.textContent='النسخة '+(rm.build||'')+' مسجلة، والملف اللي على السيرفر لسه '+(__srv||'مش ظاهر')+' — دوس «تحديث» بعد دقيقة';
       const __m=$('updmsg'),__b=$('updbar');
-      if(__m)__m.textContent='النسخة الجديدة لسه بترفع — دوس التحديث بعد دقيقة';
+      if(__m)__m.textContent='النسخة '+(rm.build||'')+' مسجلة والملف لسه '+(__srv||'مش ظاهر')+' — دوس التحديث بعد دقيقة';
       if(__b)__b.hidden=false;
       setTimeout(()=>{L.hidden=true;set(0)},5000);
       return;
