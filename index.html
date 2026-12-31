@@ -2761,7 +2761,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.227000';
+const BUILD='2026-12-31.228000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -11781,6 +11781,8 @@ function __menaStore(){return 'https://play.google.com/store/apps/details?id=com
 function __menaIntent(){
   return 'intent://#Intent;package=com.menaitech.mename;scheme=mename;S.browser_fallback_url='+encodeURIComponent(__menaStore())+';end';
 }
+/* 2026-12-31.228000: الشل الجديد بيفتح التطبيق بـgetLaunchIntentForPackage ويفهم menaapp:// */
+function __menaAppUrl(){return 'menaapp://open'}
 function __menaOpen(){
   const store=__menaStore();
   let left=false;
@@ -11794,14 +11796,21 @@ function __menaOpen(){
     try{w=window.open(store,'_blank')}catch(e){}
     if(!w){try{window.location.href=store}catch(e){}}
   };
-  /* 2026-12-31.227000: شل الأندرويد بقى بيفهم intent:// — بنستخدمه من جواه كمان، ولو مفتحش بنروح المتجر */
-  const intent=__menaIntent();
+  const openIn=function(u){
+    try{
+      if(window.AndroidApp&&typeof window.AndroidApp.openUrl==='function'){window.AndroidApp.openUrl(u);return}
+    }catch(e){}
+    try{window.open(u)}catch(e){}
+  };
   if(window.AndroidApp&&typeof window.AndroidApp.openUrl==='function'){
-    try{window.AndroidApp.openUrl(intent)}catch(e){try{window.open(intent)}catch(x){}}
-    setTimeout(fallback,1800);
+    /* جوه التطبيق: menaapp:// الأول (شل 2.0.27) — وبعد 1.2ث لو لسه هنا نجرّب intent:// (شل 2.0.26) — والمتجر بعد 2.5ث */
+    openIn(__menaAppUrl());
+    setTimeout(function(){if(!left)openIn(__menaIntent())},1200);
+    setTimeout(fallback,2500);
     return;
   }
-  try{window.location.href=intent}catch(e){}
+  /* في المتصفح: intent:// وبعده المتجر */
+  try{window.location.href=__menaIntent()}catch(e){}
   setTimeout(fallback,1800);
 }
 window.__menaOpen=__menaOpen;
