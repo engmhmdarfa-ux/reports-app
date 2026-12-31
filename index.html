@@ -555,6 +555,8 @@ body.wkmode table.rep tbody tr.stdrow>td input.cellin{background:#fdf2f1!importa
 body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important}
 .penwrap{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 10px;direction:rtl}
 .pencard{flex:0 0 172px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 2px 6px rgba(15,58,47,.06)}
+/* 2026-12-31.217000: عنبر واحد ظاهر = الكارت ياخد عرض الشاشة كله، اتنين = جنب بعض زي ما هما */
+.penwrap.solo>.pencard{flex:1 1 100%;max-width:100%}
 .penh{background:#E7EEEC;color:#214332;font-weight:800;font-size:12px;text-align:center;padding:6px 4px;letter-spacing:.6px;display:flex;align-items:center;justify-content:center;gap:6px}
 .pcmp{font-size:9px;font-weight:800;padding:1px 5px;border-radius:8px;letter-spacing:0}
 .pcmp.ok{background:#cdebd9;color:#0b6b3a}
@@ -2759,7 +2761,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.216000';
+const BUILD='2026-12-31.217000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -5702,7 +5704,7 @@ function wtxPrevHTML(){
     +'<span style="display:flex;gap:6px;align-items:center">'
     +'<button type="button" class="wtxgen wtsaybtn" data-wtxsay="1">'+WTSAYICON+' اقرا</button>'
     +'<button class="wtxgen" data-genclose="1">مسح الكل</button></span></div>'
-    +'<div class="penwrap">'+cards+'</div></div>';
+    +'<div class="penwrap'+(barns.length===1?' solo':'')+'">'+cards+'</div></div>';
 }
 
 /* ===== قراءة الأوزان بالصوت ===== */
