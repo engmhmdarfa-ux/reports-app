@@ -2810,7 +2810,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.244000';
+const BUILD='2026-12-31.245000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4145,11 +4145,12 @@ function render(){
   try{if(window.__stGo){window.__stGo=0;tab='start'}}catch(e){}
   try{var __dg=document.querySelector('button[data-tab="devs"]');if(__dg)__dg.style.display=__mainOwner()?'':'none'}catch(e){}
   try{var __dv=document.querySelector('button[data-tab="vault"]');if(__dv)__dv.style.display=__vaultOwner()?'':'none'}catch(e){}
-  try{var __dc=document.querySelector('button[data-tab="codes"]');if(__dc)__dc.style.display=__mainOwner()?'':'none'}catch(e){}
+  /* 2026-12-31.245000: شاشة الأكواد لحساب المحطة بس */
+  try{var __dc=document.querySelector('button[data-tab="codes"]');if(__dc)__dc.style.display=(typeof __isMainAcct==='function'&&__isMainAcct())?'':'none'}catch(e){}
   try{var __ds=document.querySelector('button[data-tab="secrets"]');if(__ds)__ds.style.display=__vaultOwner()?'':'none'}catch(e){}
   try{if(tab==='devs'&&!__mainOwner())tab='home'}catch(e){}
   try{if(tab==='vault'&&!__vaultOwner())tab='home'}catch(e){}
-  try{if(tab==='codes'&&!__mainOwner())tab='home'}catch(e){}
+  try{if(tab==='codes'&&!(typeof __isMainAcct==='function'&&__isMainAcct()))tab='home'}catch(e){}
   try{if(tab==='secrets'&&!__vaultOwner())tab='home'}catch(e){}
   try{
     var __cf0=curFl();
@@ -10328,7 +10329,8 @@ function __codeLogAdd(code,nm,vid,rl,cs){
   }catch(e){}
 }
 function codesTab(){
-  if(!__mainOwner())return '';
+  /* 2026-12-31.245000: شاشة الأكواد لحساب المحطة بس */
+  if(!(typeof __isMainAcct==='function'&&__isMainAcct()))return '';
   var a=__codeIdx();
   var st=window.__codeStat||{};
   var h='';
@@ -15244,13 +15246,23 @@ function __sha256Hex(str){
   }
 try{window.__sha256Hex=__sha256Hex}catch(e){}
 /* ===== 2026-12-29.006600: دخول جهاز جديد بكود ===== */
+/* 2026-12-31.245000: توليد الأكواد من حساب المحطة بس — أي حساب تاني بيتمنع برسالة، ومش بيعمل خزنة لوحده */
+var __MAIN_ACCT='s5.rmy8e4lcj@reports.app';
+function __isMainAcct(){
+  try{var m=String((typeof __authEmail==='function'?__authEmail():'')||'').trim().toLowerCase();return !!m&&m===__MAIN_ACCT}catch(e){return false}
+}
 function __codeMake(kind){
   var __step='البداية';
   /* 2026-12-31.234000: نوعين كود — مالك (صلاحيات صاحب المحطة) وموظف (من غير أي صلاحية إدارة) */
   var __kind=(String(kind||'')==='member')?'member':'owner';
   try{
     __step='صلاحية صاحب المحطة';
-    if(typeof __vaultOwner==='function'&&!__vaultOwner()){__corrNotice('توليد الأكواد لصاحب المحطة بس — الأكواد بتتولد من حساب صاحب المحطة');return}
+    /* 2026-12-31.245000: من حساب المحطة بس */
+    if(!__isMainAcct()){
+      var __emNow='';try{__emNow=String(__authEmail()||'')}catch(e0){}
+      __corrNotice('توليد الأكواد من حساب المحطة بس\n\nانت داخل بحساب: '+(__emNow||'مش معروف')+'\n\nادخل بحساب المحطة الأول وبعدين اعمل الكود.');
+      return;
+    }
     __step='تسجيل الدخول';
     var au=(typeof __authGet==='function')?__authGet():(window.__authGet?window.__authGet():null);
     if(!au||!au.currentUser){__corrNotice('لازم تكون مسجل دخول الأول عشان أقدر أولّد كود');return}
