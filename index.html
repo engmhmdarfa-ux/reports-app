@@ -2797,7 +2797,7 @@ const __LS=new Proxy({},{
   get:function(t,p){
     if(p==='getItem')return function(k){k=String(k);return __cache.has(k)?__cache.get(k):null};
     if(p==='setItem')return function(k,v){k=String(k);v=String(v);if(window.__blockWrites&&__isDataKey(k))return;if(window.__devPendNow&&__isDataKey(k))return;if(__col&&!window.__loaded&&__isDataKey(k))return;try{if(window.__devOld)window.__devOld(k,__cache.has(k)?__cache.get(k):null)}catch(e){};__cache.set(k,v);__put(k,v)};
-    if(p==='removeItem')return function(k){k=String(k);__cache.delete(k);try{window.localStorage.removeItem(k)}catch(e){};try{window.localStorage.removeItem('__src:'+k)}catch(e){}
+    if(p==='removeItem')return function(k){k=String(k);try{if(__isDataKey(k)&&typeof devLogAdd==='function')devLogAdd('حذف — '+__devPendName(k),{})}catch(e){};__cache.delete(k);try{window.localStorage.removeItem(k)}catch(e){};try{window.localStorage.removeItem('__src:'+k)}catch(e){}
       if(__col&&String(k).indexOf('member_')!==0)__coll().doc(__fid(__sk(k))).delete().catch(function(){})};
     if(p==='key')return function(i){const a=[...__cache.keys()];return i<a.length?a[i]:null};
     if(p==='length')return __cache.size;
@@ -2814,7 +2814,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.250000';
+const BUILD='2026-12-31.251000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -3340,6 +3340,22 @@ function __lockScrShow(kind){
 function __gateNeeded(){var l=loadLock();return !!(l&&l.h&&cumLocked())}
 function __gate(){try{if(__gateNeeded()){__lockScrShow('ask');return true}__lockScrHide()}catch(e){}return false}
 window.__gate=__gate;window.__lockScrShow=__lockScrShow;window.__lockScrHide=__lockScrHide;window.__gateNeeded=__gateNeeded;
+/* 2026-12-31.250000: قفل تلقائي للجلسة لو الجهاز اتساب مفتوح */
+(function(){
+  var IDLE_MS=10*60*1000,last=Date.now(),locked=false;
+  function touch(){last=Date.now();if(locked)locked=false}
+  ['pointerdown','keydown','touchstart','mousemove','wheel','scroll'].forEach(function(ev){try{document.addEventListener(ev,touch,{passive:true})}catch(e){}});
+  try{document.addEventListener('visibilitychange',function(){if(!document.hidden)touch()})}catch(e){}
+  setInterval(function(){
+    try{
+      if(document.hidden||locked)return;
+      if(Date.now()-last<IDLE_MS)return;
+      if(typeof window.__hasPw!=='function'||!window.__hasPw())return;
+      locked=true;
+      window.__lockScrShow('ask');
+    }catch(e){}
+  },30000);
+})();
 window.__hasPw=function(){var l=loadLock();return !!(l&&l.h)};window.__lockOpen=function(){var l=loadLock();if(!(l&&l.h))return false;__setDevGen(String(l.g||''));__lockScrHide();try{render()}catch(e){}return true};
 const __lkIcoClosed='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.4" y="10.4" width="15.2" height="10" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8.2 10.4V8a3.8 3.8 0 0 1 7.6 0v2.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="15.4" r="1.5" fill="currentColor"/></svg>';
 const __lkIcoOpen='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.4" y="10.4" width="15.2" height="10" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8.2 10.4V8a3.8 3.8 0 0 1 7.2-1.7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="15.4" r="1.5" fill="currentColor"/></svg>';
@@ -10004,7 +10020,7 @@ function devDiff(key,oldS,newS){
     const ks={};Object.keys(a).forEach(k=>ks[k]=1);Object.keys(b).forEach(k=>ks[k]=1);
     Object.keys(ks).forEach(k=>{
       const x=(a[k]===undefined||a[k]===null)?'':String(a[k]),y=(b[k]===undefined||b[k]===null)?'':String(b[k]);
-      if(x!==y)out.push({n:devFieldName(k),from:x,to:y});
+      if(x!==y)out.push({n:devFieldName(k),from:x,to:y,del:(y==='')?1:0});
     });
   }else{
     const x=String(oldS||''),y=String(newS||'');
@@ -10871,6 +10887,13 @@ function devTab(){
     +(mx.by?'<div class="lgnone">آخر تغيير: '+safe(mx.by)+' — '+devAgo(mx.t)+'</div>':'')
     +(pends.length?'<div class="devwarn" style="margin-top:10px">فيه '+pends.length+' جهاز مستني موافقتك فوق.</div>':'')
     +'</div>';
+  const __bk=bkDays();
+  h+='<div class="card"><b>نسخة احتياطية</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">التطبيق بياخد نسخة لوحده كل يوم على السحابة. تقدر ترجع لأي يوم بضغطة.</small>'
+    +'<div style="display:flex;gap:8px;margin-top:10px"><button class="b-pill" data-bknow="1">'+(window.__bkBusy?'بتحفظ…':'نسخة دلوقتي')+'</button></div>'
+    +(__bk.length?__bk.map(function(b){return '<div class="devrow"><div class="devl"><b style="font-size:12.5px;font-weight:900;color:#214332">يوم '+safe(b.day)+'</b><i class="devmeta">'+b.keys+' مستند · '+Math.round(b.size/1024)+' كيلو</i></div>'
+      +'<div class="devm"><button class="devdel'+(__bkGo===b.day?' on':'')+'" data-bkgo="'+safe(b.day)+'">'+(__bkGo===b.day?'متأكد؟':'رجوع لليوم ده')+'</button></div></div>'}).join('')
+      :'<div class="lgnone">لسه مفيش نسخ على السحابة.</div>')
+    +'</div>';
   const lg=devLogAll().slice(0,20);
   const conf={};
   lg.forEach((e,i)=>{if(!e.day||!e.fp)return;lg.forEach((f,j)=>{if(j<=i||!f.day||!f.fp)return;if(f.day===e.day&&f.fp!==e.fp&&f.id!==e.id){(conf[e.day]=conf[e.day]||{})[e.id]=1;(conf[e.day][f.id]=1)}})});
@@ -10971,7 +10994,7 @@ document.addEventListener('change',function(e){
   try{if(appLocked())return}catch(x){}
   devRename(id,t.value);
 });
-let __devKickId='',__devKickT=null,__devDelId='',__devDelT=null,__devOpenLog=-1;
+let __devKickId='',__devKickT=null,__devDelId='',__devDelT=null,__devOpenLog=-1,__bkGo='',__bkGoT=null;
 document.addEventListener('change',function(e){
   const t=e.target;if(!t||!t.getAttribute||t.getAttribute('data-devmax')===null)return;
   const n=Math.max(1,Math.min(20,Math.round(num(t.value)||3)));
@@ -11029,6 +11052,16 @@ document.addEventListener('click',function(e){
     const i=+lr.getAttribute('data-devlog');
     __devOpenLog=(__devOpenLog===i)?-1:i;
     render();return;
+  }
+  const __bn=e.target&&e.target.closest?e.target.closest('[data-bknow]'):null;
+  if(__bn){try{window.__bkBusy=1;render();setTimeout(function(){try{bkAutoRun()}catch(x){};window.__bkBusy=0;try{render()}catch(x){};try{toast('اتعملت نسخة النهاردة')}catch(x){}},50)}catch(x){};return}
+  const __bg=e.target&&e.target.closest?e.target.closest('[data-bkgo]'):null;
+  if(__bg){
+    const __bd=__bg.getAttribute('data-bkgo');
+    if(__bkGo===__bd){clearTimeout(__bkGoT);__bkGo='';const __r=bkRestore(__bd);
+      try{if(__r&&__r.ok)toast('رجعت نسخة يوم '+__bd);else toast((__r&&__r.msg)||'مقدرتش أرجع')}catch(x){};try{render()}catch(x){};return}
+    __bkGo=__bd;clearTimeout(__bkGoT);__bkGoT=setTimeout(function(){__bkGo='';try{render()}catch(x){}},5000);
+    render();try{toast('دوس تاني عشان تتأكد')}catch(x){};return;
   }
   const __ap=e.target&&e.target.closest?e.target.closest('[data-devapp]'):null;
   if(__ap){const __aid=__ap.getAttribute('data-devapp');if(devApprove(__aid)){try{toast('اتوافق على الجهاز')}catch(x){}}return}
@@ -13761,16 +13794,26 @@ const BKAT='bkAutoAt',BKLST='autobk:last';
 function bkAge(){try{const l=window.localStorage.getItem(BKAT);if(!l)return 9999;const t=new Date(l+'T00:00:00').getTime();if(isNaN(t))return 9999;return Math.floor((Date.now()-t)/864e5)}catch(e){return 9999}}
 function bkAutoRun(){
   try{
-    if(bkAge()<7)return false;
+    if(bkAge()<1)return false; /* 2026-12-31.250000: نسخة كل يوم بدل كل أسبوع */
     const o=BK(),ks=Object.keys(o);
     let n=0;
     for(let i=0;i<ks.length;i++){if(ks[i].indexOf('day:')===0){const v=o[ks[i]];if(v&&v.length>20)n++}}
     if(!n)return false;
     const today=iso(new Date()),pay=JSON.stringify({v:1,auto:1,data:o});
     if(pay.length<1500000){try{window.localStorage.setItem(BKLST,pay)}catch(e){}}
-
+    /* 2026-12-31.250000: نسخة على السحابة بتاريخ اليوم — ترجع لأي يوم بضغطة */
     try{
-      if(window.AndroidApp&&window.AndroidApp.saveBlob){
+      const ck=bkCompact(o);
+      if(ck&&ck.length<700000&&typeof __put==='function')__put('bk:'+today,ck);
+    }catch(e){}
+    /* 2026-12-31.251000: النسخة اليومية على السحابة بس — تنزيل الملف على الموبايل يفضل أسبوعي عشان مايزعجش */
+    let __cloudBk=false;
+    try{
+      const ck=bkCompact(o);
+      if(ck&&ck.length<700000&&typeof __put==='function'){__put('bk:'+today,ck);__cloudBk=true}
+    }catch(e){}
+    try{
+      if(!__cloudBk&&window.AndroidApp&&window.AndroidApp.saveBlob){
         const a=document.createElement('a');
         a.href=URL.createObjectURL(new Blob([pay],{type:'application/json'}));
         a.download='station-'+today+'.json';
@@ -13782,6 +13825,50 @@ function bkAutoRun(){
     return true;
   }catch(e){return false}
 }
+function bkCompact(o){
+  try{
+    const out={};
+    Object.keys(o||{}).forEach(function(k){
+      const v=o[k];
+      if(/^(day|mon|age):/.test(k)){
+        let j=null;try{j=JSON.parse(v)}catch(e){j=null}
+        if(j&&typeof j==='object'&&!Array.isArray(j)){
+          const c={};Object.keys(j).forEach(function(x){const y=j[x];if(y!==null&&y!==undefined&&y!=='')c[x]=y});
+          out[k]=JSON.stringify(c);return;
+        }
+      }
+      out[k]=v;
+    });
+    return JSON.stringify({v:1,c:1,data:out});
+  }catch(e){return ''}
+}
+function bkDays(){
+  const out=[];
+  try{
+    if(window.__cache&&__cache.forEach)__cache.forEach(function(v,k){
+      const m=/^bk:(\d{4}-\d{2}-\d{2})$/.exec(String(k));
+      if(!m)return;
+      let n=0;try{const j=JSON.parse(v);n=j&&j.data?Object.keys(j.data).length:0}catch(e){n=0}
+      out.push({day:m[1],keys:n,size:String(v||'').length});
+    });
+  }catch(e){}
+  out.sort(function(a,b){return b.day.localeCompare(a.day)});
+  return out;
+}
+function bkRestore(day){
+  try{
+    if(!day||!window.__cache)return {ok:false,msg:'مفيش نسخة'};
+    const raw=__cache.get('bk:'+day);
+    if(!raw)return {ok:false,msg:'مفيش نسخة لليوم ده'};
+    const j=JSON.parse(raw);const d=(j&&j.data)?j.data:null;
+    if(!d)return {ok:false,msg:'النسخة مش سليمة'};
+    let n=0;
+    Object.keys(d).forEach(function(k){if(BKNEXT(k)){try{__put(k,d[k]);n++}catch(e){}}});
+    try{render()}catch(e){}
+    return {ok:true,n:n};
+  }catch(e){return {ok:false,msg:'حصلت مشكلة'}}
+}
+window.__bkRestore=bkRestore;
 function bkAutoSay(){
   try{
     toast('اتعملت نسخة احتياطية تلقائية — '+iso(new Date()));
