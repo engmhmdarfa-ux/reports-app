@@ -908,6 +908,8 @@ setTimeout(hide,2500);
 <input id="lgCodeVal" type="text" inputmode="numeric" maxlength="6" dir="ltr" placeholder="الكود (٦ أرقام)" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center">
 <input id="lgCodePw" type="password" placeholder="كلمة سر الحساب (٦ حروف على الأقل)" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);text-align:center">
 <button id="lgCodeBtn" type="button" style="width:100%;margin-top:10px;padding:12px;border-radius:14px;background:#F4FAF7;color:#214332;border:1px solid var(--line);font:inherit;font-weight:800;font-size:15px">دخول بالكود</button>
+<button id="lgNew" type="button" style="width:100%;margin-top:10px;padding:12px;border-radius:14px;background:#fff;color:#214332;border:1.5px solid #214332;font:inherit;font-weight:800;font-size:15px">إنشاء حساب جديد</button>
+<div style="text-align:center;font-size:11px;color:#6E857A;margin-top:6px;line-height:1.7">حسابك لوحده — محطة خاصة بيك، وبياناتك تبدأ فاضية</div>
 <div id="lgMsg" style="color:#d61f2b;font-size:13px;margin-top:10px;min-height:18px;text-align:center"></div>
 <div id="lgWho" style="text-align:center;font-size:12px;color:#6E857A;margin-top:6px;min-height:16px"></div>
 </div></div>
@@ -2761,7 +2763,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.233000';
+const BUILD='2026-12-31.235000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -10290,6 +10292,7 @@ function codesTab(){
             +('<div class="cl-rolewrap" style="margin-top:6px"><select class="cl-rolein" data-crole="'+safe(String(x.c))+'" aria-label="وظيفة صاحب الكود" style="font:inherit;font-size:11px;font-weight:800;border:1px solid #E4ECE9;border-radius:9px;padding:4px 8px;background:#F7FBF9;color:#214332">'+ADROLES.map(function(r){return '<option value="'+safe(r)+'"'+(String(x.r||'')===r?' selected':'')+'>'+(r||'غير محدد')+'</option>'}).join('')+'</select></div>')
             +'</div></div>'
         +'<div class="cl-acts">'
+        +'<span class="cl-kick" style="pointer-events:none;opacity:.85">'+(String(x.kind||'')==='member'?'موظف':(String(x.kind||'')==='owner'?'مالك':'مالك (قديم)'))+'</span>'
         +(window.__codeEdit===x.c
             ?('<button class="cl-kick cl-save" data-csave="'+safe(String(x.c))+'">حفظ</button><button class="cl-kick" data-ccancel="1">إلغاء</button>')
             :('<button class="cl-kick" data-cedit="'+safe(String(x.c))+'">تعديل الاسم</button>'))
@@ -10399,7 +10402,7 @@ window.__codeRole=__codeRole;
 function __codeDel(code){
   return new Promise(function(res){
     try{
-      if(!__mainOwner())return res({ok:false,msg:'مش مسموح'});
+      if(!__mainOwner())return res({ok:false,msg:'حذف الأكواد لصاحب المحطة بس'});
       if(!__db)return res({ok:false,msg:'مفيش اتصال بالسحابة — جرّب تاني'});
       __db.collection('codes').doc(String(code)).delete().then(function(){
         var a=__codeIdx();
@@ -10615,7 +10618,9 @@ function vaultTab(){
     var __um=__uidsMap(),__uk=Object.keys(__um);
     try{var __me=String(__myUid()||'');__uk.sort(function(a,b){return ((String(a)===__me)?0:1)-((String(b)===__me)?0:1)})}catch(e){}
     h+='<div class="b-bar"><b>المهندسين على الخزنة'+(__uk.length?' ('+__uk.length+')':'')+'</b>'
-      +(__vaultOwner()?'<button class="b-pill" onclick="try{window.__codeMake()}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>كود جديد</button>':'')+'</div>';
+      +(__vaultOwner()?('<button class="b-pill" onclick="try{window.__codeMake(\'owner\')}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>كود مالك</button>'
+        +'<button class="b-pill" onclick="try{window.__codeMake(\'member\')}catch(e){}" style="margin-inline-start:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>كود موظف</button>'):'')+'</div>'
+      +(__vaultOwner()?'<div class="b-note" style="margin-top:-2px"><b>كود مالك</b> = اللي يدخل بيه يبقى صاحب محطة (يولّد أكواد ويطرد). <b>كود موظف</b> = يشتغل عادي من غير أي صلاحية إدارة.</div>':'');
     if(window.__uidMsg){
       var __mg=window.__uidMsg,__mgOk=(__mg.t==='ok'),__mgW=(__mg.t==='warn');
       h+='<div style="margin:8px 0;border-radius:12px;padding:10px 12px;font-size:12px;font-weight:800;line-height:1.85;text-align:center;'
@@ -10640,7 +10645,10 @@ function vaultTab(){
       h+='<div class="b-empty"><b>مفيش مهندسين على الخزنة لسه</b><small>أول واحد يدخل بكود منك هيظهر هنا.</small></div>';
     }
   }else{
-    h+='<div class="b-bar"><b>كود جديد</b><button class="b-pill" onclick="try{window.__codeMake()}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>توليد كود</button></div>'
+    h+='<div class="b-bar"><b>أكواد الدخول</b>'
+      +'<button class="b-pill" onclick="try{window.__codeMake(\'owner\')}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>كود مالك</button>'
+      +'<button class="b-pill" onclick="try{window.__codeMake(\'member\')}catch(e){}" style="margin-inline-start:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>كود موظف</button></div>'
+      +'<div class="b-note" style="margin-top:-2px"><b>كود مالك</b> = صلاحيات صاحب المحطة كاملة. <b>كود موظف</b> = شغل عادي بس، من غير توليد أكواد ولا طرد ولا مسح بيانات.</div>'
       +'<div class="b-empty"><b>الكود بيدخل صاحبه على بياناته هو</b><small>مش على بيانات محطتك، وكلمة سرّه لوحده.</small></div>';
   }
   if(__vaultOwner()){
@@ -10907,6 +10915,7 @@ document.addEventListener('click',function(e){
   }
   const ku=e.target&&e.target.closest?e.target.closest('[data-kickuid]'):null;
   if(ku){
+    if(!(window.__vaultOwner&&window.__vaultOwner())){try{__corrNotice('طرد الأعضاء لصاحب المحطة بس')}catch(x){};return}
     var __ku=String(ku.getAttribute('data-kickuid')||'');
     if(window.__kickUidPending===__ku){
       clearTimeout(window.__kickUidT);window.__kickUidPending='';
@@ -15165,11 +15174,13 @@ function __sha256Hex(str){
   }
 try{window.__sha256Hex=__sha256Hex}catch(e){}
 /* ===== 2026-12-29.006600: دخول جهاز جديد بكود ===== */
-function __codeMake(){
+function __codeMake(kind){
   var __step='البداية';
+  /* 2026-12-31.234000: نوعين كود — مالك (صلاحيات صاحب المحطة) وموظف (من غير أي صلاحية إدارة) */
+  var __kind=(String(kind||'')==='member')?'member':'owner';
   try{
     __step='صلاحية صاحب المحطة';
-    if(typeof __vaultOwner==='function'&&!__vaultOwner()){__corrNotice('توليد الأكواد لصاحب المحطة بس');return}
+    if(typeof __vaultOwner==='function'&&!__vaultOwner()){__corrNotice('توليد الأكواد لصاحب المحطة بس — الأكواد بتتولد من حساب صاحب المحطة');return}
     __step='تسجيل الدخول';
     var au=(typeof __authGet==='function')?__authGet():(window.__authGet?window.__authGet():null);
     if(!au||!au.currentUser){__corrNotice('لازم تكون مسجل دخول الأول عشان أقدر أولّد كود');return}
@@ -15191,9 +15202,9 @@ function __codeMake(){
     if(rl&&ADROLES.indexOf(rl)<0)rl='';
     var bn='';try{bn=String(__codeOwnerName()||'')}catch(e){bn=''}
     __step='حفظ الكود على السحابة';
-    db.collection('codes').doc(code).set({v:vid,exp:0,by:String(au.currentUser.uid||''),vo:own?0:1,n:nm,at:Date.now(),bn:bn,r:rl}).then(function(){
+    db.collection('codes').doc(code).set({v:vid,exp:0,by:String(au.currentUser.uid||''),vo:(__kind==='owner'?1:0),kind:__kind,n:nm,at:Date.now(),bn:bn,r:rl}).then(function(){
       try{__codeLogAdd(code,nm,vid,rl)}catch(e){}
-      __corrNotice('كود جديد: '+code+'\n\n'+(own?'الكود بيفتح خزنتك انت، فاللي هيستخدمه هيشتغل على نفس بياناتك.':'الكود بيعمل خزنة لوحده للشخص اللي هيستخدمه، ومش هيشوف بياناتك.')+'\n\nالكود شغال على طول، فاحتفظ بيه.');
+      __corrNotice((__kind==='owner'?'كود مالك: ':'كود موظف: ')+code+'\n\n'+(__kind==='owner'?'ده كود صاحب المحطة — اللي يدخل بيه يبقى صاحب المحطة (يولّد أكواد ويطرد أعضاء).':'ده كود موظف — اللي يدخل بيه يشتغل عادي من غير أي صلاحية إدارة.')+'\n\n'+(own?'الكود بيفتح خزنتك انت، فاللي هيستخدمه هيشتغل على نفس بياناتك.':'الكود بيعمل خزنة لوحده للشخص اللي هيستخدمه، ومش هيشوف بياناتك.')+'\n\nالكود شغال على طول، فاحتفظ بيه.');
       try{render()}catch(e){}
     }).catch(function(e){
       __corrNotice('مقدرتش أحفظ الكود على السحابة\n'+String((e&&e.code)||'')+' '+String((e&&e.message)||e));
@@ -15227,7 +15238,8 @@ function __codeJoin(aCode,aPw){
       var au=__authGet();
       if(!au||!au.createUserWithEmailAndPassword){if(msg)msg.textContent='مش عارف أفتح حساب دلوقتي';return}
       au.createUserWithEmailAndPassword(mail,String(pw)).then(function(){
-        if(Number(o.vo||0)===1)__vOwnMark('v'+String(o.v),(au.currentUser||{}).uid);
+        /* 2026-12-31.234000: كود مالك = صلاحية صاحب المحطة. الأكواد القديمة (بدون kind) بتتعامل كمالك */
+      if(String(o.kind||'')!=='member')__vOwnMark('v'+String(o.v),(au.currentUser||{}).uid);
         try{localStorage.setItem('__vault','v'+String(o.v))}catch(e){}try{__myCodeSet(code)}catch(e){}
         try{localStorage.setItem('__st',__OWNER_ST)}catch(e){}
         try{localStorage.removeItem('__loggedOut')}catch(e){}
@@ -15236,7 +15248,8 @@ function __codeJoin(aCode,aPw){
         var c=String((e&&e.code)||'');
         if(c==='auth/email-already-in-use'){
           au.signInWithEmailAndPassword(mail,String(pw)).then(function(){
-            if(Number(o.vo||0)===1)__vOwnMark('v'+String(o.v),(au.currentUser||{}).uid);
+            /* 2026-12-31.234000: كود مالك = صلاحية صاحب المحطة. الأكواد القديمة (بدون kind) بتتعامل كمالك */
+      if(String(o.kind||'')!=='member')__vOwnMark('v'+String(o.v),(au.currentUser||{}).uid);
             try{localStorage.setItem('__vault','v'+String(o.v))}catch(e){}try{__myCodeSet(code)}catch(e){}
         try{localStorage.setItem('__st',__OWNER_ST)}catch(e){}
         try{localStorage.removeItem('__loggedOut')}catch(e){}
@@ -15254,10 +15267,66 @@ function __codeJoin(aCode,aPw){
   }catch(e){}
 }
 window.__codeMake=__codeMake;window.__codeJoin=__codeJoin;
+/* ===== 2026-12-31.235000: إنشاء حساب جديد بإيميل المستخدم (خزنة خاصة بيه) ===== */
+window.__signup=function(){
+  try{
+    const old=document.getElementById('suOv');if(old)old.remove();
+    const IN='width:100%;margin-top:9px;padding:11px;border-radius:11px;border:1px solid #E4ECE9;font:inherit;font-size:14px;background:#fff;color:#0c1a17;text-align:center';
+    const o=document.createElement('div');o.id='suOv';o.className='impov';
+    o.innerHTML='<div class="impbox" style="max-width:360px"><b>إنشاء حساب جديد</b>'
+      +'<div style="font-size:12px;color:#6E857A;line-height:1.8;margin-top:6px">حسابك بإيميلك — محطة خاصة بيك، وبياناتك تبدأ فاضية، وتقدر بعدها تعمل أكواد مالك وموظف من تاب «الخزنة».</div>'
+      +'<input id="suMail" type="email" dir="ltr" autocomplete="email" placeholder="الإيميل" style="'+IN+'">'
+      +'<input id="suPw" type="password" autocomplete="new-password" placeholder="كلمة السر (٦ حروف على الأقل)" style="'+IN+'">'
+      +'<input id="suPw2" type="password" autocomplete="new-password" placeholder="تأكيد كلمة السر" style="'+IN+'">'
+      +'<div id="suMsg" style="display:none;margin-top:9px;font-size:12.5px;font-weight:800;color:#B4442F;text-align:center;line-height:1.7"></div>'
+      +'<div class="impacts"><button type="button" class="impb" id="suGo">إنشاء الحساب</button>'
+      +'<button type="button" class="impb sec" id="suNo">إلغاء</button></div></div>';
+    document.body.appendChild(o);
+    const err=function(m){const e=document.getElementById('suMsg');if(e){e.style.display='block';e.textContent=String(m||'')}};
+    document.getElementById('suNo').onclick=function(){try{o.remove()}catch(e){}};
+    document.getElementById('suGo').onclick=function(){
+      const em=String((document.getElementById('suMail')||{}).value||'').trim().toLowerCase();
+      const p1=String((document.getElementById('suPw')||{}).value||'');
+      const p2=String((document.getElementById('suPw2')||{}).value||'');
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(em)){err('الإيميل مش مظبوط');return}
+      const lp=(em.split('@')[0]||'');
+      if(lp.indexOf('.')>=0){err('اكتب الإيميل من غير نقط في الجزء اللي قبل @ — النقطة بتخلي خزنتك تتداخل مع حساب تاني');return}
+      if(/^s[1-8]$/.test(lp)||/^st[1-8]$/.test(lp)){err('الإيميل ده محجوز للنظام — جرّب إيميل تاني');return}
+      if(p1.length<6){err('كلمة السر ٦ حروف على الأقل');return}
+      if(p1!==p2){err('تأكيد كلمة السر مش زي كلمة السر');return}
+      const au=__authGet();
+      if(!au||!au.createUserWithEmailAndPassword){err('محتاج نت عشان أعمل الحساب');return}
+      const bt=document.getElementById('suGo');if(bt){bt.disabled=true;bt.textContent='بيعمل الحساب…'}
+      au.createUserWithEmailAndPassword(em,p1).then(function(){
+        const uid=String((au.currentUser||{}).uid||'');
+        try{const v=String(__vid()||'');if(v)__vOwnMark(v,uid)}catch(e){}
+        try{localStorage.removeItem('__loggedOut')}catch(e){}
+        /* محاولة أخد ملكية الخزنة (boss) — بتنجح لو القواعد بتسمح */
+        try{
+          const db=window.__db;
+          if(db){db.collection('kv_'+__vid()).doc('boss').set({uid:uid}).catch(function(){})}
+        }catch(e){}
+        try{o.remove()}catch(e){}
+        try{location.replace(location.pathname+location.search)}catch(e){}
+      }).catch(function(e){
+        const c=String((e&&e.code)||'');
+        if(bt){bt.disabled=false;bt.textContent='إنشاء الحساب'}
+        if(c==='auth/email-already-in-use'){err('الإيميل ده عليه حساب بالفعل، ادخل بيه');return}
+        if(c==='auth/invalid-email'){err('الإيميل مش مظبوط');return}
+        if(c==='auth/weak-password'){err('كلمة السر ضعيفة — ٦ حروف على الأقل');return}
+        if(c==='auth/network-request-failed'){err('النت قطع — جرّب تاني');return}
+        if(c==='auth/operation-not-allowed'||c==='auth/admin-restricted-operation'){err('إنشاء الحسابات بالإيميل مقفول في إعدادات المشروع — كلم صاحب المحطة');return}
+        err('مقدرتش أعمل الحساب دلوقتي'+(c?(' ('+c+')'):''));
+      });
+    };
+  }catch(e){}
+};
+
 function __setupLogin(){
   __needNetCheck();
   const lb=document.getElementById('lgBtn');
   if(lb&&!lb.__lgBound){lb.__lgBound=1;lb.addEventListener('click',function(){try{__lgClick()}catch(e){}})}
+  const nb=document.getElementById('lgNew');if(nb&&!nb.__nb){nb.__nb=1;nb.addEventListener('click',function(e){e.preventDefault();try{window.__signup()}catch(x){}})}
   const lc=document.getElementById('lgCode');if(lc&&!lc.__bound){lc.__bound=1;lc.addEventListener('click',function(e){e.preventDefault();try{__codeJoin()}catch(x){}})}
   const cb=document.getElementById('lgCodeBtn');if(cb&&!cb.__bound){cb.__bound=1;cb.addEventListener('click',function(e){e.preventDefault();try{__codeJoinFields()}catch(x){}})}
   const cp=document.getElementById('lgCodePw');if(cp&&!cp.__k2){cp.__k2=1;cp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();try{__codeJoinFields()}catch(x){}}})}
@@ -16338,6 +16407,7 @@ window.__ocrSeed=function(){
     if(!t)return;
     e.preventDefault();
   window.__wipeAsk=function(){
+    if(!(window.__vaultOwner&&window.__vaultOwner())){try{__corrNotice('مسح بيانات المحطة لصاحب المحطة بس')}catch(x){};return}
     var code=__secGet('wipecode');
     if(!code){
       __dlg('مسح بيانات الخزنة',
