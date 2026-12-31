@@ -2810,7 +2810,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.246000';
+const BUILD='2026-12-31.247000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4144,12 +4144,13 @@ function render(){
   try{if(typeof wtsayMaybeStop==='function')wtsayMaybeStop(tab)}catch(e){}
   try{if(window.__stGo){window.__stGo=0;tab='start'}}catch(e){}
   try{var __dg=document.querySelector('button[data-tab="devs"]');if(__dg)__dg.style.display=__mainOwner()?'':'none'}catch(e){}
-  try{var __dv=document.querySelector('button[data-tab="vault"]');if(__dv)__dv.style.display=__vaultOwner()?'':'none'}catch(e){}
+  /* 2026-12-31.247000: شاشة الأكواد الخاصة بالخزنة لحساب المحطة بس — أي جلسة كود ماتشوفهاش */
+  try{var __dv=document.querySelector('button[data-tab="vault"]');if(__dv)__dv.style.display=(typeof __isMainAcct==='function'&&__isMainAcct())?'':'none'}catch(e){}
   /* 2026-12-31.245000: شاشة الأكواد لحساب المحطة بس */
   try{var __dc=document.querySelector('button[data-tab="codes"]');if(__dc)__dc.style.display=(typeof __isMainAcct==='function'&&__isMainAcct())?'':'none'}catch(e){}
   try{var __ds=document.querySelector('button[data-tab="secrets"]');if(__ds)__ds.style.display=__vaultOwner()?'':'none'}catch(e){}
   try{if(tab==='devs'&&!__mainOwner())tab='home'}catch(e){}
-  try{if(tab==='vault'&&!__vaultOwner())tab='home'}catch(e){}
+  try{if(tab==='vault'&&!(typeof __isMainAcct==='function'&&__isMainAcct()))tab='home'}catch(e){}
   try{if(tab==='codes'&&!(typeof __isMainAcct==='function'&&__isMainAcct()))tab='home'}catch(e){}
   try{if(tab==='secrets'&&!__vaultOwner())tab='home'}catch(e){}
   try{
@@ -10674,7 +10675,8 @@ function __ownNmFix(){
   }catch(e){}
 }
 function vaultTab(){
-  if(!__vaultOwner())return '';
+  /* 2026-12-31.247000: لحساب المحطة بس */
+  if(!(typeof __isMainAcct==='function'&&__isMainAcct()))return '';
   var __in=__isVaultAcct();
   var h='';
   h+='<div class="b-lead">'+(__in?'كود الخزنة بيدخل صاحبه على نفس بياناتك، وكل واحد له كلمة سر لوحده محدش يشوفها.':'كود الخزنة بيدخل صاحبه على بيانات المحطة نفسها، وكل واحد له كلمة سر لوحده محدش يشوفها.')+'</div>';
