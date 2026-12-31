@@ -2761,7 +2761,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.217000';
+const BUILD='2026-12-31.220000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -5253,6 +5253,134 @@ function wtxFixMean(rows,W,band){
   }
   return rows;
 }
+/* ===== 2026-12-31.219000: توليد بالعدد المطلوب بالظبط + تكرارات مختلفة من غير رقمين متساويين ورا بعض ===== */
+function wtxAdjEq(a){let b=0;for(let i=1;i<a.length;i++)if(a[i]===a[i-1])b++;return b}
+function wtxSeqNoAdj(n,total,ramp){
+  if(n<1||total<n)return null;
+  /* 2026-12-31.219000: تكرارات متنوعة (1..5) بميل للصغير، ومن غير رقمين متساويين ورا بعض */
+  const vals=[1,2,3,4,5],probs=[34,36,22,6,2];
+  for(let t=0;t<80;t++){
+    const a=new Array(n);
+    for(let i=0;i<n;i++){
+      let r=Math.random()*100,acc=0,v=1;
+      for(let k=0;k<vals.length;k++){acc+=probs[k];if(r<=acc){v=vals[k];break}}
+      a[i]=v;
+    }
+    let sum=a.reduce(function(x,y){return x+y},0),g=0;
+    while(sum<total&&g++<5000){
+      const i=Math.floor(Math.random()*n);
+      if(a[i]>=5)continue;
+      a[i]++;sum++;
+    }
+    while(sum>total&&g++<12000){
+      const i=Math.floor(Math.random()*n);
+      if(a[i]<=1)continue;
+      a[i]--;sum--;
+    }
+    if(sum!==total)continue;
+    let guard=0;
+    while(wtxAdjEq(a)>0&&guard++<3000){
+      let i=-1;
+      for(let k=1;k<n;k++){if(a[k]===a[k-1]){i=k;break}}
+      if(i<0)break;
+      let done=false;
+      for(let tr=0;tr<200&&!done;tr++){
+        const j=Math.floor(Math.random()*n);
+        if(j===i||a[j]===a[i])continue;
+        const before=wtxAdjEq(a);
+        const t2=a[i];a[i]=a[j];a[j]=t2;
+        if(wtxAdjEq(a)<before)done=true;
+        else{const t3=a[i];a[i]=a[j];a[j]=t3}
+      }
+      if(!done)break;
+    }
+    if(wtxAdjEq(a)===0)return a;
+  }
+  return null;
+}
+function wtxCentreFix(rows,W,step,N,U){
+  try{
+    const n=rows.length,half=n/2;
+    if(n%2)return null;
+    const a=rows[half-1],b=rows[half];
+    if(!a||!b||a[1]!==b[1])return null;
+    const idx=function(w){for(let i=0;i<rows.length;i++)if(rows[i][0]===w)return i;return -1};
+    const i1=idx(W-step),j1=idx(W+step),i2=idx(W-2*step),j2=idx(W+2*step);
+    if(i1<0||j1<0||i2<0||j2<0)return null;
+    const out=rows.map(function(r){return [r[0],r[1]]});
+    if(out[i1][1]<3||out[j1][1]<3||out[i2][1]<2||out[j2][1]<2)return null;
+    out[i1][1]-=2;out[j1][1]+=2;
+    out[i2][1]+=1;out[j2][1]-=1;
+    if(out.some(function(r){return r[1]<1}))return null;
+    const sum=out.reduce(function(x,r){return x+r[1]},0);
+    const st=wtxStats(out);
+    if(!st||sum!==N||st.av!==W||Math.round(st.hg)!==U)return null;
+    if(wtxAdjEq(out.map(function(r){return r[1]}))!==0)return null;
+    return out;
+  }catch(e){return null}
+}
+function wtxRowsNoAdj(W,N,U,K,step){
+  step=step||20;
+  W=Math.round(W/step)*step;
+  if(!(W>0)||!(N>0)||!(K>0))return null;
+  if(K>N)return null;
+  const band=Math.floor((W*0.10)/step)*step;
+  const spanSteps=Math.max(1,Math.floor(band/step));
+  if(K===1)return [[W,N]];
+  const pairsTotal=Math.floor(K/2), odd=K%2;
+  let Nin=Math.round(N*U/100),Out=N-Nin,c=0;
+  if(odd){c=(Nin%2===0)?2:1;if(c>Nin)c=Nin;if(c<1)c=1}
+  if((Nin-c)%2!==0){Nin-=1;Out=N-Nin}
+  if(Out%2!==0){Nin-=1;Out=N-Nin}
+  if(Out<0||Nin<0)return null;
+  const inSum=(Nin-c)/2,outSum=Out/2;
+  if(!Number.isInteger(inSum)||!Number.isInteger(outSum)||inSum<0||outSum<0)return null;
+  if(pairsTotal<1){
+    /* سطر واحد بس + نص: بنحط الباقي على المتوسط */
+    if(odd&&c>=1)return [[W,N]];
+    return null;
+  }
+  let best=null,bestBad=1e9;
+  for(let q=1;q<=pairsTotal;q++){
+    const p=pairsTotal-q;
+    if(p<1||p>spanSteps)continue;
+    if(q>outSum||p>inSum)continue;
+    for(let att=0;att<3;att++){
+      const A=wtxSeqNoAdj(q,outSum,0);
+      if(!A)continue;
+      const B=wtxSeqNoAdj(p,inSum,8);
+      if(!B)continue;
+      const rows=[];
+      const kks=[];
+      for(let i=0;i<p;i++){
+        let kk;
+        if(p>=3&&i===0)kk=1;
+        else if(p>=3&&i===1)kk=Math.min(spanSteps,2);
+        else if(p>=3)kk=Math.max(3,Math.min(spanSteps,Math.round(3+(spanSteps-3)*(i-1)/Math.max(1,p-2))));
+        else kk=Math.max(1,Math.min(spanSteps,Math.round(spanSteps*(i+1)/p)));
+        while(kks.indexOf(kk)>=0&&kk<spanSteps)kk++;
+        while(kks.indexOf(kk)>=0&&kk>1)kk--;
+        kks.push(kk);
+      }
+      kks.sort(function(x,y){return x-y});
+      for(let i=0;i<p;i++){
+        rows.push([W-step*kks[i],B[i]],[W+step*kks[i],B[i]]);
+      }
+      for(let j=0;j<q;j++){rows.push([W-(band+step*(j+1)),A[j]],[W+(band+step*(j+1)),A[j]])}
+      if(c>0)rows.push([W,c]);
+      rows.sort(function(a,b){return a[0]-b[0]});
+      const sum=rows.reduce(function(a,r){return a+r[1]},0);
+      const st=wtxStats(rows);
+      if(!st||rows.length!==K||sum!==N||st.av!==W||Math.round(st.hg)!==U)continue;
+      const bad=wtxAdjEq(rows.map(function(r){return r[1]}));
+      if(bad<bestBad){bestBad=bad;best=rows}
+      if(bestBad===0)break;
+    }
+    if(bestBad===0)break;
+  }
+  if(best&&K%2===0)best=wtxCentreFix(best,W,step,N,U)||best;
+  return best;
+}
 function wtxBuild(W,N,U,K,noHint){
   const hint=function(){if(noHint)return '';for(let d=1;d<=20;d++){for(const u2 of [U-d,U+d]){if(u2<0||u2>100)continue;const r=wtxBuild(W,N,u2,K,true);if(r&&r.ok)return ' — أقرب تجانس ممكن: '+u2+'%'}}return ''};
   const step=20;
@@ -5261,9 +5389,18 @@ function wtxBuild(W,N,U,K,noHint){
   U=Math.max(0,Math.min(100,Math.round(U)));
   K=Math.max(1,Math.round(K||1));
   if(!(W>0))return {ok:false,msg:'اكتب الوزن'};
-  /* 2026-12-30.209200: عدد السطور بيتحدد من عدد العينات والتجانس، و«عدد الأوزان» سقف أقصى */
-  const need=Math.max(9,Math.min(61,Math.round(N/3.2)));
-  const Kcap=Math.min(K,need);
+  /* 2026-12-31.218000: عدد الأوزان المختلفة = الرقم اللي في خانة «الأوزان» بالظبط (بحد أقصى عدد العينات) */
+  if(K>N)return {ok:false,msg:'عدد الأوزان أكبر من عدد العينات — كل وزن محتاج عينة واحدة على الأقل'};
+  const Kcap=Math.max(1,Math.min(K,N));
+  /* 2026-12-31.219000: الطريق الجديد — نفس العدد بالظبط وتكرارات من غير رقمين متساويين ورا بعض */
+  try{
+    const __na=wtxRowsNoAdj(W,N,U,Kcap,step);
+    if(__na&&__na.length===Kcap){
+      const __st=wtxStats(__na);
+      if(__st&&__st.av===W&&Math.round(__st.hg)===U&&__na.reduce(function(a,r){return a+r[1]},0)===N)
+        return {ok:true,rows:__na,stats:__st,sum:N,msg:''};
+    }
+  }catch(e){}
   const Nin=Math.round(N*U/100);
   const band=Math.floor((W*0.10)/step)*step;
   const countBad=function(rows){
@@ -5281,7 +5418,7 @@ function wtxBuild(W,N,U,K,noHint){
     return !!(st&&sum===N&&st.av===W&&Math.round(st.hg)===U);
   };
   const buildFor=function(KK){
-    if(KK<9||KK>need)return null;
+    if(KK<1||KK>Kcap)return null;
     const maxInPairs=Math.max(1,Math.floor(band/step));
     const pairsTotal=Math.floor(KK/2);
     const odd=KK%2;
@@ -5317,7 +5454,13 @@ function wtxBuild(W,N,U,K,noHint){
         else{const b=wtxAlloc(outSide,q);if(!b)return null;B={cp:b,cm:b}}
       }
       const rows=[];
-      for(let i=0;i<p;i++){const d=step*(i+1);rows.push([W-d,A.cm[i]]);rows.push([W+d,A.cp[i]])}
+      /* 2026-12-31.218000: بنوزّع سطور المدى على كل عرض التجانس (من غير فراغ في النص) */
+      const spanSteps=Math.max(1,Math.floor(band/step));
+      for(let i=0;i<p;i++){
+        const kk=Math.max(1,Math.min(spanSteps,Math.round(spanSteps*(i+1)/p)));
+        const d=step*kk;
+        rows.push([W-d,A.cm[i]]);rows.push([W+d,A.cp[i]]);
+      }
       for(let j=0;j<q;j++){const d=band+step*(j+1);rows.push([W-d,B.cm[j]]);rows.push([W+d,B.cp[j]])}
       if(centreC>0)rows.push([W,centreC]);
       rows.sort(function(a,b){return a[0]-b[0]});
@@ -5373,8 +5516,8 @@ function wtxBuild(W,N,U,K,noHint){
     return best?{rows:best,bad:bestScore}:null;
   };
   /* بنجرّب نفس العدد وبعده سطرين زيادة/ناقصين لحد ما نلاقي ترتيب نضيف */
+  /* 2026-12-31.218000: بنجرّب نفس العدد بس — مفيش زيادة ولا نقصان في عدد الأوزان */
   const tries=[Kcap];
-  for(let d=1;d<=12;d++){tries.push(Kcap-d);tries.push(Kcap+d)}
   let best=null;
   for(let i=0;i<tries.length;i++){
     const r=buildFor(tries[i]);
@@ -11822,6 +11965,7 @@ function wtText(){
         const w=wtNum(q&&q[0]);
         if(!(parseFloat(w)>0))return;
         const c=Math.round(parseFloat(wtNum(q&&q[1]))||0);
+        /* 2026-12-31.220000: التكرار بيتكتب دايمًا حتى لو مرة واحدة */
         if(c>0)lines.push(w+' × '+c);
       });
     }
