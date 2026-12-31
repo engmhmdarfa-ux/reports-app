@@ -1,5 +1,5 @@
 const V='reports-app-shell-v7';
-const SHELL=['./','index.html','manifest.webmanifest','icon-192.png'];
+const SHELL=['./','index.html','manifest.webmanifest','icon-192.png','logo-bw.png'];
 self.addEventListener('install',e=>{
   /* 2026-12-29.062000: تحديث الـSW مينفعش يجيب نسخة جديدة من التطبيق لوحده —
      بنحفظ index.html بس لو الكاش لسه فاضي (أول تثبيت)، وغير كده الكاش بيفضل زي ما هو لحد ما المستخدم يدوس «تحديث». */
