@@ -2835,7 +2835,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.262000';
+const BUILD='2026-12-31.263000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -10896,12 +10896,20 @@ function devTab(){
   if(on.length>1)h+='<div class="devwarn">⚠ فيه أكتر من جهاز شغال دلوقتي — أي حد فيهم بيكتب على نفس البيانات، فالتعديلات ممكن تتغطى.</div>';
   else h+='<div class="devok">جهاز واحد بس شغال دلوقتي.</div>';
   h+='</div>';
-  /* 2026-12-31.257000: قسم طلبات الدخول */
+  /* 2026-12-31.263000: قسم طلبات الدخول */
   var __jl=(window.__joinList||[]);
-  h+='<div class="card"><b>بيطلوا الدخول'+(__jl.length?(' ('+__jl.length+')'):'')+'</b>'
-    +'<small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">'+(__jl.length?'حسابات جديدة بتستنى موافقتك قبل ما تدخل.':'مفيش طلبات دلوقتي.')+'</small>'
-    +(window.__joinList===undefined?'':'')
-    +__jl.map(function(x){
+  var __jd=(window.__joinDone||[]);
+  var __js=String(window.__joinState||'');
+  h+='<div class="card"><b>طلبات الدخول'+(__jl.length?(' ('+__jl.length+')'):'')+'</b>';
+  if(__js==='nomains'){
+    h+='<small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">الطلبات بتظهر لحساب المحطة الأساسي.</small>';
+  }else if(__js==='err'){
+    h+='<small style="display:block;margin-top:6px;color:#B4442F;line-height:1.8">مش قادر أجيب الطلبات — جرّب تحديث.</small>';
+  }else if(!__jl.length){
+    h+='<small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">مفيش طلبات دلوقتي.</small>';
+  }else{
+    h+='<small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">حسابات جديدة بتستنى موافقتك قبل ما تدخل.</small>';
+    h+=__jl.map(function(x){
       var dt='';try{dt=x.at?new Date(x.at).toLocaleString('en-GB'):''}catch(e){}
       return '<div class="devrow"><div class="devl">'
         +'<i class="devmeta" dir="ltr" style="font-weight:800;color:#214332">'+safe(String(x.em||x.uid||''))+'</i>'
@@ -10911,9 +10919,16 @@ function devTab(){
         +'<button class="devkick" data-jid="'+safe(String(x.id))+'" data-jok="1">موافقة</button>'
         +'<button class="devkick" data-jid="'+safe(String(x.id))+'" data-jno="1">رفض</button>'
         +'</div></div></div>';
-    }).join('')
-    +'</div>';
-
+    }).join('');
+  }
+  if(__jd.length){
+    h+='<div style="margin-top:8px;border-top:1px solid #E4ECE9;padding-top:6px">'+__jd.map(function(x){
+      var ok=String(x.r)==='ok';
+      return '<div style="font-size:11px;color:#6E857A;line-height:1.9" dir="rtl"><b dir="ltr" style="color:#214332">'+safe(String(x.em||x.uid||''))+'</b> — '+(ok?'اتوافق عليه':'اترفض')+'</div>';
+    }).join('')+'</div>';
+  }
+  h+='<button type="button" class="devkick" data-jrefresh="1" style="margin-top:8px;width:100%">تحديث</button>';
+  h+='</div>';
   h+='<div class="card"><b>الأجهزة المتصلة</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">كل جهاز فتح التطبيق بيتسجل لوحده. غيّر الاسم من الخانة عشان تفرّق بينهم.</small>'
     +list.map(d=>{
         const mt=[d.model,d.os,(d.bat!==''&&d.bat!==undefined)?d.bat+'%':''].filter(Boolean).join(' · ');
@@ -13690,8 +13705,9 @@ function rep2(d,pr){
   return h+'</div>';
 }
 
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-dtab],[data-wtab],[data-st],[data-cdel],[data-fm],[data-spk],[data-feed],[data-flsave],[data-flnew],[data-flcancel],[data-flm],[data-line],[data-day],[data-print],[data-save],#prev,#next,#menuBtn,[data-bk],[data-bk2],[data-bk3],[data-upd],[data-apkupd],[data-wtxsay],[data-jok],[data-jno]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-dtab],[data-wtab],[data-st],[data-cdel],[data-fm],[data-spk],[data-feed],[data-flsave],[data-flnew],[data-flcancel],[data-flm],[data-line],[data-day],[data-print],[data-save],#prev,#next,#menuBtn,[data-bk],[data-bk2],[data-bk3],[data-upd],[data-apkupd],[data-wtxsay],[data-jok],[data-jno],[data-jrefresh]');if(!t)return;
   if(t.dataset&&(t.dataset.jok!==undefined||t.dataset.jno!==undefined)){try{window.__joinDecide(t.getAttribute('data-jid'),t.dataset.jok!==undefined?1:0)}catch(x){}return}
+  if(t.dataset&&t.dataset.jrefresh!==undefined){try{window.__joinLoadT=0;window.__joinLoad(1)}catch(x){}return}
   if(t.dataset&&t.dataset.wtxsay!==undefined){try{wtsayToggle()}catch(x){}return}
   if(t.dataset&&t.dataset.apkupd!==undefined){try{window.__askUpdate&&window.__askUpdate()}catch(x){}return}
   const __st=t.dataset&&t.dataset.st;
@@ -15848,25 +15864,53 @@ window.__signup=function(){
 window.__joinList=[];window.__joinLoadT=0;
 window.__joinLoad=function(force){
   try{
-    if(typeof __isMainAcct==='function'&&!__isMainAcct())return;
     var now=Date.now();
     if(!force&&now-(Number(window.__joinLoadT)||0)<15000)return;
     window.__joinLoadT=now;
+    if(typeof __isMainAcct==='function'&&!__isMainAcct()){window.__joinState='nomains';try{if(typeof tab!=='undefined'&&tab==='devs')render()}catch(e){};return}
     var db=null;try{db=__db||window.__db}catch(e){db=window.__db||null}
-    if(!db)return;
-    db.collection('codes').get().then(function(q){
+    var apply=function(docs){
       var a=[];
-      q.forEach(function(d){
-        var o={};try{o=d.data()||{}}catch(e){o={}}
+      (docs||[]).forEach(function(d){
+        var o={};try{o=(typeof d.data==='function')?(d.data()||{}):{}}catch(e){o={}}
         if(String(o.st||'')!=='join')return;
-        if(String(o.r||''))return;
         var ex=Number(o.exp||0);if(ex>0&&Date.now()>ex)return;
-        a.push({id:String(d.id||''),em:String(o.em||''),uid:String(o.uid||''),c:String(o.c||''),at:Number(o.at||0)});
+        a.push({id:String(d.id||''),em:String(o.em||''),uid:String(o.uid||''),c:String(o.c||''),at:Number(o.at||0),r:String(o.r||'')});
       });
       a.sort(function(x,y){return y.at-x.at});
-      window.__joinList=a;
+      window.__joinList=a.filter(function(x){return !x.r}).slice(0,20);
+      window.__joinDone=a.filter(function(x){return !!x.r}).slice(0,5);
+      window.__joinState='ok';window.__joinErr='';
       try{if(typeof tab!=='undefined'&&tab==='devs')render()}catch(e){}
-    }).catch(function(){});
+    };
+    /* 2026-12-31.263000: لو قراءة SDK فشلت، سرد بـREST بتوكن المستخدم — نفس القواعد ونفس النتيجة */
+    var byRest=function(err){
+      try{
+        var au=__authGet();var u=au&&au.currentUser;
+        if(!u||!u.getIdToken){window.__joinState='err';window.__joinErr=String(err||'no-token');try{if(typeof tab!=='undefined'&&tab==='devs')render()}catch(e){};return}
+        u.getIdToken().then(function(tk){
+          var key='';try{key=String(__FBCFG.apiKey||'')}catch(e){}
+          var prj='reports-app-bebea';try{prj=String(__FBCFG.projectId||prj)}catch(e){}
+          var url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(prj)+'/databases/(default)/documents/codes?pageSize=300&key='+encodeURIComponent(key);
+          return fetch(url,{headers:{Authorization:'Bearer '+tk},cache:'no-store'}).then(function(r){
+            if(!r.ok)throw new Error('rest '+r.status);
+            return r.json();
+          }).then(function(jj){
+            var docs=((jj&&jj.documents)||[]).map(function(x){
+              var f=x.fields||{};
+              function g(k){var y=f[k]||{};return (y.stringValue!==undefined?y.stringValue:(y.integerValue!==undefined?Number(y.integerValue):(y.doubleValue!==undefined?y.doubleValue:'')))}
+              return {id:String(x.name||'').split('/').pop(),data:function(){return {st:g('st'),em:g('em'),uid:g('uid'),c:g('c'),at:Number(g('at')),exp:Number(g('exp')),r:g('r')}}};
+            });
+            apply(docs);
+          });
+        }).catch(function(e){window.__joinState='err';window.__joinErr=String((e&&e.message)||e);try{if(typeof tab!=='undefined'&&tab==='devs')render()}catch(x){}});
+      }catch(e){window.__joinState='err';window.__joinErr='err';try{if(typeof tab!=='undefined'&&tab==='devs')render()}catch(x){}}
+    };
+    if(!db){byRest('no-db');return}
+    db.collection('codes').get().then(function(q){
+      var docs=[];q.forEach(function(d){docs.push({id:String(d.id||''),data:function(){try{return d.data()||{}}catch(e){return {}}}})});
+      apply(docs);
+    }).catch(function(e){byRest(String((e&&e.code)||(e&&e.message)||'sdk'))});
   }catch(e){}
 };
 window.__joinDecide=function(id,ok){
