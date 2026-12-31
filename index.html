@@ -2759,7 +2759,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.215000';
+const BUILD='2026-12-31.216000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -5726,13 +5726,15 @@ function wtsayNum(n){
   else{const t=Math.floor(r/10),u=r%10;out.push(u?ones[u]+' و'+tens[t]:tens[t])}
   return out.join(' و');
 }
+/* 2026-12-31.216000: التكرار بيتنطق دايمًا — حتى لو الوزن متكرر مرة واحدة */
 function wtsayRep(c){
   c=Math.round(+c||0);
-  if(c<2)return '';
-  if(c===2)return 'متكرر مرتين';
+  if(c<1)return '';
+  if(c===1)return 'متكررة مرة واحدة';
+  if(c===2)return 'متكررة مرتين';
   const w=['','','','تلات','أربع','خمس','ست','سبع','تمان','تسع','عشر'];
-  if(c<=10)return 'متكرر '+w[c]+' مرات';
-  return 'متكرر '+c+' مرة';
+  if(c<=10)return 'متكررة '+w[c]+' مرات';
+  return 'متكررة '+c+' مرة';
 }
 function wtsayItems(){
   const sat=WTSSAT||satOf($('date').value),sex=wtxSexNow(),g=wtxgAll(sat,sex),out=[];
@@ -5744,9 +5746,18 @@ function wtsayItems(){
   });
   return out;
 }
-function wtsayText(it){
+/* 2026-12-31.216000: اسم العنبر بيتقال مرة واحدة في أول العنبر بس */
+function wtsayFirst(i){
+  try{
+    if(!WTSAY||!WTSAY.items)return true;
+    const it=WTSAY.items[i];if(!it)return false;
+    const pv=i>0?WTSAY.items[i-1]:null;
+    return !pv||pv.h!==it.h;
+  }catch(e){return true}
+}
+function wtsayText(it,first){
   if(!it)return '';
-  let t='عنبر '+it.h+'، '+wtsayNum(it.w);
+  let t=(first?'عنبر '+it.h+'، ':'')+wtsayNum(it.w);
   if(!it.male){const r=wtsayRep(it.c);if(r)t+=', '+r}
   return t;
 }
@@ -5779,7 +5790,7 @@ function wtsayBar(){
   bar.innerHTML='<div style="display:flex;align-items:center;gap:10px">'
     +'<div style="width:38px;height:38px;border-radius:50%;background:#D0A858;color:#214332;display:flex;align-items:center;justify-content:center;flex:0 0 auto">'+WTSAYICON+'</div>'
     +'<div style="flex:1;min-width:0;line-height:1.6"><div style="font-size:11px;color:#CBD9D4">بيقرا · عنبر '+(it.h||'')+' · '+wtsayAr(WTSAY.i+1)+' من '+wtsayAr(WTSAY.items.length)+'</div>'
-    +'<div style="font-size:13px;font-weight:800">'+wtsayText(it)+'</div></div>'
+    +'<div style="font-size:13px;font-weight:800">'+wtsayText(it,wtsayFirst(WTSAY.i))+'</div></div>'
     +'<button type="button" data-wtxsay="1" style="background:#D0A858;color:#214332;border:0;border-radius:11px;padding:9px 12px;font:inherit;font-size:12.5px;font-weight:800;white-space:nowrap">وقف</button>'
     +'</div>';
 }
@@ -5810,8 +5821,9 @@ function wtsayStep(){
   if(!WTSAY||!WTSAY.on)return;
   if(WTSAY.i>=WTSAY.items.length){wtsayStop(true);return}
   const it=WTSAY.items[WTSAY.i];
+  const __first=wtsayFirst(WTSAY.i);
   wtsayBar();wtsayPaint();
-  wtsaySpeak(wtsayText(it),function(){
+  wtsaySpeak(wtsayText(it,__first),function(){
     if(!WTSAY||!WTSAY.on)return;
     WTSAY.pause=setTimeout(function(){if(!WTSAY||!WTSAY.on)return;WTSAY.i++;wtsayStep()},1200);
   });
