@@ -727,12 +727,12 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 .slipPaper .spFootTxt{text-align:right;font-size:13px;padding:10px 0 24px}
 </style>
 <style id="s210500">
-/* ===== 2026-12-31.211000: زراير صفحة الإضافات — سماوي ومقاسها صغير ===== */
+/* ===== 2026-12-31.212000: زراير صفحة الإضافات — سماوي ومقاسها صغير ===== */
 .adpage button{background:#22B7D6!important;color:#fff!important;border:0!important;width:auto!important;display:inline-block!important;
   padding:6px 14px!important;border-radius:10px!important;font-size:11.5px!important;font-weight:800!important;line-height:1.6!important;
   min-height:0!important;margin:0!important;box-shadow:none!important}
 .adpage button:active{background:#1A9CB8!important}
-/* ===== 2026-12-31.211000: سطر سجل التعديلات — الاسم والوظيفة والكود والقيم ===== */
+/* ===== 2026-12-31.212000: سطر سجل التعديلات — الاسم والوظيفة والكود والقيم ===== */
 #adLog .adlg{padding:9px 0;border-bottom:1px dashed #E4ECE9}
 #adLog .adlg:last-child{border-bottom:0}
 #adLog .adlg1{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#214332}
@@ -2759,7 +2759,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.211000';
+const BUILD='2026-12-31.213000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -3621,8 +3621,10 @@ document.addEventListener('click',function(e){
   const g=e.target&&e.target.closest?e.target.closest('[data-wtsgo]'):null;
   if(g){const d=Number(g.dataset.wtsgo)||0;const base=WTSSAT||satOf($('date').value);
     WTSSAT=iso(new Date(new Date(base+'T12:00').getTime()+d*7*864e5));render();try{window.scrollTo(0,0)}catch(x){}return}
-  const xs=e.target&&e.target.closest?e.target.closest('[data-wtxsex],[data-wtxgen],[data-wtxadd],[data-wtxundo],[data-genclose],[data-genclear],[data-genadd],[data-wtxpush],[data-pushtog]'):null;
+  const xs=e.target&&e.target.closest?e.target.closest('[data-wtxsex],[data-wtxgen],[data-wtxadd],[data-wtxundo],[data-genclose],[data-genclear],[data-genadd],[data-wtxpush],[data-pushtog],[data-wtcopy],[data-wtwa]'):null;
   if(xs){
+    if(xs.dataset.wtcopy!==undefined){wtCopy();return}
+    if(xs.dataset.wtwa!==undefined){wtWa();return}
     if(xs.dataset.wtxsex!==undefined){wtxSexSet(xs.dataset.wtxsex);render();return}
     if(xs.dataset.wtxgen!==undefined){wtxGenDlg();return}
     if(xs.dataset.wtxpush!==undefined){wtxPushDlg();return}
@@ -10218,7 +10220,7 @@ function __codeRename(code,name){
   });
 }
 window.__codeRename=__codeRename;
-/* 2026-12-31.211000: وظيفة صاحب الكود — بتتحفظ على الكود محليًا وعلى السحابة */
+/* 2026-12-31.212000: وظيفة صاحب الكود — بتتحفظ على الكود محليًا وعلى السحابة */
 function __codeRole(code,role){
   try{
     var r=String(role||'').trim();
@@ -11122,6 +11124,32 @@ function lvNextDay(d){
 function lvActive(r){
   try{const t=lvToday();return !!r&&r.f<=t&&t<=r.t}catch(e){return false}
 }
+/* 2026-12-31.212000: إجمالي أيام الإجازة اللي الموظف خدها من أول السنة لحد النهاردة (من كل الإجازات، حتى اللي خلصت) */
+function lvYearStart(){try{return String(lvToday()).slice(0,4)+'-01-01'}catch(e){return ''}}
+function lvYearDays(nm){
+  try{
+    const t=lvToday(),y0=lvYearStart(),key=String(nm==null?'':nm).trim();
+    if(!t||!y0||!key)return 0;
+    let tot=0;
+    lvAll().forEach(function(r){
+      if(String(r.n==null?'':r.n).trim()!==key)return;
+      const f=String(r.f||''),e=String(r.t||'');
+      if(!f||!e||f>t)return;
+      const a=f<y0?y0:f, b=e>t?t:e;
+      if(b<a)return;
+      tot+=Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/86400000)+1;
+    });
+    return tot;
+  }catch(e){return 0}
+}
+function lvDaysTxt(n){
+  n=Number(n)||0;
+  if(n===0)return 'مفيش';
+  if(n===1)return 'يوم واحد';
+  if(n===2)return 'يومين';
+  if(n<=10)return n+' أيام';
+  return n+' يوم';
+}
 function lvNames(){
   const out=[];
   try{
@@ -11422,6 +11450,12 @@ function leaveTab(){
     return (num(b.at)||0)-(num(a.at)||0);
   });
   const today=lvToday();
+  /* 2026-12-31.212000: القايمة بتعرض بس اللي في إجازة دلوقتي أو إجازته جاية — اللي رجع الشغل بيتشال من العرض (البيانات زي ما هي) */
+  const isOldRow=function(r){const nx=lvNextDay(r.t);return !!nx&&nx<today};
+  const shown=rows.filter(function(r){return !isOldRow(r)});
+  const oldRows=rows.filter(isOldRow);
+  const hiddenN=oldRows.length;
+  const oldNames=(function(){const o=[];oldRows.forEach(function(r){const n=String(r.n||'').trim();if(n&&o.indexOf(n)<0)o.push(n)});return o})();
   const act=rows.filter(lvActive).length;
   const ed=(__lvEdit?(lvAll().filter(function(r){return r.id===__lvEdit})[0]||{}):{});
   const emps=lvEmpsSorted();
@@ -11461,21 +11495,28 @@ function leaveTab(){
     +'<div class="lvbtns"><button class="print" data-lvsave style="margin:0;background:#214332;color:#D0A858">'+(__lvEdit?'حفظ التعديل':'إضافة الإجازة')+'</button>'
     +(__lvEdit?'<button class="print" data-lvcancel style="margin:0;background:#F4FAF7;color:#214332;border:1px solid #E4ECE9">إلغاء</button>':'')
     +'</div></div></div>';
+  const lvRowHtml=function(r){
+    const d=lvDayCount(r.f,r.t), on=lvActive(r), ytot=lvYearDays(r.n);
+    return '<div class="lvitem'+(on?' on':'')+'">'
+      +'<div class="lvl"><span class="lvnm">'+safe(String(r.n||''))+'</span>'
+      +'<span class="lvdt" style="white-space:nowrap">من '+lvFmt(r.f)+' إلى '+lvFmt(r.t)+' · '+lvDaysTxt(d)+'</span>'
+      +(lvNextDay(r.t)?'<span class="lvrt" style="display:inline-block;white-space:nowrap;margin-top:3px;font-size:11.5px;font-weight:700;color:#6E857A">يرجع للشغل '+lvFmt(lvNextDay(r.t))+'</span>':'')
+      +'<span class="lvy" style="align-self:flex-start;display:inline-block;white-space:nowrap;margin-top:3px;font-size:11px;font-weight:800;color:#214332;background:#EEF5F2;border-radius:8px;padding:2px 8px">'+(ytot?('خد '+lvDaysTxt(ytot)+' من أول السنة'):'لسه ماخدش إجازات من أول السنة')+'</span>'
+      +(r.note?'<span class="lvnt">'+safe(String(r.note))+'</span>':'')
+      +'</div>'
+      +'<div class="lvm">'+(on?'<span class="lvnow">شغال دلوقتي</span>':'')
+      +'<div class="lvbtns2"><button class="lvedit" data-lvedit="'+safe(String(r.id))+'">تعديل</button>'
+      +'<button class="lvdel" data-lvdel="'+safe(String(r.id))+'">حذف</button></div>'
+      +'</div></div>';
+  };
   h+='<div class="card"><b>الإجازات المسجلة</b>'
-    +(rows.length?rows.map(function(r){
-        const d=lvDayCount(r.f,r.t), on=lvActive(r);
-        return '<div class="lvitem'+(on?' on':'')+'">'
-          +'<div class="lvl"><span class="lvnm">'+safe(String(r.n||''))+'</span>'
-          +'<span class="lvdt" style="white-space:nowrap">من '+lvFmt(r.f)+' إلى '+lvFmt(r.t)+' · '+(d===1?'يوم واحد':d===2?'يومين':(d+' أيام'))+'</span>'
-          +(lvNextDay(r.t)?'<span class="lvrt" style="display:inline-block;white-space:nowrap;margin-top:3px;font-size:11.5px;font-weight:700;color:#6E857A">يرجع للشغل '+lvFmt(lvNextDay(r.t))+'</span>':'')
-          +(r.note?'<span class="lvnt">'+safe(String(r.note))+'</span>':'')
-          +'</div>'
-          +'<div class="lvm">'+(on?'<span class="lvnow">شغال دلوقتي</span>':'')
-          +'<div class="lvbtns2"><button class="lvedit" data-lvedit="'+safe(String(r.id))+'">تعديل</button>'
-          +'<button class="lvdel" data-lvdel="'+safe(String(r.id))+'">حذف</button></div>'
-          +'</div></div>';
-      }).join('')
-      :'<div class="lgnone">لسه مفيش إجازات مسجلة.</div>')
+    +(shown.length?shown.map(lvRowHtml).join('')
+      :(rows.length?'<div class="lgnone">مفيش إجازات حالية أو جاية.</div>':'<div class="lgnone">لسه مفيش إجازات مسجلة.</div>'))
+    +(hiddenN?('<div class="lvoldbox" style="margin-top:12px;border-top:1px dashed #E4ECE9;padding-top:10px">'
+        +'<button type="button" data-lvold="1" style="font:inherit;font-size:11.5px;font-weight:800;color:#214332;background:#F4FAF7;border:1px solid #E4ECE9;border-radius:10px;padding:6px 12px">'+(window.__lvOld?'اخفي':'اعرض')+' اللي خلص ('+hiddenN+')</button>'
+        +(window.__lvOld?('<div style="margin-top:10px">'+oldRows.map(lvRowHtml).join('')+'</div>'):'')
+        +'<div style="margin-top:8px;font-size:11px;font-weight:700;color:#8AA49B;line-height:1.8">'+(window.__lvOld?'دول إجازات خلصت — ظاهرين هنا بس، ومحسوبين في الإجمالي.':'إجازاتهم خلصت واتشالت من القايمة — البيانات محفوظة ومحسوبة في إجمالي كل واحد.')+'</div>'
+        +'</div>'):'')
     +'</div>';
   return h;
 }
@@ -11564,6 +11605,8 @@ document.addEventListener('click',function(e){
   if(ee){__empEdit=ee.getAttribute('data-empedit');render();try{window.scrollTo(0,0)}catch(x){};return}
   const ed=t.closest('[data-empdel]');
   if(ed){empDel(ed.getAttribute('data-empdel'));toast('اتشال من القايمة');render();return}
+  const lo=t.closest('[data-lvold]');
+  if(lo){window.__lvOld=!window.__lvOld;render();return}
   const le=t.closest('[data-lvedit]');
   if(le){__lvEdit=le.getAttribute('data-lvedit');__lvMg=0;__lvNew=0;render();try{window.scrollTo(0,0)}catch(x){};return}
   const dl=t.closest('[data-lvdel]');
@@ -11740,6 +11783,79 @@ function __wtCurve(){
     +svg+row('إناث',lastF,'#214332')+row('ذكور',lastM,'#8A4B00')
     +'<div style="font-size:10px;color:#9BB0A7;margin-top:6px">آخر نقطة مسجلة لكل خط · الناقص يظهر «—»</div></div>';
 }
+/* ===== 2026-12-31.213000: نسخ الأوزان كنص + إرسالها على واتساب ===== */
+function wtNum(v){
+  return String(v==null?'':v).replace(/[\u0660-\u0669]/g,function(d){return '0123456789'.charAt('٠١٢٣٤٥٦٧٨٩'.indexOf(d))}).replace(/[^0-9.]/g,'');
+}
+function wtText(){
+  const sat=WTSSAT||satOf($('date').value),sex=wtxSexNow(),isM=(sex==='m');
+  const out=[];
+  const g=wtxgAll(sat,sex);
+  L.forEach(function(h){
+    const o=g[h];
+    if(!o)return;
+    const lines=[];
+    if(isM||o.male){
+      (o.ord||[]).forEach(function(w){const x=wtNum(w);if(parseFloat(x)>0)lines.push(x)});
+      if(!lines.length)(o.pairs||[]).forEach(function(q){const x=wtNum(q&&q[0]);if(parseFloat(x)>0)lines.push(x)});
+    }else{
+      (o.pairs||[]).forEach(function(q){
+        const w=wtNum(q&&q[0]);
+        if(!(parseFloat(w)>0))return;
+        const c=Math.round(parseFloat(wtNum(q&&q[1]))||0);
+        if(c>0)lines.push(w+' × '+c);
+      });
+    }
+    if(lines.length)out.push('PEN '+h+'\n'+lines.join('\n'));
+  });
+  if(!out.length){
+    const o2=wtxLoad(sat,sex);
+    L.forEach(function(h){
+      const p=wtxPen(o2[h]),lines=[];
+      (p.r||[]).forEach(function(r){
+        if(!r)return;
+        const w=wtNum(r[0]);
+        if(!(parseFloat(w)>0))return;
+        if(isM){lines.push(w);return}
+        let c=Math.round(parseFloat(wtNum(r[1]))||0);
+        if(!(c>0))c=wtxTally(p,w);
+        if(c>0)lines.push(w+' × '+c);
+      });
+      if(lines.length)out.push('PEN '+h+'\n'+lines.join('\n'));
+    });
+  }
+  return out.join('\n\n');
+}
+function wtNoWeights(){try{toast('مفيش أوزان في الشاشة دي')}catch(e){}}
+function wtCopyFallback(txt){
+  try{
+    const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');
+    ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';document.body.appendChild(ta);
+    ta.select();try{ta.setSelectionRange(0,txt.length)}catch(e){}
+    const ok=document.execCommand('copy');document.body.removeChild(ta);
+    try{toast(ok?'الأوزان اتنسخت':'مقدرتش أنسخ — علّم على النص وانسخه بإيدك')}catch(e){}
+  }catch(e){try{toast('مقدرتش أنسخ')}catch(x){}}
+}
+function wtCopy(){
+  const txt=wtText();
+  if(!txt){wtNoWeights();return}
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){try{toast('الأوزان اتنسخت')}catch(e){}},function(){wtCopyFallback(txt)});
+      return;
+    }
+  }catch(e){}
+  wtCopyFallback(txt);
+}
+function wtWa(){
+  const txt=wtText();
+  if(!txt){wtNoWeights();return}
+  const url='https://wa.me/?text='+encodeURIComponent(txt);
+  try{
+    const w=window.open(url,'_blank');
+    if(!w)wtCopyFallback(txt);
+  }catch(e){wtCopyFallback(txt)}
+}
 function wtsTab(){
   const sat=WTSSAT||satOf($('date').value);
   const sex=wtxSexNow();
@@ -11804,7 +11920,10 @@ function wtsTab(){
   const note='';
   const prev=wtxPrevHTML();
   const empty='';
-  return __wtCurve()+ent+seg+head+prev+empty+note;
+  const wtbar=`<div style="display:flex;gap:8px;margin:0 2px 8px">`
+    +`<button class="wtxgen" data-wtcopy="1" style="flex:1;padding:10px 8px">نسخ الأوزان</button>`
+    +`<button class="wtxgen" data-wtwa="1" style="flex:1;padding:10px 8px">واتساب</button></div>`;
+  return __wtCurve()+ent+seg+head+wtbar+prev+empty+note;
 }
 /* ===== الأوزان الأسبوعية: الأرقام اللي بيكتبها هو بس ===== */
 let WTSSAT=null;
@@ -12405,7 +12524,7 @@ window.__secImpApply=function(){try{
 const ADLOGKEY='editlog', ADVACKEY='vacc';
 const __adPrevDay=dk=>{try{const ks=Object.keys(BK()).map(k=>k.replace(/^day:/,'')).filter(x=>x<dk).sort();for(let i=ks.length-1;i>=0;i--){if(__dbHas(ks[i]))return ks[i]}return ''}catch(e){return ''}};
 function __adLog(){try{return JSON.parse(window.localStorage.getItem(ADLOGKEY))||[]}catch(e){return[]}}
-/* ===== 2026-12-31.211000: سجل التعديلات بقى بيعرف مين عدّل (كود + اسم + وظيفة) وبيطلع للسحابة ===== */
+/* ===== 2026-12-31.212000: سجل التعديلات بقى بيعرف مين عدّل (كود + اسم + وظيفة) وبيطلع للسحابة ===== */
 const ADROLES=['مدير محطة','نائب مدير المحطة','مهندس','عامل',''];
 const ADSEC={ok:'بيض صالح للتفريخ',small:'بيض أقل من 50 جم',bad:'بيض مشوه',dbl:'بيض شاذ (دبل)',br:'بيض كسر',sp:'بيض تالف',birds:'عدد الطيور',males:'أعداد الذكور',gram:'العلف (جم/طائر)',kg:'العلف (كجم)',f:'مرحّل إناث',m:'مرحّل ذكور',fd:'نافق إناث',md:'نافق ذكور',fs:'مباع إناث',ms:'مباع ذكور',fr:'رصيد إناث',mr:'رصيد ذكور',fco:'علف مستهلك',frg:'مرحّل علف',fdk:'وارد علف',fcn:'استهلاك علف',frb:'رصيد علف',fsp:'بيض تفريخ'};
 const ADBULK={'bulk:fillprev':'تعبئة من أمس','bulk:restore':'استرجاع نسخة','bulk:imp':'تصحيح جماعي',station:'اسم المحطة',flock:'القطيع','r2_note':'ملاحظة'};
@@ -14810,6 +14929,8 @@ body.wtsmode .print{background:#f4f7f6!important;color:#0c1a17!important;border:
 body.wtsmode [data-wtxsex]{background:#f4f7f6!important;color:#0c1a17!important;border:1px solid #e4ece9!important;border-radius:10px!important}
 body.wtsmode [data-wtxsex].on{background:#1f8a5b!important;color:#ffffff!important;border-color:#1f8a5b!important}
 body.wtsmode [data-wtxpush]{background:#1f8a5b!important;color:#ffffff!important;border-color:#1f8a5b!important;border-radius:10px!important}
+body.wtsmode .wtxgen[data-wtcopy]{background:#e9f4f0!important;color:#0c1a17!important;border:1px solid #e4ece9!important;border-radius:10px!important;font-weight:800!important}
+body.wtsmode .wtxgen[data-wtwa]{background:#25D366!important;color:#0b2b18!important;border:1px solid #25D366!important;border-radius:10px!important;font-weight:800!important}
 body.wtsmode [data-wtxgen],body.wtsmode [data-wtxadd],body.wtsmode [data-genadd],body.wtsmode [data-genclear],body.wtsmode [data-genclose]{background:#e9f4f0!important;color:#0c1a17!important;border:1px solid #e4ece9!important;border-radius:10px!important}
 body.wtsmode .wtxgen{background:#e9f4f0!important;color:#0c1a17!important;border:1px solid #e4ece9!important;border-radius:10px!important}
 body.wtsmode .pencard{background:#ffffff!important;border:1px solid #e4ece9!important;border-radius:14px!important;box-shadow:none!important}
