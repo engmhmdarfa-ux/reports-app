@@ -2759,7 +2759,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.213000';
+const BUILD='2026-12-31.214000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -9907,6 +9907,7 @@ function __doLogout(){
     try{localStorage.removeItem('__vault')}catch(e){}
     try{localStorage.removeItem('__st')}catch(e){}
     try{localStorage.removeItem('__memId')}catch(e){}
+    try{localStorage.removeItem('__mycode')}catch(e){}
     try{localStorage.removeItem('__ownerSt')}catch(e){}
   }catch(e){}
   var fin=false;
@@ -12531,27 +12532,58 @@ const ADBULK={'bulk:fillprev':'تعبئة من أمس','bulk:restore':'استر�
 function __adFieldName(k){
   try{
     const s=String(k==null?'':k);
+    if(!s)return '—';
     if(ADBULK[s])return ADBULK[s];
-    let body=s.replace(/^r[12]_/,''),sex='';
-    const t=body.match(/^(.*)_([fm])$/);
-    if(t&&ADSEC[t[1].replace(/_[A-H]$/,'')]){sex=t[2]==='f'?'إناث':'ذكور';body=t[1]}
-    let house='';
-    const hh=body.match(/^(.*)_([A-H])$/);
-    if(hh){body=hh[1];house=hh[2]}
-    else{const h2=body.match(/^([a-z]+)([A-H])$/);if(h2&&ADSEC[h2[1]]){body=h2[1];house=h2[2]}}
-    body=body.replace(/_t\d$/,'');
-    const nm=ADSEC[body];
-    if(!nm)return s;
-    return nm+(house?' — عنبر '+house:'')+(sex?' ('+sex+')':'');
-  }catch(e){return String(k==null?'':k)}
+    if(s.indexOf('bulk:')===0)return ADBULK[s]||'تعديل جماعي';
+    let out='';
+    try{out=String(lblOf(s)||'')}catch(e){out=''}
+    if(!out||out===s||!/[\u0600-\u06FF]/.test(out)){
+      const b=s.replace(/^r[12]_/,'').split('_')[0];
+      const alt=ADSEC[b]||R1N[b]||R2N[b]||'';
+      if(!alt)return 'خانة غير معروفة';
+      const hm=s.match(/_([A-H])(?:_[fm])?$/);
+      const sx=s.match(/_([fm])$/);
+      return alt+(hm?' — عنبر '+hm[1]:'')+(sx?' ('+(sx[1]==='f'?'إناث':'ذكور')+')':'');
+    }
+    const mm=out.match(/^(.*) — ([A-H])$/);
+    if(mm)out=mm[1]+' — عنبر '+mm[2];
+    return out;
+  }catch(e){return 'خانة غير معروفة'}
+}
+/* 2026-12-31.214000: مين كتب السطر — بيتحل وقت العرض (كود ← اسم ووظيفة)، والسطور القديمة كمان */
+function __adWhoOf(o){
+  let code=String((o&&o.c)||'').trim(),nm=String((o&&o.nm)||'').trim(),r=String((o&&o.r)||'').trim(),old=false;
+  if(code){
+    try{
+      const a=__codeIdx();
+      for(let i=0;i<a.length;i++){
+        if(String(a[i].c)===code){
+          if(!nm)nm=String(a[i].n||'').trim();
+          if(!r)r=String(a[i].r||'').trim();
+          break;
+        }
+      }
+    }catch(e){}
+  }
+  if(nm&&!r){try{r=__adRoleOf(nm)}catch(e){}}
+  if(!nm&&!code){
+    try{const w=__adWho();if(w.nm||w.c){nm=w.nm;code=w.c;if(!r)r=w.r;old=true}}catch(e){}
+  }
+  if(!r){try{if(typeof __vaultOwner==='function'&&__vaultOwner())r='صاحب المحطة'}catch(e){}}
+  return {c:code,nm:nm,r:r,old:old};
+}
+/* 2026-12-31.214000: كود الجلسة الحالية — بيتقري من الحساب المفتوح، وبيتحفظ عشان مايضيعش */
+function __myCodeSet(c){
+  try{const s=String(c==null?'':c).replace(/[^0-9]/g,'');if(/^\d{6}$/.test(s))window.localStorage.setItem('__mycode',s)}catch(e){}
 }
 function __adCodeMe(){
   try{
-    const m=String(__authEmail()||'');const x=m.match(/\.c(\d{6})@/);if(x)return x[1];
+    const m=String(__authEmail()||'');const x=m.match(/\.c(\d{6})@/);if(x){__myCodeSet(x[1]);return x[1]}
+    const c0=String(window.localStorage.getItem('__mycode')||'');if(/^\d{6}$/.test(c0))return c0;
     const u=__myUid();
-    if(u){const c=__uidCode(__uidsMap()[u]);if(c)return String(c)}
+    if(u){const c=__uidCode(__uidsMap()[u]);if(c){__myCodeSet(String(c));return String(c)}}
     const mid=String(localStorage.getItem('__memId')||'');
-    if(mid){const c=__uidCode(__uidsMap()[mid]);if(c)return String(c)}
+    if(mid){const c=__uidCode(__uidsMap()[mid]);if(c){__myCodeSet(String(c));return String(c)}}
   }catch(e){}
   return '';
 }
@@ -12583,6 +12615,7 @@ function __adWho(){
   let code='',nm='',r='';
   try{code=__adCodeMe()}catch(e){}
   try{nm=__adNameOf(code)}catch(e){}
+  if(!nm){try{nm=__codeOwnerName()}catch(e){}}
   try{r=__adRoleOfCode(code)||__adRoleOf(nm)}catch(e){}
   if(!r){try{if(typeof __vaultOwner==='function'&&__vaultOwner())r='صاحب المحطة'}catch(e){}}
   return {c:code,nm:nm,r:r};
@@ -12736,12 +12769,13 @@ window.__adRun=function(what){
     const a=__adLogAll().slice(0,60);
     let h='<div style="margin-top:6px">';
     h+=a.length?a.map(function(o){
-      const nm=String(o.nm||'').trim();
-      const who=nm?(safe(nm)+(o.r?' <i>'+safe(o.r)+'</i>':'')):'<b>غير معروف</b>';
-      const code=(o.c?'<u>كود '+safe(String(o.c))+'</u>':'');
+      const W=__adWhoOf(o);
+      const who=W.nm?(safe(W.nm)+(W.r?' <i>'+safe(W.r)+'</i>':'')):(W.r?('<b>'+safe(W.r)+'</b>'):'<b>غير معروف</b>');
+      const code=(W.c?'<u>كود '+safe(String(W.c))+'</u>':'');
+      const oldTag=(W.old?'<i style="opacity:.6;font-size:11px"> · سجل قديم</i>':'');
       const before=(o.o==null||o.o==='')?'—':safe(String(o.o));
       const after=(o.n==null||o.n==='')?'—':safe(String(o.n));
-      return '<div class="adlg"><div class="adlg1"><b>'+who+'</b>'+code+'<span class="adlgt" dir="ltr">'+safe(__adWhen(o))+'</span></div>'
+      return '<div class="adlg"><div class="adlg1"><b>'+who+'</b>'+oldTag+code+'<span class="adlgt" dir="ltr">'+safe(__adWhen(o))+'</span></div>'
         +'<div class="adlg2">'+safe(__adFieldName(o.k))+' — '+((o.o==null||o.o==='')?('<b>'+after+'</b>'):('من <b>'+before+'</b> لـ <b>'+after+'</b>'))+'</div>'
         +'<div class="adlg3">يوم <span dir="ltr" style="display:inline-block">'+safe(o.d||'—')+'</span></div></div>';
     }).join(''):'<div style="font-size:12.5px;padding:6px 0">مفيش تعديلات مسجّلة لسه.</div>';
@@ -14636,7 +14670,7 @@ function __codeJoin(aCode,aPw){
       if(!au||!au.createUserWithEmailAndPassword){if(msg)msg.textContent='مش عارف أفتح حساب دلوقتي';return}
       au.createUserWithEmailAndPassword(mail,String(pw)).then(function(){
         if(Number(o.vo||0)===1)__vOwnMark('v'+String(o.v),(au.currentUser||{}).uid);
-        try{localStorage.setItem('__vault','v'+String(o.v))}catch(e){}
+        try{localStorage.setItem('__vault','v'+String(o.v))}catch(e){}try{__myCodeSet(code)}catch(e){}
         try{localStorage.setItem('__st',__OWNER_ST)}catch(e){}
         try{localStorage.removeItem('__loggedOut')}catch(e){}
         try{location.replace(location.pathname+location.search)}catch(e){}
@@ -14645,7 +14679,7 @@ function __codeJoin(aCode,aPw){
         if(c==='auth/email-already-in-use'){
           au.signInWithEmailAndPassword(mail,String(pw)).then(function(){
             if(Number(o.vo||0)===1)__vOwnMark('v'+String(o.v),(au.currentUser||{}).uid);
-            try{localStorage.setItem('__vault','v'+String(o.v))}catch(e){}
+            try{localStorage.setItem('__vault','v'+String(o.v))}catch(e){}try{__myCodeSet(code)}catch(e){}
         try{localStorage.setItem('__st',__OWNER_ST)}catch(e){}
         try{localStorage.removeItem('__loggedOut')}catch(e){}
             try{location.replace(location.pathname+location.search)}catch(e){}
