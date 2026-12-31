@@ -2761,7 +2761,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.220000';
+const BUILD='2026-12-31.221000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -11518,6 +11518,57 @@ function lvVoiceDate(t,today){
   if(m){let y=m[3]?parseInt(m[3],10):new Date(today+'T12:00').getFullYear();if(y<100)y+=2000;
     return y+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0')}
   return add(0)}
+/* ===== 2026-12-31.221000: مطابقة الاسم المنطوق مع قايمة الموظفين (أول كلمة أو أول كلمتين) ===== */
+function lvNormName(s){
+  return String(s||'')
+    .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/[^\u0621-\u064A\s]/g,' ')
+    .replace(/عبدال/g,'عبد ال')
+    .replace(/\s+/g,' ').trim()
+    .split(' ').filter(Boolean).map(function(w){return w.replace(/^ال/,'')}).join(' ');
+}
+function lvLev(a,b){
+  const m=a.length,n=b.length;
+  if(!m)return n;if(!n)return m;
+  let prev=new Array(n+1),cur=new Array(n+1);
+  for(let j=0;j<=n;j++)prev[j]=j;
+  for(let i=1;i<=m;i++){
+    cur[0]=i;
+    for(let j=1;j<=n;j++){
+      const cost=(a[i-1]===b[j-1])?0:1;
+      cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+cost);
+    }
+    const t=prev;prev=cur;cur=t;
+  }
+  return prev[n];
+}
+function lvNameScore(spoken,reg){
+  const a=lvNormName(spoken),b=lvNormName(reg);
+  if(!a||!b)return 0;
+  if(a===b)return 100;
+  if(a.replace(/ /g,'')===b.replace(/ /g,''))return 100;
+  const aw=a.split(' '),bw=b.split(' ');
+  let k=0;while(k<aw.length&&k<bw.length&&aw[k]===bw[k])k++;
+  if(k>=2)return (bw.length===k)?95:90;
+  if(k===1&&aw.length===1)return 70;
+  if(k===1&&aw.length>=2)return 40;
+  const an=a.replace(/ /g,''),bn=b.replace(/ /g,'');
+  if(bn.indexOf(an)===0)return 88;
+  if(b.indexOf(a)===0)return 85;
+  if(bn.indexOf(an)>=0)return 58;
+  if(b.indexOf(a)>=0)return 55;
+  const sim=1-lvLev(a,b)/Math.max(a.length,b.length);
+  if(sim>=0.72)return Math.round(sim*55);
+  return 0;
+}
+function lvMatchName(spoken,names){
+  const list=(names||[]).map(function(n){return {n:n,s:lvNameScore(spoken,n)}}).filter(function(x){return x.s>0});
+  list.sort(function(x,y){return (y.s-x.s)||String(x.n).localeCompare(String(y.n),'ar')});
+  const best=list.length?list[0].s:0;
+  const top=list.filter(function(x){return x.s===best});
+  return {name:(best>=60&&top.length)?top[0].n:'',score:best,ties:best>=60?top.length:0,list:list};
+}
 function lvVoiceParse(txt){
   try{
     const today=iso(new Date());
@@ -11528,7 +11579,12 @@ function lvVoiceParse(txt){
     name=grab(/اجازه\s+ل\s*([^]+?)\s+من\s/);
     if(!name)name=grab(/اجازه\s+ل\s*([^]+)$/);
     if(!name)name=grab(/\sل\s*([^]+?)\s+من\s/);
-    name=name.replace(/^(المهندس|مهندس)\s*/,'').trim();
+    if(!name){
+      /* 2026-12-31.221000: لو الجملة من غير «إجازة لـ» — بناخد الكلام اللي قبل «من» أو «مدة» */
+      const m2=nn.match(/^(?:اعمل|سجل|ضيف|احسب|عايز|عاوز)?\s*(?:اجازه|إجازة)?\s*(?:ل|لـ)?\s*([\u0600-\u06FF\s]{3,40}?)\s+(?:من|مده|مدة|لمده|لمدة|يبدا|يبدأ|تبدا|تبدأ|لمدة)/);
+      if(m2)name=m2[1];
+    }
+    name=String(name||'').replace(/^(المهندس|مهندس|الاستاذ|الأستاذ)\s*/,'').trim();
     let from=today,to=today,days=0;
     const sm=t.match(/من\s+(?:تاريخ\s+)?([^]+?)\s+(?:مده|مدة|لمده|لمدة|ل\s*\d|$)/);
     if(sm)from=lvVoiceDate(sm[1],today); else {const sm2=t.match(/من\s+(?:تاريخ\s+)?(بكره|بكرة|النهاردة|النهارده|اليوم)/);if(sm2)from=lvVoiceDate(sm2[1],today)}
@@ -11560,36 +11616,57 @@ window.__lvVoiceText=function(){
     +'<div class="impacts"><button type="button" class="impb" onclick="window.__lvVoiceGo()">تم</button>'
     +'<button type="button" class="impb sec" onclick="window.__lvVoiceClose()">إلغاء</button></div></div>';
   document.body.appendChild(o)};
-window.__lvVoiceGo=function(){const ta=document.getElementById('lvVT');if(ta)lvVoiceParse(ta.value);window.__lvVoiceClose()};
+window.__lvVoiceCloseOv=function(){const o=document.getElementById('lvVOv');if(o)o.remove()};
+/* 2026-12-31.221000: «تم» يقفل خانة الكتابة بس — كارت المراجعة يفضل ظاهر */
+window.__lvVoiceGo=function(){const ta=document.getElementById('lvVT');if(ta)lvVoiceParse(ta.value);window.__lvVoiceCloseOv()};
 window.__lvVoiceClose=function(){const o=document.getElementById('lvVOv');if(o)o.remove();const c=document.getElementById('lvVC');if(c)c.remove()};
 function lvVoiceCard(){
   try{
     const v=window.__lvVoiceV;if(!v)return;
     const emps=(typeof lvEmpsSorted==='function')?lvEmpsSorted():[];
-    const names=emps.map(function(e){return String(e.n||'')});
-    const known=names.indexOf(v.name)>=0;
+    const names=emps.map(function(e){return String(e.n||'')}).filter(Boolean);
+    const m=lvMatchName(v.name,names);
+    v.pick=m.name||'';
+    const old=document.getElementById('lvVC');if(old)old.remove();
     const o=document.createElement('div');o.id='lvVC';o.className='impov';
     let pick='';
-    if(emps.length){
-      pick='<div class="lvf" style="margin-top:8px"><span>الاسم المسجل</span><select id="lvVPick" class="lvs" style="width:100%">'
-        +'<option value="__new"'+(known?'':' selected')+'>اسم غير مسجل — '+safe(v.name)+'</option>'
-        +names.map(function(n){return '<option value="'+safe(n)+'"'+(n===v.name?' selected':'')+'>'+safe(n)+'</option>'}).join('')
+    if(names.length){
+      const ordered=(m.list&&m.list.length)?m.list.map(function(x){return x.n}):[];
+      names.forEach(function(n){if(ordered.indexOf(n)<0)ordered.push(n)});
+      const newOpt='<option value="__new"'+(m.name?'':' selected')+'>اسم غير مسجل'+(v.name?' — '+safe(v.name):'')+'</option>';
+      const nameOpts=ordered.map(function(n){return '<option value="'+safe(n)+'"'+(n===m.name?' selected':'')+'>'+safe(n)+'</option>'}).join('');
+      pick='<div class="lvf" style="margin-top:8px"><span>الاسم المسجل</span><select id="lvVPick" class="lvs" style="width:100%" onchange="window.__lvVoicePick(this.value)">'
+        +(m.name?(nameOpts+newOpt):(newOpt+nameOpts))
         +'</select></div>';
     } else {
       pick='<div class="impwarn">مفيش أسماء مسجلة — الاسم هيتسجل زي ما هو: '+safe(v.name||'—')+'</div>';
     }
+    const note=(m.name&&v.name&&lvNormName(m.name)!==lvNormName(v.name))?(' <small style="color:#6E857A">(قلت: '+safe(v.name)+')</small>'):'';
+    const hint=(m.ties>1)?('<div class="impwarn" style="background:#FDF6E4;color:#6B5320;border-color:#E8D9B4">فيه '+m.ties+' احتمال بالاسم ده — اختار الصح من القايمة</div>'):'';
     o.innerHTML='<div class="impbox"><b>مراجعة الإجازة</b>'
       +'<div style="margin-top:10px;line-height:2.2;font-size:14px">'
-      +'<div>الاسم: <b>'+safe(v.name||'—')+'</b></div>'
+      +'<div>الاسم: <b id="lvVShow">'+safe(m.name||v.name||'—')+'</b><span id="lvVNote">'+note+'</span></div>'
       +'<div>من: <b>'+safe(lvFmt(v.from))+'</b></div>'
       +'<div>إلى: <b>'+safe(lvFmt(v.to))+'</b></div>'
       +'<div>المدة: <b>'+(v.days===1?'يوم واحد':v.days===2?'يومين':(v.days+' أيام'))+'</b></div>'
-      +'</div>'+(v.name?'':'<div class="lvf" style="margin-top:8px"><span>الاسم</span><input id="lvVName" placeholder="اكتب الاسم" style="width:100%"></div>')+pick
+      +'</div>'
+      +(!v.name?'<div class="lvf" style="margin-top:8px"><span>الاسم</span><input id="lvVName" placeholder="اكتب الاسم" style="width:100%"></div>':'')
+      +hint+pick
       +'<div class="impacts"><button type="button" class="impb" onclick="window.__lvVoiceOk()">تأكيد</button>'
       +'<button type="button" class="impb sec" onclick="window.__lvVoiceClose()">إلغاء</button></div></div>';
     document.body.appendChild(o);
   }catch(e){}
 }
+window.__lvVoicePick=function(val){
+  try{
+    const v=window.__lvVoiceV;if(!v)return;
+    v.pick=(val&&val!=='__new')?String(val):'';
+    const el=document.getElementById('lvVShow');
+    if(el)el.textContent=v.pick||v.name||'—';
+    const nt=document.getElementById('lvVNote');
+    if(nt)nt.innerHTML=(v.pick&&v.name&&lvNormName(v.pick)!==lvNormName(v.name))?(' <small style="color:#6E857A">(قلت: '+safe(v.name)+')</small>'):'';
+  }catch(e){}
+};
 window.__lvVoiceOk=function(){try{
   const v=window.__lvVoiceV;if(!v)return;
   const pick=$('lvVPick'),sel=pick?String(pick.value):'__new';
