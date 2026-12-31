@@ -2810,7 +2810,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.243000';
+const BUILD='2026-12-31.244000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -15275,12 +15275,16 @@ function __codeMake(kind){
     var bn='';try{bn=String(__codeOwnerName()||'')}catch(e){bn=''}
     __step='حفظ الكود على السحابة';
     /* 2026-12-31.243000: v = __vid() بالحرف — القواعد بتشترط data.v == vid()، وvn اسم الخزنة زي الأول، وst رقم المحطة لكود الموظف */
-    db.collection('codes').doc(code).set({v:myv,vn:vid,st:(__kind==='member'?stN:''),exp:0,by:String(au.currentUser.uid||''),vo:(__kind==='owner'?1:0),kind:__kind,n:nm,at:Date.now(),bn:bn,r:rl}).then(function(){
+    var __uid0=String(au.currentUser.uid||'');
+    /* 2026-12-31.244000: القواعد بتشترط وجود مستند boss للخزنة قبل توليد الكود — بننشئه لو ناقص (لخزنة الحساب نفسه بس، مش للمحطة) */
+    var __bossP=Promise.resolve();
+    if(/^u/.test(String(myv||''))){try{__bossP=db.collection('kv_'+myv).doc('boss').set({uid:__uid0}).catch(function(){})}catch(e1){__bossP=Promise.resolve()}}
+    __bossP.then(function(){return db.collection('codes').doc(code).set({v:myv,vn:vid,st:(__kind==='member'?stN:''),exp:0,by:__uid0,vo:(__kind==='owner'?1:0),kind:__kind,n:nm,at:Date.now(),bn:bn,r:rl})}).then(function(){
       try{__codeLogAdd(code,nm,vid,rl,(__kind==='member'?stN:''))}catch(e){}
       __corrNotice((__kind==='owner'?'كود مالك: ':'كود موظف: ')+code+'\n\n'+(__kind==='owner'?'ده كود صاحب المحطة — اللي يدخل بيه يبقى صاحب المحطة (يولّد أكواد ويطرد أعضاء).':'ده كود موظف — اللي يدخل بيه يشتغل عادي من غير أي صلاحية إدارة.')+'\n\n'+((__kind==='member'&&stN)?'الكود بيفتح خزنة المحطة نفسها — اللي يدخل بيه هيشتغل على بيانات المحطة، من غير أي صلاحية إدارة.':(own?'الكود بيفتح خزنتك انت، فاللي هيستخدمه هيشتغل على نفس بياناتك.':'الكود بيعمل خزنة لوحده للشخص اللي هيستخدمه، ومش هيشوف بياناتك.'))+'\n\nالكود شغال على طول، فاحتفظ بيه.');
       try{render()}catch(e){}
     }).catch(function(e){
-      __corrNotice('مقدرتش أحفظ الكود على السحابة\n'+String((e&&e.code)||'')+' '+String((e&&e.message)||e));
+      __corrNotice('مقدرتش أحفظ الكود على السحابة\nالحساب: '+String((typeof __authEmail==='function'?__authEmail():'')||'')+'\nالخزنة: kv_'+String(myv||'')+'\n'+String((e&&e.code)||'')+' '+String((e&&e.message)||e));
     });
   }catch(e){__corrNotice('مقدرتش أولّد كود\nالخطوة: '+__step+'\n'+String((e&&e.name)||'Error')+': '+String((e&&e.message)||e))}
 }
