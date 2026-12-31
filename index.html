@@ -2741,7 +2741,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.210000';
+const BUILD='2026-12-31.210200';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4778,6 +4778,13 @@ function slipLogoData(){
     }catch(e){fin('')}
   });
 }
+/* 2026-12-31.210100: النسب في الورقة برقم عشري واحد زي ما محمد بيكتبها، والصفر اللي في الآخر بيتشال (94.0 -> 94).
+   الحساب نفسه زي التطبيق بالظبط، التقريب مرة واحدة بس على الرقم الخام. */
+function slipPct(v){
+  var n=Number(v);
+  if(v===null||v===undefined||v===''||!isFinite(n))return '';
+  return (Math.round(n*10)/10).toFixed(1).replace(/\.0$/,'');
+}
 function slipEsc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function slipPaperMeta(){
   var dk='';try{dk=String($('date').value||'')}catch(e){}
@@ -4785,10 +4792,14 @@ function slipPaperMeta(){
   var no='';
   try{var cf=curFl();if(cf&&cf.no!==undefined&&String(cf.no)!=='')no=String(cf.no)}catch(e){}
   if(!no){try{no=String((load(dk)||{}).flock||'')}catch(e){}}
-  var wk='',dys='';
-  try{var w=__weekIn(dk);if(w>0)wk=String(w)}catch(e){}
-  try{var ad=ageDaysOf(dk);if(ad!=='')dys=String(num(ad)%7)}catch(e){}
-  var age=wk?(dys!==''?(wk+'+'+dys):wk):'';
+  /* 2026-12-31.210200: العمر زي ما محمد بيكتبه في الورقة: الأسابيع الكاملة اللي خلصت + الأيام الزيادة
+     (floor(الأيام÷7) + «+» + الأيام%7). رقم الأسبوع اللي في باقي التطبيق = floor(الأيام÷7)+1 (الأسبوع اللي إحنا فيه). */
+  var age='';
+  try{
+    var ad=ageDaysOf(dk);
+    if(ad!==''&&ad!==null){var dd=num(ad);if(isFinite(dd)&&dd>=0)age=Math.floor(dd/7)+'+'+(dd%7)}
+  }catch(e){}
+  if(!age){try{var w=__weekIn(dk);if(w>1)age=String(w-1)}catch(e){}}
   var dt='';
   if(/^\d{4}-\d{2}-\d{2}$/.test(dk)){var p=dk.split('-');dt=p[2]+'/'+p[1]+'/'+p[0]}
   return{day:day,flock:no,age:age,date:dt};
@@ -4799,9 +4810,10 @@ function slipPaperRows(d){
   var val=function(k,c,ls,i){
     if(k==='prod_'||k==='hatch_'){
       if(i===10)return '';
-      if(k==='hatch_'&&ls.length===1&&brk.indexOf(c)>=0){try{return window.__n2(brkTyped('h',c))+'%'}catch(e){return ''}}
+      if(k==='hatch_'&&ls.length===1&&brk.indexOf(c)>=0){try{return slipPct(brkTyped('h',c))}catch(e){return ''}}
       var st=stats(d,ls);
-      return String((k==='prod_'?st.prod:st.hatch)||'').replace(/[%—]/,'');
+      if(k==='prod_'){var P=prodDen(d,ls);return (P.full&&P.den&&st.total)?slipPct(st.total/P.den*100):''}
+      return st.total?slipPct(st.ok/st.total*100):'';
     }
     if(k==='bad_'||k==='total_'){var s2=stats(d,ls);return String((k==='bad_'?s2.bad:s2.total)||'')}
     if(ls.length===1)return String(d[k+c]==null?'':d[k+c]);
@@ -4893,6 +4905,8 @@ window.__slipPaperHtml=slipPaperHtml;
 window.__slipPaperRows=slipPaperRows;
 window.__slipPaperMeta=slipPaperMeta;
 /*__SLIP_PAPER_END__*/
+
+
 
 function slip(d0){
   brkLoadState();
