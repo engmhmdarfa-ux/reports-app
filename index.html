@@ -2814,7 +2814,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.252000';
+const BUILD='2026-12-31.253000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -10147,7 +10147,11 @@ function devKick(id){
   render();
 }
 function devStation(){try{const v=localStorage.getItem('__st')||'';return /^[1-8]$/.test(v)?v:''}catch(e){return ''}}
-function devPairURL(){return 'https://engmhmdarfa-ux.github.io/reports-app/?pair=1&st='+(devStation()||'1')}
+function devPairURL(){
+  const c=window.__pairCode||(()=>{try{return String(window.localStorage.getItem('__pairCode')||'')}catch(e){return ''}})();
+  const st=(devStation()||'5');
+  return c?('https://engmhmdarfa-ux.github.io/reports-app/?pair='+c+'&st='+st):('https://engmhmdarfa-ux.github.io/reports-app/?pair=1&st='+st);
+}
 function devQrSvg(txt){
   try{
     const qr=qrcode(0,'M');qr.addData(txt);qr.make();
@@ -10178,12 +10182,29 @@ function devOpenTick(){
 window.__devOpenTick=devOpenTick;
 try{
   const qs=location.search||'';
-  if(qs.indexOf('pair=1')>=0){
+  if(qs.indexOf('pair=')>=0){
     const mm=qs.match(/st=([1-8])/);
+    const pc=qs.match(/pair=(\d{6})/);
     setTimeout(function(){
       try{
         const sel=document.getElementById('lgSt');if(sel&&mm)sel.value=mm[1];
-        const msg=document.getElementById('lgMsg');if(msg)msg.textContent='الجهاز اتربط بالمحطة — اكتب كلمة السر مرة واحدة';
+        const msg=document.getElementById('lgMsg');
+        if(!pc){if(msg)msg.textContent='الجهاز اتربط بالمحطة — اكتب كلمة السر مرة واحدة';return}
+        const code=pc[1];
+        const ci=document.getElementById('lgCodeVal');if(ci)ci.value=code;
+        if(msg){msg.textContent='ربط جهاز جديد — اكتب كلمة سر للجهاز ده مرة واحدة';try{msg.style.color='#6E857A'}catch(e){}}
+        const pwEl=document.getElementById('lgCodePw');
+        try{if(pwEl)pwEl.focus()}catch(e){}
+        try{
+          if(window.__db)window.__db.collection('codes').doc(code).get().then(function(d){
+            const m2=document.getElementById('lgMsg');
+            if(!d||!d.exists){if(m2)m2.textContent='الكود غلط أو اتمسح — اعمل كود ربط جديد من جهاز المحطة';return}
+            const o=d.data()||{};
+            const ex=Number(o.exp||0);
+            if(ex>0&&Date.now()>ex){if(m2)m2.textContent='انتهى وقت الكود (١٠ دقايق) — اعمل كود ربط جديد من جهاز المحطة';return}
+            if(m2){m2.textContent='الكود صالح — اكتب كلمة سر للجهاز ده مرة واحدة';try{m2.style.color='#2F7D57'}catch(e){}}
+          }).catch(function(){});
+        }catch(e){}
       }catch(e){}
     },600);
   }
@@ -10812,6 +10833,13 @@ function vaultTab(){
       +'<div class="b-note" style="margin-top:-2px"><b>كود مالك</b> = صلاحيات صاحب المحطة كاملة. <b>كود موظف</b> = شغل عادي بس، من غير توليد أكواد ولا طرد ولا مسح بيانات.</div>'
       +'<div class="b-empty"><b>الكود بيدخل صاحبه على بيانات المحطة نفسها</b><small>يقرا ويكتب على نفس بياناتك، وكلمة سرّه لوحده.</small></div>';
   }
+  h+='<div class="card"><b>ربط جهاز جديد</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">صوّر الكود ده بكاميرا الجهاز الجديد — التطبيق هيفتح على المحطة دي لوحده، وتكتب كلمة السر مرة واحدة بس.</small>'
+    +( __devShowQr
+        ?'<div class="qrbox">'+devQrSvg(devPairURL())+'</div><div class="qrhint">'+safe(devPairURL())+'</div>'
+          +'<div class="lgnone" style="text-align:center;line-height:1.8">الكود صالح ١٠ دقايق، وبيتستخدم مرة واحدة على جهاز واحد.</div>'
+        :'')
+    +'<button class="b-pill" data-devqr style="margin-top:10px;background:'+(__devShowQr?'#E6F6FA':'#0E7490')+';color:'+(__devShowQr?'#0E7490':'#FFFFFF')+';border:1px solid '+(__devShowQr?'#BFE6EF':'#0E7490')+'">'+((__devShowQr)?'إخفاء الكود':'اعرض كود الربط')+'</button>'
+    +'</div>';
   if(__vaultOwner()){
     var __hasC=!!__corrGet();
     h+='<div class="b-bar"><b>كود التصحيح</b></div>'
@@ -10918,12 +10946,6 @@ function devTab(){
   const op=devOpens(),oids=Object.keys(op).sort(function(a,b){return String(op[b].last||'').localeCompare(String(op[a].last||''))});
   const today=iso(new Date());
   const todayIds=oids.filter(k=>op[k]&&op[k].last===today);
-  h+='<div class="card"><b>ربط جهاز جديد</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">صوّر الكود ده بكاميرا الجهاز الجديد — التطبيق هيفتح على المحطة دي لوحده، وتكتب كلمة السر مرة واحدة بس.</small>'
-    +( __devShowQr
-        ?'<div class="qrbox">'+devQrSvg(devPairURL())+'</div><div class="qrhint">'+safe(devPairURL())+'</div>'
-        :'')
-    +'<button class="print" data-devqr style="margin-top:10px;background:'+(__devShowQr?'#F4FAF7':'#214332')+';color:'+(__devShowQr?'#214332':'#D0A858')+';border:'+(__devShowQr?'1px solid #E4ECE9':'0')+'">'+((__devShowQr)?'إخفاء الكود':'اعرض كود الربط')+'</button>'
-    +'</div>';
   h+='<div class="card"><b>سجل الفتح</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">كل جهاز بيسجل نفسه أول ما يفتح التطبيق.</small>'
     +'<div class="devn" style="margin-top:8px"><b>'+oids.length+'</b><span>'+(oids.length===1?'جهاز فتح التطبيق':oids.length===2?'جهازين فتحوا التطبيق':(oids.length<=10?oids.length+' أجهزة فتحوا التطبيق':oids.length+' جهاز فتحوا التطبيق'))+'</span></div>'
     +(todayIds.length?'<div class="devok">فتحوا النهاردة: '+todayIds.map(k=>safe(op[k].label||k)).join('، ')+'</div>':'<div class="devok">محدش فتح النهاردة غير الجهاز ده.</div>')
@@ -11001,7 +11023,11 @@ document.addEventListener('change',function(e){
   render();
 });
 document.addEventListener('click',function(e){
-  if(e.target&&e.target.closest&&e.target.closest('[data-devqr]')){__devShowQr=!__devShowQr;render();return}
+  if(e.target&&e.target.closest&&e.target.closest('[data-devqr]')){
+    if(__devShowQr){__devShowQr=0;window.__pairCode='';try{window.localStorage.removeItem('__pairCode')}catch(x){};render();return}
+    try{__pairMake()}catch(x){}
+    return;
+  }
   const ac=e.target&&e.target.closest?e.target.closest('[data-acc]'):null;
   if(ac){const uid=ac.getAttribute('data-acc');const m=devMembers().filter(function(x){return x.uid===uid})[0];if(m)devSetMember(uid,!m.on);return}
   const ad=e.target&&e.target.closest?e.target.closest('[data-accdel]'):null;
@@ -15551,6 +15577,37 @@ function __codeMake(kind){
     });
   }catch(e){__corrNotice('مقدرتش أولّد كود\nالخطوة: '+__step+'\n'+String((e&&e.name)||'Error')+': '+String((e&&e.message)||e))}
 }
+/* 2026-12-31.253000: كود ربط جهاز جديد — صالح ١٠ دقايق ومحدش يقدر يستخدمه غير جهاز واحد */
+function __pairMake(){
+  try{
+    if(!__isMainAcct()){
+      var e0='';try{e0=String(__authEmail()||'')}catch(x){}
+      __corrNotice('كود الربط من حساب المحطة بس\n\nانت داخل بحساب: '+(e0||'مش معروف'))
+      return;
+    }
+    var au=(typeof __authGet==='function')?__authGet():(window.__authGet?window.__authGet():null);
+    if(!au||!au.currentUser){__corrNotice('لازم تكون مسجل دخول');return}
+    var db=null;try{db=(typeof __db!=='undefined'&&__db)?__db:(window.__db||null)}catch(e){db=window.__db||null}
+    if(!db){__corrNotice('مفيش اتصال بالسحابة — جرّب تاني');return}
+    var myv='';try{myv=String(__vid()||'')}catch(e){myv=''}
+    var stN=/^st[1-8]$/.test(myv)?myv.slice(2):'';
+    if(!stN){__corrNotice('كود الربط بيتعمل من حساب المحطة بس');return}
+    var code='';for(var i=0;i<6;i++)code+=String(Math.floor(Math.random()*10));
+    var uid=String(au.currentUser.uid||'');
+    var bn='';try{bn=String(__codeOwnerName()||'')}catch(e){bn=''}
+    window.__pairBusy=1;try{render()}catch(e){}
+    db.collection('codes').doc(code).set({v:myv,vn:('v'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4)),st:stN,exp:(Date.now()+600000),by:uid,vo:0,kind:'device',n:'جهاز جديد',at:Date.now(),bn:bn,r:''}).then(function(){
+      window.__pairBusy=0;window.__pairCode=code;window.__devShowQr=1;
+      try{window.localStorage.setItem('__pairCode',code)}catch(e){}
+      try{render()}catch(e){}
+    }).catch(function(e){
+      window.__pairBusy=0;
+      __corrNotice('مقدرتش أعمل كود الربط\n'+String((e&&(e.code||e.message))||e));
+      try{render()}catch(x){}
+    });
+  }catch(e){window.__pairBusy=0}
+}
+window.__pairMake=__pairMake;
 function __codeJoin(aCode,aPw){
   try{
     var code,pw;
@@ -15574,6 +15631,9 @@ function __codeJoin(aCode,aPw){
       if(!d||!d.exists){if(msg)msg.textContent='الكود غلط أو انتهت صلاحيته';return}
       var o=d.data()||{};
       if(!o.v){if(msg)msg.textContent='الكود مش سليم';return}
+      /* 2026-12-31.253000: كود الربط صلاحيته ١٠ دقايق */
+      var __ex=Number(o.exp||0);
+      if(__ex>0&&Date.now()>__ex){if(msg)msg.textContent='انتهى وقت الكود (١٠ دقايق) — اعمل كود ربط جديد من جهاز المحطة';return}
       /* 2026-12-31.243000: كود موظف من حساب محطة -> الموظف يدخل خزنة المحطة نفسها (s5.c<كود>) */
       var stN=String(o.st||'');
       var isStMbr=(/^[1-8]$/.test(stN));
