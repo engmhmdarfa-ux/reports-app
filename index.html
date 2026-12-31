@@ -2761,7 +2761,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.231000';
+const BUILD='2026-12-31.232000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -14412,19 +14412,60 @@ function __memSync(){
       }
       out.push({id:k.slice(7),v:raw,st:(__isVaultAcct()?String(__srcTag()||''):st)});
     }
-    __db.collection('kv_'+__vid()).doc('mbrs').set({v:JSON.stringify(out),ts:Date.now()}).catch(function(){});
+    /* 2026-12-31.232000: الهاشات في sec (مقفول على المحطة)، والأسماء بس في mbrs */
+    var pub=[];
+    out.forEach(function(r){
+      try{var o=JSON.parse(r.v)||{};pub.push({id:r.id,n:String(o.n||''),by:String(o.by||''),on:o.on!==false,st:r.st})}catch(e){}
+    });
+    var __mcol=__db.collection('kv_'+__vid());
+    __mcol.doc('sec').set({v:JSON.stringify(out),ts:Date.now()}).catch(function(){});
+    __mcol.doc('mbrs').set({v:JSON.stringify(pub),ts:Date.now()}).catch(function(){});
   }catch(e){}
+}
+/* 2026-12-31.232000: تحديث الأسماء/الحالة من مستند mbrs (من غير هاشات) */
+function __memNames(list){
+  var n=0;
+  try{
+    (list||[]).forEach(function(p){
+      try{
+        var k='member_'+String(p.id);
+        var cur=window.localStorage.getItem(k);
+        if(!cur)return;
+        var o=JSON.parse(cur)||{},ch=false;
+        if(p.n&&String(p.n)!==String(o.n||'')){o.n=String(p.n);ch=true}
+        if(p.on!==undefined&&(p.on!==false)!==(o.on!==false)){o.on=(p.on!==false);ch=true}
+        if(p.by&&String(p.by)!==String(o.by||'')){o.by=String(p.by);ch=true}
+        if(ch){var nv=JSON.stringify(o);window.localStorage.setItem(k,nv);try{__cache.set(k,nv)}catch(e){};n++}
+      }catch(e){}
+    });
+  }catch(e){}
+  return n;
 }
 function __memDocTry(){
   return new Promise(function(res){
     try{
       if(!__col)return res(null);
-      __coll().doc('mbrs').get().then(function(d){
-        if(!d||!d.exists)return res(null);
-        var v=null;try{v=(d.data()||{}).v}catch(e){}
-        var list=null;try{list=JSON.parse(v)}catch(e){}
-        if(!Array.isArray(list))return res(null);
-        res({ok:true,count:list.length,merged:__memMerge(list),src:'doc'});
+      var col=__coll();
+      col.doc('sec').get().then(function(d){
+        var list=null;
+        if(d&&d.exists){try{list=JSON.parse((d.data()||{}).v)}catch(e){list=null}}
+        if(Array.isArray(list)&&list.length){
+          var merged=__memMerge(list);
+          col.doc('mbrs').get().then(function(d2){
+            var pub=null;try{pub=JSON.parse(((d2&&d2.data())||{}).v||'[]')}catch(e){pub=null}
+            if(Array.isArray(pub))__memNames(pub);
+            res({ok:true,count:merged,merged:merged,src:'sec'});
+          }).catch(function(){res({ok:true,count:merged,merged:merged,src:'sec'})});
+          return;
+        }
+        /* ترحيل ناعم: لو sec مش موجود، نقرا mbrs القديم (اللي فيه h/s) */
+        col.doc('mbrs').get().then(function(d3){
+          if(!d3||!d3.exists)return res(null);
+          var v=null;try{v=(d3.data()||{}).v}catch(e){}
+          var l2=null;try{l2=JSON.parse(v)}catch(e){}
+          if(!Array.isArray(l2)||!l2.length)return res(null);
+          res({ok:true,count:l2.length,merged:__memMerge(l2),src:'doc'});
+        }).catch(function(){res(null)});
       }).catch(function(){res(null)});
     }catch(e){res(null)}
   });
