@@ -1,4 +1,4 @@
-const V='reports-app-shell-v7';
+const V='reports-app-shell-v8';
 const SHELL=['./','index.html','manifest.webmanifest','icon-192.png','logo-bw.png'];
 self.addEventListener('install',e=>{
   /* 2026-12-29.062000: تحديث الـSW مينفعش يجيب نسخة جديدة من التطبيق لوحده —
@@ -44,7 +44,17 @@ self.addEventListener('fetch',e=>{
       const UPD=/[?&](upd=1|v=\d+)(&|$)/.test(u.search);
       if(UPD){
         e.respondWith(fetch(u.href,{cache:'no-store'}).then(r=>{
-          const c=r.clone();caches.open(V).then(x=>x.put('index.html',c));return r;
+          /* 2026-12-31.225000: الكاش ميتكتبش غير لما الرد سليم وفيه التطبيق نفسه —
+             عشان مفيش صفحة خطأ أو نسخة ناقصة تتحفظ مكان index.html */
+          try{
+            if(r&&r.ok){
+              const c1=r.clone(),c2=r.clone();
+              c2.text().then(t=>{
+                if(t&&t.indexOf("const BUILD=")>=0)caches.open(V).then(x=>x.put('index.html',c1));
+              }).catch(()=>{});
+            }
+          }catch(e){}
+          return r;
         }).catch(()=>caches.match('index.html').then(r=>r||caches.match('./'))));
         return;
       }
