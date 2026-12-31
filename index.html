@@ -711,6 +711,10 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 #view .card .scroll>table.drep.r2 td.mcell .mbox{width:100%;min-width:0;box-sizing:border-box;display:block;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font:inherit;font-size:12.5px;line-height:1.7;color:var(--ink);background:#fff;resize:vertical;text-align:right;overflow:hidden}
 #view .card .scroll>table.drep.r2 td.mcell .mtxt{font-size:12px;line-height:1.7;color:var(--ink);white-space:pre-wrap}
 #view .card .scroll>table.drep.r2 tr.mtext th.lblc{vertical-align:top;padding-top:9px!important}
+/* وش الكارت الأخضر + شريط التاريخ بياخدوا عرض الكارت كله من الطرف للطرف
+   (كان فيه فراغ ~31px من ناحية الشمال لأن max-width:100% كان بيمنع الهوامش السالبة) */
+body.daymode #view .card>.dhead,body.daymode #view .card>b:first-child{max-width:none!important;margin-left:-15px!important;margin-right:-15px!important}
+body.daymode #view .card>.dhead small:nth-of-type(2){max-width:none!important}
 /* عمود المتوسط: نفس حدود باقي الخلايا (قبل كده كان فاضي من غير خطوط) */
 #view .card .scroll>table.drep.r2 td.avgc{background:var(--card)!important;border:1px solid var(--line)!important;color:var(--ink)!important}
 </style>
@@ -2667,7 +2671,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.209300';
+const BUILD='2026-12-31.209400';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
