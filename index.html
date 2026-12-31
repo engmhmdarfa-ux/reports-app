@@ -2815,7 +2815,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.256000';
+const BUILD='2026-12-31.257000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4341,7 +4341,7 @@ function render(){
   try{__hdRun()}catch(e){}
   if(tab=='addons'){$('view').innerHTML=addonsPage();}
   if(tab=='leaves'){$('view').innerHTML=leaveTab();}
-  if(tab=='devs'){$('view').innerHTML=devTab();}
+  if(tab=='devs'){$('view').innerHTML=devTab();try{if(window.__joinLoad)window.__joinLoad()}catch(e){}}
   document.body.classList.toggle('devsmode',tab=='devs');
   document.body.classList.toggle('leavesmode',tab=='leaves');
   document.body.classList.toggle('wide',tab!='home');
@@ -10876,6 +10876,24 @@ function devTab(){
   if(on.length>1)h+='<div class="devwarn">⚠ فيه أكتر من جهاز شغال دلوقتي — أي حد فيهم بيكتب على نفس البيانات، فالتعديلات ممكن تتغطى.</div>';
   else h+='<div class="devok">جهاز واحد بس شغال دلوقتي.</div>';
   h+='</div>';
+  /* 2026-12-31.257000: قسم طلبات الدخول */
+  var __jl=(window.__joinList||[]);
+  h+='<div class="card"><b>بيطلوا الدخول'+(__jl.length?(' ('+__jl.length+')'):'')+'</b>'
+    +'<small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">'+(__jl.length?'حسابات جديدة بتستنى موافقتك قبل ما تدخل.':'مفيش طلبات دلوقتي.')+'</small>'
+    +(window.__joinList===undefined?'':'')
+    +__jl.map(function(x){
+      var dt='';try{dt=x.at?new Date(x.at).toLocaleString('en-GB'):''}catch(e){}
+      return '<div class="devrow"><div class="devl">'
+        +'<i class="devmeta" dir="ltr" style="font-weight:800;color:#214332">'+safe(String(x.em||x.uid||''))+'</i>'
+        +(x.c?'<i class="devmeta">كود التفعيل: <b dir="ltr">'+safe(String(x.c))+'</b></i>':'')
+        +(dt?'<i class="devmeta">'+safe(dt)+'</i>':'')+'</div>'
+        +'<div class="devm"><div style="display:flex;gap:6px">'
+        +'<button class="devkick" data-jid="'+safe(String(x.id))+'" data-jok="1">موافقة</button>'
+        +'<button class="devkick" data-jid="'+safe(String(x.id))+'" data-jno="1">رفض</button>'
+        +'</div></div></div>';
+    }).join('')
+    +'</div>';
+
   h+='<div class="card"><b>الأجهزة المتصلة</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">كل جهاز فتح التطبيق بيتسجل لوحده. غيّر الاسم من الخانة عشان تفرّق بينهم.</small>'
     +list.map(d=>{
         const mt=[d.model,d.os,(d.bat!==''&&d.bat!==undefined)?d.bat+'%':''].filter(Boolean).join(' · ');
@@ -13652,7 +13670,8 @@ function rep2(d,pr){
   return h+'</div>';
 }
 
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-dtab],[data-wtab],[data-st],[data-cdel],[data-fm],[data-spk],[data-feed],[data-flsave],[data-flnew],[data-flcancel],[data-flm],[data-line],[data-day],[data-print],[data-save],#prev,#next,#menuBtn,[data-bk],[data-bk2],[data-bk3],[data-upd],[data-apkupd],[data-wtxsay]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-dtab],[data-wtab],[data-st],[data-cdel],[data-fm],[data-spk],[data-feed],[data-flsave],[data-flnew],[data-flcancel],[data-flm],[data-line],[data-day],[data-print],[data-save],#prev,#next,#menuBtn,[data-bk],[data-bk2],[data-bk3],[data-upd],[data-apkupd],[data-wtxsay],[data-jok],[data-jno]');if(!t)return;
+  if(t.dataset&&(t.dataset.jok!==undefined||t.dataset.jno!==undefined)){try{window.__joinDecide(t.getAttribute('data-jid'),t.dataset.jok!==undefined?1:0)}catch(x){}return}
   if(t.dataset&&t.dataset.wtxsay!==undefined){try{wtsayToggle()}catch(x){}return}
   if(t.dataset&&t.dataset.apkupd!==undefined){try{window.__askUpdate&&window.__askUpdate()}catch(x){}return}
   const __st=t.dataset&&t.dataset.st;
@@ -15727,9 +15746,10 @@ window.__signup=function(){
           const uid=String((u9||{}).uid||'');
           try{const v=String(__vid()||'');if(v)__vOwnMark(v,uid)}catch(e){}
           try{localStorage.removeItem('__loggedOut')}catch(e){}
-          try{const db=window.__db;if(db){db.collection('kv_'+__vid()).doc('boss').set({uid:uid}).catch(function(){})}}catch(e){}
+          var __bossDone=Promise.resolve();
+          try{const db=window.__db;if(db){__bossDone=db.collection('kv_'+__vid()).doc('boss').set({uid:uid}).catch(function(){})}}catch(e){}
           /* 2026-12-31.256000: لو دخل بكود تفعيل يبقى خلاص مش محتاج تأكيد إيميل، والعكس */
-          if(cd){try{window.__actGrant()}catch(e){}}
+          if(cd){__bossDone.then(function(){try{window.__joinRequest(cd).then(function(j){try{if(j&&j.ok)window.__showPending()}catch(e){}})}catch(e){}})}
           else{try{if(u9&&u9.sendEmailVerification)u9.sendEmailVerification().catch(function(){})}catch(e){}}
           try{localStorage.setItem('__actCode',cd)}catch(e){}
           try{o.remove()}catch(e){}
@@ -15752,6 +15772,114 @@ window.__signup=function(){
         create();
       });
     };
+  }catch(e){}
+};
+
+/* ===== 2026-12-31.257000: طلبات الدخول — موافقة صاحب المحطة ===== */
+window.__joinList=[];window.__joinLoadT=0;
+window.__joinLoad=function(force){
+  try{
+    if(typeof __isMainAcct==='function'&&!__isMainAcct())return;
+    var now=Date.now();
+    if(!force&&now-(Number(window.__joinLoadT)||0)<15000)return;
+    window.__joinLoadT=now;
+    var db=null;try{db=__db||window.__db}catch(e){db=window.__db||null}
+    if(!db)return;
+    db.collection('codes').get().then(function(q){
+      var a=[];
+      q.forEach(function(d){
+        var o={};try{o=d.data()||{}}catch(e){o={}}
+        if(String(o.st||'')!=='join')return;
+        if(String(o.r||''))return;
+        var ex=Number(o.exp||0);if(ex>0&&Date.now()>ex)return;
+        a.push({id:String(d.id||''),em:String(o.em||''),uid:String(o.uid||''),c:String(o.c||''),at:Number(o.at||0)});
+      });
+      a.sort(function(x,y){return y.at-x.at});
+      window.__joinList=a;
+      try{if(typeof tab!=='undefined'&&tab==='devs')render()}catch(e){}
+    }).catch(function(){});
+  }catch(e){}
+};
+window.__joinDecide=function(id,ok){
+  try{
+    if(typeof __isMainAcct==='function'&&!__isMainAcct()){__corrNotice('الموافقة من حساب المحطة بس');return}
+    var db=null;try{db=__db||window.__db}catch(e){db=window.__db||null}
+    if(!db)return;
+    var uid='';try{var au=__authGet();uid=String((au&&au.currentUser&&au.currentUser.uid)||'')}catch(e){}
+    /* 2026-12-31.257000: القواعد allow update:false — القرار بيبقى مستند جديد: <jid>a موافقة و<jid>b رفض */
+    var myv2='';try{myv2=String(__vid()||'')}catch(e){myv2=''}
+    var did=String(id)+(ok?'a':'b');
+    var row=null;for(var i=0;i<(window.__joinList||[]).length;i++){if(window.__joinList[i].id===String(id)){row=window.__joinList[i];break}}
+    db.collection('codes').doc(did).set({v:myv2,by:uid,st:(ok?'ok':'no'),jid:String(id),em:(row?String(row.em||''):''),ruid:(row?String(row.uid||''):''),at:Date.now(),exp:0,r:''}).then(function(){
+      try{db.collection('codes').doc(String(id)).delete().catch(function(){})}catch(e){}
+      window.__joinList=(window.__joinList||[]).filter(function(x){return x.id!==String(id)});
+      try{if(typeof tab!=='undefined'&&tab==='devs')render()}catch(e){}
+    }).catch(function(e){__corrNotice('مقدرتش أسجّل الرد\n'+String((e&&e.code)||e))});
+  }catch(e){}
+};
+function __joinId(){try{return String(window.localStorage.getItem('__joinId')||'')}catch(e){return ''}}
+window.__joinId=__joinId;
+function __joinRequest(cd){
+  return new Promise(function(res){
+    try{
+      var au=__authGet();var u=au&&au.currentUser;
+      if(!u){res({ok:false,msg:'لازم تكون مسجل دخول'});return}
+      var db=null;try{db=__db||window.__db}catch(e){db=window.__db||null}
+      if(!db){res({ok:false,msg:'محتاج نت عشان أبعت الطلب'});return}
+      var jid='j'+Math.random().toString(36).slice(2,10);
+      var myv9='';try{myv9=String(__vid()||'')}catch(e){myv9=''}
+      /* القواعد بتشترط وجود مستند boss للخزنة قبل إنشاء أي كود — بنتأكد منه الأول */
+      var boss9=Promise.resolve();
+      try{boss9=db.collection('kv_'+myv9).doc('boss').set({uid:String(u.uid||'')}).catch(function(){})}catch(e){}
+      boss9.then(function(){return db.collection('codes').doc(jid).set({v:myv9,by:String(u.uid||''),st:'join',uid:String(u.uid||''),em:String(u.email||''),c:String(cd||''),at:Date.now(),exp:(Date.now()+7*24*3600*1000),r:''}).then(function(){
+        try{window.localStorage.setItem('__joinId',jid)}catch(e){}
+        try{db.collection('kv_'+__vid()).doc('join').set({id:jid,at:Date.now()}).catch(function(){})}catch(e){}
+        res({ok:true,id:jid});
+      })}).catch(function(e){res({ok:false,msg:'مقدرتش أسجّل الطلب ('+String((e&&e.code)||e)+') — كلم صاحب المحطة'})});
+    }catch(e){res({ok:false,msg:'حصل خطأ في تسجيل الطلب'})}
+  });
+}
+window.__joinRequest=__joinRequest;
+function __pendClear(){try{if(window.__pdT){clearInterval(window.__pdT);window.__pdT=null}}catch(e){}}
+window.__hidePending=function(){__pendClear();try{var o=document.getElementById('pdOv');if(o)o.remove()}catch(e){}};
+window.__showPending=function(){
+  try{
+    __pendClear();
+    try{__hideLogin()}catch(e){}
+    try{__hideGate()}catch(e){}
+    var old=document.getElementById('pdOv');if(old)old.remove();
+    var o=document.createElement('div');o.id='pdOv';o.className='impov';
+    o.style.background='var(--bg)';o.style.zIndex='99999';o.style.alignItems='center';
+    o.innerHTML='<div class="impbox" style="max-width:360px;text-align:center">'
+      +'<b style="font-size:17px">طلبك مستني موافقة صاحب المحطة</b>'
+      +'<div style="font-size:12.5px;color:#6E857A;line-height:1.95;margin-top:9px">الحساب اتعمل، والطلب وصل.<br>أول ما صاحب المحطة يوافق، التطبيق هيفتح لوحده.<br><b id="pdMail" dir="ltr" style="color:#214332;display:inline-block;margin-top:4px"></b></div>'
+      +'<div id="pdMsg" style="display:none;margin-top:10px;font-size:12.5px;font-weight:800;line-height:1.75"></div>'
+      +'<button type="button" class="impb" id="pdCheck" style="margin-top:12px;width:100%">تحقق من الموافقة</button>'
+      +'<button type="button" class="impb sec" id="pdOut" style="margin-top:8px;width:100%">خروج</button>'
+      +'<div style="font-size:11px;color:#6E857A;margin-top:9px;line-height:1.85">مفيش وصول لبياناتك قبل الموافقة.</div></div>';
+    document.body.appendChild(o);
+    var em='';try{var au0=__authGet();em=String((au0&&au0.currentUser&&au0.currentUser.email)||'')}catch(e){}
+    var mEl=document.getElementById('pdMail');if(mEl)mEl.textContent=em;
+    var msg=function(t,ok){var e=document.getElementById('pdMsg');if(!e)return;e.style.display='block';e.textContent=String(t||'');e.style.color=ok?'#214332':'#B4442F'};
+    var jid=__joinId();
+    var check=function(){
+      try{
+        var db=null;try{db=__db||window.__db}catch(e){db=window.__db||null}
+        if(!db){msg('محتاج نت عشان أتأكد',false);return}
+        if(!jid){msg('مفيش طلب مسجل على الجهاز — اعمل حساب جديد بكود تفعيل',false);return}
+        db.collection('codes').doc(jid+'a').get().then(function(da){
+          if(da&&da.exists){__actGrant();__hidePending();try{__enter()}catch(e){};return}
+          return db.collection('codes').doc(jid+'b').get().then(function(db2){
+            if(db2&&db2.exists){msg('صاحب المحطة رفض الطلب — كلمه لو ده مش مقصود',false);return}
+            msg('لسه مستني موافقة صاحب المحطة…',false);
+          });
+        }).catch(function(){msg('مش قادر أقرا حالة الطلب — اتأكد من النت',false)});
+      }catch(e){}
+    };
+    var ck=document.getElementById('pdCheck');if(ck)ck.onclick=check;
+    var ou=document.getElementById('pdOut');
+    if(ou)ou.onclick=function(){try{__hidePending();var au=__authGet();if(au&&au.currentUser&&au.signOut)au.signOut().then(function(){try{__showLogin('')}catch(e){}}).catch(function(){try{__showLogin('')}catch(e){}});else __showLogin('')}catch(e){}};
+    window.__pdT=setInterval(check,8000);
   }catch(e){}
 };
 
@@ -15801,6 +15929,7 @@ function __gateClear(){try{if(window.__gtT){clearInterval(window.__gtT);window._
 window.__hideGate=function(){__gateClear();try{var o=document.getElementById('gtOv');if(o)o.remove()}catch(e){}};
 window.__showGate=function(mail){
   try{
+    if(typeof __joinId==='function'&&__joinId()){try{window.__showPending()}catch(e){};return}
     __gateClear();
     try{__hideLogin()}catch(e){}
     var old=document.getElementById('gtOv');if(old)old.remove();
@@ -15854,10 +15983,13 @@ window.__showGate=function(mail){
       if(cd.length!==6){msg('الكود ٦ أرقام',false);return}
       go.disabled=true;go.textContent='بيتأكد…';
       __checkActCode(cd,em).then(function(r){
-        go.disabled=false;go.textContent='دخول بالكود';
-        if(!r.ok){msg(r.msg,false);return}
-        __actGrant();__hideGate();
-        try{__enter()}catch(e){}
+        if(!r.ok){go.disabled=false;go.textContent='دخول بالكود';msg(r.msg,false);return}
+        go.textContent='بيبعت الطلب…';
+        __joinRequest(cd).then(function(j){
+          go.disabled=false;go.textContent='دخول بالكود';
+          if(!j.ok){msg(j.msg,false);return}
+          __hideGate();__showPending();
+        });
       });
     };
     var out=document.getElementById('gtOut');
