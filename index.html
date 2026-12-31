@@ -2759,7 +2759,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.214000';
+const BUILD='2026-12-31.215000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4199,7 +4199,13 @@ function render(){
   const w=week(),age=ageOf(w[0].k);
   if($('wk'))$('wk').style.display=(tab=='eggs'||tab=='devs'||tab=='leaves'||tab=='vault'||tab=='codes'||tab=='secrets')?'none':'';
   try{if($('bldTag'))$('bldTag').textContent='نسخة .'+((String(BUILD).match(/(\d{6})$/)||[String(BUILD)])[0])}catch(e){}
+  /* 2026-12-31.215000: على شاشة الأوزان السطر بيبقى مضغوط في سطر واحد */
+  if(tab==='wts'){
+    const sd=k=>String(k).slice(8,10)+'/'+String(k).slice(5,7);
+    $('wk').textContent='السبت '+sd(w[0].k)+' ← الجمعة '+sd(w[6].k)+' · أسبوع '+(__wkOf($('date').value)||'—')+' · يوم '+dyNo($('date').value);
+  }else{
   $('wk').textContent='الأسبوع: السبت '+w[0].k+' ← الجمعة '+w[6].k+' — رقم الأسبوع '+(__wkOf($('date').value)||'—')+' · اليوم رقم '+dyNo($('date').value);
+  }
   /* 2026-12-29.030000 */
   var __ageShow=age;
   try{var __wi=__weekIn($('date').value);if(__wi>0)__ageShow=String(__wi)}catch(e){}
@@ -5696,8 +5702,6 @@ function wtxPrevHTML(){
     +'<span style="display:flex;gap:6px;align-items:center">'
     +'<button type="button" class="wtxgen wtsaybtn" data-wtxsay="1">'+WTSAYICON+' اقرا</button>'
     +'<button class="wtxgen" data-genclose="1">مسح الكل</button></span></div>'
-    +'<div class="wkhint" style="margin:0 0 8px">محفوظة لكل عنبر لوحده، وبتتغير لما تولّد نفس العنبر تاني · '
-    +(sex==='m'?'كل وزن سطر لوحده وتقدر تعدّل أي وزن':'تقدر تعدّل أي عدد والأرقام بتتحسب على اللي في الشاشة')+' · مش بتدخل التقرير الأسبوعي</div>'
     +'<div class="penwrap">'+cards+'</div></div>';
 }
 
@@ -11924,7 +11928,7 @@ function wtsTab(){
   const wtbar=`<div style="display:flex;gap:8px;margin:0 2px 8px">`
     +`<button class="wtxgen" data-wtcopy="1" style="flex:1;padding:10px 8px">نسخ الأوزان</button>`
     +`<button class="wtxgen" data-wtwa="1" style="flex:1;padding:10px 8px">واتساب</button></div>`;
-  return __wtCurve()+ent+seg+head+wtbar+prev+empty+note;
+  return ent+seg+head+wtbar+prev+empty+note;
 }
 /* ===== الأوزان الأسبوعية: الأرقام اللي بيكتبها هو بس ===== */
 let WTSSAT=null;
@@ -14957,6 +14961,19 @@ main,#view{max-width:100%;overflow-x:clip}
 <style id="wtsmint">
 /* ---- SOFT MINT: weights screen only. The daily and weekly reports keep their old look exactly. ---- */
 body.wtsmode{background:#f4f7f6!important;color:#0c1a17!important}
+/* 2026-12-31.215000: هيدر شاشة الأوزان مضغوط — نفس المعلومات في مساحة أقل */
+body.wtsmode header.top{padding:8px 12px 10px!important;border-radius:0 0 16px 16px!important}
+body.wtsmode header.top>div>label{margin-top:4px!important;padding:4px 8px!important;font-size:10.5px!important}
+body.wtsmode #stChip{margin:0!important;padding:2px 8px!important;font-size:10.5px!important}
+body.wtsmode .lkrow{margin:2px 0 0!important;line-height:1!important}
+body.wtsmode #zoomrow{margin:2px 0 2px!important}
+body.wtsmode #date{margin-top:4px!important;padding:3px 8px!important;font-size:11.5px!important;border-radius:9px!important}
+body.wtsmode #prev,body.wtsmode #next{padding:0 8px!important;font-size:12px!important;border-radius:9px!important;min-height:0!important}
+body.wtsmode #day{font-size:11px!important;margin-inline-start:3px!important}
+body.wtsmode #ageRow{margin-top:4px!important;gap:6px!important}
+body.wtsmode #ageRow label{font-size:11px!important;margin-top:0!important;padding:0!important;background:none!important;color:#fff!important;border-radius:0!important}
+body.wtsmode #age{width:44px!important;font-size:12.5px!important;padding:1px 5px!important;border-radius:8px!important}
+body.wtsmode #wk{margin-top:3px!important;font-size:10.5px!important;line-height:1.35!important;font-weight:700!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;padding:0!important;background:none!important;border:0!important;color:#eaf5ef!important}
 body.wtsmode .card{background:#ffffff!important;border:1px solid #e4ece9!important;border-radius:16px!important;padding:13px!important;box-shadow:none!important}
 body.wtsmode .card[style*="d9b969"]{border:2px dashed #bfe0d5!important;background:#f6fbf9!important}
 body.wtsmode .print{background:#f4f7f6!important;color:#0c1a17!important;border:1px solid #e4ece9!important;border-radius:10px!important;font-weight:800!important}
