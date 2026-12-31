@@ -2307,18 +2307,40 @@ function __migrate(){
 __migrate();
 (function(){
   if(!__RAWSTORE)return;
+  /* ===== 2026-12-31.266000: كل بيانات على الجهاز مربوطة بصاحبها — الحساب التاني مايشوفهاش ===== */
+  var __ownNow=function(){try{return String(__RAWSTORE.getItem('__dataOwner')||'')}catch(e){return ''}};
+  var __ownK=function(k){var o=__ownNow();var sk=__sk(k);return o?(o+'|'+sk):sk};
+  var __ownStrip=function(p){var o=__ownNow();if(!o)return p;if(p.indexOf(o+'|')===0)return p.slice(o.length+1);return null};
+  window.__ownNow=__ownNow;
+  window.__claimLegacy=function(owner){
+    try{
+      if(!owner)return;
+      var ks=[];for(var i=0;i<__RAWSTORE.length;i++){var k=__RAWSTORE.key(i);if(k)ks.push(k)}
+      for(var j=0;j<ks.length;j++){
+        var p=ks[j];
+        if(p.indexOf('|')>=0)continue;
+        if(p.indexOf('__')===0||p.indexOf('dev')===0||p.indexOf('lg:')===0||p.indexOf('member_')===0)continue;
+        var isD=false;try{isD=__isDataKey(p)}catch(e){isD=false}
+        if(!isD&&!/^st[1-8]:/.test(p)&&!/^v[a-z0-9]+:/.test(p))continue;
+        var v=__RAWSTORE.getItem(p);
+        if(v===null)continue;
+        try{__RAWSTORE.setItem(owner+'|'+p,v);__RAWSTORE.removeItem(p)}catch(e){}
+      }
+    }catch(e){}
+  };
   var shim={
-    getItem:function(k){k=String(k);var v=__RAWSTORE.getItem(__sk(k));
-      if(v===null&&__isDataKey(k)&&String(k).indexOf('member_')!==0&&!__isVaultAcct()&&__curSt()===__myOwnerSt()){try{v=__RAWSTORE.getItem(k)}catch(e){}}
+    getItem:function(k){k=String(k);var v=__RAWSTORE.getItem(__ownK(k));
+      if(v===null&&!__ownNow()&&__isDataKey(k)&&String(k).indexOf('member_')!==0&&!__isVaultAcct()&&__curSt()===__myOwnerSt()){try{v=__RAWSTORE.getItem(k)}catch(e){}}
       return v},
-    setItem:function(k,v){__RAWSTORE.setItem(__sk(k),String(v))},
-    removeItem:function(k){__RAWSTORE.removeItem(__sk(k))},
+    setItem:function(k,v){__RAWSTORE.setItem(__ownK(k),String(v))},
+    removeItem:function(k){__RAWSTORE.removeItem(__ownK(k))},
     key:function(i){var ks=shim.__keys();return (i>=0&&i<ks.length)?ks[i]:null},
     clear:function(){var ks=shim.__keys();for(var i=0;i<ks.length;i++)shim.removeItem(ks[i])},
     __keys:function(){
       var out=[],seen={},cur=__curSt(),pre=__stPrefix(),vault=__isVaultAcct();
       for(var i=0;i<__RAWSTORE.length;i++){
-        var p=__RAWSTORE.key(i);if(!p)continue;
+        var rawp=__RAWSTORE.key(i);if(!rawp)continue;
+        var p=__ownStrip(rawp);if(p===null)continue;
         if(p.indexOf(pre)===0&&p.length>pre.length){var nm=p.slice(pre.length);if(!seen[nm]){seen[nm]=1;out.push(nm)}continue}
         if(/^st[1-8]:/.test(p))continue;
         if(/^v[a-z0-9]+:/.test(p))continue;
@@ -2803,6 +2825,41 @@ function __flush(){if(!__col||!__q.size)return;
 function __resend(){try{const p=JSON.parse(window.localStorage.getItem('pend')||'[]');if(!p.length||!__col||!__cache)return;
   p.forEach(function(k){if(String(k).indexOf('__')===0)return;if(__cache.has(k))__q.set(__sk(k),__cache.get(k))});
   if(__q.size){clearTimeout(__qt);__qt=setTimeout(__flush,600)}}catch(e){}}
+/* ===== 2026-12-31.266000: عزل بيانات كل حساب على الجهاز ===== */
+/* صاحب البيانات على الجهاز بيتسجّل أول دخول — وأي حساب تاني بيبقى ليه مساحة لوحده */
+function __acctGuard(){
+  try{
+    var au=null;try{au=(typeof __authGet==='function')?__authGet():null}catch(e){au=null}
+    if(!au||!au.currentUser)return;
+    var cur='';try{cur=String(__vid()||'')}catch(e){cur=''}
+    if(!cur)return;
+    var R=null;try{R=window.__RAWSTORE||null}catch(e){R=null}
+    if(!R)return;
+    var last=String(R.getItem('__dataOwner')||'');
+    if(last===cur)return;
+    var __reloadOnce=function(){
+      try{
+        var __rk='acctReload:'+cur,__ss=null;try{__ss=window.sessionStorage}catch(e){__ss=null}
+        if(__ss&&__ss.getItem(__rk)!=='1'){try{__ss.setItem(__rk,'1')}catch(e){};location.replace(location.pathname+location.search);return true}
+      }catch(e){}
+      return false;
+    };
+    if(!last){
+      if(/^st[1-8]$/.test(cur)){try{window.__claimLegacy(cur)}catch(e){}}
+      try{R.setItem('__dataOwner',cur)}catch(e){}
+      try{__cache.clear()}catch(e){}
+      __reloadOnce();
+      return;
+    }
+    try{window.__claimLegacy(last)}catch(e){}
+    try{R.setItem('__dataOwner',cur)}catch(e){}
+    try{__cache.clear()}catch(e){}
+    try{__q.clear()}catch(e){}
+    try{window.__cloudV={}}catch(e){}
+    __reloadOnce();
+  }catch(e){}
+}
+window.__acctGuard=__acctGuard;
 var __memSyncT=null;
 function __put(k,v){if(String(k).indexOf('member_')===0){clearTimeout(__memSyncT);__memSyncT=setTimeout(function(){try{__memSync()}catch(e){}},900)}
 if(window.__blockWrites&&__isDataKey(k))return;if(window.__devPendNow&&__isDataKey(k))return;if(__col&&!window.__loaded&&__isDataKey(k))return;try{window.localStorage.setItem(k,v)}catch(e){}if(__isDataKey(k)){try{window.localStorage.setItem('__src:'+k,__srcTag())}catch(e){}}
@@ -2835,7 +2892,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.265000';
+const BUILD='2026-12-31.266000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -14536,6 +14593,7 @@ async function __go(){
   try{__stGuard()}catch(e){}
   if(window.__needReload){try{location.reload();return}catch(e){}}
   try{__vaultMigrate()}catch(e){}
+  try{__acctGuard()}catch(e){}
   __hydrate();
   try{if(!window.__booted){__app(__LS);window.__booted=1}}catch(e){console.error('boot',e)}
   try{
