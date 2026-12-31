@@ -2081,9 +2081,11 @@ var __OWNER_ST='5';
 function __curSt(){try{var v=window.localStorage.getItem('__st');return /^[1-8]$/.test(v||'')?v:__OWNER_ST}catch(e){return __OWNER_ST}}
 function __authEmail(){try{var u=(typeof __authGet==='function')?__authGet():null;return u&&u.currentUser?String(u.currentUser.email||''):''}catch(e){return ''}}
 /* 2026-12-29.010000: علامة الخزنة ماتتحسبش غير لو الحساب الحالي هو صاحبها فعلاً */
-function __isVaultAcct(){try{var f=String(window.localStorage.getItem('__vault')||'');var em=String(__authEmail()||'');var lc=em?String(em.split('@')[0]).split('.')[0]:'';if(f&&f!=='0'&&f!=='1'){if(!em)return true;return lc===f}if(em)return /^v/.test(lc)}catch(e){}return false}
+function __isVaultAcct(){try{if(typeof __cvOf==='function'&&__cvOf())return false}catch(e0){}try{var f=String(window.localStorage.getItem('__vault')||'');var em=String(__authEmail()||'');var lc=em?String(em.split('@')[0]).split('.')[0]:'';if(f&&f!=='0'&&f!=='1'){if(!em)return true;return lc===f}if(em)return /^v/.test(lc)}catch(e){}return false}
 function __vaultPrefix(){
   try{
+    /* حساب كود تابع لخزنة شخصية: نفس بادئة صاحب الخزنة */
+    if(typeof __cvOf==='function'&&__cvOf())return '';
     var f=String(window.localStorage.getItem('__vault')||'');
     var em=String(__authEmail()||'');
     var lc=em?String(em.split('@')[0]).split('.')[0]:'';
@@ -2117,10 +2119,25 @@ function __isDataKey(k){
   return true;
 }
 /* ===== 2026-12-29.004900: كل محطة في مكان تخزين منفصل ===== */
+function __cvOf(){
+  try{
+    var cv=String(window.localStorage.getItem('__cv')||'');
+    if(!cv)return '';
+    var ce=String(window.localStorage.getItem('__cvem')||'');
+    var au=(typeof __authGet==='function')?__authGet():null;
+    var em=au&&au.currentUser?String(au.currentUser.email||''):'';
+    if(!em||!ce)return '';
+    return (em.toLowerCase()===ce.toLowerCase())?cv:'';
+  }catch(e){return ''}
+}
+window.__cvOf=__cvOf;
 function __vid(){
   try{
     var u=(typeof __authGet==='function')?__authGet():null;
     var m=u&&u.currentUser?String(u.currentUser.email||''):'';
+    /* 2026-12-31.259000: حساب كود من صاحب خزنة شخصية — الخزنة اللي في مستند الكود */
+    var __cvx=__cvOf();
+    if(__cvx&&/^u/.test(__cvx))return __cvx;
     if(m){
       var full=String(m.split('@')[0]);
       var l=String(full.split('.')[0]);
@@ -2815,7 +2832,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.258000';
+const BUILD='2026-12-31.259000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -15711,13 +15728,13 @@ function __codeJoin(aCode,aPw){
       /* 2026-12-31.258000: كود من صاحب خزنة شخصية — المهندس يدخل نفس خزنة صاحب الكود (kv_u<uid>) */
       var __ov=String(o.v||'');
       var isPerMbr=(/^u/.test(__ov));
-      var mail=(isStMbr?('s'+stN):(isPerMbr?__ov:('v'+String(o.vn||o.v))))+'.c'+code+'@reports.app';
+      var mail=(isStMbr?('s'+stN):('v'+String(o.vn||o.v)))+'.c'+code+'@reports.app';
       var au=__authGet();
       if(!au||!au.createUserWithEmailAndPassword){if(msg)msg.textContent='مش عارف أفتح حساب دلوقتي';return}
       au.createUserWithEmailAndPassword(mail,String(pw)).then(function(){
         /* 2026-12-31.234000: كود مالك = صلاحية صاحب المحطة. الأكواد القديمة (بدون kind) بتتعامل كمالك */
       if(isStMbr){if(String(o.kind||'')!=='member')__vOwnMark('st'+stN,(au.currentUser||{}).uid);try{localStorage.removeItem('__vault')}catch(e){}}
-        else if(isPerMbr){if(String(o.kind||'')!=='member')__vOwnMark(__ov,(au.currentUser||{}).uid);try{localStorage.removeItem('__vault')}catch(e){}}
+        else if(isPerMbr){if(String(o.kind||'')!=='member')__vOwnMark(__ov,(au.currentUser||{}).uid);try{localStorage.removeItem('__vault')}catch(e){};try{window.localStorage.setItem('__cv',__ov);window.localStorage.setItem('__cvem',String((au.currentUser||{}).email||mail||''))}catch(e){}}
         else{if(String(o.kind||'')!=='member')__vOwnMark('v'+String(o.vn||o.v),(au.currentUser||{}).uid);try{localStorage.setItem('__vault','v'+String(o.vn||o.v))}catch(e){}}try{__myCodeSet(code)}catch(e){}
         try{localStorage.setItem('__st',isStMbr?stN:__OWNER_ST)}catch(e){}
         try{localStorage.removeItem('__loggedOut')}catch(e){}
@@ -15728,7 +15745,7 @@ function __codeJoin(aCode,aPw){
           au.signInWithEmailAndPassword(mail,String(pw)).then(function(){
             /* 2026-12-31.234000: كود مالك = صلاحية صاحب المحطة. الأكواد القديمة (بدون kind) بتتعامل كمالك */
       if(isStMbr){if(String(o.kind||'')!=='member')__vOwnMark('st'+stN,(au.currentUser||{}).uid);try{localStorage.removeItem('__vault')}catch(e){}}
-            else if(isPerMbr){if(String(o.kind||'')!=='member')__vOwnMark(__ov,(au.currentUser||{}).uid);try{localStorage.removeItem('__vault')}catch(e){}}
+            else if(isPerMbr){if(String(o.kind||'')!=='member')__vOwnMark(__ov,(au.currentUser||{}).uid);try{localStorage.removeItem('__vault')}catch(e){};try{window.localStorage.setItem('__cv',__ov);window.localStorage.setItem('__cvem',String((au.currentUser||{}).email||mail||''))}catch(e){}}
             else{if(String(o.kind||'')!=='member')__vOwnMark('v'+String(o.vn||o.v),(au.currentUser||{}).uid);try{localStorage.setItem('__vault','v'+String(o.vn||o.v))}catch(e){}}try{__myCodeSet(code)}catch(e){}
         try{localStorage.setItem('__st',isStMbr?stN:__OWNER_ST)}catch(e){}
         try{localStorage.removeItem('__loggedOut')}catch(e){}
