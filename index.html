@@ -2761,7 +2761,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.225000';
+const BUILD='2026-12-31.226000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -11743,7 +11743,8 @@ function lvVoiceCard(){
       +'</div>'
       +(!v.name?'<div class="lvf" style="margin-top:8px"><span>الاسم</span><input id="lvVName" placeholder="اكتب الاسم" style="width:100%"></div>':'')
       +hint+pick
-      +'<div class="impacts"><button type="button" class="impb" onclick="window.__lvVoiceOk()">تأكيد</button>'
+      +'<div style="font-size:11.5px;color:#6E857A;line-height:1.6;margin-top:8px">هيتسجل هنا، وبعدها هيفتح مينا مي تسجّله هناك كمان</div>'
+      +'<div class="impacts"><button type="button" class="impb" onclick="window.__lvVoiceOk()">تأكيد وفتح مينا مي</button>'
       +'<button type="button" class="impb sec" onclick="window.__lvVoiceClose()">إلغاء</button></div></div>';
     document.body.appendChild(o);
   }catch(e){}
@@ -11771,8 +11772,32 @@ window.__lvVoiceOk=function(){try{
   if($('lvTo'))$('lvTo').value=v.to;
   window.__lvVoiceClose();
   try{lvDaysUpd()}catch(e){}
-  lvAdd();
+  const __saved=lvAdd();
+  /* 2026-12-31.226000: بعد ما الإجازة تتسجل عندنا — بنحوّله على مينا مي */
+  if(__saved)setTimeout(function(){try{window.__menaOpen()}catch(e){}},350);
 }catch(e){}};
+/* ===== 2026-12-31.226000: التحويل على تطبيق مينا مي (MenaME Plus+) ===== */
+function __menaStore(){return 'https://play.google.com/store/apps/details?id=com.menaitech.mename'}
+function __menaOpen(){
+  const store=__menaStore();
+  let left=false;
+  try{document.addEventListener('visibilitychange',function(){if(document.hidden)left=true},{once:true})}catch(e){}
+  const fallback=function(){
+    if(left)return;
+    try{
+      if(window.AndroidApp&&typeof window.AndroidApp.openUrl==='function'){window.AndroidApp.openUrl(store);return}
+    }catch(e){}
+    let w=null;
+    try{w=window.open(store,'_blank')}catch(e){}
+    if(!w){try{window.location.href=store}catch(e){}}
+  };
+  /* جوه تطبيقنا (WebView) الـintent مش مدعوم وبيطلع صفحة بيضا — بنروح على صفحة المتجر اللي فيها «فتح» */
+  if(window.AndroidApp&&typeof window.AndroidApp.openUrl==='function'){fallback();return}
+  const intent='intent://#Intent;package=com.menaitech.mename;S.browser_fallback_url='+encodeURIComponent(store)+';end';
+  try{window.location.href=intent}catch(e){}
+  setTimeout(fallback,1600);
+}
+window.__menaOpen=__menaOpen;
 function leaveTab(){
   if(__lvMg)return empTab();
   const rows=lvAll().slice().sort(function(a,b){
@@ -11794,7 +11819,8 @@ function leaveTab(){
   const needNew=__lvNew||!emps.length||(!!edName&&!edInList);
   let h='<div class="card lvtop"><div class="lvhd"><b>إجازات المحطة</b>'
     +'<button class="lvmgb" data-lvmg type="button">الموظفين'+(emps.length?' ('+emps.length+')':'')+'</button>'
-    +'<button class="lvmgb" type="button" onclick="window.__lvVoice()" style="margin-inline-start:6px">🎤</button></div>'
+    +'<button class="lvmgb" type="button" onclick="window.__lvVoice()" style="margin-inline-start:6px">🎤</button>'
+    +'<button class="lvmgb menab" type="button" onclick="window.__menaOpen()" style="margin-inline-start:6px;background:#0B5C4B;color:#FFF">مينا مي</button></div>'
     +'<small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">سجّل مين أخد إجازة ومن إمتى لإمتى. الحفظ بيشتغل من غير نت وهيرفع لوحده.</small>'
     +'<div class="lvcount">'+(act?('<b>'+act+'</b> في إجازة النهاردة'):'محدش في إجازة النهاردة')+'</div>'
     +(lvBackToday().length?'<div class="lvret"><div style="font-weight:800;margin-bottom:6px">راجعين النهاردة</div>'+lvBackToday().map(function(r){return '<div class="bkline"><b>'+safe(String(r.n||''))+'</b> راجع النهاردة</div>'}).join('')+'</div>':'')
@@ -11868,15 +11894,15 @@ function lvAdd(){
     const nm=(pick&&pick!=='__new')?String(pick).trim():typed;
     const f=($('lvFrom')||{}).value||'', t=($('lvTo')||{}).value||'';
     const note=String(($('lvNote')||{}).value||'').trim();
-    if(nm.length<2){toast('اختار الاسم');return}
-    if(!f||!t){toast('اختار تاريخ البداية والنهاية');return}
-    if(lvDayCount(f,t)<=0){toast('تاريخ النهاية قبل البداية');return}
+    if(nm.length<2){toast('اختار الاسم');return false}
+    if(!f||!t){toast('اختار تاريخ البداية والنهاية');return false}
+    if(lvDayCount(f,t)<=0){toast('تاريخ النهاية قبل البداية');return false}
     const a=lvAll();
     if(__lvEdit){
       const i=a.findIndex(function(r){return r.id===__lvEdit});
       if(i>=0){a[i]=Object.assign({},a[i],{n:nm,f:f,t:t,note:note,at:Date.now()})}
       __lvEdit='';
-      lvSave(a);toast('اتحفظت الإجازة');render();return;
+      lvSave(a);toast('اتحفظت الإجازة');render();return true;
     }
     a.push({id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),n:nm,f:f,t:t,note:note,at:Date.now()});
     lvSave(a);
@@ -11884,8 +11910,8 @@ function lvAdd(){
       const cb=$('lvSaveEmp');
       if(cb&&cb.checked)empAdd(nm,'');
     }catch(e){}
-    toast('اتسجلت الإجازة');render();
-  }catch(e){try{toast('مقدرتش أحفظ')}catch(x){}}
+    toast('اتسجلت الإجازة');render();return true;
+  }catch(e){try{toast('مقدرتش أحفظ')}catch(x){};return false}
 }
 function lvDel(id){
   try{
