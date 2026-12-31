@@ -2736,7 +2736,12 @@ const __q=new Map();let __qt=null;
 function __flush(){if(!__col||!__q.size)return;
   /* 2026-12-31.241000: مفيش رفع من غير مستخدم مسجل فعلاً — الرفع من غير توكن بيرجع permission-denied مضلل */
   try{var __au0=__authGet();if(!__au0||!__au0.currentUser){clearTimeout(__qt);__qt=setTimeout(__flush,15000);return}}catch(e0){}
-  const items=[...__q];__q.clear();
+  /* 2026-12-31.242000: أي مفتاح ببادئة خزنة تانية (من حساب اتغير) ميتكتبش في الخزنة الحالية */
+  var __pre0='';try{__pre0=String(__stPrefix())}catch(e1){__pre0=''}
+  var __drop=[];
+  const items=[...__q].filter(function(it){var k=String(it[0]);if(__pre0&&k.indexOf(__pre0)!==0&&__isDataKey(k)){__drop.push(k);return false}return true});
+  __q.clear();
+  if(__drop.length){try{window.__staleDrop=__drop.slice(0,6)}catch(e2){}}
   const retry=function(list,ms){list.forEach(function(it){if(!__q.has(it[0]))__q.set(it[0],it[1])});clearTimeout(__qt);__qt=setTimeout(__flush,ms||5000)};
   const ok=function(){window.__upOk=true;window.__cloudState='ok';try{window.localStorage.setItem('syncAt',String(Date.now()));if(window.__syncLineUpd)window.__syncLineUpd()}catch(e){}
     try{const p=JSON.parse(window.localStorage.getItem('pend')||'[]').filter(function(k){return items.every(function(it){return it[0]!==k})});window.localStorage.setItem('pend',JSON.stringify(p))}catch(e){};try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){}};
@@ -2805,7 +2810,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.241000';
+const BUILD='2026-12-31.243000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4225,6 +4230,7 @@ function render(){
       <div class="frow"><label>آخر رفع للسحابة</label><b>${(function(){const ck=syncClock();if(ck)return safe(ck);try{return __col?'لسه مرفعتش من الجهاز ده':'مش متسجل على السحابة'}catch(e){return 'مش معروف'}})()}</b></div>
       ${(function(){try{const le=JSON.parse(window.localStorage.getItem('__lastUpErr')||'null');const t=+(window.localStorage.getItem('syncAt')||0);if(le&&le.t>t)return `<div class="frow"><label>حالة الرفع</label><b>فشل — ${safe(String(le.c||'').slice(0,50))}</b></div><div class="frow"><label>مستندات فشلت</label><b>${safe(String((le.k||[]).join(', ')).slice(0,70))}</b></div>${le.p&&le.p.length?`<div class="frow"><label>المسار</label><b dir="ltr" style="font-size:11px">${safe(String(le.p.join(' | ')).slice(0,90))}</b></div>`:''}${le.m?`<div class="frow"><label>نص الخطأ</label><b style="font-size:11px">${safe(String(le.m).slice(0,90))}</b></div>`:''}`}catch(e){}return ''})()}
       <div class="frow"><label>المحطة</label><b>${safe(String(stn||'—'))}</b></div>
+      <div class="frow"><label>المجموعة</label><b dir="ltr" style="font-size:11px">${(function(){try{return safe('kv_'+__vid())}catch(e){return '—'}})()}</b></div>
       ${inAppShell()
         ? ``
         : `<div class="frow"><label>الإشعارات</label><b>${notifLine()}</b></div>
@@ -10312,11 +10318,11 @@ function __codeOwnerName(){
   return '';
 }
 function __myUid(){try{var u=(typeof __authGet==='function')?__authGet():null;return u&&u.currentUser?String(u.currentUser.uid||''):''}catch(e){return ''}}
-function __codeLogAdd(code,nm,vid,rl){
+function __codeLogAdd(code,nm,vid,rl,cs){
   try{
     var a=__codeIdx();
     if(a.some(function(x){return String(x.c)===String(code)}))return;
-    a.unshift({c:String(code),n:String(nm||''),v:String(vid||''),at:Date.now(),st:'on',by:__myUid(),bn:__codeOwnerName(),r:String(rl||'')});
+    a.unshift({c:String(code),n:String(nm||''),v:String(vid||''),at:Date.now(),st:'on',by:__myUid(),bn:__codeOwnerName(),r:String(rl||''),cs:String(cs||'')});
     while(a.length>200)a.pop();
     __put('codesidx',JSON.stringify(a));
   }catch(e){}
@@ -10345,7 +10351,7 @@ function codesTab(){
             :safe(String(x.n||'بدون اسم')))+'</b>'
             +(dt?'<i>'+safe(dt)+'</i>':'')
             +(__who?'<u class="cl-by">'+safe(__who)+'</u>':'')
-            +((x.v)?('<u class="cl-mail" dir="ltr">'+safe('v'+String(x.v)+'.c'+String(x.c)+'@reports.app')+'</u>'):'')
+            +((x.v||x.cs)?('<u class="cl-mail" dir="ltr">'+safe((String(x.cs||'')?('s'+String(x.cs)):('v'+String(x.v)))+'.c'+String(x.c)+'@reports.app')+'</u>'):'')
             +('<div class="cl-rolewrap" style="margin-top:6px"><select class="cl-rolein" data-crole="'+safe(String(x.c))+'" aria-label="وظيفة صاحب الكود" style="font:inherit;font-size:11px;font-weight:800;border:1px solid #E4ECE9;border-radius:9px;padding:4px 8px;background:#F7FBF9;color:#214332">'+ADROLES.map(function(r){return '<option value="'+safe(r)+'"'+(String(x.r||'')===r?' selected':'')+'>'+(r||'غير محدد')+'</option>'}).join('')+'</select></div>')
             +'</div></div>'
         +'<div class="cl-acts">'
@@ -14362,6 +14368,11 @@ async function __enter(){ try{__idFix()}catch(e){}; try{var __vu=(typeof __authG
   try{__bossSeed()}catch(e){}
   try{__uidsSeed()}catch(e){}
   try{if(!__col&&typeof __fbInit==='function')__fbInit()}catch(e){}
+  try{
+    var __lv=String('kv_'+__vid()),__pv=String(window.localStorage.getItem('__lastVid')||'');
+    if(__pv&&__pv!==__lv){try{__q.clear();window.localStorage.setItem('pend','[]');window.localStorage.removeItem('__lastUpErr')}catch(e3){}}
+    window.localStorage.setItem('__lastVid',__lv);
+  }catch(e4){}
   try{if(typeof __resend==='function')__resend()}catch(e){} }
 const __lm=document.getElementById('lgMode');
 if(__lm)__lm.addEventListener('click',function(){
@@ -15255,15 +15266,18 @@ function __codeMake(kind){
     var myv='';try{myv=String(__vid()||'')}catch(e){myv=''}
     var own=/^v/.test(myv);
     var vid=own ? myv.replace(/^v/,'') : ('v'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4));
+    /* 2026-12-31.243000: كود الموظف من حساب محطة بيفتح خزنة المحطة نفسها (s5.c<كود>) */
+    var stN=/^st[1-8]$/.test(myv)?myv.slice(2):'';
     var code='';for(var i=0;i<6;i++)code+=String(Math.floor(Math.random()*10));
     var nm='';try{nm=String(prompt('اسم اللي هيستخدم الكود (اختياري)')||'').trim().slice(0,40)}catch(e){nm=''}
     var rl='';try{rl=String(prompt('وظيفته إيه؟ (مدير محطة / نائب مدير المحطة / مهندس / عامل)',String(__adRoleOf(nm)||''))||'').trim().slice(0,30)}catch(e){rl=''}
     if(rl&&ADROLES.indexOf(rl)<0)rl='';
     var bn='';try{bn=String(__codeOwnerName()||'')}catch(e){bn=''}
     __step='حفظ الكود على السحابة';
-    db.collection('codes').doc(code).set({v:vid,exp:0,by:String(au.currentUser.uid||''),vo:(__kind==='owner'?1:0),kind:__kind,n:nm,at:Date.now(),bn:bn,r:rl}).then(function(){
-      try{__codeLogAdd(code,nm,vid,rl)}catch(e){}
-      __corrNotice((__kind==='owner'?'كود مالك: ':'كود موظف: ')+code+'\n\n'+(__kind==='owner'?'ده كود صاحب المحطة — اللي يدخل بيه يبقى صاحب المحطة (يولّد أكواد ويطرد أعضاء).':'ده كود موظف — اللي يدخل بيه يشتغل عادي من غير أي صلاحية إدارة.')+'\n\n'+(own?'الكود بيفتح خزنتك انت، فاللي هيستخدمه هيشتغل على نفس بياناتك.':'الكود بيعمل خزنة لوحده للشخص اللي هيستخدمه، ومش هيشوف بياناتك.')+'\n\nالكود شغال على طول، فاحتفظ بيه.');
+    /* 2026-12-31.243000: v = __vid() بالحرف — القواعد بتشترط data.v == vid()، وvn اسم الخزنة زي الأول، وst رقم المحطة لكود الموظف */
+    db.collection('codes').doc(code).set({v:myv,vn:vid,st:(__kind==='member'?stN:''),exp:0,by:String(au.currentUser.uid||''),vo:(__kind==='owner'?1:0),kind:__kind,n:nm,at:Date.now(),bn:bn,r:rl}).then(function(){
+      try{__codeLogAdd(code,nm,vid,rl,(__kind==='member'?stN:''))}catch(e){}
+      __corrNotice((__kind==='owner'?'كود مالك: ':'كود موظف: ')+code+'\n\n'+(__kind==='owner'?'ده كود صاحب المحطة — اللي يدخل بيه يبقى صاحب المحطة (يولّد أكواد ويطرد أعضاء).':'ده كود موظف — اللي يدخل بيه يشتغل عادي من غير أي صلاحية إدارة.')+'\n\n'+((__kind==='member'&&stN)?'الكود بيفتح خزنة المحطة نفسها — اللي يدخل بيه هيشتغل على بيانات المحطة، من غير أي صلاحية إدارة.':(own?'الكود بيفتح خزنتك انت، فاللي هيستخدمه هيشتغل على نفس بياناتك.':'الكود بيعمل خزنة لوحده للشخص اللي هيستخدمه، ومش هيشوف بياناتك.'))+'\n\nالكود شغال على طول، فاحتفظ بيه.');
       try{render()}catch(e){}
     }).catch(function(e){
       __corrNotice('مقدرتش أحفظ الكود على السحابة\n'+String((e&&e.code)||'')+' '+String((e&&e.message)||e));
@@ -15293,14 +15307,17 @@ function __codeJoin(aCode,aPw){
       if(!d||!d.exists){if(msg)msg.textContent='الكود غلط أو انتهت صلاحيته';return}
       var o=d.data()||{};
       if(!o.v){if(msg)msg.textContent='الكود مش سليم';return}
-      var mail='v'+String(o.v)+'.c'+code+'@reports.app';
+      /* 2026-12-31.243000: كود موظف من حساب محطة -> الموظف يدخل خزنة المحطة نفسها (s5.c<كود>) */
+      var stN=String(o.st||'');
+      var isStMbr=(String(o.kind||'')==='member' && /^[1-8]$/.test(stN));
+      var mail=(isStMbr?('s'+stN):('v'+String(o.vn||o.v)))+'.c'+code+'@reports.app';
       var au=__authGet();
       if(!au||!au.createUserWithEmailAndPassword){if(msg)msg.textContent='مش عارف أفتح حساب دلوقتي';return}
       au.createUserWithEmailAndPassword(mail,String(pw)).then(function(){
         /* 2026-12-31.234000: كود مالك = صلاحية صاحب المحطة. الأكواد القديمة (بدون kind) بتتعامل كمالك */
-      if(String(o.kind||'')!=='member')__vOwnMark('v'+String(o.v),(au.currentUser||{}).uid);
-        try{localStorage.setItem('__vault','v'+String(o.v))}catch(e){}try{__myCodeSet(code)}catch(e){}
-        try{localStorage.setItem('__st',__OWNER_ST)}catch(e){}
+      if(String(o.kind||'')!=='member')__vOwnMark('v'+String(o.vn||o.v),(au.currentUser||{}).uid);
+        if(isStMbr){try{localStorage.removeItem('__vault')}catch(e){}}else{try{localStorage.setItem('__vault','v'+String(o.vn||o.v))}catch(e){}}try{__myCodeSet(code)}catch(e){}
+        try{localStorage.setItem('__st',isStMbr?stN:__OWNER_ST)}catch(e){}
         try{localStorage.removeItem('__loggedOut')}catch(e){}
         try{location.replace(location.pathname+location.search)}catch(e){}
       }).catch(function(e){
@@ -15308,9 +15325,9 @@ function __codeJoin(aCode,aPw){
         if(c==='auth/email-already-in-use'){
           au.signInWithEmailAndPassword(mail,String(pw)).then(function(){
             /* 2026-12-31.234000: كود مالك = صلاحية صاحب المحطة. الأكواد القديمة (بدون kind) بتتعامل كمالك */
-      if(String(o.kind||'')!=='member')__vOwnMark('v'+String(o.v),(au.currentUser||{}).uid);
-            try{localStorage.setItem('__vault','v'+String(o.v))}catch(e){}try{__myCodeSet(code)}catch(e){}
-        try{localStorage.setItem('__st',__OWNER_ST)}catch(e){}
+      if(String(o.kind||'')!=='member')__vOwnMark('v'+String(o.vn||o.v),(au.currentUser||{}).uid);
+            if(isStMbr){try{localStorage.removeItem('__vault')}catch(e){}}else{try{localStorage.setItem('__vault','v'+String(o.vn||o.v))}catch(e){}}try{__myCodeSet(code)}catch(e){}
+        try{localStorage.setItem('__st',isStMbr?stN:__OWNER_ST)}catch(e){}
         try{localStorage.removeItem('__loggedOut')}catch(e){}
             try{location.replace(location.pathname+location.search)}catch(e){}
           }).catch(function(){
