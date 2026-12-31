@@ -2835,7 +2835,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.261000';
+const BUILD='2026-12-31.262000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -15967,22 +15967,46 @@ function __needGate(){
   }catch(e){return false}
 }
 window.__needGate=__needGate;
+function __actDocVerdict(o,em){
+  o=o||{};
+  if(String(o.kind||'')!=='act')return {ok:false,msg:'الكود ده مش كود تفعيل حساب'};
+  if(String(o.r||'')==='used')return {ok:false,msg:'الكود ده اتستخدم خلاص — اطلب كود جديد'};
+  var ex=Number(o.exp||0);if(ex>0&&Date.now()>ex)return {ok:false,msg:'انتهى وقت الكود — اطلب كود جديد من صاحب المحطة'};
+  var em0=String(o.em||'').trim().toLowerCase();
+  if(em0&&em0!==String(em||'').trim().toLowerCase())return {ok:false,msg:'الكود ده متعمل لإيميل تاني — اكتب نفس الإيميل اللي الكود اتعمل عليه'};
+  return {ok:true,msg:''};
+}
+window.__actDocVerdict=__actDocVerdict;
 function __checkActCode(cd,em){
   return new Promise(function(res){
+    var done=false;
+    function fin(o){if(done)return;done=true;res(o)}
+    /* 2026-12-31.262000: لو قراءة SDK فشلت، بنقرا نفس المستند بـREST (fetch) — نفس اللي بيشتغل من بره التطبيق */
+    function byRest(sdkErr){
+      try{
+        var key='';try{key=String((window.__FBCFG&&window.__FBCFG.apiKey)||__FBCFG.apiKey||'')}catch(e){key=''}
+        var prj='reports-app-bebea';try{prj=String((window.__FBCFG&&window.__FBCFG.projectId)||__FBCFG.projectId||prj)}catch(e){}
+        if(!key){fin({ok:false,msg:'مش عارف أتأكد من الكود'+(sdkErr?' ('+sdkErr+')':'')+' — جرّب تاني'});return}
+        var url='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(prj)+'/databases/(default)/documents/codes/'+encodeURIComponent(String(cd))+'?key='+encodeURIComponent(key);
+        fetch(url,{cache:'no-store'}).then(function(r){
+          if(r.status===404){fin({ok:false,msg:'كود التفعيل غلط — اطلب كود من صاحب المحطة'});return}
+          if(!r.ok){fin({ok:false,msg:'مش عارف أتأكد من الكود ('+(sdkErr||'شبكة')+' / rest '+r.status+') — جرّب تاني'});return}
+          return r.json().then(function(j){
+            var f=(j&&j.fields)||{};
+            function g(k){var x=f[k]||{};return (x.stringValue!==undefined?x.stringValue:(x.integerValue!==undefined?Number(x.integerValue):(x.doubleValue!==undefined?x.doubleValue:'')))}
+            fin(__actDocVerdict({kind:g('kind'),exp:Number(g('exp')),em:g('em'),r:g('r')},em));
+          });
+        }).catch(function(){fin({ok:false,msg:'مش عارف أتأكد من الكود ('+(sdkErr||'شبكة')+') — جرّب تاني'})});
+      }catch(e){fin({ok:false,msg:'مش عارف أتأكد من الكود — جرّب تاني'})}
+    }
     try{
       var db=null;try{db=__db||window.__db}catch(e){db=window.__db||null}
-      if(!db){res({ok:false,msg:'محتاج نت عشان أتأكد من الكود'});return}
+      if(!db){byRest('');return}
       db.collection('codes').doc(String(cd)).get().then(function(d){
-        if(!d||!d.exists){res({ok:false,msg:'كود التفعيل غلط — اطلب كود من صاحب المحطة'});return}
-        var o=d.data()||{};
-        if(String(o.kind||'')!=='act'){res({ok:false,msg:'الكود ده مش كود تفعيل حساب'});return}
-        if(String(o.r||'')==='used'){res({ok:false,msg:'الكود ده اتستخدم خلاص — اطلب كود جديد'});return}
-        var ex=Number(o.exp||0);if(ex>0&&Date.now()>ex){res({ok:false,msg:'انتهى وقت الكود — اطلب كود جديد من صاحب المحطة'});return}
-        var em0=String(o.em||'').trim().toLowerCase();
-        if(em0&&em0!==String(em||'').trim().toLowerCase()){res({ok:false,msg:'الكود ده متعمل لإيميل تاني — اكتب نفس الإيميل اللي الكود اتعمل عليه'});return}
-        res({ok:true,msg:''});
-      }).catch(function(){res({ok:false,msg:'مش عارف أتأكد من الكود — اتأكد من النت'})});
-    }catch(e){res({ok:false,msg:'حصل خطأ في التأكد من الكود'})}
+        if(!d||!d.exists){fin({ok:false,msg:'كود التفعيل غلط — اطلب كود من صاحب المحطة'});return}
+        fin(__actDocVerdict(d.data()||{},em));
+      }).catch(function(e){byRest(String((e&&e.code)||(e&&e.message)||'sdk'))});
+    }catch(e){byRest('err')}
   });
 }
 window.__checkActCode=__checkActCode;
@@ -16029,13 +16053,15 @@ window.__showGate=function(mail){
         +'<button type="button" class="impb" id="gtGo" style="margin-top:8px;width:100%;background:#B8860B">دخول بالكود</button>'
       +'</div>'
       +'<div id="gtMsg" style="display:none;margin-top:9px;font-size:12.5px;font-weight:800;text-align:center;line-height:1.75"></div>'
+      +'<button type="button" class="impb sec" id="gtRetry" style="display:none;margin-top:6px;width:100%">جرّب تاني</button>'
       +'<button type="button" class="impb sec" id="gtOut" style="margin-top:9px;width:100%">الإيميل غلط؟ خروج وحساب بإيميل تاني</button>'
       +'<div style="font-size:11px;color:#6E857A;margin-top:8px;line-height:1.8;text-align:center">مفيش وصول لبياناتك قبل ما تفعّل الحساب.</div></div>';
     document.body.appendChild(o);
     var em=String(mail||'');
     if(!em){try{var au0=__authGet();em=String((au0&&au0.currentUser&&au0.currentUser.email)||'')}catch(e){}}
     var mEl=document.getElementById('gtMail');if(mEl)mEl.textContent=em;
-    var msg=function(t,ok){var e=document.getElementById('gtMsg');if(!e)return;e.style.display='block';e.textContent=String(t||'');e.style.color=ok?'#214332':'#B4442F'};
+    var msg=function(t,ok){var e=document.getElementById('gtMsg');if(!e)return;e.style.display='block';e.textContent=String(t||'');e.style.color=ok?'#214332':'#B4442F';
+      try{var rb=document.getElementById('gtRetry');if(rb)rb.style.display=(t&&!ok)?'block':'none'}catch(x){}};
     try{
       var __ve='';try{__ve=String(window.localStorage.getItem('__verErr')||'')}catch(e){__ve=''}
       if(__ve!==''){try{window.localStorage.removeItem('__verErr')}catch(e){};var __vm=__verMsg(__ve);if(__vm)msg(__vm,false)}
@@ -16074,6 +16100,8 @@ window.__showGate=function(mail){
         });
       });
     };
+    var rb2=document.getElementById('gtRetry');
+    if(rb2)rb2.onclick=function(){try{var g2=document.getElementById('gtGo');if(g2)g2.click()}catch(e){}};
     var out=document.getElementById('gtOut');
     if(out)out.onclick=function(){
       try{__hideGate();var u=au&&au.currentUser;if(u&&au.signOut)au.signOut().then(function(){try{__showLogin('')}catch(e){}}).catch(function(){try{__showLogin('')}catch(e){}});else __showLogin('')}catch(e){}
