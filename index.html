@@ -727,11 +727,21 @@ body.wkmode table.rep tbody tr.stdrow>td .sp2 input{background:#fdf2f1!important
 .slipPaper .spFootTxt{text-align:right;font-size:13px;padding:10px 0 24px}
 </style>
 <style id="s210500">
-/* ===== 2026-12-31.210500: زراير صفحة الإضافات — سماوي ومقاسها صغير ===== */
+/* ===== 2026-12-31.211000: زراير صفحة الإضافات — سماوي ومقاسها صغير ===== */
 .adpage button{background:#22B7D6!important;color:#fff!important;border:0!important;width:auto!important;display:inline-block!important;
   padding:6px 14px!important;border-radius:10px!important;font-size:11.5px!important;font-weight:800!important;line-height:1.6!important;
   min-height:0!important;margin:0!important;box-shadow:none!important}
 .adpage button:active{background:#1A9CB8!important}
+/* ===== 2026-12-31.211000: سطر سجل التعديلات — الاسم والوظيفة والكود والقيم ===== */
+#adLog .adlg{padding:9px 0;border-bottom:1px dashed #E4ECE9}
+#adLog .adlg:last-child{border-bottom:0}
+#adLog .adlg1{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#214332}
+#adLog .adlg1 i{font-style:normal;font-weight:700;font-size:11px;color:#3f5f58;background:#EEF5F2;border-radius:7px;padding:1px 7px}
+#adLog .adlg1 u{text-decoration:none;font-size:10.5px;font-weight:700;color:#6E857A}
+#adLog .adlg1 .adlgt{margin-inline-start:auto;font-size:10.5px;font-weight:700;color:#8AA49B}
+#adLog .adlg2{font-size:12px;color:#214332;margin-top:4px;line-height:1.75}
+#adLog .adlg2 b{font-weight:800}
+#adLog .adlg3{font-size:10.5px;color:#8AA49B;margin-top:2px}
 </style>
 <style id="s209100">
 /* ===== .209100: الهيدر الثابت معتم بالكامل وملزوق فوق — الأرقام تعدّي من وراه وما تبانش ===== */
@@ -2094,6 +2104,7 @@ function __isDataKey(k){
   if(k==='pend'||k==='syncAt'||k==='filesSig'||k==='bkAutoAt'||k==='autobk:last')return false;
   if(k==='ayatCache'||k==='qlast'||k==='qseen'||k==='duaIdx'||k==='ayaIdx'||k==='qpos')return false;
   if(k==='learnDay'||k==='learnSeen'||k==='learnTime')return false;
+  if(k.indexOf('lg:')===0)return false;
   return true;
 }
 /* ===== 2026-12-29.004900: كل محطة في مكان تخزين منفصل ===== */
@@ -2748,7 +2759,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.210500';
+const BUILD='2026-12-31.211000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -3603,6 +3614,7 @@ document.addEventListener('click',function(e){
   var cs=e.target&&e.target.closest?e.target.closest('[data-csave]'):null;
   if(cs){var cc2=String(cs.dataset.csave);var el2=document.getElementById('cedit_'+cc2);__codeRename(cc2,el2?el2.value:'');return}
 });
+document.addEventListener('change',function(e){try{var s=e.target&&e.target.closest?e.target.closest('[data-crole]'):null;if(!s)return;__codeRole(String(s.getAttribute('data-crole')||''),String(s.value||''));}catch(x){}});
 document.addEventListener('click',function(e){
   if(e.target&&e.target.closest&&e.target.closest('[data-brkshow]')){BRKSHOW=!BRKSHOW;brkSaveState();render();return}
   if(e.target&&e.target.closest&&e.target.closest('[data-brk]')){BRKROWS=!BRKROWS;if(BRKROWS)BRKSHOW=false;brkSaveState();render();return}
@@ -10076,11 +10088,11 @@ function __codeOwnerName(){
   return '';
 }
 function __myUid(){try{var u=(typeof __authGet==='function')?__authGet():null;return u&&u.currentUser?String(u.currentUser.uid||''):''}catch(e){return ''}}
-function __codeLogAdd(code,nm,vid){
+function __codeLogAdd(code,nm,vid,rl){
   try{
     var a=__codeIdx();
     if(a.some(function(x){return String(x.c)===String(code)}))return;
-    a.unshift({c:String(code),n:String(nm||''),v:String(vid||''),at:Date.now(),st:'on',by:__myUid(),bn:__codeOwnerName()});
+    a.unshift({c:String(code),n:String(nm||''),v:String(vid||''),at:Date.now(),st:'on',by:__myUid(),bn:__codeOwnerName(),r:String(rl||'')});
     while(a.length>200)a.pop();
     __put('codesidx',JSON.stringify(a));
   }catch(e){}
@@ -10109,7 +10121,9 @@ function codesTab(){
             :safe(String(x.n||'بدون اسم')))+'</b>'
             +(dt?'<i>'+safe(dt)+'</i>':'')
             +(__who?'<u class="cl-by">'+safe(__who)+'</u>':'')
-            +((x.v)?('<u class="cl-mail" dir="ltr">'+safe('v'+String(x.v)+'.c'+String(x.c)+'@reports.app')+'</u>'):'')+'</div></div>'
+            +((x.v)?('<u class="cl-mail" dir="ltr">'+safe('v'+String(x.v)+'.c'+String(x.c)+'@reports.app')+'</u>'):'')
+            +('<div class="cl-rolewrap" style="margin-top:6px"><select class="cl-rolein" data-crole="'+safe(String(x.c))+'" aria-label="وظيفة صاحب الكود" style="font:inherit;font-size:11px;font-weight:800;border:1px solid #E4ECE9;border-radius:9px;padding:4px 8px;background:#F7FBF9;color:#214332">'+ADROLES.map(function(r){return '<option value="'+safe(r)+'"'+(String(x.r||'')===r?' selected':'')+'>'+(r||'غير محدد')+'</option>'}).join('')+'</select></div>')
+            +'</div></div>'
         +'<div class="cl-acts">'
         +(window.__codeEdit===x.c
             ?('<button class="cl-kick cl-save" data-csave="'+safe(String(x.c))+'">حفظ</button><button class="cl-kick" data-ccancel="1">إلغاء</button>')
@@ -10149,8 +10163,8 @@ function __codeStatLoad(__force){
         var c=String(d.id||'');if(!c)return;
         live[c]=true;__got++;
         var have=false;for(var i=0;i<a.length;i++){if(String(a[i].c)===c){have=true;break}}
-        if(!have){adds.push({c:c,n:String(o.n||''),v:String(o.v||''),at:Number(o.at||0),st:'on',by:String(o.by||''),bn:String(o.bn||'')});changed=true}
-        else{for(var z=0;z<a.length;z++){if(String(a[z].c)===c){if(!a[z].by&&o.by){a[z].by=String(o.by);changed=true}if(!a[z].bn&&o.bn){a[z].bn=String(o.bn);changed=true}break}}}
+        if(!have){adds.push({c:c,n:String(o.n||''),v:String(o.v||''),at:Number(o.at||0),st:'on',by:String(o.by||''),bn:String(o.bn||''),r:String(o.r||'')});changed=true}
+        else{for(var z=0;z<a.length;z++){if(String(a[z].c)===c){if(!a[z].by&&o.by){a[z].by=String(o.by);changed=true}if(!a[z].bn&&o.bn){a[z].bn=String(o.bn);changed=true}if(!a[z].r&&o.r){a[z].r=String(o.r);changed=true}break}}}
       });
       var st={};
       a.forEach(function(x){
@@ -10204,6 +10218,19 @@ function __codeRename(code,name){
   });
 }
 window.__codeRename=__codeRename;
+/* 2026-12-31.211000: وظيفة صاحب الكود — بتتحفظ على الكود محليًا وعلى السحابة */
+function __codeRole(code,role){
+  try{
+    var r=String(role||'').trim();
+    var a=__codeIdx(),hit=false;
+    a.forEach(function(x){if(String(x.c)===String(code)){x.r=r;hit=true}});
+    if(hit)__put('codesidx',JSON.stringify(a));
+    if(window.__db){try{window.__db.collection('codes').doc(String(code)).set({r:r},{merge:true}).catch(function(){})}catch(e){}}
+    try{toast(r?('الوظيفة: '+r):'الوظيفة اتشالت')}catch(e){}
+    try{render()}catch(e){}
+  }catch(e){}
+}
+window.__codeRole=__codeRole;
 function __codeDel(code){
   return new Promise(function(res){
     try{
@@ -12371,13 +12398,119 @@ window.__secImpApply=function(){try{
     var base=row[0],key=(base.indexOf('r1_')===0)?impKey(base,IMPPENS[ci]):(base+IMPPENS[ci]);
     rec[key]=String(inp.value||'').trim().replace(',','.');});
   try{localStorage.setItem('day:'+dk,JSON.stringify(rec))}catch(e){}
+  try{var __impN=document.querySelectorAll('[data-imp]').length;__adPush({d:dk,k:'bulk:imp',o:'',n:'تصحيح '+__impN+' خانة'})}catch(e){}
   window.__impClose();render();
 }catch(e){}};
 /* ===== 2026-12-29.103000: صفحة «كل الإضافات» — أدوات جاهزة للتجربة ===== */
 const ADLOGKEY='editlog', ADVACKEY='vacc';
 const __adPrevDay=dk=>{try{const ks=Object.keys(BK()).map(k=>k.replace(/^day:/,'')).filter(x=>x<dk).sort();for(let i=ks.length-1;i>=0;i--){if(__dbHas(ks[i]))return ks[i]}return ''}catch(e){return ''}};
-function __adLog(){try{return JSON.parse(localStorage.getItem(ADLOGKEY))||[]}catch(e){return[]}}
-function __adPush(rec){try{const a=__adLog();a.push(rec);while(a.length>800)a.shift();localStorage.setItem(ADLOGKEY,JSON.stringify(a))}catch(e){}}
+function __adLog(){try{return JSON.parse(window.localStorage.getItem(ADLOGKEY))||[]}catch(e){return[]}}
+/* ===== 2026-12-31.211000: سجل التعديلات بقى بيعرف مين عدّل (كود + اسم + وظيفة) وبيطلع للسحابة ===== */
+const ADROLES=['مدير محطة','نائب مدير المحطة','مهندس','عامل',''];
+const ADSEC={ok:'بيض صالح للتفريخ',small:'بيض أقل من 50 جم',bad:'بيض مشوه',dbl:'بيض شاذ (دبل)',br:'بيض كسر',sp:'بيض تالف',birds:'عدد الطيور',males:'أعداد الذكور',gram:'العلف (جم/طائر)',kg:'العلف (كجم)',f:'مرحّل إناث',m:'مرحّل ذكور',fd:'نافق إناث',md:'نافق ذكور',fs:'مباع إناث',ms:'مباع ذكور',fr:'رصيد إناث',mr:'رصيد ذكور',fco:'علف مستهلك',frg:'مرحّل علف',fdk:'وارد علف',fcn:'استهلاك علف',frb:'رصيد علف',fsp:'بيض تفريخ'};
+const ADBULK={'bulk:fillprev':'تعبئة من أمس','bulk:restore':'استرجاع نسخة','bulk:imp':'تصحيح جماعي',station:'اسم المحطة',flock:'القطيع','r2_note':'ملاحظة'};
+function __adFieldName(k){
+  try{
+    const s=String(k==null?'':k);
+    if(ADBULK[s])return ADBULK[s];
+    let body=s.replace(/^r[12]_/,''),sex='';
+    const t=body.match(/^(.*)_([fm])$/);
+    if(t&&ADSEC[t[1].replace(/_[A-H]$/,'')]){sex=t[2]==='f'?'إناث':'ذكور';body=t[1]}
+    let house='';
+    const hh=body.match(/^(.*)_([A-H])$/);
+    if(hh){body=hh[1];house=hh[2]}
+    else{const h2=body.match(/^([a-z]+)([A-H])$/);if(h2&&ADSEC[h2[1]]){body=h2[1];house=h2[2]}}
+    body=body.replace(/_t\d$/,'');
+    const nm=ADSEC[body];
+    if(!nm)return s;
+    return nm+(house?' — عنبر '+house:'')+(sex?' ('+sex+')':'');
+  }catch(e){return String(k==null?'':k)}
+}
+function __adCodeMe(){
+  try{
+    const m=String(__authEmail()||'');const x=m.match(/\.c(\d{6})@/);if(x)return x[1];
+    const u=__myUid();
+    if(u){const c=__uidCode(__uidsMap()[u]);if(c)return String(c)}
+    const mid=String(localStorage.getItem('__memId')||'');
+    if(mid){const c=__uidCode(__uidsMap()[mid]);if(c)return String(c)}
+  }catch(e){}
+  return '';
+}
+function __adNameOf(code){
+  try{
+    const u=__myUid();
+    if(u){const nm=String(__uidName(__uidsMap()[u])||'').trim();if(nm)return nm}
+    if(code){const a=__codeIdx();for(let i=0;i<a.length;i++){if(String(a[i].c)===String(code)){const n=String(a[i].n||'').trim();if(n)return n}}}
+    const ac=String((typeof __acctLabel==='function'?__acctLabel():'')||'').trim();
+    if(ac&&ac!=='غير متصل')return ac;
+    const em=String(__authEmail()||'');if(em)return String(em.split('@')[0]);
+  }catch(e){}
+  return '';
+}
+function __adRoleOf(nm){
+  try{
+    const f=curFl()||{};const n=__uidNrm(nm);if(!n)return '';
+    if(f.mgr&&__uidNrm(f.mgr)===n)return 'مدير محطة';
+    if(f.dep&&__uidNrm(f.dep)===n)return 'نائب مدير المحطة';
+    if(f.eng&&__uidNrm(f.eng)===n)return 'مهندس';
+  }catch(e){}
+  return '';
+}
+function __adRoleOfCode(code){
+  try{const a=__codeIdx();for(let i=0;i<a.length;i++){if(String(a[i].c)===String(code)){const r=String(a[i].r||'').trim();if(r)return r}}}catch(e){}
+  return '';
+}
+function __adWho(){
+  let code='',nm='',r='';
+  try{code=__adCodeMe()}catch(e){}
+  try{nm=__adNameOf(code)}catch(e){}
+  try{r=__adRoleOfCode(code)||__adRoleOf(nm)}catch(e){}
+  if(!r){try{if(typeof __vaultOwner==='function'&&__vaultOwner())r='صاحب المحطة'}catch(e){}}
+  return {c:code,nm:nm,r:r};
+}
+function __adCloud(rec){
+  try{
+    if(!window.__db)return;
+    if(typeof __col==='undefined'||!__col)return;
+    if(typeof __q==='undefined'||typeof __flush!=='function')return;
+    const id='lg:'+String(rec.tm||Date.now())+'-'+Math.random().toString(36).slice(2,7);
+    rec.cid=id;
+    const v=JSON.stringify(rec);
+    try{window.localStorage.setItem(id,v)}catch(e){}
+    try{if(window.__cache&&window.__cache.set)window.__cache.set(id,v)}catch(e){}
+    __q.set(id,v);clearTimeout(__qt);__qt=setTimeout(__flush,700);
+  }catch(e){}
+}
+function __adPush(rec){
+  try{
+    if(!rec.tm)rec.tm=Date.now();
+    if(rec.c===undefined){const w=__adWho();rec.c=w.c;rec.nm=w.nm;rec.r=w.r}
+    __adCloud(rec);
+    const a=__adLog();a.push(rec);const gone=[];
+    while(a.length>800)gone.push(a.shift());
+    try{window.localStorage.setItem(ADLOGKEY,JSON.stringify(a))}catch(e){}
+    gone.forEach(function(e){try{if(e.cid&&window.__db&&typeof __coll==='function')__coll().doc(__fid(e.cid)).delete().catch(function(){})}catch(x){}});
+  }catch(e){}
+}
+function __adLogAll(){
+  const out=[];
+  try{const a=__adLog();for(let i=0;i<a.length;i++){if(a[i]&&a[i].t)out.push(a[i])}}catch(e){}
+  try{
+    for(let i=0;i<window.localStorage.length;i++){
+      const k=window.localStorage.key(i);
+      if(!k||k.indexOf('lg:')!==0)continue;
+      try{const e=JSON.parse(window.localStorage.getItem(k)||'null');if(e&&e.t)out.push(e)}catch(x){}
+    }
+  }catch(e){}
+  const seen={},res=[];
+  out.forEach(function(e){const key=[e.tm||0,e.t||'',e.d||'',e.k||'',String(e.o==null?'':e.o),String(e.n==null?'':e.n)].join('|');if(seen[key])return;seen[key]=1;res.push(e)});
+  res.sort(function(a,b){return (Number(b.tm||0)-Number(a.tm||0))||String(b.t||'').localeCompare(String(a.t||''))});
+  return res;
+}
+function __adWhen(o){
+  try{if(o.tm){const d=new Date(Number(o.tm));return d.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}}catch(e){}
+  return String((o&&o.t)||'');
+}
 const __adN=v=>v?v.toLocaleString('en-US'):'0';
 function __adUser(){try{return (__stLabel()||'—')+' / قطيع '+((curFl()||{}).no||'—')}catch(e){return '—'}}
 function __adDl(name,text,mime){try{const b=new Blob([text],{type:mime||'application/json;charset=utf-8'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},800);return true}catch(e){return false}}
@@ -12418,7 +12551,7 @@ function addonsPage(){
   h+='<div class="card"><b>٤) تصدير الشهر</b><small style="display:block;margin-top:6px">ملف CSV للشهر كامل يفتح في Excel.</small>'
     +'<div style="display:flex;gap:8px;margin-top:10px"><button class="print" data-ad="export" style="margin:0;background:#214332;color:#D0A858">نزّل الشهر</button></div><div id="adExport"></div></div>';
   /* 5 edit log */
-  h+='<div class="card"><b>٥) سجل التعديلات</b><small style="display:block;margin-top:6px">مين عدّل إيه وامتى (من أول ما التحديث ده يشتغل).</small>'
+  h+='<div class="card"><b>٥) سجل التعديلات</b><small style="display:block;margin-top:6px">مين عدّل إيه وامتى — بالكود والاسم والوظيفة، ومن كل الأجهزة.</small>'
     +'<div style="display:flex;gap:8px;margin-top:10px"><button class="print" data-ad="log" style="margin:0;background:#214332;color:#D0A858">اعرض السجل</button></div><div id="adLog"></div></div>';
   /* 6 weight curve */
   h+='<div class="card"><b>٦) منحنى الوزن</b><small style="display:block;margin-top:6px">وزن الجسم على مدى الأسابيع المسجّلة.</small>'
@@ -12457,6 +12590,7 @@ window.__adRun=function(what){
         if(!ks.length){toast('الملف فاضي');return}
         if(!confirm('استرجاع '+ks.length+' مفتاح؟ ده هيستبدل البيانات الحالية.'))return;
         ks.forEach(k=>{try{localStorage.setItem(k,String(data[k]))}catch(e){}});
+        try{__adPush({d:dk,k:'bulk:restore',o:'',n:'استرجاع '+ks.length+' مفتاح من ملف'})}catch(e){}
         toast('تم الاسترجاع — هيعيد التحميل');setTimeout(function(){location.reload()},900)}catch(e){toast('الملف مش صالح')}};
       rd.readAsText(f)};return;
   }
@@ -12466,6 +12600,7 @@ window.__adRun=function(what){
     H8.forEach(h=>{['r1_f_'+h,'r1_m_'+h].forEach(k=>{const src=k.replace('r1_f_','r1_fr_').replace('r1_m_','r1_mr_');if(__has(p[src])){d[k]=p[src];n++}})});
     ['t1','t2','tm','tr'].forEach(x=>{if(__has(p['r1_frb_'+x])){d['r1_frg_'+x]=p['r1_frb_'+x];n++}});
     try{localStorage.setItem('day:'+dk,JSON.stringify(d))}catch(e){}
+    try{__adPush({d:dk,k:'bulk:fillprev',o:'',n:'نسخ '+n+' خانة من يوم '+String(pv).slice(8,10)+'/'+String(pv).slice(5,7)})}catch(e){}
     document.getElementById('adFill').innerHTML='<div style="margin-top:10px;font-size:12.5px">تم نسخ '+n+' خانة من '+safe(pv)+'. باقي الخانات زي ما هي.</div>';
     return;
   }
@@ -12479,9 +12614,18 @@ window.__adRun=function(what){
     document.getElementById('adExport').innerHTML='<div style="margin-top:10px;font-size:12.5px">'+(ok?'تم تنزيل ملف الشهر: month-'+ym+'.csv ('+days.length+' يوم)':'مش قادر أنزّل الملف')+'</div>';return;
   }
   if(what==='log'){
-    const a=__adLog().slice(-60).reverse();
-    let h='<div style="margin-top:10px;font-size:12px;line-height:1.9">';
-    h+=a.length?a.map(o=>safe(o.t)+' · '+safe(o.u)+' · '+safe(o.d)+' · '+safe(o.k)+' · '+safe(o.o||'—')+' → '+safe(o.n||'—')).join('<br>'):'مفيش تعديلات مسجّلة لسه.';
+    const a=__adLogAll().slice(0,60);
+    let h='<div style="margin-top:6px">';
+    h+=a.length?a.map(function(o){
+      const nm=String(o.nm||'').trim();
+      const who=nm?(safe(nm)+(o.r?' <i>'+safe(o.r)+'</i>':'')):'<b>غير معروف</b>';
+      const code=(o.c?'<u>كود '+safe(String(o.c))+'</u>':'');
+      const before=(o.o==null||o.o==='')?'—':safe(String(o.o));
+      const after=(o.n==null||o.n==='')?'—':safe(String(o.n));
+      return '<div class="adlg"><div class="adlg1"><b>'+who+'</b>'+code+'<span class="adlgt" dir="ltr">'+safe(__adWhen(o))+'</span></div>'
+        +'<div class="adlg2">'+safe(__adFieldName(o.k))+' — '+((o.o==null||o.o==='')?('<b>'+after+'</b>'):('من <b>'+before+'</b> لـ <b>'+after+'</b>'))+'</div>'
+        +'<div class="adlg3">يوم <span dir="ltr" style="display:inline-block">'+safe(o.d||'—')+'</span></div></div>';
+    }).join(''):'<div style="font-size:12.5px;padding:6px 0">مفيش تعديلات مسجّلة لسه.</div>';
     h+='</div>';
     document.getElementById('adLog').innerHTML=h;return;
   }
@@ -14332,10 +14476,12 @@ function __codeMake(){
     var vid=own ? myv.replace(/^v/,'') : ('v'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4));
     var code='';for(var i=0;i<6;i++)code+=String(Math.floor(Math.random()*10));
     var nm='';try{nm=String(prompt('اسم اللي هيستخدم الكود (اختياري)')||'').trim().slice(0,40)}catch(e){nm=''}
+    var rl='';try{rl=String(prompt('وظيفته إيه؟ (مدير محطة / نائب مدير المحطة / مهندس / عامل)',String(__adRoleOf(nm)||''))||'').trim().slice(0,30)}catch(e){rl=''}
+    if(rl&&ADROLES.indexOf(rl)<0)rl='';
     var bn='';try{bn=String(__codeOwnerName()||'')}catch(e){bn=''}
     __step='حفظ الكود على السحابة';
-    db.collection('codes').doc(code).set({v:vid,exp:0,by:String(au.currentUser.uid||''),vo:own?0:1,n:nm,at:Date.now(),bn:bn}).then(function(){
-      try{__codeLogAdd(code,nm,vid)}catch(e){}
+    db.collection('codes').doc(code).set({v:vid,exp:0,by:String(au.currentUser.uid||''),vo:own?0:1,n:nm,at:Date.now(),bn:bn,r:rl}).then(function(){
+      try{__codeLogAdd(code,nm,vid,rl)}catch(e){}
       __corrNotice('كود جديد: '+code+'\n\n'+(own?'الكود بيفتح خزنتك انت، فاللي هيستخدمه هيشتغل على نفس بياناتك.':'الكود بيعمل خزنة لوحده للشخص اللي هيستخدمه، ومش هيشوف بياناتك.')+'\n\nالكود شغال على طول، فاحتفظ بيه.');
       try{render()}catch(e){}
     }).catch(function(e){
@@ -15009,6 +15155,7 @@ window.__updateDownloaded=function(){
 document.addEventListener('click',function(e){
   var t=e.target.closest?e.target.closest('[data-au],[data-ad]'):null;
   if(!t) return;
+  if(t.hasAttribute('data-ad')&&String(t.getAttribute('data-ad')||'')!=='')return;
   var k=t.hasAttribute('data-au')?'autoUpd':'autoDl';
   try{ window.localStorage.setItem(k, window.__autoOn(k)?'0':'1'); }catch(x){}
   try{ t.textContent = window.__autoOn(k)?'مفعّل':'مقفول'; }catch(x){}
