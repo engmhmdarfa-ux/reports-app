@@ -2835,7 +2835,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.263000';
+const BUILD='2026-12-31.264000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -15824,6 +15824,17 @@ window.__signup=function(){
       const au=__authGet();
       if(!au||!au.createUserWithEmailAndPassword){err('محتاج نت عشان أعمل الحساب');return}
       const bt=document.getElementById('suGo');
+      /* 2026-12-31.264000: الحساب اتعمل والطلب مابعتش — الزرار بيعيد إرسال الطلب بس */
+      if(window.__suRetry){
+        window.__suRetry=0;
+        if(bt){bt.disabled=true;bt.textContent='بيبعت الطلب…'}
+        window.__joinRequest(cd).then(function(j){
+          if(j&&j.ok){try{window.__showPending()}catch(e){};try{o.remove()}catch(e){};try{location.replace(location.pathname+location.search)}catch(e){};return}
+          if(bt){bt.disabled=false;bt.textContent='إعادة المحاولة'}
+          window.__suRetry=1;err('مش قادر أبعت الطلب — جرّب تاني');
+        });
+        return;
+      }
       const create=function(){
         if(bt){bt.disabled=true;bt.textContent='بيعمل الحساب…'}
         au.createUserWithEmailAndPassword(em,p1).then(function(){
@@ -15831,14 +15842,20 @@ window.__signup=function(){
           const uid=String((u9||{}).uid||'');
           try{const v=String(__vid()||'');if(v)__vOwnMark(v,uid)}catch(e){}
           try{localStorage.removeItem('__loggedOut')}catch(e){}
-          var __bossDone=Promise.resolve();
-          try{const db=window.__db;if(db){__bossDone=db.collection('kv_'+__vid()).doc('boss').set({uid:uid}).catch(function(){})}}catch(e){}
-          /* 2026-12-31.256000: لو دخل بكود تفعيل يبقى خلاص مش محتاج تأكيد إيميل، والعكس */
-          if(cd){__bossDone.then(function(){try{window.__joinRequest(cd).then(function(j){try{if(j&&j.ok)window.__showPending()}catch(e){}})}catch(e){}})}
-          else{try{if(u9&&u9.sendEmailVerification)u9.sendEmailVerification().catch(function(e){try{window.localStorage.setItem('__verErr',String((e&&e.code)||''))}catch(x){}})}catch(e){}}
-          try{localStorage.setItem('__actCode',cd)}catch(e){}
-          try{o.remove()}catch(e){}
-          try{location.replace(location.pathname+location.search)}catch(e){}
+          var __fin=function(){try{o.remove()}catch(e){};try{location.replace(location.pathname+location.search)}catch(e){}};
+          try{window.localStorage.setItem('__actCode',cd)}catch(e){}
+          /* 2026-12-31.264000: الطلب بيتبعت وبيتأكد منه قبل ما الصفحة تتنقل — وأي فشل بيظهر للمستخدم */
+          if(cd){
+            window.__joinRequest(cd).then(function(j){
+              if(j&&j.ok){try{window.__showPending()}catch(e){};__fin();return}
+              if(bt){bt.disabled=false;bt.textContent='إعادة المحاولة'}
+              window.__suRetry=1;
+              err('مش قادر أبعت الطلب — جرّب تاني');
+            });
+          }else{
+            try{if(u9&&u9.sendEmailVerification)u9.sendEmailVerification().catch(function(e){try{window.localStorage.setItem('__verErr',String((e&&e.code)||''))}catch(x){}})}catch(e){}
+            __fin();
+          }
         }).catch(function(e){
           const c=String((e&&e.code)||'');
           if(bt){bt.disabled=false;bt.textContent='إنشاء الحساب'}
@@ -15932,24 +15949,67 @@ window.__joinDecide=function(id,ok){
 };
 function __joinId(){try{return String(window.localStorage.getItem('__joinId')||'')}catch(e){return ''}}
 window.__joinId=__joinId;
+/* ===== 2026-12-31.264000: كتابة احتياطية على فايرستور بـREST لو SDK مش جاهز أو فشل ===== */
+function __fbRestWrite(col,docId,fields,u){
+  return new Promise(function(res){
+    try{
+      if(!u||!u.getIdToken){res({ok:false,why:'noauth'});return}
+      u.getIdToken().then(function(tk){
+        var base='https://firestore.googleapis.com/v1/projects/'+__FBCFG.projectId+'/databases/(default)/documents/';
+        var url=base+encodeURIComponent(col)+'?documentId='+encodeURIComponent(docId);
+        fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+String(tk||'')},body:JSON.stringify({fields:fields})})
+          .then(function(r){
+            if(r.ok||r.status===409){res({ok:true,status:r.status});return}
+            r.text().then(function(t){res({ok:false,status:r.status,why:String(t||'').slice(0,140)})}).catch(function(){res({ok:false,status:r.status})});
+          }).catch(function(e){res({ok:false,status:0,why:String((e&&e.message)||e).slice(0,90)})});
+      }).catch(function(e){res({ok:false,why:'token '+String((e&&e.code)||'')})});
+    }catch(e){res({ok:false,why:'ex'})}
+  });
+}
+window.__fbRestWrite=__fbRestWrite;
 function __joinRequest(cd){
   return new Promise(function(res){
     try{
       var au=__authGet();var u=au&&au.currentUser;
       if(!u){res({ok:false,msg:'لازم تكون مسجل دخول'});return}
       var db=null;try{db=__db||window.__db}catch(e){db=window.__db||null}
-      if(!db){res({ok:false,msg:'محتاج نت عشان أبعت الطلب'});return}
       var jid='j'+Math.random().toString(36).slice(2,10);
       var myv9='';try{myv9=String(__vid()||'')}catch(e){myv9=''}
-      /* القواعد بتشترط وجود مستند boss للخزنة قبل إنشاء أي كود — بنتأكد منه الأول */
-      var boss9=Promise.resolve();
-      try{boss9=db.collection('kv_'+myv9).doc('boss').set({uid:String(u.uid||'')}).catch(function(){})}catch(e){}
-      boss9.then(function(){return db.collection('codes').doc(jid).set({v:myv9,by:String(u.uid||''),st:'join',uid:String(u.uid||''),em:String(u.email||''),c:String(cd||''),at:Date.now(),exp:(Date.now()+7*24*3600*1000),r:''}).then(function(){
+      var uidS=String(u.uid||''),emS=String(u.email||''),atN=Date.now(),expN=atN+7*24*3600*1000;
+      var FAIL={ok:false,msg:'مش قادر أبعت الطلب — جرّب تاني'};
+      var done=function(){
         try{window.localStorage.setItem('__joinId',jid)}catch(e){}
-        try{db.collection('kv_'+__vid()).doc('join').set({id:jid,at:Date.now()}).catch(function(){})}catch(e){}
+        try{if(db)db.collection('kv_'+myv9).doc('join').set({id:jid,at:atN}).catch(function(){})}catch(e){}
         res({ok:true,id:jid});
-      })}).catch(function(e){res({ok:false,msg:'مقدرتش أسجّل الطلب ('+String((e&&e.code)||e)+') — كلم صاحب المحطة'})});
-    }catch(e){res({ok:false,msg:'حصل خطأ في تسجيل الطلب'})}
+      };
+      /* القواعد بتشترط وجود مستند boss للخزنة قبل إنشاء أي كود — بنتأكد منه الأول */
+      var bossSdk=function(){
+        return new Promise(function(r){
+          if(!db)return r(false);
+          try{db.collection('kv_'+myv9).doc('boss').set({uid:uidS}).then(function(){r(true)}).catch(function(){r(false)})}catch(e){r(false)}
+        });
+      };
+      var codesSdk=function(){
+        return new Promise(function(r){
+          if(!db)return r({ok:false,why:'nodb'});
+          try{db.collection('codes').doc(jid).set({v:myv9,by:uidS,st:'join',uid:uidS,em:emS,c:String(cd||''),at:atN,exp:expN,r:''}).then(function(){r({ok:true})}).catch(function(e){r({ok:false,why:String((e&&e.code)||(e&&e.message)||'sdk')})})}catch(e){r({ok:false,why:'ex'})}
+        });
+      };
+      bossSdk().then(function(bOk){
+        return codesSdk().then(function(c1){
+          if(c1&&c1.ok)return done();
+          window.__joinWhy=String((c1&&c1.why)||'');
+          var p=bOk?Promise.resolve(true):__fbRestWrite('kv_'+myv9,'boss',{uid:{stringValue:uidS}},u);
+          return p.then(function(){
+            return __fbRestWrite('codes',jid,{v:{stringValue:myv9},by:{stringValue:uidS},st:{stringValue:'join'},uid:{stringValue:uidS},em:{stringValue:emS},c:{stringValue:String(cd||'')},at:{integerValue:String(atN)},exp:{integerValue:String(expN)},r:{stringValue:''}},u);
+          }).then(function(c2){
+            if(c2&&c2.ok)return done();
+            window.__joinWhy+=' / rest '+String((c2&&c2.why)||'');
+            res(FAIL);
+          });
+        });
+      }).catch(function(){res(FAIL)});
+    }catch(e){res({ok:false,msg:'مش قادر أبعت الطلب — جرّب تاني'})}
   });
 }
 window.__joinRequest=__joinRequest;
@@ -16076,6 +16136,15 @@ window.__hideGate=function(){__gateClear();try{var o=document.getElementById('gt
 window.__showGate=function(mail){
   try{
     if(typeof __joinId==='function'&&__joinId()){try{window.__showPending()}catch(e){};return}
+    /* 2026-12-31.264000: حساب اتعمل بكود والطلب مابعتش — بنعيد الإرسال لوحده (مرة كل دقيقة) */
+    try{
+      var __ac=String(window.localStorage.getItem('__actCode')||'');
+      var __lt=Number(window.localStorage.getItem('__joinTryT')||0);
+      if(/^[0-9]{6}$/.test(__ac)&&(Date.now()-__lt>60000)){
+        try{window.localStorage.setItem('__joinTryT',String(Date.now()))}catch(e){}
+        __joinRequest(__ac).then(function(j){try{if(j&&j.ok)window.__showPending()}catch(e){}});
+      }
+    }catch(e){}
     __gateClear();
     try{__hideLogin()}catch(e){}
     var old=document.getElementById('gtOv');if(old)old.remove();
