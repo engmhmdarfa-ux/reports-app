@@ -2774,7 +2774,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.238000';
+const BUILD='2026-12-31.239000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -7211,17 +7211,23 @@ function flHero(d){
     +'</div></div>';
 }
 function syncTxt(){
-  if(window.__upOk!==true)return 'لسه مرفعتش من الجهاز ده';
+  /* 2026-12-31.239000: سطر الرئيسية بيوري حالة الرفع بصراحة — فشل / وقت آخر رفع / مش متسجل / لسه مرفعتش */
+  if((window.__cloudState||'')==='fail'){
+    const e=String(window.__fbErr||'').replace(/^initializeApp:\s*/,'').slice(0,40);
+    return 'آخر رفع: فشل'+(e?(' — '+e):'');
+  }
+  let signed=false;try{signed=!!__col}catch(x){signed=false}
   let t=0;try{t=+(window.localStorage.getItem('syncAt')||0)}catch(e){t=0}
-  if(!t)return 'لسه مرفعتش من الجهاز ده';
+  if(!t)return signed?'لسه مرفعتش من الجهاز ده':'مش متسجل على السحابة — بياناتك على الموبايل';
   const dt=new Date(t);let h=dt.getHours();const mi=dt.getMinutes();const ap=h<12?'ص':'م';h=h%12;if(!h)h=12;
-  return 'آخر تحديث للسحابة: '+h+':'+(mi<10?'0':'')+mi+' '+ap;
+  return 'آخر رفع للسحابة: '+h+':'+(mi<10?'0':'')+mi+' '+ap;
 }
 function syncLine(){
-  return '<div class="syncrow" id="syncRow">'+syncTxt()+'</div>';
+  return '<div class="syncrow'+(((window.__cloudState||'')==='fail')?' syncwarn':'')+'" id="syncRow">'+syncTxt()+'</div>';
 }
 window.__syncLineUpd=function(){
-  try{const el=document.getElementById('syncRow');if(!el)return;el.textContent=syncTxt()}catch(e){}
+  try{const el=document.getElementById('syncRow');if(!el)return;el.textContent=syncTxt();
+    el.className='syncrow'+(((window.__cloudState||'')==='fail')?' syncwarn':'')}catch(e){}
 };
 function pastMissLine(){
   try{
@@ -15714,6 +15720,7 @@ table.egct td.egrov{padding:5px 0;font-weight:700;background:#f6fbf9;text-align:
 .hdel.dn{color:#B4453A}
 .hdel span{font-variant-numeric:tabular-nums}
 .syncrow{margin:0 3px 8px;font-size:10.5px;font-weight:700;color:#9BB0A7;text-align:start}
+.syncwarn{color:#B4803F}
 .devc{padding:14px 14px 12px}
 .devn{display:flex;align-items:baseline;gap:8px}
 .devn b{font-size:34px;font-weight:900;color:#214332;line-height:1}
