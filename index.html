@@ -876,6 +876,26 @@ body.menuopen #vmBtn,body.menuopen #vmBub{filter:brightness(.6)}
 .wfoot button{flex:1;padding:13px;border:0;border-radius:14px;background:#214332;color:#fff;font-weight:900;font-size:13.5px;font-family:inherit}
 .wfoot button[disabled]{background:#c9d3cd}
 .wfoot .mid{flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:0 12px;font-size:12px;font-weight:900;color:#6E857A}
+/* ===== 2027-01-01.329000: فهرس السور + «روح لصفحة» + شريط الموضع ===== */
+.wtools{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#FDF6E4;border-bottom:1px solid #21433214}
+.wtools .widxb{border:1px solid #D0A858;background:#fff;color:#214332;font:inherit;font-weight:900;font-size:12px;padding:8px 12px;border-radius:12px;white-space:nowrap}
+.wtools .wgo{display:flex;gap:6px;align-items:center;flex:1;min-width:0}
+.wtools .wgo input{flex:1;min-width:0;border:1px solid #D8CFAE;background:#fff;border-radius:12px;padding:8px 10px;font:inherit;font-weight:800;font-size:13px;text-align:center;color:#214332}
+.wtools .wgo button{border:0;background:#214332;color:#fff;font:inherit;font-weight:900;font-size:12px;padding:9px 12px;border-radius:12px}
+.wpos{display:flex;align-items:center;gap:8px;padding:6px 14px 8px;background:#FDF6E4;font-size:11.5px;font-weight:800;color:#6E857A}
+.wpos i{flex:1;height:6px;border-radius:99px;background:#E4D8B8;overflow:hidden;display:block}
+.wpos i b{display:block;height:100%;background:#D0A858;width:0}
+#wirdIdxP{position:absolute;inset:0;background:#FDF6E4;z-index:7;display:flex;flex-direction:column}
+#wirdIdxP[hidden]{display:none}
+#wirdIdxP .idxh{display:flex;gap:8px;align-items:center;padding:10px 12px;background:#214332;color:#FDF6E4}
+#wirdIdxP .idxh b{flex:1;font-size:14px;font-weight:900}
+#wirdIdxP .idxh button{border:0;background:#ffffff1f;color:#fff;border-radius:10px;font:inherit;font-size:16px;width:32px;height:32px;line-height:1}
+#wirdIdxL{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.idxrow{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid #EFE6CC;font-size:13.5px;font-weight:800;color:#214332;background:none;border:0;width:100%;font-family:inherit;text-align:start}
+.idxrow:active{background:#F3EAD2}
+.idxrow i{font-style:normal;font-size:11px;font-weight:800;color:#8A7A46;min-width:30px}
+.idxrow b{flex:1;font-weight:900}
+.idxrow span{font-size:11px;color:#6E857A;font-weight:800}
 .adhTabs{display:flex;gap:8px;padding:10px 14px 4px}
 .adhTabs button{flex:1;padding:10px;border:1px solid #21433222;border-radius:12px;background:#fff;font-weight:900;font-size:12.5px;color:#214332;font-family:inherit}
 .adhTabs button.on{background:#214332;color:#fff;border-color:#214332}
@@ -3550,7 +3570,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.327000';
+const BUILD='2027-01-01.330000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -12279,6 +12299,9 @@ function bk7Card(){
   return '<div class="card"><b>نسخة احتياطية</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">نسخة من بيانات المحطة (الأيام والقطيع والأعمار) في ملف JSON على الجهاز. بتتعمل لوحدها مرة كل يوم، والتطبيق بيحتفظ بآخر 7.</small>'
     +'<div class="lgnone">آخر نسخة: '+(last?('يوم '+last.slice(8,10)+'-'+last.slice(5,7)):'لسه مفيش')+' · محفوظ عندك: '+a.length+' من 7</div>'
     +'<button class="print" data-bk7now style="margin-top:10px;background:#214332;color:#D0A858">نزّل نسخة دلوقتي</button>'
+    +'<div style="margin-top:14px;padding-top:12px;border-top:1px solid #EEF5F2"><b style="font-size:12.5px">سلة المحذوفات</b><small style="display:block;margin-top:4px;color:#6E857A;line-height:1.7">أي مستند بيتشال من السحابة بيتحفظ هنا — آخر ٢٠ مستند أو ٣٠ يوم. دوس «استرجاع» يرجّعه زي ما كان.</small>'
+    +((window.__trashAll?window.__trashAll():[]).map(function(e){return '<div class="devrow"><div class="devl"><b style="font-size:12px;font-weight:900;color:#214332">'+safe(window.__trashLabel?window.__trashLabel(e.key):e.key)+'</b><i class="devmeta">'+safe(devAgo(e.t))+'</i></div><div class="devm"><button class="devdel" data-trsrest="'+safe(e.key)+'">استرجاع</button></div></div>'}).join('')||'<div class="lgnone">السلة فاضية.</div>')
+    +'</div>'
     +(a.length?'<div style="margin-top:6px">'+a.slice().reverse().map(function(d){return '<div class="lgrow"><span class="lgl">'+d+'</span><span class="lgw">نسخة محفوظة</span><span class="lgt"><button class="devoffb" data-bk7rest="'+safe(d)+'">استرجاع</button></span></div>'}).join('')+'</div>':'')
     +'</div>';
 }
@@ -12293,6 +12316,14 @@ document.addEventListener('click',function(e){
   }
   const d=t.getAttribute('data-bk7rest');
   if(d){const n=bk7Restore(d);try{toast(n?'اتسترجع '+n+' خانة':'مقدرتش أسترجع')}catch(x){};return}
+});
+document.addEventListener('click',function(e){
+  const t=e.target&&e.target.closest?e.target.closest('[data-trsrest]'):null;
+  if(!t)return;
+  const k=t.getAttribute('data-trsrest');
+  const ok=(window.__trashRestore?window.__trashRestore(k):false);
+  try{toast(ok?('اتسترجع: '+(window.__trashLabel?window.__trashLabel(k):k)):'مقدرتش أرجّعه')}catch(x){}
+  try{render()}catch(x){}
 });
 setTimeout(function(){try{const r=bk7Run(false);if(r)try{bkNote('نسخة احتياطية النهاردة اتعملت')}catch(e){}}catch(e){}},7000);
 
@@ -15596,6 +15627,71 @@ async function __go(){
         try{const b=__db.batch();keys.slice(i,i+400).forEach(k=>{b.set(__coll().doc(__fid(__sk(k))),{v:__cv(__cache.get(k)),ts:Date.now()})});await b.commit()}catch(e){console.warn('seed',e)}
       }
     }
+    /* ===== 2027-01-01.328000: سلة المحذوفات — آخر ٢٠ مستند أو ٣٠ يوم ===== */
+    try{
+      if(!window.__trashPut){
+        window.__TRASH_MAX=20;window.__TRASH_DAYS=30;
+        window.__trashAll=function(){
+          var out=[];
+          try{
+            for(var i=0;i<localStorage.length;i++){
+              var k=localStorage.key(i);
+              if(!k||k.indexOf('__trash:')!==0)continue;
+              var o=null;try{o=JSON.parse(localStorage.getItem(k)||'null')}catch(e){o=null}
+              if(!o)continue;
+              out.push({key:k.slice(8),t:Number(o.t)||0,v:(o.v===null||o.v===undefined)?null:String(o.v)});
+            }
+          }catch(e){}
+          out.sort(function(a,b){return b.t-a.t});
+          return out;
+        };
+        window.__trashPrune=function(){
+          try{
+            var list=window.__trashAll(),now=Date.now(),keep=[],keepK={},del=0;
+            list.forEach(function(e){
+              if(e.t&&now-e.t>window.__TRASH_DAYS*864e5)return;
+              if(keep.length>=window.__TRASH_MAX)return;
+              keep.push(e);keepK[e.key]=1;
+            });
+            list.forEach(function(e){
+              if(keepK[e.key])return;
+              try{localStorage.removeItem('__trash:'+e.key);del++}catch(x){}
+            });
+            try{localStorage.setItem('__trashN',String(keep.length))}catch(e){}
+            return del;
+          }catch(e){return 0}
+        };
+        window.__trashPut=function(k,v){
+          try{
+            localStorage.setItem('__trash:'+k,JSON.stringify({t:Date.now(),v:(v===undefined?null:v)}));
+            try{window.__trashN=(Number(localStorage.getItem('__trashN')||0)||0)+1;localStorage.setItem('__trashN',String(window.__trashN))}catch(e){}
+            window.__trashPrune();
+          }catch(e){}
+        };
+        window.__trashLabel=function(k){
+          k=String(k||'');
+          if(k.indexOf('day:')===0)return 'يوم '+k.slice(4);
+          if(k.indexOf('member_')===0)return 'عضو محطة';
+          if(k==='flocks')return 'قايمة القطعان';
+          if(k.indexOf('age:')===0)return 'عمر '+k.slice(4);
+          return k;
+        };
+        window.__trashRestore=function(k){
+          try{
+            var o=null;try{o=JSON.parse(localStorage.getItem('__trash:'+k)||'null')}catch(e){o=null}
+            if(!o)return false;
+            var v=(o.v===null||o.v===undefined)?'':String(o.v);
+            if(!v)return false;
+            try{__cache.set(k,v)}catch(e){}
+            try{localStorage.setItem(k,v)}catch(e){}
+            try{if(typeof __put==='function')__put(__sk(k),v)}catch(e){}
+            try{localStorage.removeItem('__trash:'+k)}catch(e){}
+            try{window.__trashPrune()}catch(e){}
+            return true;
+          }catch(e){return false}
+        };
+      }
+    }catch(e){}
     try{__coll().onSnapshot(s=>{try{__dataArrived()}catch(e){}let ch=false;
       const __first=!window.__snapFirst;
       if(!window.__snapFirst){window.__snapFirst=1;try{window.__cloudState='ok';window.localStorage.setItem('syncAt',String(Date.now()));if(window.__syncLineUpd)window.__syncLineUpd()}catch(e){};try{__vaultStalePurge(s.size)}catch(e){};try{window.__loaded=1}catch(e){};try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){}}
@@ -15610,8 +15706,7 @@ async function __go(){
             var __mineDel=false;try{__mineDel=String(localStorage.getItem('__del:'+__k2)||'')==='1'}catch(e){}
             if(__mineDel){try{localStorage.removeItem('__del:'+__k2)}catch(e){};if(__cache.delete(__k2))ch=true;}
             else{
-              try{localStorage.setItem('__trash:'+__k2,JSON.stringify({t:Date.now(),v:__cache.has(__k2)?__cache.get(__k2):null}))}catch(e){}
-              try{window.__trashN=(Number(window.localStorage.getItem('__trashN')||0)||0)+1;window.localStorage.setItem('__trashN',String(window.__trashN))}catch(e){}
+              try{window.__trashPut(__k2,__cache.has(__k2)?__cache.get(__k2):null)}catch(e){}
             }
             if(String(__k2).indexOf('member_')===0){try{__pvCheck(String(__k2).slice(7),null,true)}catch(e){}}
           }
@@ -15629,8 +15724,7 @@ async function __go(){
           var __mine2=false;try{__mine2=String(localStorage.getItem('__del:'+kk3)||'')==='1'}catch(e){}
           if(__mine2){try{localStorage.removeItem('__del:'+kk3)}catch(e){};try{__cache.delete(kk3)}catch(e){};ch=true;}
           else{
-            try{localStorage.setItem('__trash:'+kk3,JSON.stringify({t:Date.now(),v:__cache.has(kk3)?__cache.get(kk3):null}))}catch(e){}
-            try{window.__trashN=(Number(localStorage.getItem('__trashN')||0)||0)+1;localStorage.setItem('__trashN',String(window.__trashN))}catch(e){}
+            try{window.__trashPut(kk3,__cache.has(kk3)?__cache.get(kk3):null)}catch(e){}
           }
           try{delete window.__cloudV[kk3]}catch(e){}
         });
@@ -19711,12 +19805,24 @@ function buildWird(){
   var o=el('div','ovl');o.id='wirdOvl';o.hidden=true;
   o.innerHTML='<div class="hd"><button class="x" id="wirdX">×</button><b>وِردك</b><span class="sub" id="wirdCnt">—</span></div>'+
     '<div class="pbar"><i id="wirdBar"></i></div>'+
-    '<div class="mstage" id="wirdStage"><div class="mzoom" id="wirdZoom"><div class="mpage"><img id="wirdImg" alt="صفحة المصحف" hidden><div class="mlines" id="mlines"></div><div class="mpno" id="mpno"></div></div></div></div>'+
+    '<div class="wtools"><button class="widxb" id="wirdIdxB" type="button">فهرس السور</button>'+
+      '<div class="wgo"><input id="wirdPg" inputmode="numeric" maxlength="3" placeholder="روح لصفحة ١–٦٠٤" autocomplete="off"><button id="wirdPgGo" type="button">روح</button></div></div>'+
+    '<div class="wpos"><span id="wirdPos">—</span><i><b id="wirdPosBar"></b></i></div>'+
+    '<div class="mstage" id="wirdStage"><div class="mzoom" id="wirdZoom"><div class="mpage"><img id="wirdImg" alt="صفحة المصحف" hidden><div class="mlines" id="mlines"></div><div class="mpno" id="mpno"></div></div></div>'+
+      '<div id="wirdIdxP" hidden><div class="idxh"><b>فهرس السور</b><button type="button" id="wirdIdxX">×</button></div><div id="wirdIdxL"></div></div>'+
+    '</div>'+
     '<div class="wfoot"><button id="wirdPrev">السابق</button><div class="mid" id="wirdMid">—</div><button id="wirdNext">التالي</button></div>';
   document.body.appendChild(o);
   $('wirdX').onclick=function(){o.hidden=true;document.body.classList.remove('wovl')};
   $('wirdPrev').onclick=function(){wirdGo(-1)};
   $('wirdNext').onclick=function(){wirdGo(1)};
+  $('wirdIdxB').onclick=function(){wirdIdxOpen()};
+  $('wirdIdxX').onclick=function(){var p=$('wirdIdxP');if(p)p.hidden=true};
+  (function(){var ip=$('wirdIdxP');if(!ip||ip.__sw)return;ip.__sw=1;
+    ['touchstart','touchmove','touchend'].forEach(function(ev){ip.addEventListener(ev,function(e){e.stopPropagation()},{passive:true})});
+  })();
+  $('wirdPgGo').onclick=function(){wirdGoTo($('wirdPg').value)};
+  $('wirdPg').onkeydown=function(e){if(e&&e.key==='Enter'){e.preventDefault();wirdGoTo($('wirdPg').value)}};
   wirdGestures();
   return o;
 }
@@ -19833,6 +19939,7 @@ function renderPage(n){
     fitPage();
     try{qpShow(n)}catch(e){}
     $('wirdCnt').textContent='صفحة '+n+' من '+doc.pages.length;
+    try{wirdPos(n)}catch(e){}
     $('wirdMid').textContent=n+' / '+doc.pages.length;
     $('wirdBar').style.width=(n/doc.pages.length*100).toFixed(1)+'%';
     $('wirdPrev').disabled=(n<=1);$('wirdNext').disabled=(n>=doc.pages.length);
@@ -19920,8 +20027,66 @@ function qpShow(n){
     qpFallback('مفيش نت والصفحة مش منزّلة — بنعرض النص');
   });
 }
+/* ===== 2027-01-01.329000: فهرس السور + الانتقال لصفحة + موضع القراءة ===== */
+var WIDX=null;
+function wirdIdxData(){
+  if(WIDX)return Promise.resolve(WIDX);
+  return fetch('quran/surahs.json',{cache:'force-cache'}).then(function(r){
+    if(!r.ok)throw new Error('http'+r.status);
+    return r.json();
+  }).then(function(j){
+    if(!j||!j.surahs||!j.surahs.length)throw new Error('empty');
+    WIDX=j;return WIDX;
+  });
+}
+function wirdJuz(n){
+  try{
+    if(!WIDX||!WIDX.juz)return '';
+    var j=1;
+    for(var i=0;i<WIDX.juz.length;i++){if(n>=WIDX.juz[i][1])j=WIDX.juz[i][0]}
+    return j;
+  }catch(e){return ''}
+}
+function wirdPos(n){
+  try{
+    var total=(WIDX&&WIDX.pages)||604;
+    var el=$('wirdPos');if(el)el.textContent='صفحة '+n+' من '+total+(wirdJuz(n)?(' · الجزء '+wirdJuz(n)):'');
+    var bar=$('wirdPosBar');if(bar)bar.style.width=(n/total*100).toFixed(1)+'%';
+  }catch(e){}
+}
+function wirdIdxRender(){
+  var box=$('wirdIdxL');if(!box)return;
+  var h='';
+  WIDX.surahs.forEach(function(s){
+    h+='<button type="button" class="idxrow" data-surah="'+s.page+'"><i>'+s.n+'</i><b>'+String(s.name||'')+'</b><span>صفحة '+s.page+'</span></button>';
+  });
+  box.innerHTML=h;
+}
+function wirdIdxOpen(){
+  var p=$('wirdIdxP');if(!p)return;
+  p.hidden=false;
+  if(WIDX){wirdIdxRender();return}
+  var box=$('wirdIdxL');if(box)box.innerHTML='<div style="padding:24px;text-align:center;color:#6E857A;font-weight:800">بيفتح…</div>';
+  wirdIdxData().then(function(){wirdIdxRender()}).catch(function(){
+    if(box)box.innerHTML='<div style="padding:24px;text-align:center;color:#6E857A;font-weight:800">الفهرس مش محمّل — جرّب تاني</div>';
+  });
+}
+function wirdGoTo(v){
+  var n=parseInt(String(v==null?'':v).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}),10);
+  if(!(n>=1)){try{toast('اكتب رقم صفحة من ١ لـ ٦٠٤')}catch(e){};return}
+  if(n>604)n=604;
+  var p=$('wirdIdxP');if(p)p.hidden=true;
+  var inp=$('wirdPg');if(inp)inp.value='';
+  renderPage(n);
+}
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-surah]'):null;
+  if(!b)return;
+  wirdGoTo(b.getAttribute('data-surah'));
+});
 function openWird(){
   var o=$('wirdOvl')||buildWird();
+  try{wirdIdxData().then(function(){try{wirdPos(WPG||parseInt(g('quran_page','1'),10)||1)}catch(e){}}).catch(function(){})}catch(e){}
   o.hidden=false;document.body.classList.add('wovl');
   var bx=$('mlines');if(bx)bx.innerHTML='<div style="text-align:center;padding:30px;color:#6E857A;font-weight:800">بيفتح…</div>';
   var st=parseInt(g('quran_page','1'),10)||1;

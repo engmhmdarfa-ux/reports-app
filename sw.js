@@ -1,6 +1,6 @@
 const V='reports-app-shell-v8';
 const SHELL=['./','index.html','manifest.webmanifest','icon-192.png','logo-bw.png',
-  'audio/wird.mp3','audio/adh-morning.mp3','audio/adh-evening.mp3','audio/adh-remind.mp3','audio/adh-done.mp3'];
+  'audio/wird.mp3','audio/adh-morning.mp3','audio/adh-evening.mp3','audio/adh-remind.mp3','audio/adh-done.mp3','quran/surahs.json'];
 self.addEventListener('install',e=>{
   /* 2026-12-29.062000: تحديث الـSW مينفعش يجيب نسخة جديدة من التطبيق لوحده —
      بنحفظ index.html بس لو الكاش لسه فاضي (أول تثبيت)، وغير كده الكاش بيفضل زي ما هو لحد ما المستخدم يدوس «تحديث». */
