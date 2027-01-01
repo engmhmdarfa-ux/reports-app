@@ -810,7 +810,11 @@ html[data-apk] #vmBtn,html[data-apk] #vmBub{display:none!important}
 <style id="wirdcss">
 /* ===== 2027-01-01.314000: وِردك + أذكار + قايمة جانبية ===== */
 #menu.m4{position:fixed;top:0;right:0;bottom:0;left:auto;width:306px;max-width:88vw;height:100%;border-radius:22px 0 0 22px;
-  padding:0 0 14px;box-shadow:-10px 0 34px #0f3a2f38;overflow-y:auto;background:#FDF6E4;border:0;display:block}
+  padding:0 0 14px;box-shadow:-10px 0 34px #0f3a2f38;overflow-y:auto;background:#FDF6E4;border:0;display:flex;flex-direction:column;
+  z-index:1600;transform:none}
+#menu.m4[hidden]{display:none!important}
+#mScrim{position:fixed;inset:0;z-index:1590;background:#0f3a2f6b;opacity:0;transition:opacity .18s ease;pointer-events:none}
+#mScrim.on{opacity:1;pointer-events:auto}
 #menu.m4 .m4caret{display:none}
 #menu.m4 .mtabbar{position:sticky;top:0;background:#FDF6E4;padding:10px 10px 6px;z-index:2}
 #menu.m4 .mgrp{padding:0 8px}
@@ -853,7 +857,15 @@ body.wovl #vmBtn,body.wovl #vmBub{display:none!important}
 .adhItem{background:#fff;border:1px solid #21433212;border-radius:16px;padding:12px 14px;margin:10px 0;box-shadow:0 2px 8px #2143320d}
 .adhItem .t{font-size:16px;line-height:2.05;white-space:pre-wrap}
 .adhItem .m{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:11px;color:#6E857A;font-weight:800}
-.adhItem .c{background:#D0A85826;color:#7a5b12;border-radius:8px;padding:2px 8px;font-weight:900}
+.adhItem .c{background:#D0A85826;color:#7a5b12;border-radius:8px;padding:2px 8px;font-weight:900;min-width:34px;text-align:center}
+.adhItem{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.adhItem:active{background:#FFF8E6}
+.adhItem.done{opacity:.5}
+.adhItem.done .t{text-decoration:line-through;text-decoration-thickness:1px}
+.adhItem.done .c{background:#21433218;color:#214332}
+.adhSum{display:flex;align-items:center;gap:10px;padding:6px 14px 2px;font-size:12px;font-weight:900;color:#6E857A}
+.adhSum b{color:#214332}
+.adhSum button{margin-inline-start:auto;border:1px solid #21433222;background:#fff;color:#214332;border-radius:10px;padding:6px 10px;font-family:inherit;font-size:11px;font-weight:900}
 .adhBar{position:fixed;left:12px;right:12px;bottom:14px;z-index:2900;background:#214332;color:#FDF6E4;border-radius:16px;padding:12px 14px;
   box-shadow:0 10px 26px #21433255;display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:800}
 .adhBar[hidden]{display:none}
@@ -3448,7 +3460,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.315000';
+const BUILD='2027-01-01.316000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -19576,30 +19588,63 @@ function buildAdh(){
   o.innerHTML='<div class="hd"><button class="x" id="adhX">×</button><b>أذكار الصباح والمساء</b></div>'+
     '<div class="adhTabs"><button id="adhM" class="on">الصباح</button><button id="adhE">المساء</button></div>'+
     '<div class="tm" id="adhTm" style="display:flex;gap:8px;padding:6px 14px 2px;flex-wrap:wrap"></div>'+
+    '<div class="adhSum"><span id="adhSumTxt">—</span><button id="adhReset">ابدأ من الأول</button></div>'+
     '<div class="adhList" id="adhList"></div>';
   document.body.appendChild(o);
   $('adhX').onclick=function(){o.hidden=true;document.body.classList.remove('wovl')};
   $('adhM').onclick=function(){adhShow('morning')};
   $('adhE').onclick=function(){adhShow('evening')};
+  $('adhReset').onclick=function(){adhCountsSave(ADHMODE,ADH_ORIG.slice());adhRender()};
+  $('adhList').onclick=function(e){
+    var el=e.target.closest?e.target.closest('.adhItem'):null;if(!el)return;
+    var i=parseInt(el.getAttribute('data-i'),10);if(!(i>=0))return;
+    var cur=adhCounts(ADHMODE)||ADH_ORIG.slice();
+    if(cur.length!==ADH_ORIG.length)cur=ADH_ORIG.slice();
+    if(cur[i]<=0)cur[i]=ADH_ORIG[i]; else cur[i]=cur[i]-1;
+    adhCountsSave(ADHMODE,cur);
+    var bd=el.querySelector('.c');
+    if(bd)bd.textContent=(cur[i]>0?('× '+cur[i]):'✓');
+    el.className='adhItem'+(cur[i]<=0?' done':'');
+    adhSumUp(cur);
+  };
   return o;
 }
-var ADHMODE='morning';
+var ADHMODE='morning',ADH_ORIG=[];
+function adhDayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function adhCKey(m){return 'adh_c_'+adhDayKey()+'_'+m}
+function adhCounts(m){try{var v=JSON.parse(g(adhCKey(m),'null'));return Array.isArray(v)?v:null}catch(e){return null}}
+function adhCountsSave(m,a){s(adhCKey(m),JSON.stringify(a))}
+function adhSumUp(cur){
+  var done=0;for(var i=0;i<cur.length;i++)if(cur[i]<=0)done++;
+  var t=$('adhSumTxt');if(t)t.innerHTML='خلصت <b>'+done+'</b> من '+cur.length;
+}
+function adhRender(){
+  var mode=ADHMODE;
+  $('adhList').innerHTML='<div style="text-align:center;padding:30px;color:#6E857A;font-weight:800">بيحمّل…</div>';
+  loadAdh().then(function(d){
+    if(mode!==ADHMODE)return;
+    var arr=d[mode]||[];
+    ADH_ORIG=arr.map(function(x){return x.c||1});
+    var cur=adhCounts(mode);
+    if(!cur||cur.length!==arr.length)cur=ADH_ORIG.slice();
+    adhCountsSave(mode,cur);
+    var h='';
+    for(var i=0;i<arr.length;i++){var it=arr[i],n=cur[i];
+      h+='<div class="adhItem'+(n<=0?' done':'')+'" data-i="'+i+'"><div class="t">'+it.t+'</div><div class="m">'+
+        '<span class="c">'+(n>0?('× '+n):'✓')+'</span>'+
+        (it.d&&!/م[َ]?ر[َ]?[ةه]|م[َ]?ر[َ]?ا[تت]/.test(stripT(it.d))?'<span>'+it.d+'</span>':'')+'</div></div>';
+    }
+    $('adhList').innerHTML=h;$('adhList').scrollTop=0;
+    adhSumUp(cur);
+  }).catch(function(){$('adhList').textContent='مش قادر أحمّل الأذكار.'});
+}
 function adhShow(mode){
   ADHMODE=mode;
   $('adhM').className=(mode==='morning'?'on':'');$('adhE').className=(mode==='evening'?'on':'');
   var k=(mode==='morning'?'adh_t_m':'adh_t_e');
   $('adhTm').innerHTML='<label>وقت '+(mode==='morning'?'الصباح':'المساء')+' <input type="text" inputmode="numeric" id="adhIn" value="'+tGet(k,mode==='morning'?'06:00':'17:00')+'"></label>';
   $('adhIn').onchange=function(){var v=normTime(this.value);if(!v){this.value=tGet(k,mode==='morning'?'06:00':'17:00');return}this.value=v;s(k,v);adhSched()};
-  $('adhList').innerHTML='<div style="text-align:center;padding:30px;color:#6E857A;font-weight:800">بيحمّل…</div>';
-  loadAdh().then(function(d){
-    var arr=d[mode]||[],h='';
-    for(var i=0;i<arr.length;i++){var it=arr[i];
-      h+='<div class="adhItem"><div class="t">'+it.t+'</div><div class="m">'+
-        (it.c>1?'<span class="c">× '+it.c+'</span>':'')+
-        (it.d&&!/م[َ]?ر[َ]?[ةه]|م[َ]?ر[َ]?ا[تت]/.test(stripT(it.d))?'<span>'+it.d+'</span>':'')+'</div></div>';
-    }
-    $('adhList').innerHTML=h;$('adhList').scrollTop=0;
-  }).catch(function(){$('adhList').textContent='مش قادر أحمّل الأذكار.'});
+  adhRender();
 }
 function openAdh(mode){
   var o=$('adhOvl')||buildAdh();o.hidden=false;document.body.classList.add('wovl');adhShow(mode||'morning');
@@ -19647,8 +19692,32 @@ function menuInject(){
   $('tmM').onchange=function(){var v=normTime(this.value);if(!v){this.value=tGet('adh_t_m','06:00');return}this.value=v;s('adh_t_m',v);adhSched()};
   $('tmE').onchange=function(){var v=normTime(this.value);if(!v){this.value=tGet('adh_t_e','17:00');return}this.value=v;s('adh_t_e',v);adhSched()};
 }
+function menuScrim(){
+  var m=$('menu');if(!m)return;
+  var sc=$('mScrim');
+  if(!sc){sc=el('div');sc.id='mScrim';document.body.appendChild(sc);
+    sc.onclick=function(){var mm=$('menu');if(mm)mm.hidden=true};
+  }
+  function sync(){var open=!m.hidden;sc.className=open?'on':'';document.body.classList.toggle('menuopen',open)}
+  try{new MutationObserver(sync).observe(m,{attributes:true,attributeFilter:['hidden','class']})}catch(e){}
+  sync();
+}
+function menuToggle(){
+  /* 2027-01-01.316000: زرار الثلاث نقط هو اللي بيفتح القايمة بس — والقايمة مقفولة دايمًا في الأول */
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(!t||!t.closest||!t.closest('#menuBtn'))return;
+    var m=document.getElementById('menu');if(!m)return;
+    e.preventDefault();e.stopPropagation();
+    var wasOpen=!m.hidden;
+    m.hidden=wasOpen;
+    if(!wasOpen){try{if(typeof window.__mTab==='function')window.__mTab('rep')}catch(x){}}
+  },true);
+}
 function boot(){
   menuInject();
+  menuScrim();
+  menuToggle();
   var mo=new MutationObserver(function(){if(!$('mNew'))menuInject()});
   try{mo.observe(document.body,{childList:true,subtree:true})}catch(e){}
   setTimeout(function(){
