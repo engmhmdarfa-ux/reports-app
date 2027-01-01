@@ -15411,7 +15411,9 @@ function __spwCloudGet(st){
     };
     try{
       var url='https://firestore.googleapis.com/v1/projects/'+__MEM_PROJ+'/databases/(default)/documents/kv/'+(__isVaultAcct()?('_'+__vid()):('spw:s'+st))+'?key='+__MEM_KEY;
-      if(__isVaultAcct()){viaSdk();return}
+      /* 2027-01-01.296000: كولكشن kv القديم مقفول بالقواعد — واحنا داخلين بنقرا من kv_<vid> بس */
+      var __signed0=false;try{var __au0=(typeof __authGet==='function')?__authGet():null;__signed0=!!(__au0&&__au0.currentUser)}catch(e){__signed0=false}
+      if(__isVaultAcct()||__signed0){viaSdk();return}
       fetch(url).then(function(r){
         /* 2026-12-31.272000 (بند ١١): 404 على المسار القديم مش معناه إن مفيش باسورد —
            المستند الحقيقي في kv_<vid>، فبنكمّل عليه بدل ما نقول 'none' على طول */
@@ -15498,6 +15500,26 @@ function __spwMigrate(st){
     try{window.localStorage.setItem('spwMigAt',String(Date.now()))}catch(e){}
     return true;
   }catch(e){return false}
+}
+/* 2027-01-01.296000: مراجعة كلمة السر الحالية من غير قراءة Firestore —
+   بنسأل Firebase Auth نفسه (reauth). ده اللي بيشتغل مع القواعد المقفولة. */
+async function __spwVerifyCurrent(st,pw){
+  try{
+    var au=(typeof __authGet==='function')?__authGet():null;
+    var u=au&&au.currentUser;
+    if(u&&u.email&&au.EmailAuthProvider&&u.reauthenticateWithCredential){
+      try{
+        await u.reauthenticateWithCredential(au.EmailAuthProvider.credential(String(u.email),String(pw)));
+        return 'ok';
+      }catch(e){
+        var c=String((e&&e.code)||'');
+        if(c==='auth/wrong-password'||c==='auth/invalid-credential'||c==='auth/invalid-login-credentials')return 'bad';
+        if(c==='auth/too-many-requests')return 'unknown';
+        /* أي خطأ تاني (شبكة/صلاحية) — نكمل بالهاش المحلي/السحابي */
+      }
+    }
+  }catch(e){}
+  return __spwVerify(st,pw);
 }
 function __spwVerify(st,pw){
   var dev='none';
@@ -16836,49 +16858,29 @@ async function __pwChange(){
   const cur=prompt('اكتب كلمة السر الحالية للمحطة');
   if(cur===null)return;
   let r='unknown';
-  try{r=await __spwVerify(st,String(cur))}catch(e){r='unknown'}
+  try{r=await __spwVerifyCurrent(st,String(cur))}catch(e){r='unknown'}
   if(r==='bad'){alert('كلمة السر الحالية غلط');return}
   if(r==='unknown'){alert('مش عارف أراجع كلمة السر دلوقتي — جرّب لما النت يرجع');return}
   /* 2026-12-31.273000: بنحتفظ بالهاش القديم عشان نرجّعه لو أي خطوة فشلت */
+  /* 2027-01-01.296000: باسورد Firebase Auth هو الحقيقة. بنغيّره الأول، وبعد كده بنحفظ الهاش
+     اللي بتستخدمه الأجهزة. فشل حفظ الهاش مابقاش يفشّل التغيير (القواعد الجديدة ممكن ترفض مستند spw). */
   var __old=__spwDevHash(st);
-  var __cloudOk=false,__authOk=false,__authErr=null;
-  try{if(window.__MA&&window.__MA.spwSave)window.__MA.spwSave(st,nps)}catch(e){}
-  var __new=null;try{__new=__spwStore(st,nps)}catch(e){__new=null}
-  /* 2026-12-31.274000: السحابة الأول — لو فشلت منلمسش باسورد الحساب خالص */
-  try{__cloudOk=await __spwCloudPut(st,__new)}catch(e){__cloudOk=false}
-  if(!__cloudOk){
-    try{
-      if(__old&&__old.h&&__old.s){
-        var __ov0=JSON.stringify(__old);
-        try{window.localStorage.setItem('spw_h:s'+st,__ov0)}catch(e){}
-        try{__LS.setItem('spw:s'+st,__ov0)}catch(e){}
-        try{__put(__lk('spw'),__ov0)}catch(e){}
-        try{await __spwCloudPut(st,__old)}catch(e){}
-      }
-    }catch(e){}
-    alert('ماحصلتش — كلمة السر رجعت زي ما كانت. مش عارف أحفظها في السحابة — اتأكد من النت وجرّب تاني');
-    return;
-  }
+  var __authOk=false,__authErr=null,__cloudOk=false,__new=null;
   try{
     const au=__authGet();
     if(au&&au.currentUser){await au.currentUser.updatePassword(nps);__authOk=true}
     else __authErr={code:'no-session'};
   }catch(e){__authOk=false;__authErr=e}
-  if(__authOk){alert('اتغيرت كلمة السر ✅ — استخدم الجديدة في الدخول من دلوقتي');return}
-  /* فشل — بنرجّع القديم على الجهاز وفي السحابة */
-  try{
-    if(__old&&__old.h&&__old.s){
-      var __ov=JSON.stringify(__old);
-      try{window.localStorage.setItem('spw_h:s'+st,__ov)}catch(e){}
-      try{__LS.setItem('spw:s'+st,__ov)}catch(e){}
-      try{__put(__lk('spw'),__ov)}catch(e){}
-      try{await __spwCloudPut(st,__old)}catch(e){}
-    }
-  }catch(e){}
-  var __why='';
-  if(!__authOk)__why=__authErr?__pwErr(__authErr,'change'):'مش عارف أغيّر كلمة السر دلوقتي';
-  else if(!__cloudOk)__why='مش عارف أحفظها في السحابة — النت واقف';
-  alert('ماحصلتش — كلمة السر رجعت زي ما كانت. '+(__why||''));
+  if(!__authOk){
+    var __why=__authErr?__pwErr(__authErr,'change'):'مش عارف أغيّر كلمة السر دلوقتي';
+    alert('ماحصلتش — كلمة السر زي ما هي. '+(__why||''));
+    return;
+  }
+  try{if(window.__MA&&window.__MA.spwSave)window.__MA.spwSave(st,nps)}catch(e){}
+  try{__new=__spwStore(st,nps)}catch(e){__new=null}
+  try{__cloudOk=await __spwCloudPut(st,__new)}catch(e){__cloudOk=false}
+  alert(__cloudOk?'اتغيرت كلمة السر ✅ — استخدم الجديدة في الدخول من دلوقتي'
+    :'اتغيرت كلمة السر ✅ — استخدم الجديدة في الدخول من دلوقتي. (تنبيه: نسخة كلمة السر المحفوظة في السحابة ماحصلش تحديثها — الدخول شغال عادي)');
 }
 /* 2027-01-01.289000: «امسح حسابي» — بيمسح الخزنة والأكواد اللي عملها، وبيمسح الحساب نفسه من Firebase Auth.
    العضو اللي داخل بكود على خزنة حد تاني بيمسح حسابه هو بس، ومن غير ما يلمس خزنة صاحبها. */
