@@ -2178,6 +2178,14 @@ function __typedMail(){
     try{
       var em=String((typeof __authEmail==='function')?__authEmail():'').trim().toLowerCase();
       if(em){
+        /* 2027-01-01.292000 (بند ٥-ج): حساب المحطة الأساسي الإيميل المكتوب بتاعه معروف في التطبيق نفسه
+           (__ALIAS_SEED_ADDR) — بنرجّعه على طول من غير ما نعتمد على مستند alias ولا على النت ولا الصلاحيات. */
+        try{
+          if(typeof __ALIAS_SEED_AUTH!=='undefined'&&typeof __ALIAS_SEED_ADDR!=='undefined'&&em===String(__ALIAS_SEED_AUTH).trim().toLowerCase()){
+            var ff=String(__ALIAS_SEED_ADDR).trim().toLowerCase();
+            if(ff&&ff.indexOf('@')>0){try{__typedMailSet(ff)}catch(e5){}return ff}
+          }
+        }catch(e6){}
         var m={};try{m=(typeof __aliasMap==='function')?__aliasMap():{}}catch(e2){m={}}
         var f=String((m&&m[em])||'').trim().toLowerCase();
         if(f&&f.indexOf('@')>0&&f!==em){try{__typedMailSet(f)}catch(e3){}return f}
