@@ -11079,8 +11079,7 @@ function vaultTab(){
     try{var __me=String(__myUid()||'');__uk.sort(function(a,b){return ((String(a)===__me)?0:1)-((String(b)===__me)?0:1)})}catch(e){}
     h+='<div class="b-bar"><b>المهندسين على الخزنة'+(__uk.length?' ('+__uk.length+')':'')+'</b>'
       /* 2027-01-01.294000: زرار واحد «توليد كود» — الكود دايماً كود شغل، وصاحب الحساب هو المالك بطبيعته */
-      +(__vaultOwner()?('<button class="b-pill" onclick="try{window.__codeMake(\'member\')}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>توليد كود</button>'):'')+'</div>'
-      +(__vaultOwner()?'<div class="b-note" style="margin-top:-2px">الكود بيدخل صاحبه على بياناتك ويشتغل عليها، وكل واحد له كلمة سر بتاعته محدش يشوفها.</div>':'');
+      +(__vaultOwner()?('<button class="b-pill" onclick="try{window.__codeMake(\'member\')}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>توليد كود</button>'):'')+'</div>';
     if(window.__uidMsg){
       var __mg=window.__uidMsg,__mgOk=(__mg.t==='ok'),__mgW=(__mg.t==='warn');
       h+='<div style="margin:8px 0;border-radius:12px;padding:10px 12px;font-size:12px;font-weight:800;line-height:1.85;text-align:center;'
@@ -11108,8 +11107,7 @@ function vaultTab(){
     h+='<div class="b-bar"><b>أكواد الدخول</b>'
       /* 2027-01-01.294000: زرار واحد «توليد كود» — الكود دايماً كود شغل */
       +'<button class="b-pill" onclick="try{window.__codeMake(\'member\')}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>توليد كود</button></div>'
-      +'<div class="b-note" style="margin-top:-2px">الكود بيدخل صاحبه على بياناتك ويشتغل عليها، وكل واحد له كلمة سر بتاعته محدش يشوفها.</div>'
-      +'<div class="b-empty"><b>الكود بيدخل صاحبه على بيانات المحطة نفسها</b><small>يقرا ويكتب على نفس بياناتك، وكلمة سرّه لوحده.</small></div>';
+      ;
   }
   h+='<div class="card"><b>ربط جهاز جديد</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">صوّر الكود ده بكاميرا الجهاز الجديد — التطبيق هيفتح على المحطة دي لوحده، وتكتب كلمة السر مرة واحدة بس.</small>'
     +( __devShowQr
