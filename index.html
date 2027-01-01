@@ -865,6 +865,13 @@ body.menuopen #vmBtn,body.menuopen #vmBub{filter:brightness(.6)}
 .ml.mb{text-align:center;color:#1B1B1B}
 .mn{font-size:.6em;color:#8a6a2a;padding:0 1px;vertical-align:middle}
 .mpno{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-family:'MQ',serif;font-size:11px;color:#7a5b12}
+/* 2027-01-01.327000: صفحة المصحف بقت صورة حقيقية لصفحة مصحف المدينة */
+.mpage img#wirdImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;background:#FFFDF3;border-radius:6px}
+.mpage img#wirdImg[hidden]{display:none}
+.mpage.im{background:#FFFDF3;border:0;box-shadow:none;padding:0}
+.mpage.im:before,.mpage.im:after{display:none}
+.mpage.im .mpno{display:none}
+#wirdProg{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#214332;color:#fff;font:inherit;font-weight:800;font-size:12px;padding:6px 12px;border-radius:99px;z-index:6;white-space:nowrap}
 .wfoot{display:flex;gap:10px;padding:10px 14px 16px;background:#FDF6E4;border-top:1px solid #21433214}
 .wfoot button{flex:1;padding:13px;border:0;border-radius:14px;background:#214332;color:#fff;font-weight:900;font-size:13.5px;font-family:inherit}
 .wfoot button[disabled]{background:#c9d3cd}
@@ -3543,7 +3550,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.326000';
+const BUILD='2027-01-01.327000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -19704,7 +19711,7 @@ function buildWird(){
   var o=el('div','ovl');o.id='wirdOvl';o.hidden=true;
   o.innerHTML='<div class="hd"><button class="x" id="wirdX">×</button><b>وِردك</b><span class="sub" id="wirdCnt">—</span></div>'+
     '<div class="pbar"><i id="wirdBar"></i></div>'+
-    '<div class="mstage" id="wirdStage"><div class="mzoom" id="wirdZoom"><div class="mpage"><div class="mlines" id="mlines"></div><div class="mpno" id="mpno"></div></div></div></div>'+
+    '<div class="mstage" id="wirdStage"><div class="mzoom" id="wirdZoom"><div class="mpage"><img id="wirdImg" alt="صفحة المصحف" hidden><div class="mlines" id="mlines"></div><div class="mpno" id="mpno"></div></div></div></div>'+
     '<div class="wfoot"><button id="wirdPrev">السابق</button><div class="mid" id="wirdMid">—</div><button id="wirdNext">التالي</button></div>';
   document.body.appendChild(o);
   $('wirdX').onclick=function(){o.hidden=true;document.body.classList.remove('wovl')};
@@ -19824,11 +19831,94 @@ function renderPage(n){
     var z=$('wirdZoom');if(z)z.style.transform='';
     try{if(document.fonts&&document.fonts.load)document.fonts.load('20px MQ').then(fitPage,function(){})}catch(e){}
     fitPage();
+    try{qpShow(n)}catch(e){}
     $('wirdCnt').textContent='صفحة '+n+' من '+doc.pages.length;
     $('wirdMid').textContent=n+' / '+doc.pages.length;
     $('wirdBar').style.width=(n/doc.pages.length*100).toFixed(1)+'%';
     $('wirdPrev').disabled=(n<=1);$('wirdNext').disabled=(n>=doc.pages.length);
   }).catch(function(){$('mlines').textContent='مش قادر أحمّل المصحف.'});
+}
+/* ===== 2027-01-01.327000: صور صفحات مصحف المدينة (تحميل عند الطلب + كاش على الجهاز) ===== */
+var QP_BASE='https://raw.githubusercontent.com/tarekeldeeb/madina_images/w1024/w1024_page';
+var QP_CACHE='quran-pages-v1',QP_OBJ=null,QP_SEQ=0,QP_TOTAL=604;
+function qpUrl(n){return QP_BASE+('00'+n).slice(-3)+'.png'}
+function qpStore(){try{return window.caches?caches.open(QP_CACHE):Promise.resolve(null)}catch(e){return Promise.resolve(null)}}
+function qpLoad(n,onProg){
+  var u=qpUrl(n);
+  return qpStore().then(function(c){
+    if(!c)return null;
+    return c.match(u).then(function(r){return r?r.blob():null});
+  }).then(function(b){
+    if(b)return b;
+    return fetch(u,{mode:'cors'}).then(function(r){
+      if(!r.ok)throw new Error('http'+r.status);
+      var tot=+(r.headers.get('content-length')||0);
+      if(!r.body||!r.body.getReader||!tot)return r.blob();
+      var rd=r.body.getReader(),ch=[],got=0;
+      function pump(){
+        return rd.read().then(function(st){
+          if(st.done)return new Blob(ch,{type:'image/png'});
+          ch.push(st.value);got+=st.value.length;
+          if(onProg)try{onProg(Math.min(99,Math.round(got/tot*100)))}catch(e){}
+          return pump();
+        });
+      }
+      return pump();
+    });
+  }).then(function(blob){
+    if(blob){qpStore().then(function(c){if(c)c.put(u,new Response(blob,{headers:{'Content-Type':'image/png'}})).catch(function(){})}).catch(function(){})}
+    return blob;
+  });
+}
+function qpProg(txt){
+  var st=$('wirdStage');if(!st)return;
+  var p=$('wirdProg');
+  if(!txt){if(p&&p.parentNode)p.parentNode.removeChild(p);return}
+  if(!p){p=el('div','');p.id='wirdProg';st.appendChild(p)}
+  p.textContent=txt;
+}
+function qpFallback(msg){
+  var img=$('wirdImg');
+  if(img){img.hidden=true;try{img.removeAttribute('src')}catch(e){}var mp=img.parentNode;if(mp)mp.classList.remove('im')}
+  var box=$('mlines');if(box)box.style.display='';
+  if(msg){try{toast(msg)}catch(e){}}
+}
+function qpShow(n){
+  var img=$('wirdImg');if(!img)return;
+  var seq=++QP_SEQ,shown=false;
+  /* شريط بسيط أول مرة الصفحة بتتحمّل */
+  var tShow=setTimeout(function(){
+    if(seq!==QP_SEQ||shown)return;
+    shown=true;qpProg('بنزّل صفحة '+n+' …');
+  },300);
+  function clearProg(){try{clearTimeout(tShow)}catch(e){}qpProg('')}
+  qpLoad(n,function(pc){
+    if(seq!==QP_SEQ)return;
+    shown=true;
+    try{clearTimeout(tShow)}catch(e){}
+    qpProg('بنزّل صفحة '+n+' … '+pc+'%');
+  }).then(function(blob){
+    if(seq!==QP_SEQ)return;
+    clearProg();
+    if(!blob){qpFallback('الصورة مش منزّلة — بنعرض النص');return}
+    var url=URL.createObjectURL(blob);
+    img.onload=function(){
+      if(seq!==QP_SEQ){try{URL.revokeObjectURL(url)}catch(e){}return}
+      if(QP_OBJ){try{URL.revokeObjectURL(QP_OBJ)}catch(e){}}
+      QP_OBJ=url;
+      img.hidden=false;
+      var mp=img.parentNode;if(mp)mp.classList.add('im');
+      var box=$('mlines');if(box)box.style.display='none';
+      /* الصفحة اللي بعدها في الخلفية عشان التقليب يبقى سريع */
+      if(n<QP_TOTAL)setTimeout(function(){qpLoad(n+1,null).catch(function(){})},350);
+    };
+    img.onerror=function(){try{URL.revokeObjectURL(url)}catch(e){}qpFallback('الصورة مش واضحة — بنعرض النص')};
+    img.src=url;
+  }).catch(function(){
+    if(seq!==QP_SEQ)return;
+    clearProg();
+    qpFallback('مفيش نت والصفحة مش منزّلة — بنعرض النص');
+  });
 }
 function openWird(){
   var o=$('wirdOvl')||buildWird();
