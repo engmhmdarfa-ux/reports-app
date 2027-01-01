@@ -3057,7 +3057,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.301000';
+const BUILD='2027-01-01.302000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4548,6 +4548,16 @@ function render(){
         var last=keys.map(function(k){var v=__cache.get(k);return k.replace('day:','')+'('+String(v==null?'':v).length+')'}).join(' ');
         var LS=function(k){try{var v=window.localStorage.getItem(k);return v===null?'مفيش':(String(v).length+'ح')}catch(e){return 'خطأ'}};
         return safe('اليوم '+dv+': ذاكرة '+L2('day:'+dv)+' / تخزين '+LS('day:'+dv)+' · أمس '+yv+': '+L2('day:'+yv)+' / '+LS('day:'+yv)+' · flocks: '+L2('flocks')+' / '+LS('flocks')+' · آخر أيام: '+(last||'مفيش'));
+      }catch(e){return '—'}})()}</b></div>
+      <div class="frow"><label>مقارنة يومين</label><b dir="ltr" style="font-size:10px;line-height:1.9">${(function(){try{
+        var one=function(dk){
+          var o={};try{o=load(dk)||{}}catch(e){o={}}
+          var ks=Object.keys(o);
+          var f1=0,m1=0;try{f1=stats(o,F).ok||0;m1=stats(o,M).ok||0}catch(e){}
+          return dk.slice(5)+' keys['+ks.length+']: '+ks.slice(0,10).join(',')+' | إناث='+f1+' ذكور='+m1;
+        };
+        var dv4=String(($('date')||{}).value||'');
+        return safe(one('2026-12-28')+'   ||   '+one(dv4));
       }catch(e){return '—'}})()}</b></div>
       <div class="frow"><label>مفاتيح اليوم</label><b dir="ltr" style="font-size:10px;line-height:1.9">${(function(){try{
         var dv3=String(($('date')||{}).value||'');
