@@ -830,6 +830,13 @@ html[data-apk] #vmBtn,html[data-apk] #vmBub{display:none!important}
 .mnew .big .tx i{display:block;font-size:10.5px;color:#6E857A;font-style:normal;margin-top:2px}
 .mnew .tm{display:flex;gap:8px;flex-wrap:nowrap;padding:0 12px 8px}
 .mnew .tm label{flex:1;display:inline-flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;border:1px solid #D0A85888;border-radius:10px;padding:6px 9px;font-size:11.5px;font-weight:800;color:#214332}
+.mnew .vox{padding:2px 12px 10px}
+.mnew .vx{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;color:#214332;padding:4px 0}
+.mnew .vx input{width:17px;height:17px;accent-color:#214332}
+.mnew .vxs{display:flex;gap:6px;flex-wrap:wrap;padding:2px 0 0 0;transition:opacity .15s}
+.mnew .vxs.off{opacity:.4;pointer-events:none}
+.mnew .vxs label{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #D0A85888;border-radius:9px;padding:4px 7px;font-size:11px;font-weight:800;color:#214332}
+.mnew .vxs input{width:14px;height:14px;accent-color:#214332}
 .mnew .tm input{border:0;background:transparent;font-family:inherit;font-size:12px;font-weight:900;color:#214332;width:52px;direction:ltr;text-align:center;padding:0}
 body.wovl #vmBtn,body.wovl #vmBub{display:none!important}
 .ovl{position:fixed;inset:0;z-index:3000;background:#FDF6E4;display:flex;flex-direction:column;color:#214332}
@@ -3460,7 +3467,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.316000';
+const BUILD='2027-01-01.317000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -5088,6 +5095,7 @@ function render(){
       <div class="frow"><label>اشتراك التحديثات</label><b>${window.__pushSub?'متسجل':(window.__pushErr?('مش شغال — '+safe(window.__pushErr)):'لسه مش جاهزة')}</b></div>
       ${notifHint()?`<div class="aboutline" style="font-size:12.5px;line-height:1.9;font-weight:600">${notifHint()}</div>`:''}
       ${notifBtn()}`}
+      <div class="aboutline" style="font-size:12.5px;line-height:1.9;font-weight:600">🔊 التنبيه بالصوت بيشتغل والتطبيق مفتوح (الوِرد وأذكار الصباح والمساء) — تقدر تقفله من القايمة. ولو التطبيق مقفول محتاج إشعارات، ودي لسه مش مفعّلة.</div>
       <button class="print abtn" data-tab="home" style="margin-top:10px">رجوع</button></div>`
       +(__mbrAbout?'':`<div class="card"><b>النسخة الاحتياطية</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
       <button class="print abtn" data-bk>تصدير نسخة احتياطية</button>
@@ -19651,16 +19659,64 @@ function openAdh(mode){
 }
 
 /* ---------- تنبيه الوقتين ---------- */
+/* ===== 2027-01-01.317000: تنبيه صوتي (speechSynthesis) ===== */
+var VOX_OK=(function(){try{return typeof window.speechSynthesis!=='undefined'&&typeof window.SpeechSynthesisUtterance!=='undefined'}catch(e){return false}})();
+var VOX_READY=false,VOX_VOICE=null;
+function voxPick(){
+  try{
+    var vs=window.speechSynthesis.getVoices()||[];
+    for(var i=0;i<vs.length;i++){if(/^ar[-_]EG/i.test(vs[i].lang)){VOX_VOICE=vs[i];return}}
+    for(var j=0;j<vs.length;j++){if(/^ar/i.test(vs[j].lang)){VOX_VOICE=vs[j];return}}
+  }catch(e){}
+}
+function unlockVoice(){
+  if(!VOX_OK||VOX_READY)return;
+  try{
+    var u=new SpeechSynthesisUtterance(' ');
+    u.volume=0;u.lang='ar-EG';
+    window.speechSynthesis.speak(u);
+    VOX_READY=true;
+    voxPick();
+    setTimeout(function(){try{adhCheck()}catch(e){}},1200);   /* بعد أول لمسة: ننطق التنبيه المستحق لو فيه */
+  }catch(e){}
+}
+function speak(txt){
+  if(!VOX_OK)return false;
+  try{
+    if(!VOX_READY)return false;           /* المتصفح لسه ما ادّاش إذن صوت */
+    voxPick();
+    var u=new SpeechSynthesisUtterance(txt);
+    u.lang='ar-EG';u.rate=0.95;u.pitch=1;
+    if(VOX_VOICE)u.voice=VOX_VOICE;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+    return true;
+  }catch(e){return false}
+}
+function voxOn(k){try{return g('adh_v','1')!=='0'&&g('adh_v_'+k,'1')!=='0'}catch(e){return false}}
+if(VOX_OK){
+  try{if(typeof window.speechSynthesis.addEventListener==='function')window.speechSynthesis.addEventListener('voiceschanged',voxPick)}catch(e){}
+  document.addEventListener('pointerdown',unlockVoice,true);
+  document.addEventListener('click',unlockVoice,true);
+  document.addEventListener('touchstart',unlockVoice,true);
+  document.addEventListener('keydown',unlockVoice,true);
+}
 function adhSched(){try{adhCheck(true)}catch(e){}}
 function todayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function mins(hhmm){var a=hhmm.split(':');return (+a[0])*60+(+a[1])}
 function adhCheck(force){
   var now=new Date(),cur=now.getHours()*60+now.getMinutes(),tk=todayKey();
-  [['m','morning','06:00','أذكار الصباح'],['e','evening','17:00','أذكار المساء']].forEach(function(x){
+  [['w','wird','20:00','وِردك','وقت وِردك — افتح وِردك واقرا صفحة أو صفحتين'],
+   ['m','morning','06:00','أذكار الصباح','ما تنساش أذكار الصباح'],
+   ['e','evening','17:00','أذكار المساء','ما تنساش أذكار المساء']].forEach(function(x){
     var t=mins(tGet('adh_t_'+x[0],x[2]));
     if(cur<t||cur>t+90)return;
     var sk='adh_seen_'+tk+'_'+x[0];
     if(g(sk,'')==='1')return;
+    if(voxOn(x[0])){
+      var vk='adh_spoke_'+tk+'_'+x[0];
+      if(g(vk,'')!=='1'){if(speak(x[4]))s(vk,'1')}
+    }
     showBar(x[3],x[1],sk);
   });
 }
@@ -19668,7 +19724,7 @@ function showBar(title,mode,sk){
   var b=$('adhBar');
   if(!b){b=el('div','adhBar');b.id='adhBar';document.body.appendChild(b)}
   b.innerHTML='<span>حان وقت '+title+'</span>';
-  var go=el('button',null,'افتح');go.onclick=function(){b.hidden=true;openAdh(mode);s(sk,'1')};
+  var go=el('button',null,'افتح');go.onclick=function(){b.hidden=true;s(sk,'1');if(mode==='wird')openWird();else openAdh(mode)};
   var x=el('button','x','×');x.onclick=function(){b.hidden=true;s(sk,'1')};
   b.appendChild(go);b.appendChild(x);b.hidden=false;
 }
@@ -19685,12 +19741,24 @@ function menuInject(){
       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7a5b12" stroke-width="1.9" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/><path d="M17 3v3M15.5 4.5h3"/></svg>'+
       '</span><span class="tx"><b>أذكار الصباح والمساء</b><i>كاملة بالعدد — وتنبيه في الوقتين</i></span></button>'+
     '<div class="tm"><label>صباح <input type="text" inputmode="numeric" id="tmM" value="'+tGet('adh_t_m','06:00')+'"></label>'+
-    '<label>مساء <input type="text" inputmode="numeric" id="tmE" value="'+tGet('adh_t_e','17:00')+'"></label></div>';
+    '<label>مساء <input type="text" inputmode="numeric" id="tmE" value="'+tGet('adh_t_e','17:00')+'"></label></div>'+
+    '<div class="tm"><label>الوِرد <input type="text" inputmode="numeric" id="tmW" value="'+tGet('adh_t_w','20:00')+'"></label></div>'+
+    '<div class="vox"><label class="vx"><input type="checkbox" id="voxAll"'+(g('adh_v','1')!=='0'?' checked':'')+'> التنبيه بالصوت</label>'+
+      '<div class="vxs'+(g('adh_v','1')!=='0'?'':' off')+'" id="voxTypes">'+
+        '<label><input type="checkbox" id="voxW"'+(g('adh_v_w','1')!=='0'?' checked':'')+'>الوِرد</label>'+
+        '<label><input type="checkbox" id="voxM"'+(g('adh_v_m','1')!=='0'?' checked':'')+'>الصباح</label>'+
+        '<label><input type="checkbox" id="voxE"'+(g('adh_v_e','1')!=='0'?' checked':'')+'>المساء</label>'+
+      '</div></div>';
   m.insertBefore(d,m.firstChild);
   $('mWird').onclick=function(){m.hidden=true;openWird()};
   $('mAdh').onclick=function(){m.hidden=true;openAdh()};
   $('tmM').onchange=function(){var v=normTime(this.value);if(!v){this.value=tGet('adh_t_m','06:00');return}this.value=v;s('adh_t_m',v);adhSched()};
   $('tmE').onchange=function(){var v=normTime(this.value);if(!v){this.value=tGet('adh_t_e','17:00');return}this.value=v;s('adh_t_e',v);adhSched()};
+  $('tmW').onchange=function(){var v=normTime(this.value);if(!v){this.value=tGet('adh_t_w','20:00');return}this.value=v;s('adh_t_w',v);adhSched()};
+  $('voxAll').onchange=function(){s('adh_v',this.checked?'1':'0');$('voxTypes').className='vxs'+(this.checked?'':' off');if(this.checked)unlockVoice()};
+  $('voxW').onchange=function(){s('adh_v_w',this.checked?'1':'0')};
+  $('voxM').onchange=function(){s('adh_v_m',this.checked?'1':'0')};
+  $('voxE').onchange=function(){s('adh_v_e',this.checked?'1':'0')};
 }
 function menuScrim(){
   var m=$('menu');if(!m)return;
@@ -19728,7 +19796,7 @@ function boot(){
   setTimeout(function(){try{adhCheck()}catch(e){}},1500);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-window.__wirdOpen=openWird;window.__adhOpen=openAdh;window.__wirdPage=renderPage;
+window.__wirdOpen=openWird;window.__adhOpen=openAdh;window.__wirdPage=renderPage;window.__adhCheck=function(){try{adhCheck(true)}catch(e){}};
 })();
 </script>
 <script id="updgate">
