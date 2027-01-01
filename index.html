@@ -957,7 +957,7 @@ body:has(#login[style*="flex"]) #vmBtn,body:has(#login[style*="flex"]) #__micFab
   <input id="lgEmail" class="lgIn" type="email" inputmode="email" autocomplete="username" dir="ltr" placeholder="name@example.com">
   <label class="lgL" for="lgPw">كلمة السر</label>
   <input id="lgPw" class="lgIn" type="password" autocomplete="current-password" placeholder="كلمة السر">
-  <button id="lgBtn" type="button">دخول المالك</button>
+  <button id="lgBtn" type="button">دخول</button>
   <button id="lgForgot" type="button">نسيت كلمة السر؟</button>
   <div class="lgPanel">
    <div class="lgPh"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#214332" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 15h14M11 5L8 19M17 5l-3 14"/></svg>أو عندك كود؟</div>
@@ -2989,7 +2989,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.291000';
+const BUILD='2027-01-01.292000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -15058,7 +15058,8 @@ if(__lm)__lm.addEventListener('click',function(){
   try{const p0=document.getElementById('lgPw');if(n&&p0){if(window.__lgMember){if(n.nextElementSibling!==p0)p0.parentNode.insertBefore(n,p0)}else{if(n.previousElementSibling!==p0)p0.parentNode.insertBefore(n,p0.nextSibling)}}}catch(e){}
   const sp=document.getElementById('lgStPw');if(sp)sp.style.display='none';
   const sub=document.getElementById('lgSub');if(sub)sub.textContent=window.__lgMember?'حساب شخصي — الاسم وكلمة السر بتاعته':'دخول المالك — كلمة سر المحطة';
-  const bt=document.getElementById('lgBtn');if(bt)bt.textContent=window.__lgMember?'دخول بحسابي':'دخول كمالك المحطة';
+  /* 2027-01-01.292000: نص الزرار «دخول» بس (محمد طلبه) — الوظيفة زي ما هي */
+  const bt=document.getElementById('lgBtn');if(bt)bt.textContent=window.__lgMember?'دخول بحسابي':'دخول';
   const ms=document.getElementById('lgMsg');if(ms)ms.textContent='';
   __lm.textContent=window.__lgMember?'رجوع لدخول المالك':'دخول بحساب شخصي';
 });
