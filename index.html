@@ -4407,9 +4407,9 @@ function render(){
   /* 2027-01-01.294000: الموظف ميشوفش «قاعدة البيانات» ولا «القياسيات» — إدارة خزنة مش شغل */
   try{
     var __mbv=(typeof __isMemberAcct==='function'&&__isMemberAcct());
-    var __dbB=document.querySelector('button[data-tab="db"]');if(__dbB)__dbB.style.display=__mbv?'none':'';
+    /* 2027-01-01.294000: «قاعدة البيانات» تفضل ظاهرة للموظف زي ما هي — «القياسيات» بس هي اللي تتخفي */
     var __stB=document.querySelector('button[data-tab="std"]');if(__stB)__stB.style.display=__mbv?'none':'';
-    if(__mbv&&(tab==='db'||tab==='std'))tab='home';
+    if(__mbv&&tab==='std')tab='home';
   }catch(e){}
   try{
     var __cf0=curFl();
@@ -11116,16 +11116,7 @@ function vaultTab(){
         :'')
     +'<button class="b-pill" data-devqr style="margin-top:10px;background:'+(__devShowQr?'#E6F6FA':'#0E7490')+';color:'+(__devShowQr?'#0E7490':'#FFFFFF')+';border:1px solid '+(__devShowQr?'#BFE6EF':'#0E7490')+'">'+((__devShowQr)?'إخفاء الكود':'اعرض كود الربط')+'</button>'
     +'</div>';
-  if(__vaultOwner()){
-    var __hasC=!!__corrGet();
-    h+='<div class="b-bar"><b>كود التصحيح</b></div>'
-      +'<div class="b-note">'+(__hasC?'كود التصحيح متسجل. اللي معاه الكود بس يقدر يفتح «تصحيح بيانات يوم».':'لسه مفيش كود تصحيح. اكتب كود من عندك واحفظه — هو اللي يفتح «تصحيح بيانات يوم» لكل مين معاه.').replace('</','&lt;/')+'</div>'
-      +'<div style="display:flex;gap:8px;align-items:center;margin:8px 0"><input id="corrIn" type="text" autocomplete="off" inputmode="text" placeholder="'+(__hasC?'كود جديد':'اكتب كود التصحيح')+'" style="flex:1;min-width:0;font:inherit;font-size:13px;font-weight:800;border:1.5px solid #214332;border-radius:11px;padding:9px 10px;background:#fff;color:#214332">'
-      +'<button class="b-pill" data-corrsave="1">'+(__hasC?'تغيير':'حفظ')+'</button></div>'
-      +(window.__corrBanner?('<div style="margin:8px 0;background:#FFF4D6;border:1.5px solid #D0A858;border-radius:14px;padding:12px;text-align:center">'
-        +'<b style="display:block;font-size:13px;font-weight:800;color:#7A5A16;line-height:1.9">احفظ كود التصحيح ده كويس<br>لو نسيته مش هتقدر تصحح بيانات أي يوم</b>'
-        +'<button type="button" class="b-pill" data-corrseen="1" style="margin-top:8px">حفظته</button></div>'):'');
-  }
+  /* 2027-01-01.294000: «كود التصحيح» انتقل لتاب «أرقامك السرية» */
   h+='<div class="b-note">'+(__in?'لو حذفت واحد، حسابه يتقفل ومش هيفتح التطبيق ولا يقرا البيانات. هيرجع بكود جديد منك.':'الكود بيظهرلك هنا، وانت اللي بتديه لمين تحب.').replace('</','&lt;/')+'</div>';
   h+='<button class="b-back" data-tab="home">رجوع</button>';
   return h;
@@ -18153,6 +18144,11 @@ window.__ocrSeed=function(){
         +'<small style="display:block;margin-top:6px;font-size:11.5px;font-weight:600;line-height:1.8;color:var(--mute)">'+ds+'</small>'
         +'</div>';
     });
+    if(window.__corrBanner){
+      h+='<div style="margin:10px 0;background:#FFF4D6;border:1.5px solid #D0A858;border-radius:14px;padding:12px;text-align:center">'
+        +'<b style="display:block;font-size:13px;font-weight:800;color:#7A5A16;line-height:1.9">احفظ كود التصحيح ده كويس<br>لو نسيته مش هتقدر تصحح بيانات أي يوم</b>'
+        +'<button type="button" class="abtn" data-corrseen="1" style="margin-top:8px">حفظته</button></div>';
+    }
     h+='<div style="height:14px"></div><button class="print abtn" data-tab="home">رجوع</button></div>';
     return h;
   };
@@ -18168,6 +18164,7 @@ window.__ocrSeed=function(){
         var r=__secSet(k,v);
         if(!r.ok){g.err('مش عارف أحفظ الرقم — '+(r.err||''));return}
         g.close();
+        if(k==='corrcode')window.__corrBanner=1;
         R();
         TIP('اتحفظ '+nm);
       });
