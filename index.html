@@ -2134,6 +2134,16 @@ const REFS = [
 window.__tipQueue=[];window.__tipOpen=function(id){(window.__tipQueue=window.__tipQueue||[]).push(id);return true};
 const __FBCFG={apiKey:"AIzaSyArp57tmhgpiSNYSX_qZz9Nj2GNriR03kI",authDomain:"reports-app-bebea.firebaseapp.com",projectId:"reports-app-bebea",storageBucket:"reports-app-bebea.firebasestorage.app",messagingSenderId:"143395257017",appId:"1:143395257017:web:3a8be53cc91264cc4f7968"};
 const __cache=new Map();
+/* 2027-01-01.301000: التقاط أي خطأ في الرسم أو أي وعد مرفوض — بيتعرض في «حول» عشان نعرف السبب بالحرف */
+window.__errs=[];
+try{
+  window.addEventListener('error',function(e){
+    try{window.__errs.push(String((e&&e.message)||'error')+' @'+String((e&&e.lineno)||'?'));if(window.__errs.length>4)window.__errs.shift()}catch(x){}
+  });
+  window.addEventListener('unhandledrejection',function(e){
+    try{var r=e&&e.reason;window.__errs.push('promise: '+String((r&&(r.message||r.code))||r));if(window.__errs.length>4)window.__errs.shift()}catch(x){}
+  });
+}catch(e){}
 /* 2026-12-31.248000: حماية من الكتابة فوق بيانات السحابة بنسخة أقل منها */
 window.__cloudV=window.__cloudV||{};
 function __cells(v){try{if(typeof v!=='string')return 0;const o=JSON.parse(v);if(o===null||o===undefined)return 0;if(Array.isArray(o))return o.length;if(typeof o!=='object')return 1;let n=0;for(const k in o){const x=o[k];if(x!==null&&x!==undefined&&x!=='')n++}return n}catch(e){return 0}}
@@ -3047,7 +3057,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.300000';
+const BUILD='2027-01-01.301000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4538,6 +4548,22 @@ function render(){
         var last=keys.map(function(k){var v=__cache.get(k);return k.replace('day:','')+'('+String(v==null?'':v).length+')'}).join(' ');
         var LS=function(k){try{var v=window.localStorage.getItem(k);return v===null?'مفيش':(String(v).length+'ح')}catch(e){return 'خطأ'}};
         return safe('اليوم '+dv+': ذاكرة '+L2('day:'+dv)+' / تخزين '+LS('day:'+dv)+' · أمس '+yv+': '+L2('day:'+yv)+' / '+LS('day:'+yv)+' · flocks: '+L2('flocks')+' / '+LS('flocks')+' · آخر أيام: '+(last||'مفيش'));
+      }catch(e){return '—'}})()}</b></div>
+      <div class="frow"><label>مفاتيح اليوم</label><b dir="ltr" style="font-size:10px;line-height:1.9">${(function(){try{
+        var dv3=String(($('date')||{}).value||'');
+        var o=load(dv3)||{};
+        var ks=Object.keys(o).slice(0,14);
+        var f1=0,m1=0;
+        try{f1=stats(o,F).ok||0;m1=stats(o,M).ok||0}catch(e){}
+        return safe('keys['+Object.keys(o).length+']: '+ks.join(',')+'  ||  إناث='+f1+' ذكور='+m1);
+      }catch(e){return '—'}})()}</b></div>
+      <div class="frow"><label>أخطاء الرسم</label><b style="font-size:10.5px;line-height:1.9">${(function(){try{
+        var e2=(window.__errs||[]);return safe(e2.length?e2.join(' | ').slice(0,180):'مفيش');
+      }catch(e){return '—'}})()}</b></div>
+      <div class="frow"><label>مفاتيح التخزين</label><b dir="ltr" style="font-size:10px;line-height:1.9">${(function(){try{
+        var out=[],n=0;for(var i=0;i<window.localStorage.length&&out.length<10;i++){var k=window.localStorage.key(i);if(!k)continue;out.push(String(k).slice(0,26))}
+        var dv2=String(($('date')||{}).value||'');
+        return safe(out.join(' · ')+'  ||  load→day:'+dv2+' = '+(__RD('day:'+dv2)===null?'مفيش':'موجود'));
       }catch(e){return '—'}})()}</b></div>
       <div class="frow"><label>التخزين</label><b style="font-size:11px">${(function(){try{
         var w='شغال';try{window.localStorage.setItem('__probe','1');window.localStorage.removeItem('__probe')}catch(e){w='مرفوض ('+String((e&&e.name)||'')+')'}
