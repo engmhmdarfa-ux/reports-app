@@ -2143,11 +2143,25 @@ function __vid(){
     if(__cvx&&/^u/.test(__cvx))return __cvx;
     if(m){
       var full=String(m.split('@')[0]);
-      var l=String(full.split('.')[0]);
-      if(/^s[1-8]$/.test(l))return 'st'+l.slice(1);
-      /* 2026-12-31.236000: الحساب العادي (من غير .c) خزنته بمعرّف المستخدم uid — مفيش تداخل بسبب النقطة */
-      if(full.indexOf('.c')<0){var uid=String(u.currentUser.uid||'');if(uid)return 'u'+uid}
-      if(l)return l;
+      var uid=String((u&&u.currentUser&&u.currentUser.uid)||'');
+      /* 2026-12-31.278000: الخزنة بتتحدد بنوع الحساب مش بوجود نقطة في الإيميل.
+         قبل كده أي إيميل فيه «.c» كان بيرجّع الجزء قبل أول نقطة كاسم خزنة:
+         st5.c1@example.com كان بيروح على kv_st5، وjohn.c.smith@gmail.com على kv_john،
+         وأي إيميلين بيبدأوا بنفس الكلمة كانوا بيتشاركوا نفس الخزنة. */
+      var __dom=String(m.split('@')[1]||'').toLowerCase();
+      if(__dom==='reports.app'){
+        var __mS=full.match(/^s([1-8])$/);
+        if(__mS)return 'st'+__mS[1];                                     /* s1..s8 */
+        /* عضو محطة: بكود (s5.c123456) أو بالاسم القديم (s5.u<hash>) */
+        var __mC=full.match(/^s([1-8])\.(c[0-9]{4,8}|u[a-z0-9]+)$/);
+        if(__mC)return 'st'+__mC[1];
+        try{if(typeof __MAIN_ACCT!=='undefined'&&full.toLowerCase()===String(__MAIN_ACCT).split('@')[0].toLowerCase())return 'st'+full.charAt(1)}catch(e){}
+        if(/^v[a-z0-9]+$/i.test(full))return uid?('u'+uid):('v'+full);               /* خزنة شخصية */
+        if(/^v[a-z0-9]+\.c[0-9]{4,8}$/i.test(full))return uid?('u'+uid):('v'+full);   /* عضو بكود على خزنة شخصية */
+        if(uid)return 'u'+uid;
+      }
+      /* 2026-12-31.278000: أي إيميل من برّه reports.app خزنته لوحده مهما كان شكله */
+      if(uid)return 'u'+uid;
     }
   }catch(e){}
   return 'st'+__curSt();
@@ -2875,7 +2889,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.277000';
+const BUILD='2026-12-31.278000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
