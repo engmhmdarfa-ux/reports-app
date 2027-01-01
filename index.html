@@ -2889,7 +2889,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.278000';
+const BUILD='2026-12-31.280000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -2909,6 +2909,24 @@ function prodDen(d,ls){let den=0,full=true;ls.forEach(l=>{const has=EGG.some(([k
 function stats(d,ls){const ok=sum(d,'ok',ls),total=EGG.reduce((s,[k])=>s+sum(d,k,ls),0);
   const P=prodDen(d,ls);
   return{ok,total,bad:total-ok,prod:P.full&&P.den&&total?window.__n2(total/P.den*100)+'%':'—',hatch:total?window.__n2(ok/total*100)+'%':'—'}}
+/* 2026-12-31.280000: نسبة إنتاج كارت «أرقام اليوم» في الرئيسية بس — خط الإناث،
+   ولو عنبر فيه بيض ومفيش رصيد مسجل تبقى «—». القسيمة والتقارير بتستخدم stats/prodDen زي ما هي. */
+function __homeProdPct(d,ls){
+  try{
+    let den=0,ok=true;
+    ls.forEach(l=>{
+      const has=EGG.some(([k])=>num(d[k+l]));
+      const r=d['r1_fr_'+l];
+      const rv=(r!==undefined&&r!==null&&String(r)!=='')?num(r):null;
+      if(rv!==null){den+=rv}
+      else if(has){ok=false}
+      else{den+=num(d['birds'+l])}
+    });
+    const total=EGG.reduce((s,[k])=>s+sum(d,k,ls),0);
+    if(!ok||!den||!total)return '—';
+    return window.__n2(total/den*100)+'%';
+  }catch(e){return '—'}
+}
 function week(){const d=new Date($('date').value+'T12:00');d.setDate(d.getDate()-(d.getDay()+1)%7);
   return[...Array(7)].map(()=>{const k=iso(d),n=d.toLocaleDateString('ar-EG',{weekday:'long'});d.setDate(d.getDate()+1);return{k,n,data:load(k)}})}
 const satOf=k=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()-(d.getDay()+1)%7);return iso(d)};
@@ -3566,7 +3584,8 @@ function wkAgg(sat){
   const birds=endF+endM;
   return{sat,days,nDays,eggs,ok,startF,startM,endF,endM,mortF,mortM,miss:days.filter((k,i)=>!has(dd[i])),
     mortPctF:endF?mortF/endF*100:null,mortPctM:endM?mortM/endM*100:null,
-    prod:(birds&&nDays&&eggs)?eggs/(birds*nDays)*100:null,
+    /* 2026-12-31.279000: نسبة الإنتاج على خط الإناث بس — نفس التقرير الأسبوعي الرسمي */
+    prod:(endF&&nDays&&eggs)?eggs/(endF*nDays)*100:null,
     bad3pct:eggs?bad3/eggs*100:null,bad3,
     alive:birds,
     cumMort:initB?Math.max(0,initB-birds)/initB*100:null,
@@ -4106,7 +4125,7 @@ function histTab(){
   const dk=histDate(),d=load(dk);
   const wk=wkNo(dk)||'—',dy=dyNo(dk)||'—';
   const dn=new Date(dk+'T12:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  const fl=curFl(),st=stats(d,L);
+  const fl=curFl(),st=stats(d,L),stF=__homeProdPct(d,F);
   const has=st.total>0||['r2_v6','r2_v7','r2_v8','r2_v9','r2_note'].some(k=>d[k]&&String(d[k]).trim()!=='');
   const line=(t,v)=>`<div class="frow"><label>${t}</label><b>${v||'—'}</b></div>`;
   const treat=(t,v)=>`<div class="frow"><label>${t}</label><b style="${v?'':'color:#6E857A;font-weight:600'}">${v?safe(v):'لا شيء'}</b></div>`;
@@ -4132,7 +4151,7 @@ function histTab(){
     ${line('رقم الأسبوع',wk)}${line('رقم اليوم',dy)}${line('قطيع رقم',fl?safe(fl.no):'')}
     <div class="frow"><label>حالة اليوم</label><b style="color:${has?'#3A7A6A':'#6E857A'}">${has?'اليوم متسجل':'مفيش بيانات متسجلة'}</b></div>
   </div>
-  <div class="card"><b>أرقام اليوم</b>${line('إجمالي بيض اليوم',st.total?hcNum(st.total):'')}${line('نسبة بيض التفريخ %',st.hatch&&st.hatch!=='—'?st.hatch.replace(/[%—]/,''):'')}${line('نسبة الإنتاج %',st.prod&&st.prod!=='—'?st.prod.replace(/[%—]/,''):'')}</div>
+  <div class="card"><b>أرقام اليوم</b>${line('إجمالي بيض اليوم',st.total?hcNum(st.total):'')}${line('نسبة بيض التفريخ %',st.hatch&&st.hatch!=='—'?st.hatch.replace(/[%—]/,''):'')}${line('نسبة الإنتاج %',stF&&stF!=='—'?stF.replace(/[%—]/,''):'')}</div>
   <div class="card"><b>الأوزان</b>${line('متوسط وزن البيضة',wEgg?wEgg+' جم':'')}${line('نسبة البيض الارضى',wAr?wAr+'٪':'')}${line('نسبة الاحصاب للعينة',wHs?wHs+'٪':'')}${wtx?line('المتوسط',wtx):''}</div>
   <div class="card"><b>المعاملات البيطرية</b>${treat('التحصينات',d.r2_v6)}${treat('الاضافات البطرية فى ماء الشرب',d.r2_v7)}${treat('الاضافات البطرية فى الاعلاف',d.r2_v8)}${treat('معاملات الديوك',d.r2_v9)}</div>
   <div class="card"><b>ملاحظات</b><div style="margin-top:8px;line-height:1.9;color:${d.r2_note?'#214332':'#6E857A'};font-weight:${d.r2_note?'700':'600'}">${d.r2_note?safe(d.r2_note):'مفيش ملاحظات'}</div></div>
