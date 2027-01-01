@@ -861,7 +861,7 @@ body.menuopen #vmBtn,body.menuopen #vmBub{filter:brightness(.6)}
 .ml.ms{text-align:center;text-align-last:center}
 .ml.mb{text-align-last:center}
 .ml.mc{text-align:center;text-align-last:center}
-.ml.ms span{display:inline-block;background:#F5E9CB;border:1px solid #C9A96A;border-radius:99px;padding:1px 16px;font-size:.66em;color:#6b4a12}
+.ml.ms span{display:inline-block;background:#F5E9CB;border:1px solid #C9A96A;border-radius:99px;padding:1px 18px;font-size:.5em;line-height:1.9;color:#6b4a12}
 .ml.mb{text-align:center;color:#1B1B1B}
 .mn{font-size:.6em;color:#8a6a2a;padding:0 1px;vertical-align:middle}
 .mpno{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-family:'MQ',serif;font-size:11px;color:#7a5b12}
@@ -3541,7 +3541,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.321000';
+const BUILD='2027-01-01.322000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -19642,7 +19642,7 @@ function fitPage(){
   var lines=[].slice.call(box.children);
   var H=box.clientHeight||0;
   if(!H||!lines.length)return;
-  var n=Math.max(lines.length,15),lh=H/n;
+  var n=lines.length||15,lh=H/n;
   box.style.lineHeight=lh+'px';
   var pr=box.__probe;
   if(!pr||!pr.parentNode){pr=el('div','');box.parentNode.appendChild(pr);
@@ -19730,17 +19730,19 @@ function renderPage(n){
   loadMushaf().then(function(doc){
     WPG=n;s('quran_page',String(n));
     var pg=doc.pages[n-1]||[];
+    var rows=0,hasEmpty=false,q;
+    for(q=0;q<pg.length;q++){if(pg[q][0]===0&&pg[q][1])rows++;else if(pg[q][0]===3)hasEmpty=true}
+    var sparse=(rows>0&&rows<=8&&hasEmpty);
     var h='';
     for(var i=0;i<pg.length;i++){
       var k=pg[i][0],t=pg[i][1]||'';
+      if(k===3){if(!sparse)h+='<div class="ml me">.</div>';continue}
       if(k===1)h+='<div class="ml ms"><span>'+t+'</span></div>';
       else if(k===2)h+='<div class="ml mb">'+t+'</div>';
-      else if(k===3)h+='<div class="ml me">.</div>';
       else h+='<div class="ml">'+t.replace(/([٠-٩]+)/g,'<span class="mn">$1</span>')+'</div>';
     }
     var box=$('mlines');if(box){box.innerHTML=h;
-      var rows=0;for(var q=0;q<pg.length;q++){if(pg[q][0]===0&&pg[q][1])rows++}
-      box.style.justifyContent=(rows>=10?'space-between':'center');
+      box.style.justifyContent=((sparse||rows>=10)?'space-between':'center');
     }
     var pn=$('mpno');if(pn)pn.textContent=n;
     var z=$('wirdZoom');if(z)z.style.transform='';
@@ -19843,6 +19845,7 @@ function openAdh(mode){
 /* ===== 2027-01-01.317000: تنبيه صوتي (speechSynthesis) ===== */
 var VOX_NATIVE=(function(){try{return !!(window.AndroidApp&&typeof window.AndroidApp.speak==='function')}catch(e){return false}})();
 var VOX_OK=(function(){if(VOX_NATIVE)return true;try{return typeof window.speechSynthesis!=='undefined'&&typeof window.SpeechSynthesisUtterance!=='undefined'}catch(e){return false}})();
+window.__ttsUnavailable=function(reason){try{var hb=document.getElementById('amHear');if(hb){hb.disabled=true;hb.textContent='مفيش صوت على الجهاز'}}catch(e){}};
 function voxStop(){try{if(VOX_NATIVE&&window.AndroidApp.stopSpeaking)window.AndroidApp.stopSpeaking()}catch(e){}try{if(window.speechSynthesis)window.speechSynthesis.cancel()}catch(e){}}
 var VOX_READY=false,VOX_VOICE=null;
 function voxPick(){
@@ -19870,8 +19873,13 @@ function unlockVoice(){
 function voxHasAr(){try{var vs=window.speechSynthesis.getVoices()||[];for(var i=0;i<vs.length;i++){if(/^ar/i.test(vs[i].lang))return true}}catch(e){}return false}
 function speak(txt,cb,useDefault){
   if(VOX_NATIVE){
-    try{window.AndroidApp.speak(String(txt||''));VOX_READY=true;if(cb)setTimeout(function(){cb(true)},150);return true}
-    catch(e){if(cb)cb(false);return false}
+    try{
+      var r=window.AndroidApp.speak(String(txt||''));
+      var ok=(r===undefined||r===null)?true:!!r;
+      VOX_READY=true;
+      if(cb)setTimeout(function(){cb(ok)},150);
+      return true;
+    }catch(e){if(cb)cb(false);return false}
   }
   if(!VOX_OK){if(cb)cb(false);return false}
   var done=false;
