@@ -2140,6 +2140,38 @@ function __shrinks(k,v){try{const c=window.__cloudV[k];if(c===null||c===undefine
 var __OWNER_ST='5';
 function __curSt(){try{var v=window.localStorage.getItem('__st');return /^[1-8]$/.test(v||'')?v:__OWNER_ST}catch(e){return __OWNER_ST}}
 function __authEmail(){try{var u=(typeof __authGet==='function')?__authGet():null;return u&&u.currentUser?String(u.currentUser.email||''):''}catch(e){return ''}}
+/* ===== 2027-01-01.291000 (بند ٥): الإيميل اللي المستخدم كتبه بإيده وقت الدخول =====
+   بيتحفظ على الجهاز للحساب ده (بالمعرّف uid) — الإيميل الداخلي بيفضل زي ما هو، ده عرض بس. */
+function __typedMailId(){
+  try{
+    var au=(typeof __authGet==='function')?__authGet():null;
+    return (au&&au.currentUser)?String(au.currentUser.uid||''):'';
+  }catch(e){return ''}
+}
+function __typedMailSet(em){
+  try{
+    var uid=__typedMailId();if(!uid)return false;
+    var v=String(em||'').trim().toLowerCase();
+    if(!v||v.indexOf('@')<1)return false;
+    var o='';try{o=String((typeof window.__ownNow==='function')?window.__ownNow():'')||''}catch(e){o=''}
+    if(typeof __RAWSTORE!=='undefined'&&__RAWSTORE){
+      try{__RAWSTORE.setItem('__userMail:'+uid,v)}catch(e){}
+      if(o){try{__RAWSTORE.setItem(o+'|__userMail:'+uid,v)}catch(e){}}
+    }else{try{window.localStorage.setItem('__userMail:'+uid,v)}catch(e){}}
+    return true;
+  }catch(e){return false}
+}
+function __typedMail(){
+  try{
+    var uid=__typedMailId();if(!uid)return '';
+    var o='';try{o=String((typeof window.__ownNow==='function')?window.__ownNow():'')||''}catch(e){o=''}
+    var v='';
+    if(o){try{v=String(__RAWSTORE.getItem(o+'|__userMail:'+uid)||'')}catch(e){v=''}}
+    if(!v){try{v=String(__RAWSTORE.getItem('__userMail:'+uid)||'')}catch(e){v=''}}
+    v=String(v).trim().toLowerCase();
+    return (v&&v.indexOf('@')>0)?v:'';
+  }catch(e){return ''}
+}
 /* 2026-12-29.010000: علامة الخزنة ماتتحسبش غير لو الحساب الحالي هو صاحبها فعلاً */
 function __isVaultAcct(){try{if(typeof __cvOf==='function'&&__cvOf())return false}catch(e0){}try{var f=String(window.localStorage.getItem('__vault')||'');var em=String(__authEmail()||'');var lc=em?String(em.split('@')[0]).split('.')[0]:'';if(f&&f!=='0'&&f!=='1'){if(!em)return true;return lc===f}if(em)return /^v/.test(lc)}catch(e){}return false}
 function __vaultPrefix(){
@@ -2826,6 +2858,8 @@ if(window.firebase){__fbInit()}
 else{document.addEventListener('DOMContentLoaded',__fbInit);window.addEventListener('load',__fbInit);setTimeout(__fbInit,7000)}
 const __q=new Map();let __qt=null;
 function __flush(){if(!__col||!__q.size)return;
+  /* 2027-01-01.291000 (بند ١): ولا الرفع المتأجل قبل ما نشوف السحابة */ 
+  if(!window.__loaded){clearTimeout(__qt);__qt=setTimeout(__flush,4000);return}
   /* 2026-12-31.241000: مفيش رفع من غير مستخدم مسجل فعلاً — الرفع من غير توكن بيرجع permission-denied مضلل */
   try{var __au0=__authGet();if(!__au0||!__au0.currentUser){clearTimeout(__qt);__qt=setTimeout(__flush,15000);return};if(typeof __needGate==='function'&&__needGate()){clearTimeout(__qt);__qt=setTimeout(__flush,15000);return}}catch(e0){}
   /* 2026-12-31.242000: أي مفتاح ببادئة خزنة تانية (من حساب اتغير) ميتكتبش في الخزنة الحالية */
@@ -2868,6 +2902,8 @@ function __flush(){if(!__col||!__q.size)return;
   });
 }
 function __resend(){try{const p=JSON.parse(window.localStorage.getItem('pend')||'[]');if(!p.length||!__col||!__cache)return;
+  /* 2027-01-01.291000 (بند ١): مفيش رفع قبل ما نشوف السحابة — __loaded=0 يعني لسه ماقريناش */ 
+  if(!window.__loaded)return;
   p.forEach(function(k){if(String(k).indexOf('__')===0)return;if(__cache.has(k))__q.set(__sk(k),__cache.get(k))});
   if(__q.size){clearTimeout(__qt);__qt=setTimeout(__flush,600)}}catch(e){}}
 /* ===== 2026-12-31.266000: عزل بيانات كل حساب على الجهاز ===== */
@@ -2953,7 +2989,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.290000';
+const BUILD='2027-01-01.291000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4403,7 +4439,11 @@ function render(){
     const stn=__stRaw?(/^محطة/.test(__stRaw)?__stRaw:('محطة '+__stRaw)):'';
     const __ver=(String(BUILD).match(/\.(\d{6})$/)||[])[1]||String(BUILD);
     /* 2027-01-01.290000: سطر «حسابك» في «حول» — إيميل الحساب اللي داخل بيه، و«—» لو مش متاح */
-    const __myEmail=(function(){try{var e=(typeof __authEmail==='function')?String(__authEmail()||'').trim():'';return e||'—'}catch(e){return '—'}})();
+    /* 2027-01-01.291000 (بند ٥): «حسابك» = الإيميل اللي كتبه بإيده وقت الدخول، وتحته الإيميل الداخلي.
+       لو الدخول كان بكود (مفيش إيميل مكتوب) «حسابك» بيرجع للإيميل الداخلي زي الأول. */
+    const __innerEmail=(function(){try{var e=(typeof __authEmail==='function')?String(__authEmail()||'').trim():'';return e||'—'}catch(e){return '—'}})();
+    const __typedNow=(function(){try{return (typeof __typedMail==='function')?String(__typedMail()||''):''}catch(e){return ''}})();
+    const __myEmail=__typedNow||__innerEmail;
     /* 2026-12-29.033000: الحساب السحابي بيوري الحالة بس، مش الإيميل */
     const __cloudOn=(function(){try{var u=(typeof __authGet==='function')?__authGet():null;return !!(u&&u.currentUser&&String(u.currentUser.email||''))}catch(e){return false}})();
     $('view').innerHTML=`<div class="card"><b>تقارير المحطة</b>
@@ -4411,6 +4451,7 @@ function render(){
       <div class="frow"><label>نسخة التطبيق</label><b>${safe(__appVer()||'متصفح')}</b></div>
             <div class="frow"><label>الحساب السحابي</label><b>${__cloudOn?'متصل بحساب':'غير متصل بحساب'}</b></div>
       <div class="frow"><label>حسابك</label><b dir="ltr" style="font-size:11.5px">${safe(__myEmail)}</b></div>
+      <div class="frow"><label>الإيميل الداخلي</label><b dir="ltr" style="font-size:11.5px">${safe(__innerEmail)}</b></div>
       <div class="frow"><label>آخر رفع للسحابة</label><b>${(function(){const ck=syncClock();if(ck)return safe(ck);try{return __col?'لسه مرفعتش من الجهاز ده':'مش متسجل على السحابة'}catch(e){return 'مش معروف'}})()}</b></div>
       ${(function(){try{const le=JSON.parse(window.localStorage.getItem('__lastUpErr')||'null');const t=+(window.localStorage.getItem('syncAt')||0);if(le&&le.t>t)return `<div class="frow"><label>حالة الرفع</label><b>فشل — ${safe(String(le.c||'').slice(0,50))}</b></div><div class="frow"><label>مستندات فشلت</label><b>${safe(String((le.k||[]).join(', ')).slice(0,70))}</b></div>${le.p&&le.p.length?`<div class="frow"><label>المسار</label><b dir="ltr" style="font-size:11px">${safe(String(le.p.join(' | ')).slice(0,90))}</b></div>`:''}${le.m?`<div class="frow"><label>نص الخطأ</label><b style="font-size:11px">${safe(String(le.m).slice(0,90))}</b></div>`:''}`}catch(e){}return ''})()}
       <div class="frow"><label>المحطة</label><b>${safe(String(stn||'—'))}</b></div>
@@ -14725,7 +14766,10 @@ async function __go(){
       s.forEach(d=>{const __phys=String(d.id||'');if(__phys.indexOf('__')===0)return;const k=__unsk(__phys);if(k===null)return;const dd=d.data()||{};try{window.__cloudV[k]=dd.v}catch(e){};const __sh=__shrinks(k,__cache.get(k));if(!__sh&&(__wtsNewer(k,dd.ts)||(__blank(dd.v)&&__keepLocal(k))))__push.push(k);else{__cache.set(k,dd.v);if(dd.v!==undefined){try{window.localStorage.setItem(k,dd.v);if(__isDataKey(k))window.localStorage.setItem('__src:'+k,__srcTag())}catch(e){}}}});
       if(__push.length){__push.forEach(k=>{if(__cache.has(k))__q.set(__sk(k),__cache.get(k))});clearTimeout(__qt);__qt=setTimeout(__flush,900)}
     }catch(e){console.warn('load',e);window.__cloudState='fail';try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){}}}
-    try{window.__loaded=(window.__cloudState==='ok'||__hasData()||__isVaultAcct())?1:0}catch(e){window.__loaded=1}
+    /* 2027-01-01.291000 (بند ١): __loaded مايبقاش ١ غير لما نكون قرينا السحابة فعلاً — إما القراءة
+       الكاملة نجحت (جهاز من غير بيانات) أو أول snapshot وصل. قبل كده كل __put بيتسجل على الجهاز
+       وفي pend وبيتأجل، فمفيش رفع نسخة قديمة فوق أحدث منها. القراءة الزيادة بتاعة .287000 زي ما هي. */
+    try{window.__loaded=(window.__cloudState==='ok')?1:0}catch(e){window.__loaded=0}
     /* 2026-12-29.009400: قبل أي رسم أو رفع — لو السحابة فاضية للخزنة دي، امسح نسختها القديمة من الجهاز */
     if(__n>=0){try{__vaultStalePurge(__n)}catch(e){}}
     try{__memSync()}catch(e){}
@@ -14739,12 +14783,24 @@ async function __go(){
       }
     }
     try{__coll().onSnapshot(s=>{try{__dataArrived()}catch(e){}let ch=false;
+      const __first=!window.__snapFirst;
       if(!window.__snapFirst){window.__snapFirst=1;try{window.__cloudState='ok';window.localStorage.setItem('syncAt',String(Date.now()));if(window.__syncLineUpd)window.__syncLineUpd()}catch(e){};try{__vaultStalePurge(s.size)}catch(e){};try{window.__loaded=1}catch(e){};try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){}}
       s.docChanges().forEach(c=>{const __phys=__lk(c.doc.id);const k=__unsk(__phys);if(k===null)return;if(String(k).indexOf('__')===0)return;
         if(c.type==='removed'){if(__cache.delete(k))ch=true;if(String(k).indexOf('member_')===0){try{__pvCheck(String(k).slice(7),null,true)}catch(e){}}}
         else{const dd=c.doc.data()||{},v=dd.v;try{window.__cloudV[k]=v}catch(e){};try{if(String(k).indexOf('member_')===0)__pvCheck(String(k).slice(7),v)}catch(e){}
           if((__wtsNewer(k,dd.ts)||(__blank(v)&&__keepLocal(k)))&&!__shrinks(k,__cache.get(k))){if(__cache.get(k)!==v){__q.set(__sk(k),__cache.get(k));clearTimeout(__qt);__qt=setTimeout(__flush,900)}}
           else if(__cache.get(k)!==v){__cache.set(k,v);try{localStorage.setItem(k,v)}catch(e){};ch=true}}});
+      /* 2027-01-01.291000 (بند ١): الشغل اللي كان بيحصل قبل التحميل بيتأجل لأول snapshot وبعد الدمج —
+         رفع اللي في pend، وبذر مستندات الحساب، ونشر قايمة الأعضاء. */
+      if(__first){
+        try{__resend()}catch(e){}
+        try{__ownSeed()}catch(e){}
+        try{__uidsSeed()}catch(e){}
+        try{__bossSeed()}catch(e){}
+        try{__aliasSeed()}catch(e){}
+        try{if(typeof __bossVerify==='function')__bossVerify()}catch(e){}
+        try{__memSync()}catch(e){}
+      }
       try{if(ch&&window.__devBeat)window.__devBeat(true)}catch(e){}
       if(ch&&window.__rerender)window.__rerender()})}catch(e){console.warn('snap',e)}
   }
@@ -15095,6 +15151,10 @@ function __memFlat(f){
 function __memSync(){
   try{
     if(!__col)return;
+    /* 2027-01-01.291000 (بند ٢): قايمة الأعضاء بتتنشر من جهاز صاحب الخزنة بس، وبعد ما نكون قرينا
+       السحابة. قبل كده أي جهاز (عضو، أو جهاز جديد فاضي) كان بيكتب sec و mbrs فاضيين ويمسحهم. */
+    if(!window.__loaded)return;
+    try{if(typeof __vaultOwner==='function'&&!__vaultOwner())return}catch(e0){return}
     var st=__curSt(),out=[],n=window.localStorage.length;
     for(var i=0;i<n;i++){
       var k=window.localStorage.key(i);
@@ -15117,6 +15177,8 @@ function __memSync(){
     out.forEach(function(r){
       try{var o=JSON.parse(r.v)||{};pub.push({id:r.id,n:String(o.n||''),by:String(o.by||''),on:o.on!==false,st:r.st})}catch(e){}
     });
+    /* 2027-01-01.291000 (بند ٢): قايمة فاضية = مفيش كتابة خالص (كانت بتمسح هاشات كل الأعضاء) */
+    if(!out.length)return;
     var __mcol=__db.collection('kv_'+__vid());
     __mcol.doc('sec').set({v:JSON.stringify(out),ts:Date.now()}).catch(function(){});
     __mcol.doc('mbrs').set({v:JSON.stringify(pub),ts:Date.now()}).catch(function(){});
@@ -15521,6 +15583,8 @@ async function __lgClick(){
     var __w=function(k,v){try{if(__nvo)__RAWSTORE.setItem(__nvo+'|'+k,String(v));else __RAWSTORE.setItem(k,String(v))}catch(e){}};
     var __d=function(k){try{if(__nvo)__RAWSTORE.removeItem(__nvo+'|'+k);else __RAWSTORE.removeItem(k)}catch(e){}};
     var __r=function(k){try{return String((__nvo?__RAWSTORE.getItem(__nvo+'|'+k):__RAWSTORE.getItem(k))||'')}catch(e){return ''}};
+    /* 2027-01-01.291000 (بند ٥): بنحفظ الإيميل اللي هو كتبه بإيده (مش الإيميل الداخلي اللي اتحوّل له) */
+    try{if(typeof __typedMailSet==='function')__typedMailSet(em)}catch(e){}
     if(m){
       __w('__st',m[1]);
       __d('__vault');
@@ -16166,6 +16230,10 @@ window.__signup=function(){
       if(cd&&cd.length!==6){err('كود التفعيل ٦ أرقام — أو سيبه فاضي وأكّد إيميلك بعدين');return}
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(em)){err('الإيميل مش مظبوط');return}
       const lp=(em.split('@')[0]||'');
+      /* 2027-01-01.291000 (بند ٣): دومين reports.app كله محجوز للنظام — التسجيل الذاتي مابيعملش
+         عليه حسابات خالص (s5.c123456@reports.app مثلاً). حسابات النظام بتتعمل من مسار الكود بس. */
+      const dm=(em.split('@')[1]||'').toLowerCase();
+      if(dm==='reports.app'){err('إيميل reports.app محجوز للنظام — سجّل بإيميلك إنت');return}
       if(/^s[1-8]$/.test(lp)||/^st[1-8]$/.test(lp)){err('الإيميل ده محجوز للنظام — جرّب إيميل تاني');return}
       if(p1.length<6){err('كلمة السر ٦ حروف على الأقل');return}
       if(p1!==p2){err('تأكيد كلمة السر مش زي كلمة السر');return}
@@ -16835,34 +16903,38 @@ async function __delMyCodes(uid){
   return n;
 }
 async function __delMyMember(uid){
-  /* بنشيل نفسه من قايمة الأعضاء في الخزنة اللي انضم ليها بكود (لو الصلاحية سامحة) */
-  var out={sec:false,mbrs:false};
+  /* 2027-01-01.291000 (بند ٤): العضو مابيلمسش مستند sec ولا mbrs خالص — sec فيه هاش+salt كل الأعضاء.
+     مسح العضو لنفسه بقى: علامة خروج في مستند kicked (أرقام تعريف بس، زي __vaultKick بالظبط).
+     القايمة اللي عند صاحب الخزنة بتفضل مسئوليته، وهو اللي بيشيل العضو من عنده. */
+  var out={kicked:false};
   try{
+    uid=String(uid||'');if(!uid)return out;
     var col=null;try{col=__coll()}catch(e){col=null}
     if(!col){var st=String(__curSt()||'');if(/^[1-8]$/.test(st))col=__db.collection('kv_st'+st)}
     if(!col)return out;
-    try{
-      var d=await col.doc('sec').get();
-      if(d&&d.exists){
-        var list=null;try{list=JSON.parse((d.data()||{}).v)}catch(e){list=null}
-        if(Array.isArray(list)){
-          var f=list.filter(function(x){return String((x&&x.id)||'')!==String(uid)});
-          if(f.length!==list.length){await col.doc('sec').set({v:JSON.stringify(f),ts:Date.now()});out.sec=true}
-        }
-      }
-    }catch(e){}
-    try{
-      var d2=await col.doc('mbrs').get();
-      if(d2&&d2.exists){
-        var l2=null;try{l2=JSON.parse((d2.data()||{}).v)}catch(e){l2=null}
-        if(Array.isArray(l2)){
-          var f2=l2.filter(function(x){return String((x&&x.id)||'')!==String(uid)});
-          if(f2.length!==l2.length){await col.doc('mbrs').set({v:JSON.stringify(f2),ts:Date.now()});out.mbrs=true}
-        }
-      }
-    }catch(e){}
+    var ref=col.doc('kicked'),arr=[];
+    try{var d=await ref.get();if(d&&d.exists){var a=(d.data()||{}).uids;if(a&&typeof a.length==='number')arr=a.map(String)}}catch(e){}
+    if(arr.indexOf(uid)<0)arr.push(uid);
+    try{await ref.set({uids:arr},{merge:true});out.kicked=true}catch(e){out.kicked=false}
   }catch(e){}
   return out;
+}
+/* 2027-01-01.291000 (بند ٤): تراجع — لو الحساب ماقفلش، بنشيل علامة الخروج عشان مايتقفلش على العضو بالغلط */
+async function __delUnkick(uid){
+  try{
+    uid=String(uid||'');if(!uid)return false;
+    var col=null;try{col=__coll()}catch(e){col=null}
+    if(!col)return false;
+    var ref=col.doc('kicked');
+    var d=await ref.get();
+    if(!d||!d.exists)return true;
+    var a=(d.data()||{}).uids;
+    if(!a||typeof a.length!=='number')return true;
+    var f=a.map(String).filter(function(x){return x!==uid});
+    if(f.length===a.length)return true;
+    await ref.set({uids:f},{merge:true});
+    return true;
+  }catch(e){return false}
 }
 /* 2027-01-01.289000: سبب فشل مسح الحساب بكلام واضح */
 function __delWhy(code){
@@ -16957,7 +17029,7 @@ async function __delMyAccount(){
     var r0=await __delReauth(u);
     if(!r0.ok){alert(r0.msg||'ماحصلتش — الحساب متمسحش');return}
   }
-  var docs=0,docsLeft=-1,codes=0,mem={sec:false,mbrs:false};
+  var docs=0,docsLeft=-1,codes=0,mem={kicked:false};
   /* 2027-01-01.289000: بنوقف الرفع للسحابة قبل المسح — عشان الخزنة ماترجعش تتنزّل تاني من الجهاز */
   var __devBeat0=null;try{__devBeat0=window.__devBeat}catch(e){}
   try{window.__blockWrites=1}catch(e){}
@@ -16992,6 +17064,8 @@ async function __delMyAccount(){
     try{location.replace(location.pathname)}catch(e){}
     return;
   }
+  /* 2027-01-01.291000 (بند ٤): المسح ماحصلش — بنشيل علامة الخروج اللي اتكتبت في kicked */
+  try{if(isMem&&mem&&mem.kicked)await __delUnkick(uid)}catch(e){}
   /* 2027-01-01.289000: المسح ماحصلش — نرجّع الحفظ على الجهاز زي ما كان */
   try{window.__blockWrites=0}catch(e){}
   try{if(__devBeat0)window.__devBeat=__devBeat0}catch(e){}
