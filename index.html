@@ -2343,7 +2343,7 @@ function __ownMbr(){
 function __ownSeed(){
   try{
     if(__isVaultAcct())return false;
-    if(typeof __isMemberAcct==='function'&&__isMemberAcct())return false;  /* 2027-01-01.306000: جهاز عضو مايكتبش علامة صاحب المحطة */
+    if(typeof __isMemberAcct==='function'&&__isMemberAcct())return false;  /* 2027-01-01.307000: جهاز عضو مايكتبش علامة صاحب المحطة */
     if(String(__curSt()||'')!=='5')return false;
     if(!window.__loaded)return false;
     var cur=__ownMbrRaw();
@@ -2926,7 +2926,7 @@ function __fbInit(){
 if(window.firebase){__fbInit()}
 else{document.addEventListener('DOMContentLoaded',__fbInit);window.addEventListener('load',__fbInit);setTimeout(__fbInit,7000)}
 const __q=new Map();let __qt=null;
-/* 2027-01-01.306000: مستند اليوم قيمة واحدة، فأي جهاز بيرفع يوم ناقص كان بيمسح خانات جهاز تاني.
+/* 2027-01-01.307000: مستند اليوم قيمة واحدة، فأي جهاز بيرفع يوم ناقص كان بيمسح خانات جهاز تاني.
    الدمج هنا في اتجاه واحد آمن: اتحاد المفاتيح، المحلي بيكسب في مفاتيحه،
    وأي خانة موجودة في السحابة ومش موجودة محليًا (أو محليًا فاضية) بتفضل زي ما هي. */
 function __mergeDay(k,v){
@@ -2976,7 +2976,7 @@ function __flush(){if(!__col||!__q.size)return;
           k:(keys||items.map(function(it){return String(it[0])})).slice(0,6),
           p:(keys||[]).slice(0,3).map(function(kk){return __cl+'/'+String(__fid(kk))})}))}catch(x){}
     try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){};try{if(window.__syncLineUpd)window.__syncLineUpd()}catch(x){}};
-  /* 2027-01-01.306000: Firestore بيرفض أي حقل قيمته undefined وبيرفض الدفعة كلها —
+  /* 2027-01-01.307000: Firestore بيرفض أي حقل قيمته undefined وبيرفض الدفعة كلها —
      فبنشيل أي مفتاح قيمته undefined قبل الكتابة. */
   const __cleanV=function(v){return __cv(v)};
   const put=function(it){const b=__db.batch();b.set(__coll().doc(__fid(it[0])),{v:__cleanV(it[1]),ts:Date.now()});return b.commit()};
@@ -3008,9 +3008,9 @@ function __resend(){try{const p=JSON.parse(window.localStorage.getItem('pend')||
   if(!window.__loaded)return;
   p.forEach(function(k){if(String(k).indexOf('__')===0)return;if(__cache.has(k))__q.set(__sk(k),__cache.get(k))});
   if(__q.size){clearTimeout(__qt);__qt=setTimeout(__flush,600)}}catch(e){}}
-/* 2027-01-01.306000: إعادة رفع كل مستند على الجهاز مش موجود في السحابة أو أحدث منها.
+/* 2027-01-01.307000: إعادة رفع كل مستند على الجهاز مش موجود في السحابة أو أحدث منها.
    بعد ما رفض الدفعة كان بيمنع حفظ أيام كاملة — الخطوة دي بترفع اللي فشل. مفيش أي حساب أو تعديل أرقام. */
-/* 2027-01-01.306000: فحص أثر أرقام البيض (ok) لكل يوم في كل مصادر الجهاز — تشخيص بس، مفيش تعديل */
+/* 2027-01-01.307000: فحص أثر أرقام البيض (ok) لكل يوم في كل مصادر الجهاز — تشخيص بس، مفيش تعديل */
 function __eggTrace(){
   var isod=function(x){return new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
   var days=[];for(var i=0;i<4;i++){var dt=new Date();dt.setDate(dt.getDate()-i);days.push(isod(dt))}
@@ -3034,6 +3034,79 @@ function __eggTrace(){
   return days.map(function(d){var r=res[d];return d.slice(5)+': ذاكرة'+r.mem+' bk7:'+r.bk7+' auto:'+r.auto+' سحابة:'+r.bk+' جمعات:'+r.eg}).join('  ');
 }
 window.__eggTrace=__eggTrace;
+/* 2027-01-01.307000: استرجاع أرقام البيض من نسخ آخر ٧ أيام — معاينة الأول، وبعدين بموافقة صاحبه.
+   دمج مش استبدال: مايمسحش أي خانة موجودة. */
+var EGRE=/^(ok|small|bad|dbl|br|sp)[A-H]$/;
+function __egRecPlan(){
+  var isod=function(x){return new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+  var today=isod(new Date());
+  var idx=[];try{idx=JSON.parse(localStorage.getItem('__bk7idx')||'[]')}catch(e){}
+  idx=idx.filter(function(x){return /^\d{4}-\d{2}-\d{2}$/.test(String(x))}).sort();
+  var best={};
+  idx.forEach(function(sd){
+    var raw=null;try{raw=localStorage.getItem('__bk7:'+sd)}catch(e){raw=null}
+    if(!raw)return;
+    var j=null;try{j=JSON.parse(raw)}catch(e){return}
+    var data=(j&&j.data)||{};
+    Object.keys(data).forEach(function(k){
+      if(k.indexOf('day:')!==0)return;
+      var d=k.slice(4);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>today)return;
+      var o=null;try{o=JSON.parse(data[k])}catch(e){o=null}
+      if(!o||typeof o!=='object')return;
+      var add={};
+      Object.keys(o).forEach(function(f){if(EGRE.test(f)){var v=o[f];if(v!==undefined&&v!==null&&String(v).trim()!=='')add[f]=String(v)}});
+      if(Object.keys(add).length)best[d]=add;
+    });
+  });
+  var plan=[];
+  Object.keys(best).sort().forEach(function(d){
+    var cur={};try{cur=load(d)||{}}catch(e){cur={}}
+    var diff=[];
+    Object.keys(best[d]).sort().forEach(function(f){
+      var v=best[d][f],c=cur[f];
+      if(c===undefined||c===null||String(c).trim()===''){diff.push({f:f,v:v,old:''});return}
+      if(String(c)!==String(v))diff.push({f:f,v:v,old:String(c)});
+    });
+    if(diff.length)plan.push({d:d,diff:diff});
+  });
+  window.__egRecRes=plan;
+  return plan;
+}
+window.__egRecPlan=__egRecPlan;
+function __egRecApply(){
+  var plan=window.__egRecRes||[];
+  var n=0,dd=0;
+  plan.forEach(function(p){
+    var cur={};try{cur=load(p.d)||{}}catch(e){cur={}}
+    var ch=0;
+    p.diff.forEach(function(x){if(String(cur[x.f])!==String(x.v)){cur[x.f]=x.v;n++;ch++}});
+    if(!ch)return;
+    try{__put('day:'+p.d,JSON.stringify(cur))}catch(e){}
+    dd++;
+  });
+  window.__egRecRes=null;
+  try{window.__egRecDone={n:n,d:dd,t:Date.now()}}catch(e){}
+  return {n:n,d:dd};
+}
+window.__egRecApply=__egRecApply;
+document.addEventListener('click',function(e){
+  try{
+    var t=e.target&&e.target.closest?e.target.closest('[data-egrec]'):null;
+    if(!t)return;
+    var a=String(t.getAttribute('data-egrec')||'');
+    if(a==='preview'){__egRecPlan();try{render()}catch(x){}return}
+    if(a==='apply'){
+      var p=window.__egRecRes||[];
+      if(!p.length){try{toast('مفيش حاجة محتاجة استرجاع')}catch(x){};return}
+      var r=__egRecApply();
+      try{toast('رجّعنا '+r.n+' خانة في '+r.d+' يوم')}catch(x){}
+      try{render()}catch(x){}
+      return;
+    }
+    if(a==='cancel'){window.__egRecRes=null;try{render()}catch(x){};return}
+  }catch(x){}
+},true);
 function __reconcile(){
   try{
     if(!__col||!window.__loaded)return {n:0,why:'لسه ماقريناش السحابة'};
@@ -3044,7 +3117,7 @@ function __reconcile(){
         if(k.indexOf('__')===0)return;
         if(!__isDataKey(k))return;
         var lv=__cache.get(k);
-        if(__blank(lv))return;                       /* 2027-01-01.306000: ممنوع نرفع قيمة فاضية فوق السحابة */
+        if(__blank(lv))return;                       /* 2027-01-01.307000: ممنوع نرفع قيمة فاضية فوق السحابة */
         if(__shrinks(k,lv))return;                   /* ولا نرفع قيمة أقل من اللي في السحابة */
         if(!(k in window.__cloudV)){q.push(k);return}
         var cv=window.__cloudV[k];
@@ -3107,7 +3180,7 @@ function __acctGuard(){
 }
 window.__acctGuard=__acctGuard;
 var __memSyncT=null;
-/* 2027-01-01.306000: أي قيمة undefined بترفض الدفعة كلها في Firestore — فبنتأكد إنها ماتوصلش أصلًا */
+/* 2027-01-01.307000: أي قيمة undefined بترفض الدفعة كلها في Firestore — فبنتأكد إنها ماتوصلش أصلًا */
 function __cv(v){if(v===undefined||v===null)return '';try{if(typeof v!=='string')return String(v)}catch(e){return ''}return v}
 function __put(k,v){if(v===undefined||v===null)v='';try{if(typeof __kickedWatch==='function')__kickedWatch()}catch(e){}
 if(String(k).indexOf('member_')===0){clearTimeout(__memSyncT);__memSyncT=setTimeout(function(){try{__memSync()}catch(e){}},900)}
@@ -3145,7 +3218,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.306000';
+const BUILD='2027-01-01.307000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4554,7 +4627,7 @@ function render(){
   try{var __cfA=curFl();if(__cfA&&__cfA.bd){var __k='age:'+satOf(iso(new Date()));var __w=__bdWeek(__cfA.bd);if(__w&&String(window.localStorage.getItem(__k)||'')!==String(__w)){__put(__k,__w)}var __ae=$('age');if(__ae&&__w&&document.activeElement!==__ae)__ae.value=__w}}catch(e){}
   const date=$('date').value,d=load(date);
   $('day').textContent=new Date(date+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'});
-  /* 2027-01-01.306000: بنسجّل مفاتيح شاشة اليوم اللي بتترسم فعلًا على الجهاز ده */
+  /* 2027-01-01.307000: بنسجّل مفاتيح شاشة اليوم اللي بتترسم فعلًا على الجهاز ده */
   try{setTimeout(function(){try{
     if(tab!=='day')return;
     var el=document.getElementById('view')||document.body;
@@ -4686,6 +4759,27 @@ function render(){
         var t2=new Date(Number(le.t)||0);var hh=t2.getHours(),mi2=t2.getMinutes(),ap2=hh<12?'ص':'م';hh=hh%12||12;
         return safe(String(le.c||'خطأ')+' · '+le.k+' · '+(hh+':'+(mi2<10?'0':'')+mi2+' '+ap2));
       }catch(e){return '—'}})()}</b></div>
+      <div class="card" style="margin:10px 0;padding:12px 12px 10px">
+        <div style="font-weight:900;color:#214332;font-size:13px;margin-bottom:6px">استرجاع أرقام البيض من نسخة احتياطية</div>
+        ${(function(){try{
+          var p=window.__egRecRes;
+          if(!p){
+            return '<div style="font-size:12px;color:#6E857A;line-height:1.9">بيقرا نسخ آخر ٧ أيام اللي على الجهاز ويوريك الخانات الناقصة قبل أي كتابة. مفيش أي استرجاع تلقائي.</div>'
+              +'<button data-egrec="preview" style="margin-top:8px;padding:9px 14px;border:0;border-radius:12px;background:#214332;color:#fff;font-weight:800;font-size:12.5px">معاينة الاسترجاع</button>';
+          }
+          if(!p.length)return '<div style="font-size:12.5px;color:#214332;font-weight:800">مفيش حاجة محتاجة استرجاع.</div>';
+          var html='<div style="font-size:12px;color:#6E857A;margin-bottom:6px">اللي هيترجع (مش هيمسح أي خانة موجودة):</div>';
+          p.forEach(function(x){
+            html+='<div style="font-size:12px;line-height:1.9;color:#214332"><b dir="ltr">'+x.d+'</b> ('+x.diff.length+'): '
+              +x.diff.map(function(y){return '<span dir="ltr">'+y.f+'='+y.v+'</span>'+(y.old?' <span style="color:#E24137">(كان '+y.old+')</span>':'')}).join(' · ')
+              +'</div>';
+          });
+          html+='<div style="display:flex;gap:8px;margin-top:10px">'
+            +'<button data-egrec="apply" style="flex:1;padding:10px;border:0;border-radius:12px;background:#1f8a5b;color:#fff;font-weight:900;font-size:12.5px">استرجع الأرقام دي</button>'
+            +'<button data-egrec="cancel" style="flex:0 0 auto;padding:10px 14px;border:0;border-radius:12px;background:#00000012;color:#214132;font-weight:800;font-size:12.5px">إلغاء</button></div>';
+          return html;
+        }catch(e){return '—'}})()}
+      </div>
       <div class="frow"><label>حماية الدمج</label><b style="font-size:10px;line-height:1.9">${(function(){try{
         var t=Number(window.localStorage.getItem('__mergeKept')||0);
         return safe(t?('منعنا مسح '+t+' خانة كانت هتضيع من مستندات اليوم'):'مفيش خانات اتمسحت');
