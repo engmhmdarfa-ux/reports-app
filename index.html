@@ -2343,7 +2343,7 @@ function __ownMbr(){
 function __ownSeed(){
   try{
     if(__isVaultAcct())return false;
-    if(typeof __isMemberAcct==='function'&&__isMemberAcct())return false;  /* 2027-01-01.311000: جهاز عضو مايكتبش علامة صاحب المحطة */
+    if(typeof __isMemberAcct==='function'&&__isMemberAcct())return false;  /* 2027-01-01.312000: جهاز عضو مايكتبش علامة صاحب المحطة */
     if(String(__curSt()||'')!=='5')return false;
     if(!window.__loaded)return false;
     var cur=__ownMbrRaw();
@@ -2926,7 +2926,7 @@ function __fbInit(){
 if(window.firebase){__fbInit()}
 else{document.addEventListener('DOMContentLoaded',__fbInit);window.addEventListener('load',__fbInit);setTimeout(__fbInit,7000)}
 const __q=new Map();let __qt=null;
-/* 2027-01-01.311000: مستند اليوم قيمة واحدة، فأي جهاز بيرفع يوم ناقص كان بيمسح خانات جهاز تاني.
+/* 2027-01-01.312000: مستند اليوم قيمة واحدة، فأي جهاز بيرفع يوم ناقص كان بيمسح خانات جهاز تاني.
    الدمج هنا في اتجاه واحد آمن: اتحاد المفاتيح، المحلي بيكسب في مفاتيحه،
    وأي خانة موجودة في السحابة ومش موجودة محليًا (أو محليًا فاضية) بتفضل زي ما هي. */
 function __mergeDay(k,v){
@@ -2976,7 +2976,7 @@ function __flush(){if(!__col||!__q.size)return;
           k:(keys||items.map(function(it){return String(it[0])})).slice(0,6),
           p:(keys||[]).slice(0,3).map(function(kk){return __cl+'/'+String(__fid(kk))})}))}catch(x){}
     try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){};try{if(window.__syncLineUpd)window.__syncLineUpd()}catch(x){}};
-  /* 2027-01-01.311000: Firestore بيرفض أي حقل قيمته undefined وبيرفض الدفعة كلها —
+  /* 2027-01-01.312000: Firestore بيرفض أي حقل قيمته undefined وبيرفض الدفعة كلها —
      فبنشيل أي مفتاح قيمته undefined قبل الكتابة. */
   const __cleanV=function(v){return __cv(v)};
   const put=function(it){const b=__db.batch();b.set(__coll().doc(__fid(it[0])),{v:__cleanV(it[1]),ts:Date.now()});return b.commit()};
@@ -3008,9 +3008,9 @@ function __resend(){try{const p=JSON.parse(window.localStorage.getItem('pend')||
   if(!window.__loaded)return;
   p.forEach(function(k){if(String(k).indexOf('__')===0)return;if(__cache.has(k))__q.set(__sk(k),__cache.get(k))});
   if(__q.size){clearTimeout(__qt);__qt=setTimeout(__flush,600)}}catch(e){}}
-/* 2027-01-01.311000: إعادة رفع كل مستند على الجهاز مش موجود في السحابة أو أحدث منها.
+/* 2027-01-01.312000: إعادة رفع كل مستند على الجهاز مش موجود في السحابة أو أحدث منها.
    بعد ما رفض الدفعة كان بيمنع حفظ أيام كاملة — الخطوة دي بترفع اللي فشل. مفيش أي حساب أو تعديل أرقام. */
-/* 2027-01-01.311000: فحص أثر أرقام البيض (ok) لكل يوم في كل مصادر الجهاز — تشخيص بس، مفيش تعديل */
+/* 2027-01-01.312000: فحص أثر أرقام البيض (ok) لكل يوم في كل مصادر الجهاز — تشخيص بس، مفيش تعديل */
 function __eggTrace(){
   var isod=function(x){return new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
   var days=[];for(var i=0;i<4;i++){var dt=new Date();dt.setDate(dt.getDate()-i);days.push(isod(dt))}
@@ -3035,7 +3035,7 @@ function __eggTrace(){
   return days.map(function(d){var r=res[d];return d.slice(5)+': ذاكرة'+r.mem+'/'+r.eg+' bk7:'+r.bk7+'/'+r.eg7+' auto:'+r.auto+'/'+r.egauto+' سحابة:'+r.bk+'/'+r.egbk}).join('  ');
 }
 window.__eggTrace=__eggTrace;
-/* 2027-01-01.311000: استرجاع أرقام البيض من نسخ آخر ٧ أيام — معاينة الأول، وبعدين بموافقة صاحبه.
+/* 2027-01-01.312000: استرجاع أرقام البيض من نسخ آخر ٧ أيام — معاينة الأول، وبعدين بموافقة صاحبه.
    دمج مش استبدال: مايمسحش أي خانة موجودة. */
 var EGRE=/^(ok|small|bad|dbl|br|sp)[A-H]$/;
 function __egRecPlan(){
@@ -3066,7 +3066,7 @@ function __egRecPlan(){
       if(Object.keys(add).length)best[d]=add;
     });
   });
-  /* 2027-01-01.311000: مصادر إضافية للجمعات — اللقطة المحلية eglast والنسخة المحفوظة egsave */
+  /* 2027-01-01.312000: مصادر إضافية للجمعات — اللقطة المحلية eglast والنسخة المحفوظة egsave */
   var addFrom=function(d,o){
     if(!o||typeof o!=='object')return;
     if(!best[d])best[d]={};
@@ -3109,7 +3109,7 @@ function __egSelInit(p){
     if(!sel[x.d]||typeof sel[x.d]!=='object')sel[x.d]={};
     x.diff.forEach(function(y){
       if(sel[x.d][y.f]!==undefined)return;
-      /* 2027-01-01.311000: كسر (br) وتالف (sp) مش داخلين افتراضيًا — طلب محمد */
+      /* 2027-01-01.312000: كسر (br) وتالف (sp) مش داخلين افتراضيًا — طلب محمد */
       if(/^(br|sp)[A-H]$/.test(y.f)){sel[x.d][y.f]=false;return}
       /* أي خانة موجودة بقيمة مختلفة في الذاكرة: مش داخل افتراضيًا عشان ما نكتبش فوق أحدث */
       if(y.old!==''){sel[x.d][y.f]=false;return}
@@ -3238,7 +3238,7 @@ function __reconcile(){
         if(k.indexOf('__')===0)return;
         if(!__isDataKey(k))return;
         var lv=__cache.get(k);
-        if(__blank(lv))return;                       /* 2027-01-01.311000: ممنوع نرفع قيمة فاضية فوق السحابة */
+        if(__blank(lv))return;                       /* 2027-01-01.312000: ممنوع نرفع قيمة فاضية فوق السحابة */
         if(__shrinks(k,lv))return;                   /* ولا نرفع قيمة أقل من اللي في السحابة */
         if(!(k in window.__cloudV)){q.push(k);return}
         var cv=window.__cloudV[k];
@@ -3301,7 +3301,7 @@ function __acctGuard(){
 }
 window.__acctGuard=__acctGuard;
 var __memSyncT=null;
-/* 2027-01-01.311000: أي قيمة undefined بترفض الدفعة كلها في Firestore — فبنتأكد إنها ماتوصلش أصلًا */
+/* 2027-01-01.312000: أي قيمة undefined بترفض الدفعة كلها في Firestore — فبنتأكد إنها ماتوصلش أصلًا */
 function __cv(v){if(v===undefined||v===null)return '';try{if(typeof v!=='string')return String(v)}catch(e){return ''}return v}
 function __put(k,v){if(v===undefined||v===null)v='';try{if(typeof __kickedWatch==='function')__kickedWatch()}catch(e){}
 if(String(k).indexOf('member_')===0){clearTimeout(__memSyncT);__memSyncT=setTimeout(function(){try{__memSync()}catch(e){}},900)}
@@ -3339,7 +3339,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.311000';
+const BUILD='2027-01-01.312000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4026,7 +4026,9 @@ function wkAgg(sat){
   const nDays=dd.filter(has).length;
   const edge=(pre,ls,rev)=>{const a=rev?dd.slice().reverse():dd;
     for(let i=0;i<a.length;i++){const v=ls.reduce((s,l)=>s+num(a[i][pre+l]),0);if(v)return v}return 0};
-  const startF=edge('r1_f_',F),startM=edge('r1_m_',M);
+  const startF=edge('r1_f_',F);
+  const edgeM=()=>{for(let i=0;i<dd.length;i++){const v=wkMaleStart(dd[i],M,days[i]);if(v)return v}return 0};
+  const startM=edgeM();
   const endF=edge('r1_fr_',F,true),endM=edge('r1_mr_',M,true);
   let eggs=0,ok=0;
   dd.forEach(d=>{EGG.forEach(([k])=>{eggs+=sum(d,k,L)});ok+=sum(d,'ok',L)});
@@ -4748,7 +4750,7 @@ function render(){
   try{var __cfA=curFl();if(__cfA&&__cfA.bd){var __k='age:'+satOf(iso(new Date()));var __w=__bdWeek(__cfA.bd);if(__w&&String(window.localStorage.getItem(__k)||'')!==String(__w)){__put(__k,__w)}var __ae=$('age');if(__ae&&__w&&document.activeElement!==__ae)__ae.value=__w}}catch(e){}
   const date=$('date').value,d=load(date);
   $('day').textContent=new Date(date+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'});
-  /* 2027-01-01.311000: بنسجّل مفاتيح شاشة اليوم اللي بتترسم فعلًا على الجهاز ده */
+  /* 2027-01-01.312000: بنسجّل مفاتيح شاشة اليوم اللي بتترسم فعلًا على الجهاز ده */
   try{setTimeout(function(){try{
     if(tab!=='day')return;
     var el=document.getElementById('view')||document.body;
@@ -5095,7 +5097,8 @@ function render(){
         for(let i=0;i<arr.length;i++){const raw=ls.reduce((a,l)=>a+num(arr[i].data[pre+l]),0);if(raw){
           return ls.reduce((a,l)=>a+num(arr[i].data[pre+l]),0)}}
         return 0};
-      let startF=scan('r1_f_'),startM=scan('r1_m_');
+      let startF=scan('r1_f_');
+      let startM=0;{for(let i=0;i<w.length;i++){const v=wkMaleStart(w[i].data,ls,w[i].k);if(v){startM=v;break}}}
       let endF=scan('r1_fr_',1),endM=scan('r1_mr_',1);
       if(!startF&&!startM){startF=start;startM=0}
       if(!endF&&!endM){endF=end;endM=0}
@@ -13767,6 +13770,25 @@ function rrAsk(dk){
    +'<button data-rr-no style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px">إلغاء</button>'
    +'</div></div>';
   document.body.appendChild(m);
+}
+/* 2027-01-01.312000: ديوك السبايكنج (r1_mn_) ما بتتضافش في الأسبوعي.
+   بداية الأسبوع للذكور = r1_mo_ (الديوك القديمة) في العنابر اللي عليها سبايكينج (A وG)،
+   وباقي العنابر زي ما هي (r1_m_). لو r1_mo_ مش موجود نرجع لـ r1_m_ − r1_ms_. */
+function wkMaleStart(day,ls,dk){
+  try{
+    if(!day)return 0;
+    var tot=0,any=false;
+    (ls||[]).forEach(function(h){
+      var spk=false;try{spk=(typeof spkOn==='function')?spkOn(day,h,dk||''):false}catch(e){spk=false}
+      var v=null;
+      if(spk){
+        if(__has(day['r1_mo_'+h]))v=num(day['r1_mo_'+h]);
+        else if(__has(day['r1_m_'+h]))v=Math.max(0,num(day['r1_m_'+h])-num(day['r1_ms_'+h]));
+      }else if(__has(day['r1_m_'+h]))v=num(day['r1_m_'+h]);
+      if(v!==null){tot+=v;if(v)any=true}
+    });
+    return any?tot:0;
+  }catch(e){return 0}
 }
 function spkOn(d,h,dk){try{if(d&&__has(d['r1_spk_'+h]))return String(d['r1_spk_'+h])==='1';const ks=Object.keys(BK()).map(k=>k.replace(/^day:/,'')).filter(x=>x<dk).sort();for(let i=ks.length-1;i>=0;i--){const pd=load(ks[i]);if(__has(pd['r1_spk_'+h]))return String(pd['r1_spk_'+h])==='1'}return false}catch(e){return false}}
 function isFirstDay(dk){try{const fl=curFl();const arr=(fl&&fl.date)?fl.date:'';if(arr)return dk===arr;const ks=Object.keys(BK()).map(k=>k.replace(/^day:/,'')).sort();return ks.length?ks[0]===dk:true}catch(e){return false}}
