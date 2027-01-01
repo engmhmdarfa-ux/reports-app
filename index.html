@@ -2947,13 +2947,20 @@ function __flush(){if(!__col||!__q.size)return;
           k:(keys||items.map(function(it){return String(it[0])})).slice(0,6),
           p:(keys||[]).slice(0,3).map(function(kk){return __cl+'/'+String(__fid(kk))})}))}catch(x){}
     try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){};try{if(window.__syncLineUpd)window.__syncLineUpd()}catch(x){}};
-  const put=function(it){const b=__db.batch();b.set(__coll().doc(__fid(it[0])),{v:it[1],ts:Date.now()});return b.commit()};
+  /* 2027-01-01.303000: Firestore بيرفض أي حقل قيمته undefined وبيرفض الدفعة كلها —
+     فبنشيل أي مفتاح قيمته undefined قبل الكتابة. */
+  const __cleanV=function(v){
+    if(v===undefined)return '';
+    try{if(typeof v!=='string')return String(v)}catch(e){return ''}
+    return v;
+  };
+  const put=function(it){const b=__db.batch();b.set(__coll().doc(__fid(it[0])),{v:__cleanV(it[1]),ts:Date.now()});return b.commit()};
   /* 2026-12-31.241000: الرفع على دفعات 400، ولو دفعة فشلت بنجرّب كل مستند لوحده —
      نرفع السليم ونعرف اسم المرفوض بالظبط بدل ما مستند واحد يعطّل كل حاجة */
   const CH=400;let i2=0;
   const step=function(){ if(i2>=items.length)return Promise.resolve();
     const part=items.slice(i2,i2+CH);i2+=CH;
-    const b=__db.batch();part.forEach(function(it){b.set(__coll().doc(__fid(it[0])),{v:it[1],ts:Date.now()})});
+    const b=__db.batch();part.forEach(function(it){b.set(__coll().doc(__fid(it[0])),{v:__cleanV(it[1]),ts:Date.now()})});
     return b.commit().then(step); };
   step().then(ok).catch(function(e){
     let j=0;const failed=[];
@@ -3057,7 +3064,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.302000';
+const BUILD='2027-01-01.303000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4549,6 +4556,14 @@ function render(){
         var LS=function(k){try{var v=window.localStorage.getItem(k);return v===null?'مفيش':(String(v).length+'ح')}catch(e){return 'خطأ'}};
         return safe('اليوم '+dv+': ذاكرة '+L2('day:'+dv)+' / تخزين '+LS('day:'+dv)+' · أمس '+yv+': '+L2('day:'+yv)+' / '+LS('day:'+yv)+' · flocks: '+L2('flocks')+' / '+LS('flocks')+' · آخر أيام: '+(last||'مفيش'));
       }catch(e){return '—'}})()}</b></div>
+      <div class="frow"><label>قيم الشاشة</label><b dir="ltr" style="font-size:10px;line-height:1.9">${(function(){try{
+        var dv5=String(($('date')||{}).value||'');
+        var o=load(dv5)||{};
+        var g=function(k){var v=o[k];return (v===undefined||v===null||String(v)==='')?'—':String(v)};
+        return safe('okA='+g('okA')+' birdsA='+g('birdsA')+' eggsA='+g('eggsA')+' smallA='+g('smallA')
+          +' | r1_f_A='+g('r1_f_A')+' r1_fr_A='+g('r1_fr_A')+' kgA='+g('kgA')
+          +' | okB='+g('okB')+' birdsB='+g('birdsB'));
+      }catch(e){return '—'}})()}</b></div>
       <div class="frow"><label>مقارنة يومين</label><b dir="ltr" style="font-size:10px;line-height:1.9">${(function(){try{
         var one=function(dk){
           var o={};try{o=load(dk)||{}}catch(e){o={}}
@@ -4566,6 +4581,12 @@ function render(){
         var f1=0,m1=0;
         try{f1=stats(o,F).ok||0;m1=stats(o,M).ok||0}catch(e){}
         return safe('keys['+Object.keys(o).length+']: '+ks.join(',')+'  ||  إناث='+f1+' ذكور='+m1);
+      }catch(e){return '—'}})()}</b></div>
+      <div class="frow"><label>آخر خطأ كتابة</label><b style="font-size:10.5px;line-height:1.9">${(function(){try{
+        var le=JSON.parse(window.localStorage.getItem('__lastUpErr')||'null');
+        if(!le)return safe('مفيش');
+        var t2=new Date(Number(le.t)||0);var hh=t2.getHours(),mi2=t2.getMinutes(),ap2=hh<12?'ص':'م';hh=hh%12||12;
+        return safe(String(le.c||'خطأ')+' · '+le.k+' · '+(hh+':'+(mi2<10?'0':'')+mi2+' '+ap2));
       }catch(e){return '—'}})()}</b></div>
       <div class="frow"><label>أخطاء الرسم</label><b style="font-size:10.5px;line-height:1.9">${(function(){try{
         var e2=(window.__errs||[]);return safe(e2.length?e2.join(' | ').slice(0,180):'مفيش');
