@@ -2343,7 +2343,7 @@ function __ownMbr(){
 function __ownSeed(){
   try{
     if(__isVaultAcct())return false;
-    if(typeof __isMemberAcct==='function'&&__isMemberAcct())return false;  /* 2027-01-01.304000: جهاز عضو مايكتبش علامة صاحب المحطة */
+    if(typeof __isMemberAcct==='function'&&__isMemberAcct())return false;  /* 2027-01-01.305000: جهاز عضو مايكتبش علامة صاحب المحطة */
     if(String(__curSt()||'')!=='5')return false;
     if(!window.__loaded)return false;
     var cur=__ownMbrRaw();
@@ -2950,7 +2950,7 @@ function __flush(){if(!__col||!__q.size)return;
           k:(keys||items.map(function(it){return String(it[0])})).slice(0,6),
           p:(keys||[]).slice(0,3).map(function(kk){return __cl+'/'+String(__fid(kk))})}))}catch(x){}
     try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){};try{if(window.__syncLineUpd)window.__syncLineUpd()}catch(x){}};
-  /* 2027-01-01.304000: Firestore بيرفض أي حقل قيمته undefined وبيرفض الدفعة كلها —
+  /* 2027-01-01.305000: Firestore بيرفض أي حقل قيمته undefined وبيرفض الدفعة كلها —
      فبنشيل أي مفتاح قيمته undefined قبل الكتابة. */
   const __cleanV=function(v){return __cv(v)};
   const put=function(it){const b=__db.batch();b.set(__coll().doc(__fid(it[0])),{v:__cleanV(it[1]),ts:Date.now()});return b.commit()};
@@ -2982,7 +2982,7 @@ function __resend(){try{const p=JSON.parse(window.localStorage.getItem('pend')||
   if(!window.__loaded)return;
   p.forEach(function(k){if(String(k).indexOf('__')===0)return;if(__cache.has(k))__q.set(__sk(k),__cache.get(k))});
   if(__q.size){clearTimeout(__qt);__qt=setTimeout(__flush,600)}}catch(e){}}
-/* 2027-01-01.304000: إعادة رفع كل مستند على الجهاز مش موجود في السحابة أو أحدث منها.
+/* 2027-01-01.305000: إعادة رفع كل مستند على الجهاز مش موجود في السحابة أو أحدث منها.
    بعد ما رفض الدفعة كان بيمنع حفظ أيام كاملة — الخطوة دي بترفع اللي فشل. مفيش أي حساب أو تعديل أرقام. */
 function __reconcile(){
   try{
@@ -2994,7 +2994,7 @@ function __reconcile(){
         if(k.indexOf('__')===0)return;
         if(!__isDataKey(k))return;
         var lv=__cache.get(k);
-        if(__blank(lv))return;                       /* 2027-01-01.304000: ممنوع نرفع قيمة فاضية فوق السحابة */
+        if(__blank(lv))return;                       /* 2027-01-01.305000: ممنوع نرفع قيمة فاضية فوق السحابة */
         if(__shrinks(k,lv))return;                   /* ولا نرفع قيمة أقل من اللي في السحابة */
         if(!(k in window.__cloudV)){q.push(k);return}
         var cv=window.__cloudV[k];
@@ -3057,7 +3057,7 @@ function __acctGuard(){
 }
 window.__acctGuard=__acctGuard;
 var __memSyncT=null;
-/* 2027-01-01.304000: أي قيمة undefined بترفض الدفعة كلها في Firestore — فبنتأكد إنها ماتوصلش أصلًا */
+/* 2027-01-01.305000: أي قيمة undefined بترفض الدفعة كلها في Firestore — فبنتأكد إنها ماتوصلش أصلًا */
 function __cv(v){if(v===undefined||v===null)return '';try{if(typeof v!=='string')return String(v)}catch(e){return ''}return v}
 function __put(k,v){if(v===undefined||v===null)v='';try{if(typeof __kickedWatch==='function')__kickedWatch()}catch(e){}
 if(String(k).indexOf('member_')===0){clearTimeout(__memSyncT);__memSyncT=setTimeout(function(){try{__memSync()}catch(e){}},900)}
@@ -3095,7 +3095,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.304000';
+const BUILD='2027-01-01.305000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4504,6 +4504,14 @@ function render(){
   try{var __cfA=curFl();if(__cfA&&__cfA.bd){var __k='age:'+satOf(iso(new Date()));var __w=__bdWeek(__cfA.bd);if(__w&&String(window.localStorage.getItem(__k)||'')!==String(__w)){__put(__k,__w)}var __ae=$('age');if(__ae&&__w&&document.activeElement!==__ae)__ae.value=__w}}catch(e){}
   const date=$('date').value,d=load(date);
   $('day').textContent=new Date(date+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'});
+  /* 2027-01-01.305000: بنسجّل مفاتيح شاشة اليوم اللي بتترسم فعلًا على الجهاز ده */
+  try{setTimeout(function(){try{
+    if(tab!=='day')return;
+    var el=document.getElementById('view')||document.body;
+    var ks=[].slice.call(el.querySelectorAll('[data-k]')).map(function(i){return String(i.getAttribute('data-k'))});
+    var u=[];ks.forEach(function(k){if(u.indexOf(k)<0)u.push(k)});
+    if(u.length)window.__dayKeys=u;
+  }catch(e){}},80)}catch(e){}
   $('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',learn:'تعلم',watch:'متابعة وتحليل',eggs:'سجل جمعات البيض',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',leaves:'إجازات المحطة',devs:'الأجهزة المتصلة',vault:'الأكواد الخاصة بالخزنة',codes:'سجل الأكواد',secrets:'أرقامك السرية',about:'حول',upd:'تحديث التطبيق والملفات',std:'القياسيات',refs:'مراجع',start:'تسجيل قطيعك'}[tab];
   ['mHome','mData','mDay','mWk','mFind','mMon','mEggs','mLv','mWts'].forEach((id,i)=>{const el=$(id);if(!el)return;const k=['home','data','day','week','find','month','eggs','leaves','wts'][i];el.classList.toggle('on',k==tab||(k=='week'&&tab=='wk')||(k=='home'&&tab=='hist'))});
   if(tab=='data'){
@@ -4627,6 +4635,24 @@ function render(){
         if(!le)return safe('مفيش');
         var t2=new Date(Number(le.t)||0);var hh=t2.getHours(),mi2=t2.getMinutes(),ap2=hh<12?'ص':'م';hh=hh%12||12;
         return safe(String(le.c||'خطأ')+' · '+le.k+' · '+(hh+':'+(mi2<10?'0':'')+mi2+' '+ap2));
+      }catch(e){return '—'}})()}</b></div>
+      <div class="frow"><label>حقول شاشة اليوم</label><b dir="ltr" style="font-size:9.5px;line-height:1.9">${(function(){try{
+        var ks=window.__dayKeys||[];
+        if(!ks.length)return safe('افتح شاشة «التقارير اليومية» الأول وبعدين ارجع هنا');
+        return safe('['+ks.length+'] '+ks.slice(0,20).join(','));
+      }catch(e){return '—'}})()}</b></div>
+      <div class="frow"><label>مفاتيح البيض</label><b dir="ltr" style="font-size:9.5px;line-height:1.9">${(function(){try{
+        var dv7=String(($('date')||{}).value||'');
+        var o={};try{o=load(dv7)||{}}catch(e){o={}}
+        var eg=[],r3=0,sS=0,sF=0;
+        Object.keys(o).forEach(function(k){
+          if(/^(ok|small|bad|dbl|br|sp|birds|males|kg|gram)/.test(k)){var v=o[k];eg.push(k+'='+((v===undefined||v===null||String(v)==='')?'—':String(v)))}
+          var m=/^r3_egg_([A-H])_([sf])_(\d)$/.exec(k);
+          if(m){r3++;var n3=num(o[k]);if(m[2]==='s')sS+=n3;else sF+=n3}
+        });
+        var t1='عدّاد: '+(eg.length?eg.slice(0,10).join(' '):'مفيش ولا مفتاح');
+        var t2=' | جمعات: '+r3+' مفتاح · سير='+sS+' أرضي='+sF;
+        return safe(t1+t2);
       }catch(e){return '—'}})()}</b></div>
       <div class="frow"><label>نسخ احتياطية</label><b dir="ltr" style="font-size:9.5px;line-height:1.9">${(function(){try{
         var out=[];
