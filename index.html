@@ -950,6 +950,8 @@ body.menuopen #vmBtn,body.menuopen #vmBub{filter:brightness(.6)}
 .adhModal .amB button{flex:1;border:0;border-radius:14px;padding:12px;font-family:inherit;font-weight:900;font-size:13px}
 .adhModal #amGo{background:#214332;color:#fff}
 .adhModal #amHear{background:#D0A858;color:#214332}
+.adhModal .amTts{margin-top:9px;font-size:10.5px;line-height:1.7;color:#3c5c51;text-align:center;direction:ltr}
+.adhModal .amTts button{margin-top:6px;border:1px solid #D0A858;background:#fff;color:#214332;border-radius:9px;padding:5px 10px;font-family:inherit;font-size:11px;font-weight:800;direction:rtl}
 .adhModal #amHear[disabled]{opacity:.45}
 .adhModal .amX{position:absolute;top:6px;inset-inline-end:10px;border:0;background:transparent;font-size:22px;line-height:1;color:#6E857A;padding:6px}
 </style>
@@ -3541,7 +3543,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.322000';
+const BUILD='2027-01-01.325000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4447,7 +4449,7 @@ document.addEventListener('click',function(e){
   const g=e.target&&e.target.closest?e.target.closest('[data-wtsgo]'):null;
   if(g){const d=Number(g.dataset.wtsgo)||0;const base=WTSSAT||satOf($('date').value);
     wtsSetSat(iso(new Date(new Date(base+'T12:00').getTime()+d*7*864e5)));render();try{window.scrollTo(0,0)}catch(x){}return}
-  const xs=e.target&&e.target.closest?e.target.closest('[data-wtxsex],[data-wtxgen],[data-wtxadd],[data-wtxundo],[data-genclose],[data-genclear],[data-genadd],[data-wtxpush],[data-pushtog],[data-wtcopy],[data-wtcopy1],[data-wtwa],[data-wtpen],[data-wtxsay]'):null;
+  const xs=e.target&&e.target.closest?e.target.closest('[data-wtxsex],[data-wtxgen],[data-wtxadd],[data-wtxundo],[data-genclose],[data-genclear],[data-genadd],[data-wtxpush],[data-pushtog],[data-wtcopy],[data-wtcopy1],[data-wtwa],[data-wtpen],[data-wtxsay],[data-wtxvsay]'):null;
   if(xs){
     if(xs.dataset.wtcopy!==undefined){wtCopy();return}
     if(xs.dataset.wtcopy1!==undefined){wtCopyPen(xs.dataset.wtcopy1);return}
@@ -6004,6 +6006,7 @@ function wtxInd(h,v){const x=parseFloat(String(v||'').replace(/[^0-9.]/g,''));
     o[h]=p});return true}
 function wtxIndUndo(h){wtxEdit(function(o){const p=wtxPen(o[h]);p.i.pop();o[h]=p})}
 function wtxTally(p,w){const x=+w;let n=0;(p.i||[]).forEach(function(v){if(+v===x)n++});return n}
+
 let WTXGEN=null;
 function shuffleNoAdj(arr){
   const a=(arr||[]).slice();
@@ -13601,6 +13604,14 @@ function wtWa(){
     if(!w)wtCopyFallback(txt);
   }catch(e){wtCopyFallback(txt)}
 }
+/* أيقونة النطق: SVG بدل الإيموجي عشان تبان على أي جهاز */
+function wtxVic(on){
+  return '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="vertical-align:-2px;margin-inline-end:4px">'
+    +'<path d="M4 9.4h3.2L12 5.6v12.8L7.2 14.6H4z" fill="currentColor"/>'
+    +(on?'<path d="M15.2 9a4.2 4.2 0 0 1 0 6M17.8 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+        :'<path d="M15.4 9.6l4.4 4.8M19.8 9.6l-4.4 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>')
+    +'</svg>';
+}
 function wtsTab(){
   const sat=WTSSAT||satOf($('date').value);
   const sex=wtxSexNow();
@@ -13660,7 +13671,7 @@ function wtsTab(){
     +`<button data-wtxsex="f" class="${sex==='f'?'on':''}">إناث</button>`
     +`<button data-wtxsex="m" class="${sex==='m'?'on':''}">ديوك</button></div>`;
   const head=`<div class="wtxhead"><b>أوزان ${sex==='f'?'الإناث':'الديوك'} | أسبوع ${wk||'—'}</b>`
-    +`<span style="display:flex;gap:6px"><button class="wtxgen" data-wtxgen="1">✨ توليد</button>`
+    +`<span style="display:flex;gap:6px"><button class="wtxgen" data-wtxvsay="1" title="نطق الوزن وقت التسجيل" aria-pressed="${(window.localStorage.getItem('wtx_vsay')!=='0')?'true':'false'}" style="${(window.localStorage.getItem('wtx_vsay')!=='0')?'':'opacity:.6'}">${wtxVic(window.localStorage.getItem('wtx_vsay')!=='0')}نطق</button><button class="wtxgen" data-wtxgen="1">✨ توليد</button>`
     +`<button class="wtxgen" data-wtxpush="1" style="background:#214332;color:#fff;border-color:#214332;padding-left:8px;padding-right:8px">أسبوعي مولّد</button></span></div>`;
   const note='';
   const prev=wtxPrevHTML();
@@ -18572,7 +18583,8 @@ try{ setTimeout(__syncPrefs,800); }catch(e){}
     var nb=el('usNew'),hv=el('usHave');
     if(nb)nb.textContent='نسخة جديدة '+(name||('كود '+code));
     if(hv)hv.textContent='عندك '+instName();
-    s.hidden=false;
+    s.hidden=true;
+    try{if(window.__updModal)window.__updModal(code,name,instName())}catch(e){}
   }
   function checkNow(){
     if(busy)return;
@@ -18608,6 +18620,70 @@ try{ setTimeout(__syncPrefs,800); }catch(e){}
     }catch(e){}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+<script>
+/* 2027-01-01.325000: نافذة «تحديث متاح» — التحديث بيتم من جوه التطبيق */
+(function(){
+  function el(id){return document.getElementById(id)}
+  function apkUrl(){try{return new URL('apk/reports-app.apk',location.href).href}catch(e){return 'apk/reports-app.apk'}}
+  function build(){
+    var o=el('updOvl');if(o)return o;
+    o=document.createElement('div');o.id='updOvl';
+    o.style.cssText='position:fixed;inset:0;z-index:3900;display:none;align-items:center;justify-content:center;padding:22px;background:#0f3a2f73';
+    o.innerHTML='<div style="width:100%;max-width:330px;background:#FDF6E4;border:1px solid #D0A85866;border-radius:18px;padding:18px 16px;text-align:center;font-family:inherit;direction:rtl">'
+      +'<div style="font-size:34px;line-height:1;margin-bottom:8px">⬆️</div>'
+      +'<div style="font-size:16px;font-weight:900;color:#214332">تحديث متاح</div>'
+      +'<div id="updSub" style="font-size:12px;color:#6E857A;font-weight:800;margin-top:6px"></div>'
+      +'<div id="updBar" style="display:none;height:8px;border-radius:99px;background:#2143321a;overflow:hidden;margin:14px 0 4px"><i style="display:block;height:100%;width:0;background:#D0A858;transition:width .25s"></i></div>'
+      +'<div id="updPct" style="display:none;font-size:11px;color:#6E857A;font-weight:800"></div>'
+      +'<div id="updMsg" style="font-size:11.5px;color:#a2402b;font-weight:800;margin-top:8px;display:none"></div>'
+      +'<div style="display:flex;gap:8px;margin-top:14px">'
+      +'<button type="button" id="updGo" style="flex:1;background:#214332;color:#fff;border:0;border-radius:12px;padding:11px;font:inherit;font-weight:900;font-size:13px">حدّث دلوقتي</button>'
+      +'<button type="button" id="updNo" style="flex:1;background:#fff;color:#214332;border:1px solid #21433233;border-radius:12px;padding:11px;font:inherit;font-weight:900;font-size:13px">مش دلوقتي</button>'
+      +'</div></div>';
+    document.body.appendChild(o);
+    o.querySelector('#updNo').onclick=function(){o.style.display='none'};
+    o.querySelector('#updGo').onclick=startUpdate;
+    return o;
+  }
+  function msg(t){var m=el('updMsg');if(!m)return;m.textContent=t;m.style.display=t?'block':'none'}
+  function startUpdate(){
+    var url=apkUrl();
+    msg('');
+    var r='';
+    try{
+      if(window.AndroidApp&&typeof window.AndroidApp.installUpdate==='function'){r=String(window.AndroidApp.installUpdate(url)||'')}
+      else{window.open(url,'_blank');return}
+    }catch(e){try{window.open(url,'_blank')}catch(x){};return}
+    if(r==='no_permission'){msg('اسمح للتطبيق إنه يثبّت تحديثات، وبعدها دوس «حدّث دلوقتي» تاني')}
+    else if(r==='error'){msg('مقدرتش أبدأ التحديث — جرّب تاني أو حمّل الملف من هنا');}
+    else{var b=el('updBar'),p=el('updPct');if(b)b.style.display='block';if(p)p.style.display='block';msg('')}
+  }
+  window.__updateProgress=function(pct){
+    try{
+      var v=Math.max(0,Math.min(100,Number(pct)||0));
+      var b=el('updBar');if(b){b.style.display='block';var i=b.querySelector('i');if(i)i.style.width=v+'%'}
+      var p=el('updPct');if(p){p.style.display='block';p.textContent='بنزّل '+Math.round(v)+'٪'}
+    }catch(e){}
+  };
+  window.__updateResult=function(what){
+    what=String(what||'');
+    try{
+      if(what==='ok'){msg('');var p=el('updPct');if(p)p.textContent='خلص — التطبيق هيفتح تاني';setTimeout(function(){try{location.reload()}catch(e){}},900);return}
+      if(what==='no_permission'){msg('اسمح للتطبيق إنه يثبّت تحديثات، وبعدها دوس «حدّث دلوقتي» تاني');return}
+      if(what==='bad_apk'){msg('الملف اللي نزل مش سليم — جرّب تاني');return}
+      if(what==='same_version'){msg('النسخة اللي نزلت هي نفس اللي عندك');return}
+      if(what==='download_failed'){msg('النت قطع أثناء التنزيل — جرّب تاني');return}
+      if(what==='install_failed'){msg('التثبيت ما تمّش — جرّب تاني');return}
+    }catch(e){}
+  };
+  window.__updModal=function(code,name,have){
+    var o=build();if(!o)return;
+    var sub=el('updSub');
+    if(sub)sub.textContent='نسخة جديدة '+(name||('كود '+code))+(have?(' — عندك '+have):'');
+    o.style.display='flex';
+  };
 })();
 </script>
 
@@ -19791,12 +19867,17 @@ function buildAdh(){
     var i=parseInt(el.getAttribute('data-i'),10);if(!(i>=0))return;
     var cur=adhCounts(ADHMODE)||ADH_ORIG.slice();
     if(cur.length!==ADH_ORIG.length)cur=ADH_ORIG.slice();
+    var wasAll=cur.every(function(x){return x<=0});
     if(cur[i]<=0)cur[i]=ADH_ORIG[i]; else cur[i]=cur[i]-1;
     adhCountsSave(ADHMODE,cur);
     var bd=el.querySelector('.c');
     if(bd)bd.textContent=(cur[i]>0?('× '+cur[i]):'✓');
     el.className='adhItem'+(cur[i]<=0?' done':'');
     adhSumUp(cur);
+    /* خلّص الأذكار كلها → مقطع «خلصت أذكارك» مرة واحدة */
+    try{
+      if(!wasAll&&cur.every(function(x){return x<=0})&&voxOn(modeKey(ADHMODE)))sayClip('done','خلصت أذكارك. ربنا يتقبل.',null);
+    }catch(e){}
   };
   return o;
 }
@@ -19845,6 +19926,23 @@ function openAdh(mode){
 /* ===== 2027-01-01.317000: تنبيه صوتي (speechSynthesis) ===== */
 var VOX_NATIVE=(function(){try{return !!(window.AndroidApp&&typeof window.AndroidApp.speak==='function')}catch(e){return false}})();
 var VOX_OK=(function(){if(VOX_NATIVE)return true;try{return typeof window.speechSynthesis!=='undefined'&&typeof window.SpeechSynthesisUtterance!=='undefined'}catch(e){return false}})();
+/* 2027-01-01.324000: سطر تشخيص الصوت — بيقرا ttsState من الجسر ويقول لو العربي مش منزّل */
+function ttsDiag(b){
+  try{
+    var el=b.querySelector('#amTts');if(!el)return;
+    var st='';try{st=(window.AndroidApp&&typeof AndroidApp.ttsState==='function')?String(AndroidApp.ttsState()||''):''}catch(e){st=''}
+    if(!st){el.innerHTML='<span style="opacity:.6">المقاطع بتشتغل — نطق الأرقام محتاج جسر الصوت</span>';return}
+    var ar=/ar\s*=\s*1/.test(st);
+    var h='<span style="opacity:.65">'+st+'</span>';
+    if(!ar){
+      h+='<div style="margin-top:5px;font-weight:800">المقاطع بتشتغل عادي — بس نطق الأرقام محتاج صوت عربي من إعدادات الموبايل ← اللغة ← تحويل النص لكلام</div>';
+      if(window.AndroidApp&&typeof AndroidApp.openTtsSettings==='function')h+='<button type="button" id="amTtsBtn">افتح إعدادات الصوت</button>';
+    }
+    el.innerHTML=h;
+    var bb=el.querySelector('#amTtsBtn');
+    if(bb)bb.onclick=function(){try{AndroidApp.openTtsSettings()}catch(e){}};
+  }catch(e){}
+}
 window.__ttsUnavailable=function(reason){try{var hb=document.getElementById('amHear');if(hb){hb.disabled=true;hb.textContent='مفيش صوت على الجهاز'}}catch(e){}};
 function voxStop(){try{if(VOX_NATIVE&&window.AndroidApp.stopSpeaking)window.AndroidApp.stopSpeaking()}catch(e){}try{if(window.speechSynthesis)window.speechSynthesis.cancel()}catch(e){}}
 var VOX_READY=false,VOX_VOICE=null;
@@ -19903,6 +20001,65 @@ function speak(txt,cb,useDefault){
     return true;
   }catch(e){fin(false);return false}
 }
+/* ===== 2027-01-01.325000: مقاطع صوتية جاهزة بصوت حلو (أوفلاين) بدل نطق أندرويد للجُمل الثابتة ===== */
+var CLIPS={w:'audio/wird.mp3',m:'audio/adh-morning.mp3',e:'audio/adh-evening.mp3',remind:'audio/adh-remind.mp3',done:'audio/adh-done.mp3'};
+var CLIP_A=null,CLIP_WAIT=null,CLIP_UNLOCKED=false;
+function clipEl(){
+  if(CLIP_A)return CLIP_A;
+  try{
+    CLIP_A=new Audio();
+    CLIP_A.preload='auto';
+    try{CLIP_A.setAttribute('playsinline','')}catch(e){}
+    CLIP_A.addEventListener('error',function(){
+      /* الملف مش موجود؟ نرجع للنطق */
+      var w=CLIP_WAIT;CLIP_WAIT=null;
+      if(w&&w.text)speak(w.text,w.cb);
+      else if(w&&w.cb)w.cb(false);
+    });
+  }catch(e){CLIP_A=null}
+  return CLIP_A;
+}
+function sayClip(key,text,cb){
+  var src=CLIPS[key]||CLIPS.remind;
+  var a=clipEl();
+  var done=false;
+  function fin(ok){if(done)return;done=true;if(cb)cb(ok)}
+  if(!a){if(text)speak(text,cb);else fin(false);return false}
+  try{voxStop()}catch(e){}
+  try{a.pause()}catch(e){}
+  try{a.src=src;a.currentTime=0}catch(e){}
+  var p=null;
+  try{p=a.play()}catch(e){p=null}
+  if(!p||typeof p.then!=='function'){fin(true);return true}
+  p.then(function(){fin(true)}).catch(function(){
+    CLIP_WAIT={key:key,text:text||'',cb:cb};
+    var w=CLIP_WAIT;
+    if(!CLIP_UNLOCKED){
+      CLIP_UNLOCKED=true;
+      var go=function(){
+        var q=CLIP_WAIT;CLIP_WAIT=null;
+        if(!q)return;
+        var aa=clipEl();if(!aa){if(q.text)speak(q.text,q.cb);else if(q.cb)q.cb(false);return}
+        try{aa.src=CLIPS[q.key]||CLIPS.remind;aa.currentTime=0}catch(e){}
+        var pp=null;try{pp=aa.play()}catch(e){pp=null}
+        if(pp&&typeof pp.then==='function'){
+          pp.then(function(){if(q.cb)q.cb(true)}).catch(function(){if(q.text)speak(q.text,q.cb);else if(q.cb)q.cb(false)});
+        }else if(q.cb)q.cb(true);
+      };
+      ['pointerdown','touchstart','click','keydown'].forEach(function(ev){document.addEventListener(ev,go,{once:true,capture:true})});
+      /* مفيش لمسة خالص؟ بعد ٤ ثواني ننطق بالصوت الافتراضي بدل ما يفضل ساكت */
+      setTimeout(function(){
+        var q=CLIP_WAIT;CLIP_WAIT=null;
+        if(!q)return;
+        if(q.text)speak(q.text,q.cb);else if(q.cb)q.cb(false);
+      },4000);
+      return;
+    }
+    if(w.text)speak(w.text,w.cb);else if(w.cb)w.cb(false);
+  });
+  return true;
+}
+window.__sayClip=sayClip;
 function voxOn(k){try{return g('adh_v','1')!=='0'&&g('adh_v_'+k,'1')!=='0'}catch(e){return false}}
 if(VOX_OK){
   try{if(typeof window.speechSynthesis.addEventListener==='function')window.speechSynthesis.addEventListener('voiceschanged',voxPick)}catch(e){}
@@ -19932,7 +20089,7 @@ function adhCheck(force){
     if(g(sk,'')==='1')return;
     if(voxOn(x[0])){
       var vk='adh_spoke_'+tk+'_'+x[0];
-      if(g(vk,'')!=='1'){speak(x[4],function(ok){if(ok)s(vk,'1')})}
+      if(g(vk,'')!=='1'){sayClip(x[0],x[4],function(ok){if(ok)s(vk,'1')})}
     }
     showBar(x[3],x[1],sk);
   });
@@ -19953,16 +20110,17 @@ function showBar(title,mode,sk){
     '<div class="amIc"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#D0A858" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>'+
     '<div class="amT">حان وقت '+title+'</div>'+
     '<div class="amS">'+(mode==='wird'?'افتح وِردك واقرا صفحة أو صفحتين':'اقرا أذكارك — العدّاد جاهز')+'</div>'+
-    '<div class="amB"><button id="amHear">اسمع</button><button id="amGo">افتح</button></div></div>';
+    '<div class="amB"><button id="amHear">اسمع</button><button id="amGo">افتح</button></div>'+
+    '<div class="amTts" id="amTts"></div></div>';
   b.hidden=false;
+  ttsDiag(b);
   var tk=todayKey(),vk='adh_spoke_'+tk+'_'+modeKey(mode);
   b.querySelector('#amX').onclick=function(){b.hidden=true;s(sk,'1')};
   b.querySelector('#amGo').onclick=function(){b.hidden=true;s(sk,'1');if(mode==='wird')openWird();else openAdh(mode)};
   var hb=b.querySelector('#amHear');
-  if(!VOX_OK){hb.disabled=true;hb.textContent='الصوت مش مدعوم'}
   hb.onclick=function(){
-    var ok=speak(sentence,function(good){if(good){s(vk,'1');hb.textContent='اسمع تاني'}else{hb.textContent='مفيش صوت عربي على الجهاز'}});
-    if(!ok)hb.textContent='مفيش صوت عربي على الجهاز';
+    var ok=sayClip(modeKey(mode),sentence,function(good){if(good){s(vk,'1');hb.textContent='اسمع تاني'}else{hb.textContent='مفيش صوت'}});
+    if(!ok)hb.textContent='مفيش صوت';
   };
   /* لو لسه ما نطقناش: نحاول تاني كل ٣ ثواني والرسالة مفتوحة */
   if(voxOn(modeKey(mode))&&g(vk,'')!=='1'){
@@ -19971,7 +20129,7 @@ function showBar(title,mode,sk){
       setTimeout(function(){
         if(b.hidden||tries>=4||g(vk,'')==='1')return;
         tries++;
-        speak(sentence,function(good){if(good)s(vk,'1')});
+        sayClip(modeKey(mode),sentence,function(good){if(good)s(vk,'1')});
         again();
       },3000);
     })();
@@ -20054,7 +20212,47 @@ function boot(){
   setTimeout(function(){try{adhCheck()}catch(e){}},1500);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-window.__voxSay=speak;window.__voxStop=voxStop;window.__adhStyle=function(n){var o=$('adhOvl');if(o)o.className='ovl'+(n?' '+n:'');return o?o.className:''};window.__wirdOpen=openWird;window.__adhOpen=openAdh;window.__wirdPage=renderPage;window.__adhCheck=function(){try{adhCheck(true)}catch(e){}};
+window.__voxSay=speak;
+window.__wtxSay=function(h,i,v){
+  try{
+    if(window.localStorage.getItem('wtx_vsay')==='0')return false;
+    try{if(typeof WTSAY!=='undefined'&&WTSAY&&WTSAY.on)return false}catch(e){}
+    var x=parseFloat(String(v||'').replace(/[^0-9.]/g,''));if(!(x>0))return false;
+    var rep=1;
+    try{var ci=document.querySelector('[data-wtxc="'+h+'"][data-i="'+i+'"]');
+      if(ci){var c=parseInt(String(ci.value||'0').replace(/[^0-9]/g,''),10);if(c>0)rep=c}}catch(e){}
+    function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}
+    var txt='الوزن '+ar(Math.round(x))+(rep>1?('، متكرر '+ar(rep)+' مرة'):'');
+    var ok=false;
+    try{ok=speak(txt,function(){},false)===true}catch(e){ok=false}
+    if(!ok){try{if(window.AndroidApp&&window.AndroidApp.speak){window.AndroidApp.speak(txt);ok=true}}catch(e){}}
+    setTimeout(function(){
+      try{var nx=document.querySelector('[data-wtxw="'+h+'"][data-i="'+(i+1)+'"]');
+        if(nx&&nx.focus){nx.focus();try{if(nx.select)nx.select()}catch(e){}}}catch(e){}
+    },280);
+    return ok;
+  }catch(e){return false}
+};
+window.__wtxVToggle=function(){
+  var on=window.localStorage.getItem('wtx_vsay')!=='0';
+  try{window.localStorage.setItem('wtx_vsay',on?'0':'1')}catch(e){}
+  try{toast(on?'نطق الوزن مقفول':'نطق الوزن شغال')}catch(e){}
+  return !on;
+};
+(function(){
+  if(window.__wtxLsn)return;window.__wtxLsn=1;
+  document.addEventListener('change',function(e){
+    var t=e.target;if(!t||!t.dataset)return;
+    if(t.dataset.wtxw===undefined||t.dataset.wtxw==='')return;
+    try{window.__wtxSay(t.dataset.wtxw,+t.dataset.i,t.value)}catch(x){}
+  },true);
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('[data-wtxvsay]'):null;if(!b)return;
+    window.__wtxVToggle();
+    try{var tb=document.querySelector('[data-tab="wts"]');if(tb)tb.click()}catch(x){}
+  },true);
+})();
+window.__voxStop=voxStop;window.__adhStyle=function(n){var o=$('adhOvl');if(o)o.className='ovl'+(n?' '+n:'');return o?o.className:''};window.__wirdOpen=openWird;window.__adhOpen=openAdh;window.__wirdPage=renderPage;window.__adhCheck=function(){try{adhCheck(true)}catch(e){}};
 })();
 </script>
 <script id="updgate">
