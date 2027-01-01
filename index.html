@@ -3543,7 +3543,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.325000';
+const BUILD='2027-01-01.326000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -19969,7 +19969,9 @@ function unlockVoice(){
   }catch(e){}
 }
 function voxHasAr(){try{var vs=window.speechSynthesis.getVoices()||[];for(var i=0;i<vs.length;i++){if(/^ar/i.test(vs[i].lang))return true}}catch(e){}return false}
-function speak(txt,cb,useDefault){
+function speak(txt,cb,useDefault,force){
+  /* مفيش TTS فوق مقطع شغال — الصوت واحد بس */
+  if(!force&&CLIP_PLAYING){if(cb)setTimeout(function(){cb(false)},10);return false}
   if(VOX_NATIVE){
     try{
       var r=window.AndroidApp.speak(String(txt||''));
@@ -20001,61 +20003,106 @@ function speak(txt,cb,useDefault){
     return true;
   }catch(e){fin(false);return false}
 }
-/* ===== 2027-01-01.325000: مقاطع صوتية جاهزة بصوت حلو (أوفلاين) بدل نطق أندرويد للجُمل الثابتة ===== */
+/* ===== 2027-01-01.326000: مقاطع صوتية جاهزة بصوت حلو (أوفلاين) بدل نطق أندرويد للجُمل الثابتة =====
+   قاعدة واحدة: التنبيه الواحد بيطلع صوت واحد بس — مقطع mp3 لو موجود، ومفيش TTS معاه خالص. */
 var CLIPS={w:'audio/wird.mp3',m:'audio/adh-morning.mp3',e:'audio/adh-evening.mp3',remind:'audio/adh-remind.mp3',done:'audio/adh-done.mp3'};
-var CLIP_A=null,CLIP_WAIT=null,CLIP_UNLOCKED=false;
+var CLIP_A=null,CLIP_CUR=null,CLIP_PLAYING=false,CLIP_UNLOCKED=false;
 function clipEl(){
   if(CLIP_A)return CLIP_A;
   try{
-    CLIP_A=new Audio();
-    CLIP_A.preload='auto';
-    try{CLIP_A.setAttribute('playsinline','')}catch(e){}
-    CLIP_A.addEventListener('error',function(){
-      /* الملف مش موجود؟ نرجع للنطق */
-      var w=CLIP_WAIT;CLIP_WAIT=null;
-      if(w&&w.text)speak(w.text,w.cb);
-      else if(w&&w.cb)w.cb(false);
-    });
+    var a=new Audio();
+    a.preload='auto';
+    try{a.setAttribute('playsinline','')}catch(e){}
+    a.addEventListener('playing',function(){CLIP_PLAYING=true});
+    a.addEventListener('ended',function(){CLIP_PLAYING=false});
+    a.addEventListener('pause',function(){CLIP_PLAYING=false});
+    a.addEventListener('error',function(){CLIP_PLAYING=false;clipBroken()});
+    CLIP_A=a;
   }catch(e){CLIP_A=null}
   return CLIP_A;
 }
+/* الملف مش موجود أو مش قابل للتشغيل → نطق بديل مرة واحدة */
+function clipBroken(){
+  var r=CLIP_CUR;CLIP_CUR=null;
+  if(!r||r.dead)return;
+  r.dead=true;
+  if(r.timer){clearTimeout(r.timer);r.timer=0}
+  if(r.text)speak(r.text,r.cb,false,true);
+  else if(r.cb)r.cb(false);
+}
+function clipStop(){
+  CLIP_PLAYING=false;
+  if(CLIP_CUR){CLIP_CUR.dead=true;if(CLIP_CUR.timer){clearTimeout(CLIP_CUR.timer);CLIP_CUR.timer=0}}
+  CLIP_CUR=null;
+  try{if(CLIP_A)CLIP_A.pause()}catch(e){}
+}
+window.__clipStop=clipStop;
 function sayClip(key,text,cb){
   var src=CLIPS[key]||CLIPS.remind;
   var a=clipEl();
-  var done=false;
-  function fin(ok){if(done)return;done=true;if(cb)cb(ok)}
-  if(!a){if(text)speak(text,cb);else fin(false);return false}
-  try{voxStop()}catch(e){}
+  if(!a){if(text)speak(text,cb);else if(cb)cb(false);return false}
+  /* نفس المقطع شغال دلوقتي؟ مش بنعيده ومش بنشغّل حاجة معاه */
+  if(CLIP_CUR&&CLIP_CUR.key===key&&!CLIP_CUR.dead&&!a.paused&&!a.ended){if(cb)cb(true);return true}
+  /* طلب جديد: نقفل اللي قبله الأول (صوت واحد بس) */
+  if(CLIP_CUR){
+    CLIP_CUR.dead=true;
+    if(CLIP_CUR.timer){clearTimeout(CLIP_CUR.timer);CLIP_CUR.timer=0}
+  }
+  try{voxStop()}catch(e){}          /* AndroidApp.stopSpeaking + speechSynthesis.cancel */
   try{a.pause()}catch(e){}
+  var rec={key:key,el:a,text:text||'',cb:cb,started:false,dead:false,timer:0};
+  CLIP_CUR=rec;
+  function fin(ok){
+    if(rec.dead)return;
+    rec.dead=true;
+    if(rec.timer){clearTimeout(rec.timer);rec.timer=0}
+    try{a.removeEventListener('playing',onPlaying)}catch(e){}
+    if(rec.cb)rec.cb(ok);
+  }
+  function onPlaying(){
+    if(rec.dead)return;
+    rec.started=true;CLIP_PLAYING=true;
+    fin(true);
+  }
+  try{a.addEventListener('playing',onPlaying)}catch(e){}
   try{a.src=src;a.currentTime=0}catch(e){}
   var p=null;
   try{p=a.play()}catch(e){p=null}
-  if(!p||typeof p.then!=='function'){fin(true);return true}
-  p.then(function(){fin(true)}).catch(function(){
-    CLIP_WAIT={key:key,text:text||'',cb:cb};
-    var w=CLIP_WAIT;
-    if(!CLIP_UNLOCKED){
-      CLIP_UNLOCKED=true;
+  if(!p||typeof p.then!=='function'){onPlaying();return true}
+  p.then(function(){
+    /* play() بيرجع قبل ما الصوت يبدأ فعلًا — بنعتبره شغال لو مش متوقف */
+    if(!rec.dead&&!rec.started&&!a.paused)onPlaying();
+  }).catch(function(err){
+    if(rec.dead||rec.started)return;
+    var n=(err&&err.name)||'';
+    if(n==='NotAllowedError'){
+      /* المتصفح عايز لمسة: بنحاول عند أول لمسة، ولو مفيش لمسة خالص ننطق بدل المقطع بعد ٤ ثواني */
       var go=function(){
-        var q=CLIP_WAIT;CLIP_WAIT=null;
-        if(!q)return;
-        var aa=clipEl();if(!aa){if(q.text)speak(q.text,q.cb);else if(q.cb)q.cb(false);return}
-        try{aa.src=CLIPS[q.key]||CLIPS.remind;aa.currentTime=0}catch(e){}
-        var pp=null;try{pp=aa.play()}catch(e){pp=null}
-        if(pp&&typeof pp.then==='function'){
-          pp.then(function(){if(q.cb)q.cb(true)}).catch(function(){if(q.text)speak(q.text,q.cb);else if(q.cb)q.cb(false)});
-        }else if(q.cb)q.cb(true);
+        if(rec.dead)return;
+        if(CLIP_UNLOCKED===false)CLIP_UNLOCKED=true;
+        try{a.src=src;a.currentTime=0}catch(e){}
+        var q=null;try{q=a.play()}catch(e){q=null}
+        if(q&&typeof q.then==='function'){
+          q.then(function(){if(!rec.dead&&!rec.started&&!a.paused)onPlaying()}).catch(function(){
+            if(rec.dead||rec.started)return;
+            rec.dead=true;
+            if(rec.text)speak(rec.text,rec.cb,false,true);else if(rec.cb)rec.cb(false);
+          });
+        }else onPlaying();
       };
+      CLIP_UNLOCKED=true;
       ['pointerdown','touchstart','click','keydown'].forEach(function(ev){document.addEventListener(ev,go,{once:true,capture:true})});
-      /* مفيش لمسة خالص؟ بعد ٤ ثواني ننطق بالصوت الافتراضي بدل ما يفضل ساكت */
-      setTimeout(function(){
-        var q=CLIP_WAIT;CLIP_WAIT=null;
-        if(!q)return;
-        if(q.text)speak(q.text,q.cb);else if(q.cb)q.cb(false);
+      rec.timer=setTimeout(function(){
+        if(rec.dead||rec.started)return;
+        rec.dead=true;
+        if(rec.text)speak(rec.text,rec.cb,false,true);else if(rec.cb)rec.cb(false);
       },4000);
       return;
     }
-    if(w.text)speak(w.text,w.cb);else if(w.cb)w.cb(false);
+    /* AbortError وغيره (اتقطع بتحميل جديد): مش بننطق — الطلب الأحدث هو اللي هيشغّل */
+    setTimeout(function(){
+      if(!rec.dead&&!rec.started&&!a.paused)onPlaying();
+    },350);
   });
   return true;
 }
@@ -20214,6 +20261,7 @@ function boot(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.__voxSay=speak;
 window.__wtxSay=function(h,i,v){
+  try{if(window.__clipStop)window.__clipStop()}catch(e){}
   try{
     if(window.localStorage.getItem('wtx_vsay')==='0')return false;
     try{if(typeof WTSAY!=='undefined'&&WTSAY&&WTSAY.on)return false}catch(e){}
