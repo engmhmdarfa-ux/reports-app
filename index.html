@@ -2307,12 +2307,15 @@ __migrate();
     try{
       if(!owner)return;
       var ks=[];for(var i=0;i<__RAWSTORE.length;i++){var k=__RAWSTORE.key(i);if(k)ks.push(k)}
+      /* 2026-12-31.270000: بننقل كل المفاتيح لمساحة صاحب البيانات — حتى __st و__vault و__cv وspw وmbrs.
+         اللي بيفضل على مستوى الجهاز بس: علامة صاحب البيانات، وآخر خزنة، ومفاتيح الجهاز والقفل. */
+      var KEEP=/^(__dataOwner|__acctVid|__lastVid|__pairCode|dev.*|lg:.*|member_.*)$/;
       for(var j=0;j<ks.length;j++){
         var p=ks[j];
         if(p.indexOf('|')>=0)continue;
-        if(p.indexOf('__')===0||p.indexOf('dev')===0||p.indexOf('lg:')===0||p.indexOf('member_')===0)continue;
+        if(KEEP.test(p))continue;
         var isD=false;try{isD=__isDataKey(p)}catch(e){isD=false}
-        if(!isD&&!/^st[1-8]:/.test(p)&&!/^v[a-z0-9]+:/.test(p))continue;
+        if(!isD&&!/^st[1-8]:/.test(p)&&!/^v[a-z0-9]+:/.test(p)&&p.indexOf('__')!==0&&!/^spw(:|$)/.test(p)&&!/^mbrs(:|$)/.test(p))continue;
         var v=__RAWSTORE.getItem(p);
         if(v===null)continue;
         try{__RAWSTORE.setItem(owner+'|'+p,v);__RAWSTORE.removeItem(p)}catch(e){}
@@ -2843,7 +2846,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.269000';
+const BUILD='2026-12-31.270000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
