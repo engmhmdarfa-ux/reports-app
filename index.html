@@ -3922,10 +3922,13 @@ document.addEventListener('click',function(e){
   const g=e.target&&e.target.closest?e.target.closest('[data-wtsgo]'):null;
   if(g){const d=Number(g.dataset.wtsgo)||0;const base=WTSSAT||satOf($('date').value);
     WTSSAT=iso(new Date(new Date(base+'T12:00').getTime()+d*7*864e5));render();try{window.scrollTo(0,0)}catch(x){}return}
-  const xs=e.target&&e.target.closest?e.target.closest('[data-wtxsex],[data-wtxgen],[data-wtxadd],[data-wtxundo],[data-genclose],[data-genclear],[data-genadd],[data-wtxpush],[data-pushtog],[data-wtcopy],[data-wtcopy1],[data-wtwa]'):null;
+  const xs=e.target&&e.target.closest?e.target.closest('[data-wtxsex],[data-wtxgen],[data-wtxadd],[data-wtxundo],[data-genclose],[data-genclear],[data-genadd],[data-wtxpush],[data-pushtog],[data-wtcopy],[data-wtcopy1],[data-wtwa],[data-wtpen],[data-wtxsay]'):null;
   if(xs){
     if(xs.dataset.wtcopy!==undefined){wtCopy();return}
     if(xs.dataset.wtcopy1!==undefined){wtCopyPen(xs.dataset.wtcopy1);return}
+    if(xs.dataset.wtpen!==undefined){WTSPEN=String(xs.dataset.wtpen||'');render();return}
+    /* 2027-01-01.297000: «اقرا» بقى من هنا — المعالج القديم كان بيقع قبل ما يوصل للدالة */
+    if(xs.dataset.wtxsay!==undefined){try{wtsayToggle()}catch(x){};return}
     if(xs.dataset.wtwa!==undefined){wtWa();return}
     if(xs.dataset.wtxsex!==undefined){wtxSexSet(xs.dataset.wtxsex);render();return}
     if(xs.dataset.wtxgen!==undefined){wtxGenDlg();return}
@@ -6150,11 +6153,20 @@ function wtxPushDlg(){
   };
 }
 const WTSAYICON='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg>';
+/* 2027-01-01.297000: العمود المختار في شاشة الأوزان — الضغط على هيدر العمود بيختاره،
+   و«اقرا» و«نسخ» بيشتغلوا على العمود ده بس. لو مفيش اختيار، الأول هو المختار. */
+let WTSPEN=null;
+function wtsSelPen(barns){
+  const b=(barns||[]).filter(function(h){return !!h});
+  if(!b.length)return '';
+  return (WTSPEN&&b.indexOf(WTSPEN)>=0)?WTSPEN:b[0];
+}
 function wtxPrevHTML(){
   const sat=WTSSAT||satOf($('date').value),sex=wtxSexNow();
   const g=wtxgAll(sat,sex);
   const barns=L.filter(function(h){return !!g[h]&&(!g[h].sex||g[h].sex===sex)});
   if(!barns.length)return '';
+  const selH=wtsSelPen(barns);
   const cards=barns.map(function(h){
     const o=g[h]||{};
     const male=!!o.male;
@@ -6165,7 +6177,11 @@ function wtxPrevHTML(){
     const rows=male
       ? list.map(function(w,i){return '<div class="pfr"><input class="pwt" data-genw="'+h+'" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+(w||'')+'"><i class="ptl"></i></div>'}).join('')
       : pairs.map(function(q,i){return '<div class="pfr"><input class="pwt" data-genw="'+h+'" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+(q[0]||'')+'"><input class="pcn" data-genc="'+h+'" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+(q[1]||'')+'"><i class="ptl"></i></div>'}).join('');
-    return '<div class="pencard gen"><div class="penh">PEN '+h
+    const isSel=(String(h)===String(selH));
+    return '<div class="pencard gen'+(isSel?' sel':'')+'" data-wtcard="'+h+'"'
+      +(isSel?' style="border:2px solid #214332;box-shadow:0 0 0 3px rgba(33,67,50,.12);background:#F3FAF6"':'')+'>'
+      +'<div class="penh" data-wtpen="'+h+'" style="cursor:pointer'+(isSel?';' :'')+'">PEN '+h
+      +(isSel?'<span style="font-size:10px;font-weight:800;color:#214332;background:#D6EBE0;border-radius:8px;padding:1px 6px;margin-inline-start:4px">مختار</span>':'')
       +'<span style="display:inline-flex;gap:4px;align-items:center">'
       +'<button type="button" class="wtxgen" data-wtcopy1="'+h+'" title="انسخ أوزان العمود ده" style="padding:2px 7px;font-size:11px;line-height:1.5">نسخ</button>'
       +'<button type="button" data-genclear="'+h+'" style="border:0;background:none;font:inherit;font-size:13px;color:#6B5320;padding:0 2px">×</button>'
@@ -6215,7 +6231,10 @@ function wtsayRep(c){
 }
 function wtsayItems(){
   const sat=WTSSAT||satOf($('date').value),sex=wtxSexNow(),g=wtxgAll(sat,sex),out=[];
-  const barns=L.filter(function(h){return !!g[h]&&(!g[h].sex||g[h].sex===sex)});
+  const __all=L.filter(function(h){return !!g[h]&&(!g[h].sex||g[h].sex===sex)});
+  /* 2027-01-01.297000: «اقرا» بيقرا العمود المختار بس — ولو مفيش اختيار، الأول */
+  const __sel=(typeof wtsSelPen==='function')?wtsSelPen(__all):'';
+  const barns=__sel?__all.filter(function(h){return String(h)===String(__sel)}):__all;
   barns.forEach(function(h){
     const o=g[h]||{},male=!!o.male;
     if(male){(o.ord||[]).forEach(function(w,i){if(+w>0)out.push({h:h,i:i,w:+w,c:1,male:true})})}
@@ -13973,10 +13992,9 @@ function rep2(d,pr){
   return h+'</div>';
 }
 
-document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-dtab],[data-wtab],[data-st],[data-cdel],[data-fm],[data-spk],[data-feed],[data-flsave],[data-flnew],[data-flcancel],[data-flm],[data-line],[data-day],[data-print],[data-save],#prev,#next,#menuBtn,[data-bk],[data-bk2],[data-bk3],[data-upd],[data-apkupd],[data-wtxsay],[data-jok],[data-jno],[data-jrefresh]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data-dtab],[data-wtab],[data-st],[data-cdel],[data-fm],[data-spk],[data-feed],[data-flsave],[data-flnew],[data-flcancel],[data-flm],[data-line],[data-day],[data-print],[data-save],#prev,#next,#menuBtn,[data-bk],[data-bk2],[data-bk3],[data-upd],[data-apkupd],[data-jok],[data-jno],[data-jrefresh]');if(!t)return;
   if(t.dataset&&(t.dataset.jok!==undefined||t.dataset.jno!==undefined)){try{window.__joinDecide(t.getAttribute('data-jid'),t.dataset.jok!==undefined?1:0)}catch(x){}return}
   if(t.dataset&&t.dataset.jrefresh!==undefined){try{window.__joinLoadT=0;window.__joinLoad(1)}catch(x){}return}
-  if(t.dataset&&t.dataset.wtxsay!==undefined){try{wtsayToggle()}catch(x){}return}
   if(t.dataset&&t.dataset.apkupd!==undefined){try{window.__askUpdate&&window.__askUpdate()}catch(x){}return}
   const __st=t.dataset&&t.dataset.st;
   if(__st){if(__st==='new'||__st==='cont'){window.__stMode=__st;window.__stSaved=0;render();return}if(__st==='back'){window.__stMode='';render();return}if(__st==='save'){if(window.__startSave)window.__startSave();return}}
