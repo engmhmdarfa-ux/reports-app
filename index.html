@@ -2268,7 +2268,7 @@ function __stGuard(){
        بس بنسجّل آخر محطة وبنفضّي الذاكرة المؤقتة لو المحطة اتغيرت. */
     if(last&&last!==cur){
       try{__cache.clear()}catch(e){}
-      try{window.__blockWrites=1}catch(e){}
+      try{window.__blockWrites=1;setTimeout(function(){try{window.__blockWrites=0}catch(e){}},3000)}catch(e){}
       try{window.__needReload=1}catch(e){}
     }
     try{__RAWSTORE.setItem('__cln1',cur)}catch(e){}
@@ -2812,7 +2812,7 @@ function __acctGuard(){
 window.__acctGuard=__acctGuard;
 var __memSyncT=null;
 function __put(k,v){if(String(k).indexOf('member_')===0){clearTimeout(__memSyncT);__memSyncT=setTimeout(function(){try{__memSync()}catch(e){}},900)}
-if(window.__blockWrites&&__isDataKey(k))return;if(window.__devPendNow&&__isDataKey(k))return;if(__col&&!window.__loaded&&__isDataKey(k))return;try{window.localStorage.setItem(k,v)}catch(e){}if(__isDataKey(k)){try{window.localStorage.setItem('__src:'+k,__srcTag())}catch(e){}}
+if(window.__blockWrites&&__isDataKey(k))return;if(window.__devPendNow&&__isDataKey(k))return;try{window.localStorage.setItem(k,v)}catch(e){}if(__isDataKey(k)){try{window.localStorage.setItem('__src:'+k,__srcTag())}catch(e){}}
   if(String(k).indexOf('dev:')!==0){try{if(window.__devBeat)window.__devBeat(false)}catch(e){}}
   try{if(window.__devTouch&&String(k).indexOf('dev')!==0)window.__devTouch(k)}catch(e){}
   if(String(k).indexOf('__')===0)return;
@@ -2820,11 +2820,12 @@ if(window.__blockWrites&&__isDataKey(k))return;if(window.__devPendNow&&__isDataK
   __wtsSet(k,Date.now());
   try{const p=JSON.parse(window.localStorage.getItem('pend')||'[]');if(p.indexOf(k)<0){p.push(k);window.localStorage.setItem('pend',JSON.stringify(p))}}catch(e){}
   if((window.__devOffNow||window.__devKickNow)&&String(k).indexOf('dev')!==0)return;
-  if(!__col)return;__q.set(__sk(k),v);clearTimeout(__qt);__qt=setTimeout(__flush,700)}
+  /* 2026-12-31.268000: لو لسه مابناش حملناه من السحابة، بنحفظه على الجهاز وبنسجّله في pend — __resend بيرفعه بعد التحميل */
+  if(!__col||!window.__loaded)return;__q.set(__sk(k),v);clearTimeout(__qt);__qt=setTimeout(__flush,700)}
 const __LS=new Proxy({},{
   get:function(t,p){
     if(p==='getItem')return function(k){k=String(k);return __cache.has(k)?__cache.get(k):null};
-    if(p==='setItem')return function(k,v){k=String(k);v=String(v);if(window.__blockWrites&&__isDataKey(k))return;if(window.__devPendNow&&__isDataKey(k))return;if(__col&&!window.__loaded&&__isDataKey(k))return;try{if(window.__devOld)window.__devOld(k,__cache.has(k)?__cache.get(k):null)}catch(e){};__cache.set(k,v);__put(k,v)};
+    if(p==='setItem')return function(k,v){k=String(k);v=String(v);if(window.__blockWrites&&__isDataKey(k))return;if(window.__devPendNow&&__isDataKey(k))return;try{if(window.__devOld)window.__devOld(k,__cache.has(k)?__cache.get(k):null)}catch(e){};__cache.set(k,v);__put(k,v)};
     if(p==='removeItem')return function(k){k=String(k);try{if(__isDataKey(k)&&typeof devLogAdd==='function')devLogAdd('حذف — '+__devPendName(k),{})}catch(e){};__cache.delete(k);try{window.localStorage.removeItem(k)}catch(e){};try{window.localStorage.removeItem('__src:'+k)}catch(e){}
       if(__col&&String(k).indexOf('member_')!==0)__coll().doc(__fid(__sk(k))).delete().catch(function(){})};
     if(p==='key')return function(i){const a=[...__cache.keys()];return i<a.length?a[i]:null};
@@ -2842,7 +2843,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.267000';
+const BUILD='2026-12-31.268000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
