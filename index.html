@@ -2926,6 +2926,31 @@ function __fbInit(){
 if(window.firebase){__fbInit()}
 else{document.addEventListener('DOMContentLoaded',__fbInit);window.addEventListener('load',__fbInit);setTimeout(__fbInit,7000)}
 const __q=new Map();let __qt=null;
+/* 2027-01-01.306000: مستند اليوم قيمة واحدة، فأي جهاز بيرفع يوم ناقص كان بيمسح خانات جهاز تاني.
+   الدمج هنا في اتجاه واحد آمن: اتحاد المفاتيح، المحلي بيكسب في مفاتيحه،
+   وأي خانة موجودة في السحابة ومش موجودة محليًا (أو محليًا فاضية) بتفضل زي ما هي. */
+function __mergeDay(k,v){
+  try{
+    if(!/^(day|mon):/.test(String(k)))return v;
+    if(typeof v!=='string'||v.charAt(0)!=='{')return v;
+    var cv=window.__cloudV?window.__cloudV[k]:null;
+    if(typeof cv!=='string'||cv.charAt(0)!=='{')return v;
+    var co=JSON.parse(cv),lo=JSON.parse(v);
+    if(!co||typeof co!=='object'||!lo||typeof lo!=='object')return v;
+    var out={},kept=0;
+    Object.keys(co).forEach(function(x){out[x]=co[x];if(!(x in lo))kept++});
+    Object.keys(lo).forEach(function(x){
+      var lv=lo[x];
+      if((lv===undefined||lv===null||String(lv).trim()==='')&&out[x]!==undefined&&String(out[x]).trim()!==''){kept++;return}
+      out[x]=lv;
+    });
+    if(kept){
+      try{var t=Number(window.localStorage.getItem('__mergeKept')||0)+kept;window.localStorage.setItem('__mergeKept',String(t));window.__mergeKeptLast=kept}catch(e){}
+    }
+    return JSON.stringify(out);
+  }catch(e){return v}
+}
+window.__mergeDay=__mergeDay;
 function __flush(){if(!__col||!__q.size)return;
   /* 2027-01-01.291000 (بند ١): ولا الرفع المتأجل قبل ما نشوف السحابة */ 
   if(!window.__loaded){clearTimeout(__qt);__qt=setTimeout(__flush,4000);return}
@@ -2934,7 +2959,8 @@ function __flush(){if(!__col||!__q.size)return;
   /* 2026-12-31.242000: أي مفتاح ببادئة خزنة تانية (من حساب اتغير) ميتكتبش في الخزنة الحالية */
   var __pre0='';try{__pre0=String(__stPrefix())}catch(e1){__pre0=''}
   var __drop=[];
-  const items=[...__q].filter(function(it){var k=String(it[0]);if(__pre0&&k.indexOf(__pre0)!==0&&__isDataKey(k)){__drop.push(k);return false}return true});
+  const items=[...__q].filter(function(it){var k=String(it[0]);if(__pre0&&k.indexOf(__pre0)!==0&&__isDataKey(k)){__drop.push(k);return false}return true})
+    .map(function(it){var kk=String(it[0]),vv=it[1];try{vv=__mergeDay(__unsk(kk),vv)}catch(e){}return [kk,vv]});
   __q.clear();
   if(__drop.length){try{window.__staleDrop=__drop.slice(0,6)}catch(e2){}}
   const retry=function(list,ms){list.forEach(function(it){if(!__q.has(it[0]))__q.set(it[0],it[1])});clearTimeout(__qt);__qt=setTimeout(__flush,ms||5000)};
@@ -4659,6 +4685,10 @@ function render(){
         if(!le)return safe('مفيش');
         var t2=new Date(Number(le.t)||0);var hh=t2.getHours(),mi2=t2.getMinutes(),ap2=hh<12?'ص':'م';hh=hh%12||12;
         return safe(String(le.c||'خطأ')+' · '+le.k+' · '+(hh+':'+(mi2<10?'0':'')+mi2+' '+ap2));
+      }catch(e){return '—'}})()}</b></div>
+      <div class="frow"><label>حماية الدمج</label><b style="font-size:10px;line-height:1.9">${(function(){try{
+        var t=Number(window.localStorage.getItem('__mergeKept')||0);
+        return safe(t?('منعنا مسح '+t+' خانة كانت هتضيع من مستندات اليوم'):'مفيش خانات اتمسحت');
       }catch(e){return '—'}})()}</b></div>
       <div class="frow"><label>أثر البيض</label><b dir="ltr" style="font-size:9.5px;line-height:1.9">${(function(){try{
         return safe(__eggTrace());
