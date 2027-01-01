@@ -917,7 +917,9 @@ setTimeout(hide,2500);
 #login .lgIn{display:block;width:100%;height:42px;border:1px solid #DCE5E1;border-radius:11px;background:#F7FBF9;font-family:inherit;font-size:14px;font-weight:600;color:#214332;padding:0 11px;outline:none;text-align:right;margin:0 0 8px;box-sizing:border-box}
 #login .lgIn::placeholder{color:#AFC0B8;font-weight:600}
 #login #lgEmail{direction:ltr;text-align:right}
-#login #lgBtn{display:block;width:100%;height:50px;border:0;border-radius:13px;background:#214332;color:#fff;font-family:inherit;font-size:16.5px;font-weight:800;margin:2px 0 0;box-shadow:0 10px 20px rgba(33,67,50,.22)}
+/* 2027-01-01.292000: الشكل اللي محمد اختاره (٣) — تدرّج أخضر خفيف وظل أوضح، وتحته سطر صغير */
+#login #lgBtn{display:block;width:100%;height:50px;border:0;border-radius:13px;background:linear-gradient(180deg,#57997a 0%,#214332 100%);color:#fff;font-family:inherit;font-size:16.5px;font-weight:800;margin:2px 0 0;box-shadow:0 16px 28px rgba(33,67,50,.34)}
+#login .lgUnder{display:block;text-align:center;margin-top:9px;font-size:11px;font-weight:600;color:#7C918A;letter-spacing:.1px}
 #login #lgForgot{display:block;margin:5px auto 0;background:none;border:0;font-family:inherit;font-size:11.5px;font-weight:800;color:#214332;text-decoration:underline;text-underline-offset:3px;padding:2px}
 #login .lgPanel{background:#F4FAF7;border:1px solid #E4ECE9;border-radius:15px;padding:9px 11px 10px;margin-top:9px}
 #login .lgPh{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#214332;margin:0 0 7px}
@@ -958,6 +960,7 @@ body:has(#login[style*="flex"]) #vmBtn,body:has(#login[style*="flex"]) #__micFab
   <label class="lgL" for="lgPw">كلمة السر</label>
   <input id="lgPw" class="lgIn" type="password" autocomplete="current-password" placeholder="كلمة السر">
   <button id="lgBtn" type="button">دخول</button>
+  <div class="lgUnder">الدخول لحساب المحطة</div>
   <button id="lgForgot" type="button">نسيت كلمة السر؟</button>
   <div class="lgPanel">
    <div class="lgPh"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#214332" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 9h14M5 15h14M11 5L8 19M17 5l-3 14"/></svg>أو عندك كود؟</div>
