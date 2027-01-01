@@ -2361,6 +2361,20 @@ function __vaultOwner(){
     return false;
   }catch(e){return false}
 }
+/* 2027-01-01.294000: حساب الموظف = داخل بكود على خزنة غيره. بيشوف الشغل بس، مش الشاشات الإدارية. */
+function __isMemberAcct(){
+  try{
+    if(typeof __vaultOwner==='function'&&__vaultOwner())return false;
+    var em=String((typeof __authEmail==='function')?__authEmail():'').toLowerCase();
+    if(!em)return false;
+    var lp=String(em.split('@')[0]||'');
+    if(/\.c[0-9]{4,8}$/.test(lp))return true;             /* عضو داخل بكود: s5.c123456 */
+    if(/^s[1-8]\.u[a-z0-9]+$/.test(lp))return true;        /* عضو بالشكل القديم s5.u<hash> */
+    if(/^v[a-z0-9]+\.c[0-9]{4,8}$/.test(lp))return true;   /* عضو كود على خزنة شخصية */
+    return false;
+  }catch(e){return false}
+}
+window.__isMemberAcct=__isMemberAcct;
 function __coll(){try{return __db?__db.collection('kv_'+__vid()):__col}catch(e){return __col}}
 function __fid(id){
   id=String(id);var st=__curSt();
@@ -3011,7 +3025,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.293000';
+const BUILD='2027-01-01.294000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4390,6 +4404,13 @@ function render(){
   try{if(tab==='vault'&&!(typeof __canCodes==='function'&&__canCodes()))tab='home'}catch(e){}
   try{if(tab==='codes'&&!(typeof __canCodes==='function'&&__canCodes()))tab='home'}catch(e){}
   try{if(tab==='secrets'&&!__vaultOwner())tab='home'}catch(e){}
+  /* 2027-01-01.294000: الموظف ميشوفش «قاعدة البيانات» ولا «القياسيات» — إدارة خزنة مش شغل */
+  try{
+    var __mbv=(typeof __isMemberAcct==='function'&&__isMemberAcct());
+    var __dbB=document.querySelector('button[data-tab="db"]');if(__dbB)__dbB.style.display=__mbv?'none':'';
+    var __stB=document.querySelector('button[data-tab="std"]');if(__stB)__stB.style.display=__mbv?'none':'';
+    if(__mbv&&(tab==='db'||tab==='std'))tab='home';
+  }catch(e){}
   try{
     var __cf0=curFl();
     var __nm0=__cf0&&String(__cf0.station||'').trim()?String(__cf0.station).trim():String((typeof __stLabel==='function'?__stLabel():'')||'').trim();
@@ -4468,6 +4489,8 @@ function render(){
     const __myEmail=__typedNow||__innerEmail;
     /* 2026-12-29.033000: الحساب السحابي بيوري الحالة بس، مش الإيميل */
     const __cloudOn=(function(){try{var u=(typeof __authGet==='function')?__authGet():null;return !!(u&&u.currentUser&&String(u.currentUser.email||''))}catch(e){return false}})();
+    /* 2027-01-01.294000: الموظف ميشوفش تفاصيل الخزنة ولا النسخة الاحتياطية ولا المسح */
+    const __mbrAbout=(function(){try{return !!(typeof __isMemberAcct==='function'&&__isMemberAcct())}catch(e){return false}})();
     $('view').innerHTML=`<div class="card"><b>تقارير المحطة</b>
       <div class="frow"><label>الإصدار</label><b>.${__ver}</b></div>
       <div class="frow"><label>نسخة التطبيق</label><b>${safe(__appVer()||'متصفح')}</b></div>
@@ -4477,7 +4500,7 @@ function render(){
       <div class="frow"><label>آخر رفع للسحابة</label><b>${(function(){const ck=syncClock();if(ck)return safe(ck);try{return __col?'لسه مرفعتش من الجهاز ده':'مش متسجل على السحابة'}catch(e){return 'مش معروف'}})()}</b></div>
       ${(function(){try{const le=JSON.parse(window.localStorage.getItem('__lastUpErr')||'null');const t=+(window.localStorage.getItem('syncAt')||0);if(le&&le.t>t)return `<div class="frow"><label>حالة الرفع</label><b>فشل — ${safe(String(le.c||'').slice(0,50))}</b></div><div class="frow"><label>مستندات فشلت</label><b>${safe(String((le.k||[]).join(', ')).slice(0,70))}</b></div>${le.p&&le.p.length?`<div class="frow"><label>المسار</label><b dir="ltr" style="font-size:11px">${safe(String(le.p.join(' | ')).slice(0,90))}</b></div>`:''}${le.m?`<div class="frow"><label>نص الخطأ</label><b style="font-size:11px">${safe(String(le.m).slice(0,90))}</b></div>`:''}`}catch(e){}return ''})()}
       <div class="frow"><label>المحطة</label><b>${safe(String(stn||'—'))}</b></div>
-      <div class="frow"><label>المجموعة</label><b dir="ltr" style="font-size:11px">${(function(){try{return safe('kv_'+__vid())}catch(e){return '—'}})()}</b></div>
+      ${__mbrAbout?'':`<div class="frow"><label>المجموعة</label><b dir="ltr" style="font-size:11px">${(function(){try{return safe('kv_'+__vid())}catch(e){return '—'}})()}</b></div>`}
       ${inAppShell()
         ? ``
         : `<div class="frow"><label>الإشعارات</label><b>${notifLine()}</b></div>
@@ -4485,7 +4508,7 @@ function render(){
       ${notifHint()?`<div class="aboutline" style="font-size:12.5px;line-height:1.9;font-weight:600">${notifHint()}</div>`:''}
       ${notifBtn()}`}
       <button class="print abtn" data-tab="home" style="margin-top:10px">رجوع</button></div>`
-      +`<div class="card"><b>النسخة الاحتياطية</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+      +(__mbrAbout?'':`<div class="card"><b>النسخة الاحتياطية</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
       <button class="print abtn" data-bk>تصدير نسخة احتياطية</button>
       <button class="print abtn" data-bk2>استرجاع نسخة</button>
       <button class="print abtn" data-bk3>تصدير CSV</button></div></div>`
@@ -4493,7 +4516,7 @@ function render(){
       +`<small style="display:block;margin-top:8px;font-size:11.5px;color:#6E857A;line-height:1.9">المسح بيتطلب «كود مسح بيانات الخزنة». لو لسه مش محدد، حدده الأول من تاب «أرقامك السرية».</small>`
       +(__vaultOwner()?`<div style="margin-top:10px"><button class="print abtn" data-wipe style="color:#B4442F;border-color:#B4442F">مسح بيانات الخزنة</button></div>`:'')
       +(window.__wipeMsg?('<div class="b-wmsg">'+safe(String(window.__wipeMsg))+'</div>'):'')
-      +`</div>`;
+      +`</div>`);
   }
   if($('mSave'))$('mSave').hidden=!(tab=='day');
   if($('mPrint'))$('mPrint').hidden=!(tab=='day'||tab=='wk'||tab=='week'||tab=='month');
@@ -11055,9 +11078,9 @@ function vaultTab(){
     var __um=__uidsMap(),__uk=Object.keys(__um);
     try{var __me=String(__myUid()||'');__uk.sort(function(a,b){return ((String(a)===__me)?0:1)-((String(b)===__me)?0:1)})}catch(e){}
     h+='<div class="b-bar"><b>المهندسين على الخزنة'+(__uk.length?' ('+__uk.length+')':'')+'</b>'
-      +(__vaultOwner()?('<button class="b-pill" onclick="try{window.__codeMake(\'owner\')}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>كود مالك</button>'
-        +'<button class="b-pill" onclick="try{window.__codeMake(\'member\')}catch(e){}" style="margin-inline-start:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>كود موظف</button>'):'')+'</div>'
-      +(__vaultOwner()?'<div class="b-note" style="margin-top:-2px"><b>كود مالك</b> = اللي يدخل بيه يبقى صاحب محطة (يولّد أكواد ويطرد). <b>كود موظف</b> = يشتغل عادي من غير أي صلاحية إدارة. الاتنين بيدخلوا على بيانات المحطة نفسها.</div>':'');
+      /* 2027-01-01.294000: زرار واحد «توليد كود» — الكود دايماً كود شغل، وصاحب الحساب هو المالك بطبيعته */
+      +(__vaultOwner()?('<button class="b-pill" onclick="try{window.__codeMake(\'member\')}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>توليد كود</button>'):'')+'</div>'
+      +(__vaultOwner()?'<div class="b-note" style="margin-top:-2px">الكود بيدخل صاحبه على بياناتك ويشتغل عليها، وكل واحد له كلمة سر بتاعته محدش يشوفها.</div>':'');
     if(window.__uidMsg){
       var __mg=window.__uidMsg,__mgOk=(__mg.t==='ok'),__mgW=(__mg.t==='warn');
       h+='<div style="margin:8px 0;border-radius:12px;padding:10px 12px;font-size:12px;font-weight:800;line-height:1.85;text-align:center;'
@@ -11083,9 +11106,9 @@ function vaultTab(){
     }
   }else{
     h+='<div class="b-bar"><b>أكواد الدخول</b>'
-      +'<button class="b-pill" onclick="try{window.__codeMake(\'owner\')}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>كود مالك</button>'
-      +'<button class="b-pill" onclick="try{window.__codeMake(\'member\')}catch(e){}" style="margin-inline-start:6px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>كود موظف</button></div>'
-      +'<div class="b-note" style="margin-top:-2px"><b>كود مالك</b> = صلاحيات صاحب المحطة كاملة. <b>كود موظف</b> = شغل عادي بس، من غير توليد أكواد ولا طرد ولا مسح بيانات.</div>'
+      /* 2027-01-01.294000: زرار واحد «توليد كود» — الكود دايماً كود شغل */
+      +'<button class="b-pill" onclick="try{window.__codeMake(\'member\')}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>توليد كود</button></div>'
+      +'<div class="b-note" style="margin-top:-2px">الكود بيدخل صاحبه على بياناتك ويشتغل عليها، وكل واحد له كلمة سر بتاعته محدش يشوفها.</div>'
       +'<div class="b-empty"><b>الكود بيدخل صاحبه على بيانات المحطة نفسها</b><small>يقرا ويكتب على نفس بياناتك، وكلمة سرّه لوحده.</small></div>';
   }
   h+='<div class="card"><b>ربط جهاز جديد</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">صوّر الكود ده بكاميرا الجهاز الجديد — التطبيق هيفتح على المحطة دي لوحده، وتكتب كلمة السر مرة واحدة بس.</small>'
@@ -13687,34 +13710,37 @@ function __adAudit(dk){
 }
 function addonsPage(){
   const dk=$('date').value;
+  /* 2027-01-01.294000: الموظف ميشوفش النسخة الاحتياطية/الاسترجاع ولا سجل التعديلات — والترقيم يفضل متصل */
+  const __mbrAd=(function(){try{return !!(typeof __isMemberAcct==='function'&&__isMemberAcct())}catch(e){return false}})();
+  let __an=0;const __num=function(){__an++;return '١٢٣٤٥٦٧٨'.charAt(Math.min(__an,8)-1)};
   let h='<div class="card"><b>كل الإضافات</b><small style="display:block;margin-top:6px">أدوات بتشتغل على بيانات القطيع الحقيقي. اليوم الحالي: '+safe(dk)+'</small></div>';
   /* 1 audit */
-  h+='<div class="card"><b>١) تدقيق قبل الحفظ</b><small style="display:block;margin-top:6px">بيقارن رصيد الطيور والعلف بالمعادلة ويوري الفرق.</small>'
+  h+='<div class="card"><b>'+__num()+') تدقيق قبل الحفظ</b><small style="display:block;margin-top:6px">بيقارن رصيد الطيور والعلف بالمعادلة ويوري الفرق.</small>'
     +'<div style="display:flex;gap:8px;margin-top:10px"><button class="print" data-ad="audit" style="margin:0;background:#214332;color:#D0A858">دقّق اليوم</button></div><div id="adAudit"></div></div>';
   /* 2 backup */
-  h+='<div class="card"><b>٢) نسخة احتياطية واسترجاع</b><small style="display:block;margin-top:6px">تنزيل كل البيانات في ملف JSON، واسترجاعها منه.</small>'
+  if(!__mbrAd)h+='<div class="card"><b>'+__num()+') نسخة احتياطية واسترجاع</b><small style="display:block;margin-top:6px">تنزيل كل البيانات في ملف JSON، واسترجاعها منه.</small>'
     +'<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="print" data-ad="backup" style="margin:0;background:#214332;color:#D0A858">نزّل النسخة</button>'
     +'<button class="print" data-ad="restore" style="margin:0;background:#F4FAF7;color:#214332;border:1px solid #E4ECE9">استرجع من ملف</button>'
     +'<input type="file" id="adRestoreIn" accept=".json" hidden></div><div id="adBackup"></div></div>';
   /* 3 fill from yesterday */
-  h+='<div class="card"><b>٣) تعبئة اليوم من أمس</b><small style="display:block;margin-top:6px">بيجيب مرحل الطيور والعلف من رصيد أمس ويسيب الباقي لك.</small>'
+  h+='<div class="card"><b>'+__num()+') تعبئة اليوم من أمس</b><small style="display:block;margin-top:6px">بيجيب مرحل الطيور والعلف من رصيد أمس ويسيب الباقي لك.</small>'
     +'<div style="display:flex;gap:8px;margin-top:10px"><button class="print" data-ad="fillprev" style="margin:0;background:#214332;color:#D0A858">عبّي من أمس</button></div><div id="adFill"></div></div>';
   /* 4 month export */
-  h+='<div class="card"><b>٤) تصدير الشهر</b><small style="display:block;margin-top:6px">ملف CSV للشهر كامل يفتح في Excel.</small>'
+  h+='<div class="card"><b>'+__num()+') تصدير الشهر</b><small style="display:block;margin-top:6px">ملف CSV للشهر كامل يفتح في Excel.</small>'
     +'<div style="display:flex;gap:8px;margin-top:10px"><button class="print" data-ad="export" style="margin:0;background:#214332;color:#D0A858">نزّل الشهر</button></div><div id="adExport"></div></div>';
   /* 5 edit log */
-  h+='<div class="card"><b>٥) سجل التعديلات</b><small style="display:block;margin-top:6px">مين عدّل إيه وامتى — بالكود والاسم والوظيفة، ومن كل الأجهزة.</small>'
+  if(!__mbrAd)h+='<div class="card"><b>'+__num()+') سجل التعديلات</b><small style="display:block;margin-top:6px">مين عدّل إيه وامتى — بالكود والاسم والوظيفة، ومن كل الأجهزة.</small>'
     +'<div style="display:flex;gap:8px;margin-top:10px"><button class="print" data-ad="log" style="margin:0;background:#214332;color:#D0A858">اعرض السجل</button></div><div id="adLog"></div></div>';
   /* 6 weight curve */
-  h+='<div class="card"><b>٦) منحنى الوزن</b><small style="display:block;margin-top:6px">وزن الجسم على مدى الأسابيع المسجّلة.</small>'
+  h+='<div class="card"><b>'+__num()+') منحنى الوزن</b><small style="display:block;margin-top:6px">وزن الجسم على مدى الأسابيع المسجّلة.</small>'
     +'<div style="display:flex;gap:8px;margin-top:10px"><button class="print" data-ad="weight" style="margin:0;background:#214332;color:#D0A858">ارسم المنحنى</button></div><div id="adWeight"></div></div>';
   /* 7 vaccines */
-  h+='<div class="card"><b>٧) تنبيه التحصينات</b><small style="display:block;margin-top:6px">سجّل التحصين وتاريخه، والتطبيق ينبّه قبل الميعاد.</small>'
+  h+='<div class="card"><b>'+__num()+') تنبيه التحصينات</b><small style="display:block;margin-top:6px">سجّل التحصين وتاريخه، والتطبيق ينبّه قبل الميعاد.</small>'
     +'<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><input id="adVacName" placeholder="اسم التحصين" style="flex:1;min-width:120px;padding:8px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:12px;background:var(--card);color:var(--ink)">'
     +'<input id="adVacDate" type="date" style="padding:8px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:12px;background:var(--card);color:var(--ink)">'
     +'<button class="print" data-ad="vacadd" style="margin:0;background:#214332;color:#D0A858">أضف</button></div><div id="adVac"></div></div>';
   /* 8 lines compare */
-  h+='<div class="card"><b>٨) مقارنة الخطوط</b><small style="display:block;margin-top:6px">خط الإناث A–F مقابل خط الذكور G–H في الإنتاج والنفوق والعلف.</small>'
+  h+='<div class="card"><b>'+__num()+') مقارنة الخطوط</b><small style="display:block;margin-top:6px">خط الإناث A–F مقابل خط الذكور G–H في الإنتاج والنفوق والعلف.</small>'
     +'<div style="display:flex;gap:8px;margin-top:10px"><button class="print" data-ad="lines" style="margin:0;background:#214332;color:#D0A858">قارن</button></div><div id="adLines"></div></div>';
   return '<div class="adpage">'+h+'</div>';
 }
