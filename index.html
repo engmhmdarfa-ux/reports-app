@@ -2896,7 +2896,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.288000';
+const BUILD='2027-01-01.289000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -16699,42 +16699,88 @@ async function __pwChange(){
   else if(!__cloudOk)__why='مش عارف أحفظها في السحابة — النت واقف';
   alert('ماحصلتش — كلمة السر رجعت زي ما كانت. '+(__why||''));
 }
-/* 2026-12-31.275000: «امسح حسابي» — بيمسح خزنة صاحب الحساب وطلبه وموافقته ويقفل الحساب.
-   مش بيشتغل على حساب محطة (ده هيمسح بيانات المحطة كلها) — ده شغل صاحب المحطة. */
+/* 2027-01-01.289000: «امسح حسابي» — بيمسح الخزنة والأكواد اللي عملها، وبيمسح الحساب نفسه من Firebase Auth.
+   العضو اللي داخل بكود على خزنة حد تاني بيمسح حسابه هو بس، ومن غير ما يلمس خزنة صاحبها. */
 function __delAcctBlocked(){
   try{
     var v=String(__vid()||'');
     if(/^st[1-8]$/.test(v))return 'حساب محطة — مايتمسحش من هنا';
     if(typeof __isMainAcct==='function'&&__isMainAcct())return 'حساب المحطة الأساسي — مايتمسحش من هنا';
-    /* 2026-12-31.277000: الحساب ده يقدر يمسح خزنته هو بس — مش خزنة حد انضم لها بكود */
     var uid='';try{var __u0=(typeof __authGet==='function')?__authGet():null;uid=(__u0&&__u0.currentUser)?String(__u0.currentUser.uid||''):''}catch(e){uid=''}
     if(!uid)return 'لازم تكون داخل الأول';
-    if(v!=='u'+uid)return 'إنت عضو على خزنة حد تاني — حسابك بيتشال من عند صاحب الخزنة';
   }catch(e){}
   return '';
 }
-async function __delVaultDocs(){
-  var n=0;
+/* 2027-01-01.289000: عضو على خزنة حد تاني = خزنة الحساب مش خزنة نفسه */
+function __delIsMember(){
   try{
-    var col=__coll();
-    for(var r=0;r<20;r++){
+    var uid='';try{var au=__authGet();uid=(au&&au.currentUser)?String(au.currentUser.uid||''):''}catch(e){uid=''}
+    if(!uid)return false;
+    return String(__vid()||'')!==('u'+uid);
+  }catch(e){return false}
+}
+async function __delVaultDocs(colName){
+  /* 2027-01-01.289000: بنلف لحد ما الخزنة تفضل فاضية فعلاً — بعد كل دفعة بنعيد القراءة */
+  var n=0,left=-1;
+  try{
+    var col=colName?__db.collection(String(colName)):__coll();
+    for(var pass=0;pass<5;pass++){
       var snap=await col.limit(100).get();
-      if(!snap||snap.empty)break;
+      var size=(snap&&typeof snap.size==='number')?snap.size:0;
+      if(!size){left=0;break}
       var b=__db.batch(),c=0;
       snap.forEach(function(d){try{b.delete(d.ref);c++}catch(e){}});
       if(!c)break;
       await b.commit();n+=c;
-      if(c<100)break;
+      left=-1;
+      if(pass<4)await new Promise(function(r){setTimeout(r,300)});
+    }
+    if(left!==0){try{var s2=await col.limit(50).get();left=(s2&&typeof s2.size==='number')?s2.size:-1}catch(e){left=-1}}
+  }catch(e){}
+  return {n:n,left:left};
+}
+/* 2027-01-01.289000: عدد الأعضاء الشغالين على الخزنة — عشان صاحبها يتنبه قبل المسح */
+async function __delMembersCount(){
+  try{
+    var col=__coll(),list=null;
+    try{
+      var d=await col.doc('mbrs').get();
+      if(d&&d.exists){try{list=JSON.parse((d.data()||{}).v)}catch(e){list=null}}
+    }catch(e){list=null}
+    if(!Array.isArray(list)||!list.length){
+      try{
+        var d2=await col.doc('sec').get();
+        if(d2&&d2.exists){try{list=JSON.parse((d2.data()||{}).v)}catch(e){list=null}}
+      }catch(e){}
+    }
+    if(!Array.isArray(list))return 0;
+    return list.filter(function(x){return !x||x.on!==false}).length;
+  }catch(e){return 0}
+}
+/* 2027-01-01.289000: مسح الأكواد اللي الحساب ده عمله — بس اللي by بتاعها = uid، من غير قراءة أكواد حد تاني */
+async function __delMyCodes(uid){
+  var n=0;
+  try{
+    if(!__db||!uid)return 0;
+    var q=await __db.collection('codes').where('by','==',String(uid)).get();
+    var refs=[];
+    q.forEach(function(d){try{refs.push(d.ref)}catch(e){}});
+    for(var i=0;i<refs.length;i+=400){
+      var part=refs.slice(i,i+400),b=__db.batch(),c=0;
+      part.forEach(function(r){try{b.delete(r);c++}catch(e){}});
+      if(!c)break;
+      await b.commit();n+=c;
     }
   }catch(e){}
   return n;
 }
 async function __delMyMember(uid){
-  /* بنشيل نفسه من قايمة الأعضاء في المحطة اللي انضم ليها (لو الصلاحية سامحة) */
+  /* بنشيل نفسه من قايمة الأعضاء في الخزنة اللي انضم ليها بكود (لو الصلاحية سامحة) */
   var out={sec:false,mbrs:false};
   try{
-    var st=String(__curSt()||'');if(!/^[1-8]$/.test(st))return out;
-    var col=__db.collection('kv_st'+st);
+    var col=null;try{col=__coll()}catch(e){col=null}
+    if(!col){var st=String(__curSt()||'');if(/^[1-8]$/.test(st))col=__db.collection('kv_st'+st)}
+    if(!col)return out;
     try{
       var d=await col.doc('sec').get();
       if(d&&d.exists){
@@ -16758,21 +16804,115 @@ async function __delMyMember(uid){
   }catch(e){}
   return out;
 }
+/* 2027-01-01.289000: سبب فشل مسح الحساب بكلام واضح */
+function __delWhy(code){
+  var c=String(code||'');
+  if(c==='auth/requires-recent-login')return 'فايربيز طلب تسجيل دخول حديث';
+  if(c==='auth/network-request-failed')return 'النت قطع — جرّب تاني';
+  if(c==='auth/too-many-requests')return 'محاولات كتير — استنى شوية وجرّب تاني';
+  if(c==='auth/wrong-password'||c==='auth/invalid-credential'||c==='auth/invalid-login-credentials')return 'كلمة السر غلط';
+  if(c==='auth/user-not-found')return 'الحساب مش موجود في نظام الدخول أصلاً';
+  if(c==='auth/user-disabled')return 'الحساب مقفول من الإدارة';
+  if(c==='auth/operation-not-allowed'||c==='auth/admin-restricted-operation')return 'العملية دي مش مسموحة للحساب ده';
+  if(/permission|denied|unauthorized|insufficient|forbidden/i.test(c))return 'مش مسموح من صلاحيات السحابة';
+  return c?('مش عارف أمسح الحساب دلوقتي ('+c+')'):'مش عارف أمسح الحساب دلوقتي — جرّب تاني';
+}
+/* 2027-01-01.289000: عمر آخر تسجيل دخول — لو قديم يبقى فايربيز هيطلب كلمة السر */
+async function __delAuthAgeMs(u){
+  try{
+    var r=await u.getIdTokenResult(true);
+    var t=Number((r&&r.claims&&r.claims.auth_time)||0)*1000;
+    if(!t)t=Date.parse(String((r&&r.issuedAtTime)||''))||0;
+    if(!t)return -1;
+    return Date.now()-t;
+  }catch(e){return -1}
+}
+/* 2027-01-01.289000: كلمة السر تاني في نفس الشاشة، وبعدها إعادة تسجيل الدخول */
+async function __delReauth(u){
+  try{
+    var au=__authGet();
+    var em=String((u&&u.email)||(au&&au.currentUser&&au.currentUser.email)||'');
+    if(!em)return {ok:false,msg:'مش عارف أقرا إيميل الحساب — سجّل خروج وادخل تاني'};
+    if(!(window.firebase&&firebase.auth&&firebase.auth.EmailAuthProvider))return {ok:false,msg:'مكتبة الدخول لسه ماحلّتش — استنى ثانية وجرّب تاني'};
+    for(var i=0;i<3;i++){
+      var pw=prompt(i?'كلمة السر غلط — اكتبها تاني:':'الحساب محتاج تسجيل دخول حديث قبل المسح. اكتب كلمة السر بتاعتك تاني:','');
+      if(pw===null)return {ok:false,cancel:true,msg:'ماحصلتش — الحساب متمسحش'};
+      pw=String(pw);
+      if(!pw)continue;
+      try{
+        var cred=firebase.auth.EmailAuthProvider.credential(em,pw);
+        await u.reauthenticateWithCredential(cred);
+        return {ok:true};
+      }catch(e){
+        var c=String((e&&e.code)||'');
+        if(c==='auth/wrong-password'||c==='auth/invalid-credential'||c==='auth/invalid-login-credentials')continue;
+        if(c==='auth/too-many-requests')return {ok:false,msg:'محاولات كتير — استنى شوية وجرّب تاني'};
+        if(c==='auth/network-request-failed')return {ok:false,msg:'النت قطع — جرّب تاني'};
+        return {ok:false,msg:'مقدرتش أتأكد من كلمة السر: '+__delWhy(c)};
+      }
+    }
+    return {ok:false,msg:'كلمة السر غلط — الحساب متمسحش'};
+  }catch(e){return {ok:false,msg:'حصلت مشكلة — جرّب تاني'}}
+}
+/* 2027-01-01.289000: مسح الحساب نفسه من Firebase Auth — ومعاه إعادة الدخول لو فايربيز طلبها */
+async function __delAuthDelete(u){
+  var err='';
+  for(var k=0;k<3;k++){
+    try{await u.delete();return {ok:true}}
+    catch(e){
+      err=String((e&&e.code)||(e&&e.message)||e);
+      if(err==='auth/requires-recent-login'){
+        var r=await __delReauth(u);
+        if(r.ok)continue;
+        return {ok:false,err:err,msg:r.msg,cancel:!!r.cancel};
+      }
+      return {ok:false,err:err};
+    }
+  }
+  return {ok:false,err:err};
+}
 async function __delMyAccount(){
   var blk=__delAcctBlocked();
   if(blk){alert(blk);return}
   var au=__authGet(),u=au&&au.currentUser;
   if(!u){alert('لازم تكون داخل الأول');return}
-  if(!confirm('هيتمسح حسابك وكل بياناتك على السحابة، ومش هينفع ترجع. متأكد؟'))return;
-  if(!confirm('آخر تأكيد — امسح حسابي نهائيًا؟'))return;
   var uid=String(u.uid||'');
-  /* 2026-12-31.277000: بناخد معرّف الحساب قبل القفل — بعد u.delete() الدالة بترجع 'st5' وتمسح مفاتيح مش بتاعته */
+  /* 2027-01-01.289000: بناخد معرّف الخزنة قبل أي مسح — بعد deleteUser الدالة بترجع حاجة تانية */
   var pre=String(__vid()||'');
-  var msg=['بمسح…'];
-  var docs=0,mem={sec:false,mbrs:false},authOk=false,authErr='';
-  try{docs=await __delVaultDocs()}catch(e){}
-  try{mem=await __delMyMember(uid)}catch(e){}
-  try{await u.delete();authOk=true}catch(e){authErr=String((e&&e.code)||(e&&e.message)||e)}
+  var isMem=false;try{isMem=__delIsMember()}catch(e){isMem=false}
+  var mcount=0;
+  if(!isMem){try{mcount=await __delMembersCount()}catch(e){mcount=0}}
+  if(isMem){
+    if(!confirm('هيتمسح حسابك إنت بس، وخزنة صاحب الخزنة وبياناتها هتفضل زي ما هي. متأكد؟'))return;
+  }else{
+    if(!confirm('هيتمسح حسابك وكل بيانات خزنتك على السحابة، ومش هينفع ترجع. متأكد؟'))return;
+  }
+  if(mcount>0){
+    if(!confirm('خزنتك فيها '+mcount+' عضو شغالين عليها — لو مسحت حسابك هيتقفلوا ومش هيعرفوا يدخلوا. أكمل؟'))return;
+  }
+  if(!confirm('آخر تأكيد — امسح حسابي نهائيًا؟'))return;
+  /* 2027-01-01.289000: تسجيل دخول حديث الأول — قبل ما نمسح أي بيانات، عشان مايحصلش «البيانات راحت والحساب فاضل» */
+  var age=await __delAuthAgeMs(u);
+  if(age<0||age>4*60*1000){
+    var r0=await __delReauth(u);
+    if(!r0.ok){alert(r0.msg||'ماحصلتش — الحساب متمسحش');return}
+  }
+  var docs=0,docsLeft=-1,codes=0,mem={sec:false,mbrs:false};
+  /* 2027-01-01.289000: بنوقف الرفع للسحابة قبل المسح — عشان الخزنة ماترجعش تتنزّل تاني من الجهاز */
+  var __devBeat0=null;try{__devBeat0=window.__devBeat}catch(e){}
+  try{window.__blockWrites=1}catch(e){}
+  try{window.__devBeat=function(){}}catch(e){}
+  try{clearTimeout(__qt);if(__q&&__q.clear)__q.clear()}catch(e){}
+  if(!isMem){
+    try{var __dv=await __delVaultDocs();docs=__dv.n;docsLeft=__dv.left}catch(e){}
+  }else{
+    /* 2027-01-01.289000: العضو بيمسح خزنته هو (لو عنده واحدة) — ومستحيل يلمس خزنة صاحب الخزنة */
+    try{var __dv2=await __delVaultDocs('kv_u'+uid);docs=__dv2.n}catch(e){}
+    try{mem=await __delMyMember(uid)}catch(e){}
+  }
+  try{codes=await __delMyCodes(uid)}catch(e){}
+  /* 2027-01-01.289000: الحساب نفسه من Firebase Auth */
+  var del=await __delAuthDelete(u);
   /* مسح بيانات الجهاز بتاعته */
   try{
     if(pre){
@@ -16780,12 +16920,36 @@ async function __delMyAccount(){
       ks.forEach(function(k){try{__RAWSTORE.removeItem(k)}catch(e){}});
     }
   }catch(e){}
-  if(authOk){
+  if(del.ok){
     try{localStorage.setItem('__loggedOut','1')}catch(e){}
-    alert('اتمسح. الخزنة: '+docs+' مستند — العضوية: '+(mem.sec||mem.mbrs?'اتشالت':'مقدرتش أشيلها')+' — الحساب: اتقفل ✅');
+    try{localStorage.removeItem('__cv')}catch(e){}
+    try{localStorage.removeItem('__cvem')}catch(e){}
+    try{localStorage.removeItem('__vault')}catch(e){}
+    try{if(au&&au.signOut)au.signOut()}catch(e){}
+    try{window.__started=0}catch(e){}
+    if(isMem)alert('اتمسح حسابك. خزنة صاحب الخزنة زي ما هي — الحساب: اتقفل من نظام الدخول ✅');
+    else alert('اتمسح. الخزنة: '+docs+' مستند'+(docsLeft>0?(' — فاضل '+docsLeft+' مستند ماقدروش يتمسحوا'):' — فاضية ✅')+' — الأكواد: '+codes+' — الحساب: اتقفل من نظام الدخول ✅');
     try{location.replace(location.pathname)}catch(e){}
-  }else{
-    alert('بياناتك اتمسحت ('+docs+' مستند) لكن الحساب ماقفلش: '+(authErr==='auth/requires-recent-login'?'سجّل خروج وادخل تاني وبعدين جرّب':'('+authErr+')'));
+    return;
+  }
+  /* 2027-01-01.289000: المسح ماحصلش — نرجّع الحفظ على الجهاز زي ما كان */
+  try{window.__blockWrites=0}catch(e){}
+  try{if(__devBeat0)window.__devBeat=__devBeat0}catch(e){}
+  try{__resend()}catch(e){}
+  var why=(del.msg||__delWhy(del.err));
+  var head=isMem?('حسابك ماقفلش: '+why):('بياناتك اتمسحت ('+docs+' مستند) لكن الحساب ماقفلش: '+why);
+  if(del.cancel){alert('ماحصلتش — الحساب متمسحش. '+why);return}
+  if(confirm(head+'\n\nتحب نجرّب مسح الحساب تاني دلوقتي؟')){
+    var d2=await __delAuthDelete(u);
+    if(d2.ok){
+      try{localStorage.setItem('__loggedOut','1')}catch(e){}
+      try{if(au&&au.signOut)au.signOut()}catch(e){}
+      try{window.__started=0}catch(e){}
+      alert('الحساب: اتقفل من نظام الدخول ✅');
+      try{location.replace(location.pathname)}catch(e){}
+    }else{
+      alert('لسه ماقفلش: '+(d2.msg||__delWhy(d2.err)));
+    }
   }
 }
 try{window.__delMyAccount=__delMyAccount}catch(e){}
