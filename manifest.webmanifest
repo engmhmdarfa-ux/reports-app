@@ -1,6 +1,6 @@
 {
-  "name": "تقارير المحطة",
-  "short_name": "التقارير",
+  "name": "محطتي",
+  "short_name": "محطتي",
   "description": "تقارير إنتاج وتدرج البيض — الأسبوعي والشهري",
   "start_url": "./",
   "scope": "./",
@@ -11,8 +11,23 @@
   "background_color": "#ffffff",
   "theme_color": "#0e5c4a",
   "icons": [
-    { "src": "icons/app-192-f40172.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/app-512-f40172.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/app-maskable-512-f40172.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/app-192-f40172.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/app-512-f40172.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/app-maskable-512-f40172.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

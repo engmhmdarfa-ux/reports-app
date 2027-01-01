@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>تقارير المحطة</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>محطتي</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FDF6E4">
 <link rel="apple-touch-icon" href="icons/app-180-f40172.png">
@@ -385,6 +385,8 @@ table.drep input{font-size:13px;color:var(--ink)}
 #load{background:#F5F7F6;color:#214332}
 #splash{background:#F5F7F6;color:#214332;transition:opacity .32s ease}
 #splash .spbar{position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#214332,#3A7A6A 45%,#D0A858)}
+#splash .spbrand{position:absolute;top:34px;left:0;right:0;text-align:center;font-size:21px;font-weight:900;color:#214332;letter-spacing:.6px}
+#splash .spbrand:after{content:"";display:block;width:34px;height:3px;border-radius:2px;background:#D0A858;margin:9px auto 0}
 #splash .spmid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:0 44px}
 #splash .spv{font-size:33px;font-weight:900;line-height:1.85;color:#214332;text-align:center}
 #splash .sprule{width:64px;height:3px;border-radius:3px;background:#D0A858}
@@ -804,6 +806,60 @@ body:has(.impov) #vmBtn,body:has(.phov) #vmBtn{display:none}
    فبنخفي مايكنا وفقعتنا هناك بس. في المتصفح مفيش AndroidApp، فالمايك بتاعنا بيفضل ظاهر. */
 html[data-apk] #vmBtn,html[data-apk] #vmBub{display:none!important}
 </style>
+
+<style id="wirdcss">
+/* ===== 2027-01-01.314000: وِردك + أذكار + قايمة جانبية ===== */
+#menu.m4{position:fixed;top:0;right:0;bottom:0;left:auto;width:306px;max-width:88vw;height:100%;border-radius:22px 0 0 22px;
+  padding:0 0 14px;box-shadow:-10px 0 34px #0f3a2f38;overflow-y:auto;background:#FDF6E4;border:0;display:block}
+#menu.m4 .m4caret{display:none}
+#menu.m4 .mtabbar{position:sticky;top:0;background:#FDF6E4;padding:10px 10px 6px;z-index:2}
+#menu.m4 .mgrp{padding:0 8px}
+#menu.m4 button{border-radius:14px;margin:3px 8px;padding:12px 10px;font-size:13.5px;background:transparent}
+#menu.m4 button:active{background:#21433212}
+.mnew{padding:8px 10px 2px}
+.mnew .hd{font-size:10.5px;font-weight:900;color:#6E857A;letter-spacing:.4px;margin:8px 6px 6px}
+.mnew .big{display:flex;align-items:center;gap:11px;width:calc(100% - 12px);margin:6px;padding:12px 12px;border-radius:16px;
+  background:linear-gradient(180deg,#FFF8E6,#FCEFD0);border:1px solid #D0A85866;text-align:right}
+.mnew .big .ic{width:36px;height:36px;border-radius:12px;background:#D0A85826;display:flex;align-items:center;justify-content:center;flex:0 0 36px}
+.mnew .big .tx{flex:1;min-width:0}
+.mnew .big .tx b{display:block;font-size:13.5px;font-weight:900;color:#214332}
+.mnew .big .tx i{display:block;font-size:10.5px;color:#6E857A;font-style:normal;margin-top:2px}
+.mnew .tm{display:flex;gap:8px;flex-wrap:nowrap;padding:0 12px 8px}
+.mnew .tm label{flex:1;display:inline-flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;border:1px solid #D0A85888;border-radius:10px;padding:6px 9px;font-size:11.5px;font-weight:800;color:#214332}
+.mnew .tm input{border:0;background:transparent;font-family:inherit;font-size:12px;font-weight:900;color:#214332;width:52px;direction:ltr;text-align:center;padding:0}
+body.wovl #vmBtn,body.wovl #vmBub{display:none!important}
+.ovl{position:fixed;inset:0;z-index:3000;background:#FDF6E4;display:flex;flex-direction:column;color:#214332}
+.ovl[hidden]{display:none}
+.ovl .hd{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 10px;background:#214332;color:#FDF6E4}
+.ovl .hd b{font-size:15px;font-weight:900;flex:1}
+.ovl .hd .x{width:34px;height:34px;border-radius:12px;background:#ffffff1f;color:#fff;border:0;font-size:18px;line-height:1}
+.ovl .sub{font-size:11.5px;color:#D0A858;font-weight:800}
+.pbar{height:4px;background:#21433218}
+.pbar i{display:block;height:100%;background:#D0A858;width:0}
+.wbody{flex:1;overflow-y:auto;padding:14px 16px 20px;line-height:2.15;font-size:19px}
+.wbody .sn{display:block;text-align:center;font-size:14px;font-weight:900;color:#214332;background:#21433210;border-radius:10px;padding:6px;margin:14px 0 10px}
+.wbody .ay{display:inline;font-size:19px}
+.wbody .an{display:inline-block;font-size:12px;color:#D0A858;font-weight:900;margin:0 4px;vertical-align:middle}
+.wfoot{display:flex;gap:10px;padding:10px 14px 16px;background:#FDF6E4;border-top:1px solid #21433214}
+.wfoot button{flex:1;padding:13px;border:0;border-radius:14px;background:#214332;color:#fff;font-weight:900;font-size:13.5px;font-family:inherit}
+.wfoot button[disabled]{background:#c9d3cd}
+.wfoot .mid{flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:0 12px;font-size:12px;font-weight:900;color:#6E857A}
+.adhTabs{display:flex;gap:8px;padding:10px 14px 4px}
+.adhTabs button{flex:1;padding:10px;border:1px solid #21433222;border-radius:12px;background:#fff;font-weight:900;font-size:12.5px;color:#214332;font-family:inherit}
+.adhTabs button.on{background:#214332;color:#fff;border-color:#214332}
+#adhTm label{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #21433222;border-radius:11px;padding:6px 10px;font-size:11.5px;font-weight:800;color:#214332}
+#adhTm input{border:0;background:transparent;font-family:inherit;font-size:12.5px;font-weight:900;color:#214332;width:56px;direction:ltr;text-align:center;padding:0;outline:none}
+.adhList{flex:1;overflow-y:auto;padding:6px 14px 20px}
+.adhItem{background:#fff;border:1px solid #21433212;border-radius:16px;padding:12px 14px;margin:10px 0;box-shadow:0 2px 8px #2143320d}
+.adhItem .t{font-size:16px;line-height:2.05;white-space:pre-wrap}
+.adhItem .m{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:11px;color:#6E857A;font-weight:800}
+.adhItem .c{background:#D0A85826;color:#7a5b12;border-radius:8px;padding:2px 8px;font-weight:900}
+.adhBar{position:fixed;left:12px;right:12px;bottom:14px;z-index:2900;background:#214332;color:#FDF6E4;border-radius:16px;padding:12px 14px;
+  box-shadow:0 10px 26px #21433255;display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:800}
+.adhBar[hidden]{display:none}
+.adhBar button{border:0;border-radius:10px;padding:8px 12px;background:#D0A858;color:#214332;font-weight:900;font-size:12px;font-family:inherit}
+.adhBar .x{margin-inline-start:auto;background:#ffffff22;color:#fff}
+</style>
 </head><body dir="rtl">
 <script>
 /* ES5 فقط — لازم يشتغل حتى لو باقي الصفحة ما اشتغلتش */
@@ -835,7 +891,7 @@ try{window.__n2=function(v){if(v===undefined||v===null||v==='')return '';var n=N
 })();
 </script>
 
-<div id="splash"><div class="spbar"></div><div class="spmid"><div class="spv" id="spVerse">وَقُل رَّبِّ زِدْنِي عِلْمًا</div><div class="sprule"></div><div class="spref" id="spRef">طه ١١٤</div><div class="spsal">اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ</div></div><div class="spname">إعداد المهندس محمد السعيد عرفه</div></div>
+<div id="splash"><div class="spbar"></div><div class="spbrand">محطتي</div><div class="spmid"><div class="spv" id="spVerse">وَقُل رَّبِّ زِدْنِي عِلْمًا</div><div class="sprule"></div><div class="spref" id="spRef">طه ١١٤</div><div class="spsal">اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ</div></div><div class="spname">إعداد المهندس محمد السعيد عرفه</div></div>
 <script>/* شاشة الفتح: 1.4 ثانية أو لمسة، ومش بتستنى أي بيانات */
 /* آية مختلفة كل فتحة، ومش بتتكرر اللي قبلها */
 /* شاشة الفتح: آية من المصحف كله (6236 آية)، مختلفة كل فتحة، ومن غير تكرار لحد ما المصحف يخلص */
@@ -949,7 +1005,7 @@ body:has(#login[style*="flex"]) #vmBtn,body:has(#login[style*="flex"]) #__micFab
    <circle cx="35" cy="76" r="15" fill="#E7EEEC"/>
    <path d="M28.5 76.5l4.5 4.5 9-9.5" stroke="#214332" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>
-  <div class="lgBrand">تقارير المحطة</div>
+  <div class="lgBrand">محطتي</div>
   <div class="lgTag">دخول آمن لكل محطة على حدة</div>
  </div>
  <div class="lgSheet">
@@ -1055,7 +1111,7 @@ body:has(#login[style*="flex"]) #vmBtn,body:has(#login[style*="flex"]) #__micFab
 </template>
 <script id="refsData">
 /* ============================================================
-   مراجع «تقارير المحطة» — بيانات بند «مراجع»
+   مراجع «محطتي» — بيانات بند «مراجع»
    كل مرجع: t = العنوان، p = الجهة/الناشر، y = السنة، u = الرابط، s = ملخص سطر بالعربي
    n: true = مرجع حديث — شارة «جديد»  |  lang = ar للمراجع العربية — شارة «عربي»
    u = docs/refs/xxx.pdf للـPDF المحمّل جوه الموقع، و src = الرابط الأصلي للتوثيق
@@ -2343,7 +2399,7 @@ function __ownMbr(){
 function __ownSeed(){
   try{
     if(__isVaultAcct())return false;
-    if(typeof __isMemberAcct==='function'&&__isMemberAcct())return false;  /* 2027-01-01.313000: جهاز عضو مايكتبش علامة صاحب المحطة */
+    if(typeof __isMemberAcct==='function'&&__isMemberAcct())return false;  /* 2027-01-01.314000: جهاز عضو مايكتبش علامة صاحب المحطة */
     if(String(__curSt()||'')!=='5')return false;
     if(!window.__loaded)return false;
     var cur=__ownMbrRaw();
@@ -2926,7 +2982,7 @@ function __fbInit(){
 if(window.firebase){__fbInit()}
 else{document.addEventListener('DOMContentLoaded',__fbInit);window.addEventListener('load',__fbInit);setTimeout(__fbInit,7000)}
 const __q=new Map();let __qt=null;
-/* 2027-01-01.313000: مستند اليوم قيمة واحدة، فأي جهاز بيرفع يوم ناقص كان بيمسح خانات جهاز تاني.
+/* 2027-01-01.314000: مستند اليوم قيمة واحدة، فأي جهاز بيرفع يوم ناقص كان بيمسح خانات جهاز تاني.
    الدمج هنا في اتجاه واحد آمن: اتحاد المفاتيح، المحلي بيكسب في مفاتيحه،
    وأي خانة موجودة في السحابة ومش موجودة محليًا (أو محليًا فاضية) بتفضل زي ما هي. */
 function __mergeVal(k,cv,v){
@@ -2943,7 +2999,7 @@ function __mergeVal(k,cv,v){
     Object.keys(lo).forEach(function(x){
       var lv=lo[x];
       if((lv===undefined||lv===null||String(lv).trim()==='')&&out[x]!==undefined&&String(out[x]).trim()!==''){kept++;return}
-      /* 2027-01-01.313000: لو السيرفر اتغيّر بعد آخر snapshot عندنا، قيمة السيرفر هي الأحدث — بتكسب */
+      /* 2027-01-01.314000: لو السيرفر اتغيّر بعد آخر snapshot عندنا، قيمة السيرفر هي الأحدث — بتكسب */
       if(seenO&&Object.prototype.hasOwnProperty.call(co,x)&&Object.prototype.hasOwnProperty.call(seenO,x)&&String(co[x])!==String(seenO[x])){kept++;return}
       out[x]=lv;
     });
@@ -2955,7 +3011,7 @@ function __mergeVal(k,cv,v){
 }
 function __mergeDay(k,v){try{return __mergeVal(k,(window.__cloudV?window.__cloudV[k]:null),v)}catch(e){return __cv(v)}}
 window.__mergeDay=__mergeDay;window.__mergeVal=__mergeVal;
-/* 2027-01-01.313000: الكتابة على مستند اليوم لازم تكون ذرية — بنقرا من السيرفر جوه transaction
+/* 2027-01-01.314000: الكتابة على مستند اليوم لازم تكون ذرية — بنقرا من السيرفر جوه transaction
    وبعدين ندمج ونكتب، فجهاز تاني كتب في نفس الوقت مايتلغيش. ومع الازدحام بنعيد بمهلة متزايدة. */
 function __txWrite(key,val){
   if(!__db||typeof __db.runTransaction!=='function')return Promise.reject(new Error('no-tx'));
@@ -2987,7 +3043,7 @@ function __flush(){if(!__col||!__q.size)return;
   var __drop=[];
   const items=[...__q].filter(function(it){var k=String(it[0]);if(__pre0&&k.indexOf(__pre0)!==0&&__isDataKey(k)){__drop.push(k);return false}return true})
     .map(function(it){var kk=String(it[0]),vv=it[1];try{vv=__mergeDay(__unsk(kk),vv)}catch(e){}
-      /* 2027-01-01.313000: نفس فحص «القيمة أصغر من اللي في السحابة» جوه الرفع نفسه */
+      /* 2027-01-01.314000: نفس فحص «القيمة أصغر من اللي في السحابة» جوه الرفع نفسه */
       try{if(__shrinks(__unsk(kk),vv)){try{window.__shrinkSkip=(Number(window.localStorage.getItem('__shrinkSkip')||0)||0)+1;window.localStorage.setItem('__shrinkSkip',String(window.__shrinkSkip))}catch(e){};return null}}catch(e){}
       return [kk,vv]})
     .filter(function(x){return !!x});
@@ -3006,13 +3062,13 @@ function __flush(){if(!__col||!__q.size)return;
           k:(keys||items.map(function(it){return String(it[0])})).slice(0,6),
           p:(keys||[]).slice(0,3).map(function(kk){return __cl+'/'+String(__fid(kk))})}))}catch(x){}
     try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){};try{if(window.__syncLineUpd)window.__syncLineUpd()}catch(x){}};
-  /* 2027-01-01.313000: Firestore بيرفض أي حقل قيمته undefined وبيرفض الدفعة كلها —
+  /* 2027-01-01.314000: Firestore بيرفض أي حقل قيمته undefined وبيرفض الدفعة كلها —
      فبنشيل أي مفتاح قيمته undefined قبل الكتابة. */
   const __cleanV=function(v){return __cv(v)};
   const put=function(it){const b=__db.batch();b.set(__coll().doc(__fid(it[0])),{v:__cleanV(it[1]),ts:Date.now()});return b.commit()};
   /* 2026-12-31.241000: الرفع على دفعات 400، ولو دفعة فشلت بنجرّب كل مستند لوحده —
      نرفع السليم ونعرف اسم المرفوض بالظبط بدل ما مستند واحد يعطّل كل حاجة */
-  /* 2027-01-01.313000: مستندات اليوم/الشهر بتمشي على transaction واحد لكل مستند، والباقي دفعات */
+  /* 2027-01-01.314000: مستندات اليوم/الشهر بتمشي على transaction واحد لكل مستند، والباقي دفعات */
   const __isTxKey=function(k){return /^(day|mon):/.test(String(k))};
   const txItems=items.filter(function(it){return __isTxKey(__unsk(String(it[0])))});
   const plainItems=items.filter(function(it){return !__isTxKey(__unsk(String(it[0])))});
@@ -3041,7 +3097,7 @@ function __flush(){if(!__col||!__q.size)return;
       if(j>=items.length){
         if(failed.length){
           bad(e,failed.map(function(f){return f.k}));
-          /* 2027-01-01.313000: backoff متزايد بسقف وعدد محاولات محدود بدل ٦٠ ثانية ثابتة */
+          /* 2027-01-01.314000: backoff متزايد بسقف وعدد محاولات محدود بدل ٦٠ ثانية ثابتة */
           var __n=Number(window.__retryN||0)+1;window.__retryN=__n;
           if(__n>5){try{window.localStorage.setItem('__lastUpErr',JSON.stringify({t:Date.now(),c:'retry-stop',m:'وقفنا المحاولة بعد ٥ مرات',k:failed.slice(0,4).map(function(f){return f.k})}))}catch(x){};return}
           var __d=Math.min(120000,5000*Math.pow(2,__n-1));
@@ -3061,9 +3117,9 @@ function __resend(){try{const p=JSON.parse(window.localStorage.getItem('pend')||
   if(!window.__loaded)return;
   p.forEach(function(k){if(String(k).indexOf('__')===0)return;if(__cache.has(k))__q.set(__sk(k),__cache.get(k))});
   if(__q.size){clearTimeout(__qt);__qt=setTimeout(__flush,600)}}catch(e){}}
-/* 2027-01-01.313000: إعادة رفع كل مستند على الجهاز مش موجود في السحابة أو أحدث منها.
+/* 2027-01-01.314000: إعادة رفع كل مستند على الجهاز مش موجود في السحابة أو أحدث منها.
    بعد ما رفض الدفعة كان بيمنع حفظ أيام كاملة — الخطوة دي بترفع اللي فشل. مفيش أي حساب أو تعديل أرقام. */
-/* 2027-01-01.313000: فحص أثر أرقام البيض (ok) لكل يوم في كل مصادر الجهاز — تشخيص بس، مفيش تعديل */
+/* 2027-01-01.314000: فحص أثر أرقام البيض (ok) لكل يوم في كل مصادر الجهاز — تشخيص بس، مفيش تعديل */
 function __eggTrace(){
   var isod=function(x){return new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
   var days=[];for(var i=0;i<4;i++){var dt=new Date();dt.setDate(dt.getDate()-i);days.push(isod(dt))}
@@ -3088,7 +3144,7 @@ function __eggTrace(){
   return days.map(function(d){var r=res[d];return d.slice(5)+': ذاكرة'+r.mem+'/'+r.eg+' bk7:'+r.bk7+'/'+r.eg7+' auto:'+r.auto+'/'+r.egauto+' سحابة:'+r.bk+'/'+r.egbk}).join('  ');
 }
 window.__eggTrace=__eggTrace;
-/* 2027-01-01.313000: استرجاع أرقام البيض من نسخ آخر ٧ أيام — معاينة الأول، وبعدين بموافقة صاحبه.
+/* 2027-01-01.314000: استرجاع أرقام البيض من نسخ آخر ٧ أيام — معاينة الأول، وبعدين بموافقة صاحبه.
    دمج مش استبدال: مايمسحش أي خانة موجودة. */
 var EGRE=/^(ok|small|bad|dbl|br|sp)[A-H]$/;
 function __egRecPlan(){
@@ -3119,7 +3175,7 @@ function __egRecPlan(){
       if(Object.keys(add).length)best[d]=add;
     });
   });
-  /* 2027-01-01.313000: مصادر إضافية للجمعات — اللقطة المحلية eglast والنسخة المحفوظة egsave */
+  /* 2027-01-01.314000: مصادر إضافية للجمعات — اللقطة المحلية eglast والنسخة المحفوظة egsave */
   var addFrom=function(d,o){
     if(!o||typeof o!=='object')return;
     if(!best[d])best[d]={};
@@ -3162,7 +3218,7 @@ function __egSelInit(p){
     if(!sel[x.d]||typeof sel[x.d]!=='object')sel[x.d]={};
     x.diff.forEach(function(y){
       if(sel[x.d][y.f]!==undefined)return;
-      /* 2027-01-01.313000: كسر (br) وتالف (sp) مش داخلين افتراضيًا — طلب محمد */
+      /* 2027-01-01.314000: كسر (br) وتالف (sp) مش داخلين افتراضيًا — طلب محمد */
       if(/^(br|sp)[A-H]$/.test(y.f)){sel[x.d][y.f]=false;return}
       /* أي خانة موجودة بقيمة مختلفة في الذاكرة: مش داخل افتراضيًا عشان ما نكتبش فوق أحدث */
       if(y.old!==''){sel[x.d][y.f]=false;return}
@@ -3291,7 +3347,7 @@ function __reconcile(){
         if(k.indexOf('__')===0)return;
         if(!__isDataKey(k))return;
         var lv=__cache.get(k);
-        if(__blank(lv))return;                       /* 2027-01-01.313000: ممنوع نرفع قيمة فاضية فوق السحابة */
+        if(__blank(lv))return;                       /* 2027-01-01.314000: ممنوع نرفع قيمة فاضية فوق السحابة */
         if(__shrinks(k,lv))return;                   /* ولا نرفع قيمة أقل من اللي في السحابة */
         if(!(k in window.__cloudV)){q.push(k);return}
         var cv=window.__cloudV[k];
@@ -3354,7 +3410,7 @@ function __acctGuard(){
 }
 window.__acctGuard=__acctGuard;
 var __memSyncT=null;
-/* 2027-01-01.313000: أي قيمة undefined بترفض الدفعة كلها في Firestore — فبنتأكد إنها ماتوصلش أصلًا */
+/* 2027-01-01.314000: أي قيمة undefined بترفض الدفعة كلها في Firestore — فبنتأكد إنها ماتوصلش أصلًا */
 function __cv(v){if(v===undefined||v===null)return '';try{if(typeof v!=='string')return String(v)}catch(e){return ''}return v}
 function __put(k,v){if(v===undefined||v===null)v='';try{if(typeof __kickedWatch==='function')__kickedWatch()}catch(e){}
 if(String(k).indexOf('member_')===0){clearTimeout(__memSyncT);__memSyncT=setTimeout(function(){try{__memSync()}catch(e){}},900)}
@@ -3392,7 +3448,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.313000';
+const BUILD='2027-01-01.315000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4624,7 +4680,7 @@ function __ayaRun(){__ayaStop();__ayaFit();if(tab!='home'||document.hidden)retur
   __ayaT=setInterval(__ayaTick,15000)}
 document.addEventListener('visibilitychange',function(){try{if(document.hidden){__ayaStop();__hdStop()}else if(tab=='home'){__ayaRun();__hdRun()}}catch(e){}});
 function pendView(){
-  try{$('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',learn:'تعلم',watch:'متابعة وتحليل',eggs:'سجل جمعات البيض',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',leaves:'إجازات المحطة',devs:'الأجهزة المتصلة',vault:'الأكواد الخاصة بالخزنة',codes:'سجل الأكواد',secrets:'أرقامك السرية',about:'حول',upd:'تحديث التطبيق والملفات',refs:'مراجع',start:'تسجيل قطيعك'}[tab]||'تقارير المحطة'}catch(e){}
+  try{$('title').textContent={home:'محطتي',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',learn:'تعلم',watch:'متابعة وتحليل',eggs:'سجل جمعات البيض',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',leaves:'إجازات المحطة',devs:'الأجهزة المتصلة',vault:'الأكواد الخاصة بالخزنة',codes:'سجل الأكواد',secrets:'أرقامك السرية',about:'حول',upd:'تحديث التطبيق والملفات',refs:'مراجع',start:'تسجيل قطيعك'}[tab]||'محطتي'}catch(e){}
   try{if($('age')&&document.activeElement!=$('age'))$('age').value=''}catch(e){}
   try{$('view').innerHTML='<div class="card" style="text-align:center;padding:28px 18px"><div class="spin pspin"></div><b style="display:block;margin-top:14px;font-size:16px">بيفتح بيانات المحطة…</b><small style="display:block;margin-top:6px">لحظة واحدة وكل الأرقام تظهر</small></div>'}catch(e){}
   try{if($('mSave'))$('mSave').hidden=true;if($('mPrint'))$('mPrint').hidden=true}catch(e){}
@@ -4803,7 +4859,7 @@ function render(){
   try{var __cfA=curFl();if(__cfA&&__cfA.bd){var __k='age:'+satOf(iso(new Date()));var __w=__bdWeek(__cfA.bd);if(__w&&String(window.localStorage.getItem(__k)||'')!==String(__w)){__put(__k,__w)}var __ae=$('age');if(__ae&&__w&&document.activeElement!==__ae)__ae.value=__w}}catch(e){}
   const date=$('date').value,d=load(date);
   $('day').textContent=new Date(date+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'});
-  /* 2027-01-01.313000: بنسجّل مفاتيح شاشة اليوم اللي بتترسم فعلًا على الجهاز ده */
+  /* 2027-01-01.314000: بنسجّل مفاتيح شاشة اليوم اللي بتترسم فعلًا على الجهاز ده */
   try{setTimeout(function(){try{
     if(tab!=='day')return;
     var el=document.getElementById('view')||document.body;
@@ -4811,7 +4867,7 @@ function render(){
     var u=[];ks.forEach(function(k){if(u.indexOf(k)<0)u.push(k)});
     if(u.length)window.__dayKeys=u;
   }catch(e){}},80)}catch(e){}
-  $('title').textContent={home:'تقارير المحطة',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',learn:'تعلم',watch:'متابعة وتحليل',eggs:'سجل جمعات البيض',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',leaves:'إجازات المحطة',devs:'الأجهزة المتصلة',vault:'الأكواد الخاصة بالخزنة',codes:'سجل الأكواد',secrets:'أرقامك السرية',about:'حول',upd:'تحديث التطبيق والملفات',std:'القياسيات',refs:'مراجع',start:'تسجيل قطيعك'}[tab];
+  $('title').textContent={home:'محطتي',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',learn:'تعلم',watch:'متابعة وتحليل',eggs:'سجل جمعات البيض',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',leaves:'إجازات المحطة',devs:'الأجهزة المتصلة',vault:'الأكواد الخاصة بالخزنة',codes:'سجل الأكواد',secrets:'أرقامك السرية',about:'حول',upd:'تحديث التطبيق والملفات',std:'القياسيات',refs:'مراجع',start:'تسجيل قطيعك'}[tab];
   ['mHome','mData','mDay','mWk','mFind','mMon','mEggs','mLv','mWts'].forEach((id,i)=>{const el=$(id);if(!el)return;const k=['home','data','day','week','find','month','eggs','leaves','wts'][i];el.classList.toggle('on',k==tab||(k=='week'&&tab=='wk')||(k=='home'&&tab=='hist'))});
   if(tab=='data'){
     const a=flocks(),cf=curFl(),ef=(editFl&&cf)?cf:null,vf=k=>safe(ef?(ef[k]||''):'');
@@ -4879,7 +4935,7 @@ function render(){
     const __cloudOn=(function(){try{var u=(typeof __authGet==='function')?__authGet():null;return !!(u&&u.currentUser&&String(u.currentUser.email||''))}catch(e){return false}})();
     /* 2027-01-01.294000: الموظف ميشوفش تفاصيل الخزنة ولا النسخة الاحتياطية ولا المسح */
     const __mbrAbout=(function(){try{return !!(typeof __isMemberAcct==='function'&&__isMemberAcct())}catch(e){return false}})();
-    $('view').innerHTML=`<div class="card"><b>تقارير المحطة</b>
+    $('view').innerHTML=`<div class="card"><b>محطتي</b>
       <div class="frow"><label>الإصدار</label><b>.${__ver}</b></div>
       <div class="frow"><label>نسخة التطبيق</label><b>${safe(__appVer()||'متصفح')}</b></div>
             <div class="frow"><label>الحساب السحابي</label><b>${__cloudOn?'متصل بحساب':'غير متصل بحساب'}</b></div>
@@ -7341,7 +7397,7 @@ function egSummary(){
   let day='';try{day=new Date(date+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})}catch(e){}
   let st='';try{st=__stLabel()}catch(e){}
   const L2=[];
-  L2.push('تقارير المحطة'+(st?' — '+st:''));
+  L2.push('محطتي'+(st?' — '+st:''));
   L2.push('جمعات البيض — '+date+(day?' ('+day+')':''));
   L2.push('');
   L2.push('السير: '+n(sAll));
@@ -7621,7 +7677,7 @@ function egImgCanvas(){
 
   /* ---- الترويسة ---- */
   c.textAlign='right';c.fillStyle='#214332';c.font=FF(800,44);
-  c.fillText('تقارير المحطة',W-MG,MG+30);
+  c.fillText('محطتي',W-MG,MG+30);
   c.textAlign='left';
   if(st){c.font=FF(800,26);c.fillStyle='#214332';c.fillText(st,MG,MG+30)}
   c.font=FF(700,20);c.fillStyle='#6E857A';c.fillText(mg,MG,MG+60);
@@ -7735,7 +7791,7 @@ function egImgCanvas(){
 
   /* ---- التذييل ---- */
   c.textAlign='center';c.font=FF(700,18);c.fillStyle='#9BB0A7';
-  c.fillText('تقارير المحطة',W/2,H-MG-18);
+  c.fillText('محطتي',W/2,H-MG-18);
   return cv;
 }
 function egImgURL(){try{return egImgCanvas().toDataURL('image/png')}catch(e){return ''}}
@@ -12059,7 +12115,7 @@ function bk7Download(today,json){
     return 'web';
   }catch(e){return ''}
 }
-/* 2027-01-01.313000: نسخة اليوم كمان عند الخروج/الإخفاء، مش أول ما التطبيق يفتح بس */
+/* 2027-01-01.314000: نسخة اليوم كمان عند الخروج/الإخفاء، مش أول ما التطبيق يفتح بس */
 try{document.addEventListener('visibilitychange',function(){try{if(document.visibilityState==='hidden')bk7Run(false)}catch(e){}});
   window.addEventListener('pagehide',function(){try{bk7Run(false)}catch(e){}})}catch(e){}
 function bk7Run(force){
@@ -13831,7 +13887,7 @@ function rrAsk(dk){
    +'</div></div>';
   document.body.appendChild(m);
 }
-/* 2027-01-01.313000: ديوك السبايكنج (r1_mn_) ما بتتضافش في الأسبوعي.
+/* 2027-01-01.314000: ديوك السبايكنج (r1_mn_) ما بتتضافش في الأسبوعي.
    بداية الأسبوع للذكور = r1_mo_ (الديوك القديمة) في العنابر اللي عليها سبايكينج (A وG)،
    وباقي العنابر زي ما هي (r1_m_). لو r1_mo_ مش موجود نرجع لـ r1_m_ − r1_ms_. */
 function wkMaleStart(day,ls,dk){
@@ -15031,7 +15087,7 @@ function notifFire(build){
     if(done===String(build))return;
     navigator.serviceWorker.ready.then(function(r){
       if(!r||!r.showNotification)return;
-      r.showNotification('تحديث جديد لتقارير المحطة',{body:'فيه نسخة جديدة جاهزة — افتح التطبيق ودوس «تحديث»',tag:'upd-'+build,icon:'icon-192.png',badge:'icon-192.png',data:{url:'./'}});
+      r.showNotification('تحديث جديد لمحطتي',{body:'فيه نسخة جديدة جاهزة — افتح التطبيق ودوس «تحديث»',tag:'upd-'+build,icon:'icon-192.png',badge:'icon-192.png',data:{url:'./'}});
       try{localStorage.setItem('notifDone',build)}catch(e){}
     }).catch(function(){});
   }catch(e){}
@@ -15405,7 +15461,7 @@ async function __go(){
       s.docChanges().forEach(c=>{const __phys=__lk(c.doc.id);const k=__unsk(__phys);if(k===null)return;if(String(k).indexOf('__')===0)return;
         if(c.type==='removed'){
           var __k2=k;
-          /* 2027-01-01.313000: لو تحويل الاسم رجّع null، بناخد الاسم الخام لو هو مفتاح بيانات */
+          /* 2027-01-01.314000: لو تحويل الاسم رجّع null، بناخد الاسم الخام لو هو مفتاح بيانات */
           if(__k2===null){try{if(__isDataKey(String(c.doc.id)))__k2=String(c.doc.id)}catch(e){}}
           try{window.__removedN=(window.__removedN||0)+1;window.__removedLast=String(c.doc.id)+'→'+String(__k2)}catch(e){}
           /* حذف جاي من السحابة مايمسحش الجهاز من نفسه — لازم علامة حذف مقصود من نفس الجهاز */
@@ -15422,7 +15478,7 @@ async function __go(){
         else{const dd=c.doc.data()||{},v=dd.v;try{window.__cloudV[k]=v;window.__cloudT[k]=dd.ts}catch(e){};try{if(String(k).indexOf('member_')===0)__pvCheck(String(k).slice(7),v)}catch(e){}
           if((__wtsNewer(k,dd.ts)||(__blank(v)&&__keepLocal(k)))&&!__shrinks(k,__cache.get(k))){if(__cache.get(k)!==v){__q.set(__sk(k),__cache.get(k));clearTimeout(__qt);__qt=setTimeout(__flush,900)}}
           else if(__cache.get(k)!==v){__cache.set(k,v);try{localStorage.setItem(k,v)}catch(e){};ch=true}}});
-      /* 2027-01-01.313000: شبكة أمان للحذف — أي مفتاح كان في آخر snapshot واختفى من السحابة،
+      /* 2027-01-01.314000: شبكة أمان للحذف — أي مفتاح كان في آخر snapshot واختفى من السحابة،
          بنحفظ نسخته في __trash ومانمسحوش من الجهاز إلا لو فيه علامة حذف مقصود من نفس الجهاز. */
       try{
         var __present={};
@@ -19401,4 +19457,308 @@ table.egct td.egcpen i{font-size:9.5px}
   paint();
 })();
 </script>
-</body></html>
+<script id="wirdjs">
+(function(){
+'use strict';
+var L=window.localStorage;
+function g(k,d){try{var v=L.getItem(k);return v==null?d:v}catch(e){return d}}
+function s(k,v){try{L.setItem(k,v)}catch(e){}}
+function el(t,c,h){var d=document.createElement(t);if(c)d.className=c;if(h!=null)d.innerHTML=h;return d}
+function $(id){return document.getElementById(id)}
+
+/* ---------- تخزين أوفلاين ---------- */
+var DBN='mh_files_v1',ST='files';
+function idbOpen(){return new Promise(function(res,rej){
+  try{var r=indexedDB.open(DBN,1);r.onupgradeneeded=function(){var db=r.result;if(!db.objectStoreNames.contains(ST))db.createObjectStore(ST)};
+  r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}}) }
+function idbGet(k){return idbOpen().then(function(db){return new Promise(function(res,rej){
+  var t=db.transaction(ST,'readonly').objectStore(ST).get(k);t.onsuccess=function(){res(t.result)};t.onerror=function(){rej(t.error)}})})}
+function idbPut(k,v){return idbOpen().then(function(db){return new Promise(function(res,rej){
+  var t=db.transaction(ST,'readwrite').objectStore(ST).put(v,k);t.onsuccess=function(){res(1)};t.onerror=function(){rej(t.error)}})})}
+
+var QDOC=null,QLOAD=null;
+function loadQuran(){
+  if(QDOC)return Promise.resolve(QDOC);
+  if(QLOAD)return QLOAD;
+  QLOAD=idbGet('quran_pages').then(function(v){
+    if(v&&v.pages&&v.pages.length===604){QDOC=v;return v}
+    return fetch('quran/pages.json',{cache:'force-cache'}).then(function(r){return r.json()}).then(function(j){
+      QDOC=j;try{idbPut('quran_pages',j)}catch(e){};return j});
+  }).catch(function(){
+    return fetch('quran/pages.json').then(function(r){return r.json()}).then(function(j){QDOC=j;return j});
+  });
+  return QLOAD;
+}
+var ADOC=null,ALOAD=null;
+function loadAdh(){
+  if(ADOC)return Promise.resolve(ADOC);
+  if(ALOAD)return ALOAD;
+  ALOAD=idbGet('adhkar').then(function(v){
+    if(v&&v.morning){ADOC=v;return v}
+    return fetch('adhkar.json',{cache:'force-cache'}).then(function(r){return r.json()}).then(function(j){ADOC=j;try{idbPut('adhkar',j)}catch(e){};return j});
+  }).catch(function(){return fetch('adhkar.json').then(function(r){return r.json()}).then(function(j){ADOC=j;return j})});
+  return ALOAD;
+}
+
+/* ---------- المصحف ---------- */
+function pageOfAyah(su,ay){
+  return loadQuran().then(function(d){
+    for(var i=0;i<d.pages.length;i++){var p=d.pages[i];
+      if(p.length&&(p[0][0]>su||(p[0][0]===su&&p[0][1]<=ay))&&(p[p.length-1][0]>su||(p[p.length-1][0]===su&&p[p.length-1][1]>=ay)))return i+1;
+      var a=p[0],b=p[p.length-1];
+      if((su>a[0]||(su===a[0]&&ay>=a[1]))&&(su<b[0]||(su===b[0]&&ay<=b[1])))return i+1;
+    }
+    return 1;
+  });
+}
+function buildWird(){
+  var o=el('div','ovl');o.id='wirdOvl';o.hidden=true;
+  o.innerHTML='<div class="hd"><button class="x" id="wirdX">×</button><b>وِردك</b><span class="sub" id="wirdCnt">—</span></div>'+
+    '<div class="pbar"><i id="wirdBar"></i></div>'+
+    '<div class="wbody" id="wirdBody"></div>'+
+    '<div class="wfoot"><button id="wirdPrev">السابق</button><div class="mid" id="wirdMid">—</div><button id="wirdNext">التالي</button></div>';
+  document.body.appendChild(o);
+  $('wirdX').onclick=function(){o.hidden=true;document.body.classList.remove('wovl')};
+  $('wirdPrev').onclick=function(){wirdGo(-1)};
+  $('wirdNext').onclick=function(){wirdGo(1)};
+  return o;
+}
+var WPG=0;
+function wirdGo(d){
+  loadQuran().then(function(doc){
+    var n=(WPG||1)+d;
+    if(n<1)n=1;if(n>doc.pages.length)n=doc.pages.length;
+    renderPage(n);
+  });
+}
+function renderPage(n){
+  loadQuran().then(function(doc){
+    WPG=n;s('quran_page',String(n));
+    var p=doc.pages[n-1]||[];
+    var h='',lastSu=0;
+    for(var i=0;i<p.length;i++){
+      var su=p[i][0],ay=p[i][1],tx=p[i][2];
+      if(su!==lastSu){
+        lastSu=su;
+        h+='<span class="sn">سورة '+((doc.names[su-1]||('')+su))+'</span>';
+        if(ay===1&&su!==1&&su!==9)h+='<span class="ay" style="display:block;text-align:center;margin:0 0 10px">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span>';
+      }
+      h+='<span class="ay">'+tx+'</span> <span class="an">﴿'+ay+'﴾</span> ';
+    }
+    var b=$('wirdBody');b.innerHTML=h;b.scrollTop=0;
+    $('wirdCnt').textContent='صفحة '+n+' من '+doc.pages.length;
+    $('wirdMid').textContent=n+' / '+doc.pages.length;
+    $('wirdBar').style.width=(n/doc.pages.length*100).toFixed(1)+'%';
+    $('wirdPrev').disabled=(n<=1);$('wirdNext').disabled=(n>=doc.pages.length);
+  }).catch(function(e){$('wirdBody').textContent='مش قادر أحمّل المصحف. اتأكد إن الملفات اتحمّلت مرة واحدة والتطبيق أونلاين.'});
+}
+function openWird(){
+  var o=$('wirdOvl')||buildWird();
+  o.hidden=false;document.body.classList.add('wovl');
+  $('wirdBody').innerHTML='<div style="text-align:center;padding:30px;color:#6E857A;font-weight:800">بيفتح…</div>';
+  var st=parseInt(g('quran_page','1'),10)||1;
+  renderPage(st);
+}
+
+/* ---------- الأذكار ---------- */
+function tGet(k,d){var v=g(k,'');return /^\d{2}:\d{2}$/.test(v)?v:d}
+function stripT(t){return String(t||'').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g,'')}
+function normTime(v){
+  v=String(v||'').trim();
+  var m=v.match(/^(\d{1,2})\s*[:.\u066a]?\s*(\d{2})$/);
+  if(!m)return '';
+  var h=parseInt(m[1],10),mi=parseInt(m[2],10);
+  if(!(h>=0&&h<24&&mi>=0&&mi<60))return '';
+  return (h<10?'0':'')+h+':'+(mi<10?'0':'')+mi;
+}
+function buildAdh(){
+  var o=el('div','ovl');o.id='adhOvl';o.hidden=true;
+  o.innerHTML='<div class="hd"><button class="x" id="adhX">×</button><b>أذكار الصباح والمساء</b></div>'+
+    '<div class="adhTabs"><button id="adhM" class="on">الصباح</button><button id="adhE">المساء</button></div>'+
+    '<div class="tm" id="adhTm" style="display:flex;gap:8px;padding:6px 14px 2px;flex-wrap:wrap"></div>'+
+    '<div class="adhList" id="adhList"></div>';
+  document.body.appendChild(o);
+  $('adhX').onclick=function(){o.hidden=true;document.body.classList.remove('wovl')};
+  $('adhM').onclick=function(){adhShow('morning')};
+  $('adhE').onclick=function(){adhShow('evening')};
+  return o;
+}
+var ADHMODE='morning';
+function adhShow(mode){
+  ADHMODE=mode;
+  $('adhM').className=(mode==='morning'?'on':'');$('adhE').className=(mode==='evening'?'on':'');
+  var k=(mode==='morning'?'adh_t_m':'adh_t_e');
+  $('adhTm').innerHTML='<label>وقت '+(mode==='morning'?'الصباح':'المساء')+' <input type="text" inputmode="numeric" id="adhIn" value="'+tGet(k,mode==='morning'?'06:00':'17:00')+'"></label>';
+  $('adhIn').onchange=function(){var v=normTime(this.value);if(!v){this.value=tGet(k,mode==='morning'?'06:00':'17:00');return}this.value=v;s(k,v);adhSched()};
+  $('adhList').innerHTML='<div style="text-align:center;padding:30px;color:#6E857A;font-weight:800">بيحمّل…</div>';
+  loadAdh().then(function(d){
+    var arr=d[mode]||[],h='';
+    for(var i=0;i<arr.length;i++){var it=arr[i];
+      h+='<div class="adhItem"><div class="t">'+it.t+'</div><div class="m">'+
+        (it.c>1?'<span class="c">× '+it.c+'</span>':'')+
+        (it.d&&!/م[َ]?ر[َ]?[ةه]|م[َ]?ر[َ]?ا[تت]/.test(stripT(it.d))?'<span>'+it.d+'</span>':'')+'</div></div>';
+    }
+    $('adhList').innerHTML=h;$('adhList').scrollTop=0;
+  }).catch(function(){$('adhList').textContent='مش قادر أحمّل الأذكار.'});
+}
+function openAdh(mode){
+  var o=$('adhOvl')||buildAdh();o.hidden=false;document.body.classList.add('wovl');adhShow(mode||'morning');
+}
+
+/* ---------- تنبيه الوقتين ---------- */
+function adhSched(){try{adhCheck(true)}catch(e){}}
+function todayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function mins(hhmm){var a=hhmm.split(':');return (+a[0])*60+(+a[1])}
+function adhCheck(force){
+  var now=new Date(),cur=now.getHours()*60+now.getMinutes(),tk=todayKey();
+  [['m','morning','06:00','أذكار الصباح'],['e','evening','17:00','أذكار المساء']].forEach(function(x){
+    var t=mins(tGet('adh_t_'+x[0],x[2]));
+    if(cur<t||cur>t+90)return;
+    var sk='adh_seen_'+tk+'_'+x[0];
+    if(g(sk,'')==='1')return;
+    showBar(x[3],x[1],sk);
+  });
+}
+function showBar(title,mode,sk){
+  var b=$('adhBar');
+  if(!b){b=el('div','adhBar');b.id='adhBar';document.body.appendChild(b)}
+  b.innerHTML='<span>حان وقت '+title+'</span>';
+  var go=el('button',null,'افتح');go.onclick=function(){b.hidden=true;openAdh(mode);s(sk,'1')};
+  var x=el('button','x','×');x.onclick=function(){b.hidden=true;s(sk,'1')};
+  b.appendChild(go);b.appendChild(x);b.hidden=false;
+}
+
+/* ---------- القايمة الجانبية ---------- */
+function menuInject(){
+  var m=$('menu');if(!m||$('mNew'))return;
+  var d=el('div','mnew');d.id='mNew';
+  d.innerHTML='<div class="hd">وِردك وأذكارك</div>'+
+    '<button class="big" id="mWird"><span class="ic">'+
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7a5b12" stroke-width="1.9" stroke-linecap="round"><path d="M3 5.5c3-1.2 6-1.2 9 .8v13c-3-2-6-2-9-.8z"/><path d="M21 5.5c-3-1.2-6-1.2-9 .8v13c3-2 6-2 9-.8z"/></svg>'+
+      '</span><span class="tx"><b>وِردك</b><i>المصحف كامل أوفلاين — بيكمّل من آخر صفحة</i></span></button>'+
+    '<button class="big" id="mAdh"><span class="ic">'+
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7a5b12" stroke-width="1.9" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/><path d="M17 3v3M15.5 4.5h3"/></svg>'+
+      '</span><span class="tx"><b>أذكار الصباح والمساء</b><i>كاملة بالعدد — وتنبيه في الوقتين</i></span></button>'+
+    '<div class="tm"><label>صباح <input type="text" inputmode="numeric" id="tmM" value="'+tGet('adh_t_m','06:00')+'"></label>'+
+    '<label>مساء <input type="text" inputmode="numeric" id="tmE" value="'+tGet('adh_t_e','17:00')+'"></label></div>';
+  m.insertBefore(d,m.firstChild);
+  $('mWird').onclick=function(){m.hidden=true;openWird()};
+  $('mAdh').onclick=function(){m.hidden=true;openAdh()};
+  $('tmM').onchange=function(){var v=normTime(this.value);if(!v){this.value=tGet('adh_t_m','06:00');return}this.value=v;s('adh_t_m',v);adhSched()};
+  $('tmE').onchange=function(){var v=normTime(this.value);if(!v){this.value=tGet('adh_t_e','17:00');return}this.value=v;s('adh_t_e',v);adhSched()};
+}
+function boot(){
+  menuInject();
+  var mo=new MutationObserver(function(){if(!$('mNew'))menuInject()});
+  try{mo.observe(document.body,{childList:true,subtree:true})}catch(e){}
+  setTimeout(function(){
+    try{loadAdh().catch(function(){})}catch(e){}
+    try{if(g('qpage_ready','')!=='1')loadQuran().then(function(){s('qpage_ready','1')}).catch(function(){})}catch(e){}
+  },2500);
+  setInterval(function(){try{adhCheck()}catch(e){}},30000);
+  setTimeout(function(){try{adhCheck()}catch(e){}},1500);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+window.__wirdOpen=openWird;window.__adhOpen=openAdh;window.__wirdPage=renderPage;
+})();
+</script>
+<script id="updgate">
+/* ===== 2027-01-01.315000: بوابة التحديث الإجباري ===== */
+(function(){
+'use strict';
+function num(v){try{var m=String(v||'').match(/(\d{6})\s*$/);return m?Number(m[1]):0}catch(e){return 0}}
+var MY='';
+try{var nodes=document.querySelectorAll('script');for(var i=0;i<nodes.length;i++){var m=(nodes[i].textContent||'').match(/const BUILD='([^']+)'/);if(m){MY=m[1];break}}}catch(e){}
+var MYN=num(MY);
+if(!MYN)return;
+var TARGET='',TN=0;
+function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}}
+function probe(){
+  return fetch('index.html?upd=1&t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+    var m=String(t||'').match(/const BUILD='([^']+)'/);return m?m[1]:'';
+  }).catch(function(){return ''});
+}
+function waitServed(need,tries,gap){
+  var want=num(need);if(!want)return Promise.resolve(true);
+  var n=Math.max(1,tries||8),g=Math.max(500,gap||2500);
+  function once(i){
+    return probe().then(function(b){
+      if(b&&num(b)>=want)return true;
+      if(i>=n-1)return false;
+      return new Promise(function(r){setTimeout(r,g)}).then(function(){return once(i+1)});
+    });
+  }
+  return once(0);
+}
+function mkLock(){
+  var o=document.createElement('div');o.id='gateOvl';
+  o.style.cssText='position:fixed;inset:0;z-index:99999;background:#214332;color:#FDF6E4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:26px;text-align:center;font-family:inherit';
+  o.innerHTML=
+    '<div style="width:78px;height:78px;border-radius:24px;background:#D0A85826;display:flex;align-items:center;justify-content:center">'+
+      '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#D0A858" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+
+      '<path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>'+
+    '<div style="font-size:20px;font-weight:900">فيه تحديث جديد</div>'+
+    '<div id="gateMsg" style="font-size:13px;font-weight:700;opacity:.85;line-height:1.9;max-width:290px">لازم تحدّث نسخة «محطتي» قبل ما تفتح.</div>'+
+    '<button id="gateBtn" style="margin-top:6px;border:0;border-radius:16px;padding:15px 34px;background:#D0A858;color:#214332;font-family:inherit;font-size:15px;font-weight:900">حدّث دلوقتي</button>'+
+    '<div style="font-size:11px;font-weight:700;opacity:.6" id="gateVer"></div>';
+  document.body.appendChild(o);
+  var b=o.querySelector('#gateBtn');
+  b.onclick=function(){go(b)};
+  var v=o.querySelector('#gateVer');
+  v.textContent='نسختك '+MY.replace(/^\d{4}-\d{2}-\d{2}\./,'.')+' • الجديدة '+String(TARGET).replace(/^\d{4}-\d{2}-\d{2}\./,'.');
+  return o;
+}
+function setMsg(t){var m=document.getElementById('gateMsg');if(m)m.textContent=t}
+function go(btn){
+  btn.disabled=true;btn.style.opacity='.6';
+  setMsg('بنحدّث… استنى ثانية');
+  var p1=Promise.resolve();
+  try{p1=navigator.serviceWorker.getRegistration().then(function(r){return r?r.update():null}).catch(function(){})}catch(e){}
+  p1.then(function(){
+    return caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}).catch(function(){});
+  }).then(function(){
+    setMsg('بنجيب النسخة الجديدة…');
+    return waitServed(TARGET,10,2500);
+  }).then(function(ok){
+    if(ok){setMsg('تم ✅ بنفتح النسخة الجديدة');location.replace(location.pathname+'?upd=1&v='+Date.now());return}
+    var n=parseInt(ss('gateN')||'0',10)+1;ss('gateN',String(n));
+    if(n>=3){
+      setMsg('النسخة الجديدة لسه بترفع على السيرفر. بنفتحلك النسخة الحالية، وجرّب «تحديث» بعد شوية.');
+      setTimeout(function(){var o=document.getElementById('gateOvl');if(o)o.remove();warnBar()},1600);
+      return;
+    }
+    setMsg('استنى ثانية… بنحاول تاني ('+n+'/3)');
+    setTimeout(function(){btn.disabled=false;btn.style.opacity='1';go(btn)},3000);
+  }).catch(function(){
+    setMsg('النت قطع. جرّب تاني.');
+    btn.disabled=false;btn.style.opacity='1';
+  });
+}
+function warnBar(){
+  try{
+    var b=document.createElement('div');
+    b.style.cssText='position:fixed;left:12px;right:12px;bottom:14px;z-index:99998;background:#7a5b12;color:#fff;border-radius:14px;padding:11px 14px;font-size:12px;font-weight:800;text-align:center;box-shadow:0 8px 22px #0003';
+    b.textContent='فيه نسخة جديدة من «محطتي» — اقفل التطبيق وافتحه تاني بعد شوية';
+    document.body.appendChild(b);
+    setTimeout(function(){try{b.remove()}catch(e){}},9000);
+  }catch(e){}
+}
+function check(){
+  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+    var b=j&&typeof j.build==='string'?j.build.trim():'';
+    if(!b)return;                       /* مفيش بيانات → منقفلش */
+    if(num(b)<=MYN){ss('gateN','0');return}  /* محدّث → مفيش قفل */
+    TARGET=b;TN=num(b);
+    var n=parseInt(ss('gateN')||'0',10);
+    if(n>=3){warnBar();return}          /* جرّب ٣ مرات ولسه قديم → يدخل بتنبيه */
+    if(!document.getElementById('gateOvl'))mkLock();
+  }).catch(function(e){try{console.log('GATEERR',String(e&&e.stack||e))}catch(x){}});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',check);else check();
+setTimeout(function(){try{check()}catch(e){}},0);
+window.__gateCheck=check;
+})();
+</script>
+</body>
+</body>
+</html>
