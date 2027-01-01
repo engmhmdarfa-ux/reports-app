@@ -2241,7 +2241,13 @@ function __vaultOwner(){
   try{
     if(__ownerAcct())return true;
     if(__ownMbr())return true;
-    return __vOwnHas(__vid());
+    if(__vOwnHas(__vid()))return true;
+    /* 2026-12-31.283000: صاحب الخزنة الشخصية (u<uid> بتاعته هو) = صاحبها */
+    try{
+      var __au=__authGet();var __uid=(__au&&__au.currentUser)?String(__au.currentUser.uid||''):'';
+      if(__uid&&String(__vid()||'')===('u'+__uid))return true;
+    }catch(e){}
+    return false;
   }catch(e){return false}
 }
 function __coll(){try{return __db?__db.collection('kv_'+__vid()):__col}catch(e){return __col}}
@@ -2854,7 +2860,8 @@ function __acctGuard(){
 }
 window.__acctGuard=__acctGuard;
 var __memSyncT=null;
-function __put(k,v){if(String(k).indexOf('member_')===0){clearTimeout(__memSyncT);__memSyncT=setTimeout(function(){try{__memSync()}catch(e){}},900)}
+function __put(k,v){try{if(typeof __kickedWatch==='function')__kickedWatch()}catch(e){}
+if(String(k).indexOf('member_')===0){clearTimeout(__memSyncT);__memSyncT=setTimeout(function(){try{__memSync()}catch(e){}},900)}
 if(window.__blockWrites&&__isDataKey(k))return;if(window.__devPendNow&&__isDataKey(k))return;
 /* 2026-12-31.271000 (بند ١٠): لو الحفظ المحلي فشل (الذاكرة اتملت أو وضع خاص)، بنقول للمستخدم مرة واحدة بدل السكوت */
 try{window.localStorage.setItem(k,v)}catch(e){try{if(!window.__saveFailN){window.__saveFailN=1;window.__saveFail=true;if(typeof bkNote==='function')bkNote('التخزين على الجهاز مش بيحفظ دلوقتي — قرّب مساحة أو اقفل التصفح الخاص')}}catch(x){}}
@@ -2889,7 +2896,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.282000';
+const BUILD='2026-12-31.286000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -14810,7 +14817,7 @@ async function __spwOffline(st,pw,msg){
   try{const lb=document.getElementById('lgBtn');if(lb)lb.disabled=false}catch(e){}
   return false;
 }
-function __showLogin(msg){const el=document.getElementById('login');if(!el)return;el.style.display='flex';if(!msg){try{if(localStorage.getItem('__kickedMsg')==='1')msg='صاحب المحطة شالك من المحطة — اطلب منه كود جديد'}catch(e){}}const m=document.getElementById('lgMsg');if(m)m.textContent=msg||'';try{__lgWhoShow()}catch(e){};try{__memWarm()}catch(e){}}
+function __showLogin(msg){const el=document.getElementById('login');if(!el)return;el.style.display='flex';if(!msg){try{if(localStorage.getItem('__kickedMsg')==='1')msg='صاحب المحطة شالك من المحطة — اطلب منه كود جديد';else if(localStorage.getItem('__cvGoneMsg')==='1')msg='الكود اللي دخلت بيه اتمسح — اطلب كود جديد من صاحب الخزنة'}catch(e){}}const m=document.getElementById('lgMsg');if(m)m.textContent=msg||'';try{__lgWhoShow()}catch(e){};try{__memWarm()}catch(e){}}
 function __hideLogin(){const el=document.getElementById('login');if(el)el.style.display='none'}
 function __idFix(){
   try{
@@ -14820,6 +14827,50 @@ function __idFix(){
     }
   }catch(e){}
 }
+/* 2026-12-31.284000: عضو خزنة شخصية على جهاز جديد — بنلاقي خزنة صاحب الخزنة من مستند الكود
+   (الكود معروف من الإيميل v<...>.c<الكود>@reports.app). لو الكود اتمسح بنقول له صريح. */
+async function __cvRecover(){
+  try{
+    var au=__authGet();var u=au&&au.currentUser;if(!u)return false;
+    var em=String(u.email||'');if(!em)return false;
+    if(String(em.split('@')[1]||'').toLowerCase()!=='reports.app')return false;
+    var lp=String(em.split('@')[0]||'');
+    var m=lp.match(/^(v[a-z0-9]+)\.c(\d{4,8})$/i);
+    if(!m)return false;                                  /* مش عضو خزنة شخصية */
+    var cur='',cem='';
+    try{cur=String(window.localStorage.getItem('__cv')||'');cem=String(window.localStorage.getItem('__cvem')||'')}catch(e){}
+    if(cur&&cem&&cem.toLowerCase()===em.toLowerCase())return true;   /* مربوط بالفعل */
+    var db=null;try{db=__db}catch(e){}
+    if(!db&&typeof __fbInit==='function'){try{__fbInit();db=__db}catch(e){}}
+    if(!db)return false;                                 /* مفيش اتصال — مش بنحكم */
+    var got=false,d=null;
+    try{d=await db.collection('codes').doc(m[2]).get();got=true}catch(e){got=false}
+    if(got&&d&&d.exists){
+      var o={};try{o=d.data()||{}}catch(e){o={}}
+      var v=String(o.v||'');
+      /* 2026-12-31.286000: الإيميل لازم يكون نفسه اللي الكود بيعمله (v<vn>.c<كود>) —
+         مش أي حساب مخترع بنفس رقم الكود. القواعد بتقبل أي بادئة، فبنسدّها هنا. */
+      var __want='v'+String(o.vn||o.v);
+      if(String(m[1]||'').toLowerCase()!==String(__want).toLowerCase()){window.__cvMissing=1;return false}
+      /* 2026-12-31.286000: المطرود مايرجعش من جهاز جديد — بنتأكد قبل أي ربط */
+      var __kick=false;
+      if(v){
+        try{
+          var __kd=await db.collection('kv_'+v).doc('kicked').get();
+          if(__kd&&__kd.exists){var __ka=(__kd.data()||{}).uids||[];for(var __ki=0;__ki<__ka.length;__ki++){if(String(__ka[__ki])===String(u.uid||'')){__kick=true;break}}}
+        }catch(e){}
+      }
+      if(__kick){window.__cvKicked=1;return false}
+      if(v){
+        try{window.localStorage.setItem('__cv',v);window.localStorage.setItem('__cvem',em)}catch(e){}
+        return true;
+      }
+    }
+    if(got){window.__cvMissing=1}
+    return false;
+  }catch(e){return false}
+}
+try{window.__cvRecover=__cvRecover}catch(e){}
 async function __enter(){
   /* 2026-12-31.254000: ممنوع الدخول من غير جلسة — لو مفيش مستخدم مسجل ومفيش بيانات محفوظة على الجهاز، شاشة الدخول بس */
   try{
@@ -14829,7 +14880,29 @@ async function __enter(){
     if((!__cu9||__lo9)&&!__hasData()){try{__showLogin('')}catch(e){};return}
     if(__cu9&&typeof __needGate==='function'&&__needGate()){try{__showGate('')}catch(e){};return}
   }catch(e){}
-  try{__idFix()}catch(e){}; try{
+  try{__idFix()}catch(e){}
+  try{await __cvRecover()}catch(e){}
+  try{
+    if(window.__cvMissing){
+      window.__cvMissing=0;
+      try{var __auX=(typeof __authGet==='function')?__authGet():null;if(__auX&&__auX.signOut)__auX.signOut()}catch(e){}
+      try{localStorage.setItem('__loggedOut','1')}catch(e){}
+      try{localStorage.setItem('__cvGoneMsg','1')}catch(e){}
+      try{__showLogin('الكود اللي دخلت بيه اتمسح — اطلب كود جديد من صاحب الخزنة')}catch(e){}
+      return;
+    }
+  }catch(e){}
+  try{
+    if(window.__cvKicked){
+      window.__cvKicked=0;
+      try{var __auK=(typeof __authGet==='function')?__authGet():null;if(__auK&&__auK.signOut)__auK.signOut()}catch(e){}
+      try{localStorage.setItem('__loggedOut','1')}catch(e){}
+      try{localStorage.setItem('__kickedMsg','1')}catch(e){}
+      try{__showLogin('صاحب الخزنة شالك — اطلب منه كود جديد')}catch(e){}
+      return;
+    }
+  }catch(e){}
+  try{
     var __vu=(typeof __authGet==='function')?__authGet():null;
     var __vm=__vu&&__vu.currentUser?String(__vu.currentUser.email||''):'';
     var __vl=__vm?String(__vm.split('@')[0]).split('.')[0]:'';
@@ -15653,6 +15726,21 @@ async function __vaultKick(uid){
     return true;
   }catch(e){return false}
 }
+/* 2026-12-31.283000: مراقب الطرد — بيتنادى مع أي حفظ، وعند الرجوع للتطبيق. مش أكتر من مرة كل ٣٠ ثانية. */
+var __kickWatchT=0;
+function __kickedWatch(){
+  try{
+    var now=Date.now();
+    if(now-(Number(__kickWatchT)||0)<30000)return;
+    __kickWatchT=now;
+    Promise.resolve(__kickedCheck()).catch(function(){});
+  }catch(e){}
+}
+try{window.__kickedWatch=__kickedWatch}catch(e){}
+try{
+  document.addEventListener('visibilitychange',function(){try{if(document.visibilityState==='visible')__kickedWatch()}catch(e){}});
+  window.addEventListener('focus',function(){try{__kickedWatch()}catch(e){}});
+}catch(e){}
 function __kickedLock(){
   try{
     try{var au=(typeof __authGet==='function')?__authGet():null;if(au&&au.signOut)au.signOut()}catch(e){}
@@ -15676,13 +15764,14 @@ function __kickedLock(){
 }
 async function __kickedCheck(){
   try{
-    if(!__isVaultAcct())return false;
+    /* 2026-12-31.283000: بتشتغل لأي حساب على خزنة — بما فيهم العضو اللي داخل بكود (__cv) */
     var au=(typeof __authGet==='function')?__authGet():null;
     var u=au&&au.currentUser;if(!u)return false;
     var uid=String(u.uid||'');if(!uid)return false;
+    var __vd=String(__vid()||'');if(!__vd)return false;
     var db=null;try{db=__db}catch(e){}
     if(!db)return false;
-    var d=null;try{d=await db.collection('kv_'+__vid()).doc('kicked').get()}catch(e){return false}
+    var d=null;try{d=await db.collection('kv_'+__vd).doc('kicked').get()}catch(e){return false}
     if(!d||!d.exists)return false;
     var arr=(d.data()||{}).uids||[];
     var hit=false;for(var i=0;i<arr.length;i++){if(String(arr[i])===uid){hit=true;break}}
@@ -15881,7 +15970,7 @@ function __codeMake(kind){
     if(/^u/.test(String(myv||''))){try{__bossP=db.collection('kv_'+myv).doc('boss').set({uid:__uid0}).catch(function(){})}catch(e1){__bossP=Promise.resolve()}}
     __bossP.then(function(){return db.collection('codes').doc(code).set({v:myv,vn:vid,st:stN,exp:0,by:__uid0,vo:(__kind==='owner'?1:0),kind:__kind,n:nm,at:Date.now(),bn:bn,r:rl})}).then(function(){
       try{__codeLogAdd(code,nm,vid,rl,stN)}catch(e){}
-      __corrNotice((__kind==='owner'?'كود مالك: ':'كود موظف: ')+code+'\n\n'+(__kind==='owner'?'ده كود صاحب المحطة — اللي يدخل بيه يبقى صاحب المحطة (يولّد أكواد ويطرد أعضاء).':'ده كود موظف — اللي يدخل بيه يشتغل عادي من غير أي صلاحية إدارة.')+'\n\n'+(stN?'الكود بيفتح خزنة المحطة نفسها (kv_st'+stN+') — اللي يدخل بيه يقرا ويكتب على نفس بيانات المحطة.':(own?'الكود بيفتح خزنتك انت، فاللي هيستخدمه هيشتغل على نفس بياناتك.':'الكود بيعمل خزنة لوحده للشخص اللي هيستخدمه، ومش هيشوف بياناتك.'))+'\n\nالكود شغال على طول، فاحتفظ بيه.');
+      __corrNotice((__kind==='owner'?'كود مالك: ':'كود موظف: ')+code+'\n\n'+(__kind==='owner'?'ده كود صاحب المحطة — اللي يدخل بيه يبقى صاحب المحطة (يولّد أكواد ويطرد أعضاء).':'ده كود موظف — اللي يدخل بيه يشتغل عادي من غير أي صلاحية إدارة.')+'\n\n'+(stN?'الكود بيفتح خزنة المحطة نفسها (kv_st'+stN+') — اللي يدخل بيه يقرا ويكتب على نفس بيانات المحطة.':((/^[uv]/.test(myv))?'الكود بيفتح خزنتك انت، فاللي هيستخدمه هيشتغل على نفس بياناتك — ويشوف البيانات ويشتغل عليها، بس مايشوفش الأكواد ولا الأسرار.':'الكود بيعمل خزنة لوحده للشخص اللي هيستخدمه، ومش هيشوف بياناتك.'))+'\n\nالكود شغال على طول، فاحتفظ بيه.');
       try{render()}catch(e){}
     }).catch(function(e){
       __corrNotice('مقدرتش أحفظ الكود على السحابة\nالحساب: '+String((typeof __authEmail==='function'?__authEmail():'')||'')+'\nالخزنة: kv_'+String(myv||'')+'\n'+String((e&&e.code)||'')+' '+String((e&&e.message)||e));
@@ -15957,10 +16046,11 @@ function __codeJoin(aCode,aPw){
       au.createUserWithEmailAndPassword(mail,String(pw)).then(function(){
         /* 2026-12-31.234000: كود مالك = صلاحية صاحب المحطة. الأكواد القديمة (بدون kind) بتتعامل كمالك */
       if(isStMbr){if(String(o.kind||'')!=='member')__vOwnMark('st'+stN,(au.currentUser||{}).uid);try{localStorage.removeItem('__vault')}catch(e){}}
-        else if(isPerMbr){if(String(o.kind||'')!=='member')__vOwnMark(__ov,(au.currentUser||{}).uid);try{localStorage.removeItem('__vault')}catch(e){};try{window.localStorage.setItem('__cv',__ov);window.localStorage.setItem('__cvem',String((au.currentUser||{}).email||mail||''))}catch(e){}}
+        else if(isPerMbr){/* 2026-12-31.283000: كود الخزنة الشخصية بيدّي البيانات بس مش الملكية */try{localStorage.removeItem('__vault')}catch(e){};try{window.localStorage.setItem('__cv',__ov);window.localStorage.setItem('__cvem',String((au.currentUser||{}).email||mail||''))}catch(e){}}
         else{if(String(o.kind||'')!=='member')__vOwnMark('v'+String(o.vn||o.v),(au.currentUser||{}).uid);try{localStorage.setItem('__vault','v'+String(o.vn||o.v))}catch(e){}}try{__myCodeSet(code)}catch(e){}
         try{localStorage.setItem('__st',isStMbr?stN:__OWNER_ST)}catch(e){}
         try{localStorage.removeItem('__loggedOut')}catch(e){}
+        try{localStorage.removeItem('__cvGoneMsg')}catch(e){}
         try{location.replace(location.pathname+location.search)}catch(e){}
       }).catch(function(e){
         var c=String((e&&e.code)||'');
@@ -15968,7 +16058,7 @@ function __codeJoin(aCode,aPw){
           au.signInWithEmailAndPassword(mail,String(pw)).then(function(){
             /* 2026-12-31.234000: كود مالك = صلاحية صاحب المحطة. الأكواد القديمة (بدون kind) بتتعامل كمالك */
       if(isStMbr){if(String(o.kind||'')!=='member')__vOwnMark('st'+stN,(au.currentUser||{}).uid);try{localStorage.removeItem('__vault')}catch(e){}}
-            else if(isPerMbr){if(String(o.kind||'')!=='member')__vOwnMark(__ov,(au.currentUser||{}).uid);try{localStorage.removeItem('__vault')}catch(e){};try{window.localStorage.setItem('__cv',__ov);window.localStorage.setItem('__cvem',String((au.currentUser||{}).email||mail||''))}catch(e){}}
+            else if(isPerMbr){/* 2026-12-31.283000: كود الخزنة الشخصية بيدّي البيانات بس مش الملكية */try{localStorage.removeItem('__vault')}catch(e){};try{window.localStorage.setItem('__cv',__ov);window.localStorage.setItem('__cvem',String((au.currentUser||{}).email||mail||''))}catch(e){}}
             else{if(String(o.kind||'')!=='member')__vOwnMark('v'+String(o.vn||o.v),(au.currentUser||{}).uid);try{localStorage.setItem('__vault','v'+String(o.vn||o.v))}catch(e){}}try{__myCodeSet(code)}catch(e){}
         try{localStorage.setItem('__st',isStMbr?stN:__OWNER_ST)}catch(e){}
         try{localStorage.removeItem('__loggedOut')}catch(e){}
