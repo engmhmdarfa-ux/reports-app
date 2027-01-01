@@ -2741,6 +2741,28 @@ window.__hasData=__hasData;
 /* nothing on the device yet: a cloud answer may still be on its way, so never paint an empty dataset as if it were real */
 window.__dataPending=!__hasData();
 /* one repaint as soon as the first cloud answer lands, so the screen never waits for the user to navigate */
+/* 2027-01-01.300000: لو localStorage رفض يحفظ مفتاح (مساحة/وضع خاص) البيانات بتفضل في الذاكرة بس،
+   وبعض الشاشات القديمة بتقرا من localStorage مباشرة. بنعيد كتابة أي مفتاح ناقص من الذاكرة مرة واحدة. */
+function __cacheRefill(){
+  try{
+    if(window.__refilled)return 0;
+    window.__refilled=1;
+    var n=0,cap=600;
+    try{
+      __cache.forEach(function(v,k){
+        if(n>=cap)return;
+        if(String(k).indexOf('__')===0)return;
+        try{
+          if(window.localStorage.getItem(k)===null&&v!==undefined&&v!==null){
+            window.localStorage.setItem(String(k),String(v));n++;
+          }
+        }catch(e){}
+      });
+    }catch(e){}
+    return n;
+  }catch(e){return 0}
+}
+window.__cacheRefill=__cacheRefill;
 function __dataArrived(){
   /* 2026-12-29.009600: أول دخول بكود ومفيش ولا قطيع — يفتح على «تسجيل قطيعك» على طول */
   try{
@@ -3025,7 +3047,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.299000';
+const BUILD='2027-01-01.300000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -3034,7 +3056,14 @@ const MORE=[['fridge','رصيد الثلاجة'],['birds','عدد الطيور']
 const $=id=>document.getElementById(id);
 const num=v=>Number(String(v===null||v===undefined?'':v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫','.'))||0;
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-const load=d=>{try{return JSON.parse(localStorage.getItem('day:'+d))||{}}catch(e){return{}}};
+/* 2027-01-01.300000: القراءة من الذاكرة الأول. localStorage ممكن يرفض الكتابة (مساحة) أو يكون
+   المفتاح لسه مااتكتبش، فالبيانات تبقى في __cache من السحابة والشاشات تفضل فاضية. */
+function __RD(k){
+  try{var v=(window.__cache&&__cache.has(k))?__cache.get(k):undefined;if(v!==undefined&&v!==null)return String(v)}catch(e){}
+  try{return window.localStorage.getItem(k)}catch(e){return null}
+}
+window.__RD=__RD;
+const load=d=>{try{return JSON.parse(__RD('day:'+d))||{}}catch(e){return{}}};
 let tab='home',line='A',dtab='slip',wtab='r1',editFl=false,editNo=null,fq={type:'',age:''};
 let DBFIX={on:false,date:'',snap:null,lastRows:[]},DBSHOW='home';
 let WKFIND=null;
@@ -4507,7 +4536,14 @@ function render(){
         var L2=function(k){try{var v=__cache.get(k);if(v===undefined||v===null)return 'مفيش';var x=String(v);return (x.length>90?(x.length+'ح'):x)}catch(e){return 'خطأ'}};
         var keys=[];try{[...__cache.keys()].forEach(function(k){if(String(k).indexOf('day:')===0)keys.push(k)});keys.sort();keys=keys.slice(-3)}catch(e){}
         var last=keys.map(function(k){var v=__cache.get(k);return k.replace('day:','')+'('+String(v==null?'':v).length+')'}).join(' ');
-        return safe('اليوم '+dv+': '+L2('day:'+dv)+' · أمس '+yv+': '+L2('day:'+yv)+' · flocks: '+L2('flocks')+' · آخر أيام: '+(last||'مفيش'));
+        var LS=function(k){try{var v=window.localStorage.getItem(k);return v===null?'مفيش':(String(v).length+'ح')}catch(e){return 'خطأ'}};
+        return safe('اليوم '+dv+': ذاكرة '+L2('day:'+dv)+' / تخزين '+LS('day:'+dv)+' · أمس '+yv+': '+L2('day:'+yv)+' / '+LS('day:'+yv)+' · flocks: '+L2('flocks')+' / '+LS('flocks')+' · آخر أيام: '+(last||'مفيش'));
+      }catch(e){return '—'}})()}</b></div>
+      <div class="frow"><label>التخزين</label><b style="font-size:11px">${(function(){try{
+        var w='شغال';try{window.localStorage.setItem('__probe','1');window.localStorage.removeItem('__probe')}catch(e){w='مرفوض ('+String((e&&e.name)||'')+')'}
+        var n=0;try{n=window.localStorage.length}catch(e){n=0}
+        var bytes=0;try{for(var i=0;i<n;i++){var k=window.localStorage.key(i);if(!k)continue;bytes+=String(k).length+String(window.localStorage.getItem(k)||'').length}}catch(e){}
+        return safe(w+' · مفاتيح '+n+' · حجم ~'+Math.round(bytes/1024)+' كيلو');
       }catch(e){return '—'}})()}</b></div>
       <div class="frow"><label>حالة السحابة</label><b style="font-size:11px">${(function(){try{
         var cs=String(window.__cloudState||'—');
@@ -13003,7 +13039,7 @@ function wtsSetSat(v){
   try{if(v)window.localStorage.setItem('wtsSat',String(v));else window.localStorage.removeItem('wtsSat')}catch(e){}
 }
 const wtsKey=s=>'wts:'+s;
-const wtsRead=k=>{let v=null;try{v=localStorage.getItem(k)}catch(e){}
+const wtsRead=k=>{let v=null;try{v=__RD(k)}catch(e){}
   if(v===null||v===undefined){try{v=localStorage.getItem(k)}catch(e){}}return v};
 const wtsWrite=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}
   try{localStorage.setItem(k,v)}catch(e){}};
@@ -13070,7 +13106,7 @@ function syncR1(k){
   });
   if(ch)try{localStorage.setItem('day:'+k,JSON.stringify(d))}catch(x){}
 }
-function flocks(){try{return JSON.parse(localStorage.getItem('flocks')||'[]')}catch(x){return[]}}
+function flocks(){try{return JSON.parse(__RD('flocks')||'[]')}catch(x){return[]}}
 function curFl(){const a=flocks();const id=localStorage.getItem('curFlock');return a.find(f=>String(f.no)===String(id))||a[a.length-1]||null}
 function migrateFlockKeys(a,b){if(String(a)===String(b))return;try{
   const i=__allInit();if(i['k'+a]!==undefined){i['k'+b]=i['k'+a];delete i['k'+a];localStorage.setItem(INITKEY,JSON.stringify(i))}
@@ -14894,6 +14930,7 @@ async function __go(){
       /* 2027-01-01.291000 (بند ١): الشغل اللي كان بيحصل قبل التحميل بيتأجل لأول snapshot وبعد الدمج —
          رفع اللي في pend، وبذر مستندات الحساب، ونشر قايمة الأعضاء. */
       if(__first){
+        try{__cacheRefill()}catch(e){}
         try{__resend()}catch(e){}
         try{__ownSeed()}catch(e){}
         try{__uidsSeed()}catch(e){}
