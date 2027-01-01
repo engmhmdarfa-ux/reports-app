@@ -2875,7 +2875,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.276000';
+const BUILD='2026-12-31.277000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -16223,8 +16223,14 @@ function __needGate(){
     if(u.emailVerified)return false;
     if(__actOK())return false;
     var em=String(u.email||'');var lp=String(em.split('@')[0]||'');
-    if(!lp||lp.indexOf('.')>=0)return false;
-    if(/^s[1-8]$/.test(lp)||/^st[1-8]$/.test(lp))return false;
+    if(!lp)return false;
+    /* 2026-12-31.277000: البوابة كانت بتتخطى بأي إيميل فيه نقطة قبل @. بقت بنوع الحساب. */
+    if(/^s[1-8]$/.test(lp))return false;                  /* حساب محطة */
+    if(/^st[1-8]$/.test(lp))return false;
+    if(/^s[1-8]\.c[0-9]{6}$/.test(lp))return false;       /* عضو داخل بكود محطة */
+    if(/^v[a-z0-9]+$/i.test(lp))return false;             /* خزنة شخصية */
+    if(/^v[a-z0-9]+\.c[0-9]{6}$/i.test(lp))return false;  /* عضو داخل بكود خزنة */
+    try{if(typeof __MAIN_ACCT!=='undefined'&&lp===String(__MAIN_ACCT).split('@')[0])return false}catch(e){}
     return true;
   }catch(e){return false}
 }
@@ -16555,6 +16561,10 @@ function __delAcctBlocked(){
     var v=String(__vid()||'');
     if(/^st[1-8]$/.test(v))return 'حساب محطة — مايتمسحش من هنا';
     if(typeof __isMainAcct==='function'&&__isMainAcct())return 'حساب المحطة الأساسي — مايتمسحش من هنا';
+    /* 2026-12-31.277000: الحساب ده يقدر يمسح خزنته هو بس — مش خزنة حد انضم لها بكود */
+    var uid='';try{var __u0=(typeof __authGet==='function')?__authGet():null;uid=(__u0&&__u0.currentUser)?String(__u0.currentUser.uid||''):''}catch(e){uid=''}
+    if(!uid)return 'لازم تكون داخل الأول';
+    if(v!=='u'+uid)return 'إنت عضو على خزنة حد تاني — حسابك بيتشال من عند صاحب الخزنة';
   }catch(e){}
   return '';
 }
@@ -16611,6 +16621,8 @@ async function __delMyAccount(){
   if(!confirm('هيتمسح حسابك وكل بياناتك على السحابة، ومش هينفع ترجع. متأكد؟'))return;
   if(!confirm('آخر تأكيد — امسح حسابي نهائيًا؟'))return;
   var uid=String(u.uid||'');
+  /* 2026-12-31.277000: بناخد معرّف الحساب قبل القفل — بعد u.delete() الدالة بترجع 'st5' وتمسح مفاتيح مش بتاعته */
+  var pre=String(__vid()||'');
   var msg=['بمسح…'];
   var docs=0,mem={sec:false,mbrs:false},authOk=false,authErr='';
   try{docs=await __delVaultDocs()}catch(e){}
@@ -16618,7 +16630,6 @@ async function __delMyAccount(){
   try{await u.delete();authOk=true}catch(e){authErr=String((e&&e.code)||(e&&e.message)||e)}
   /* مسح بيانات الجهاز بتاعته */
   try{
-    var pre=String(__vid()||'');
     if(pre){
       var ks=[];for(var i=0;i<__RAWSTORE.length;i++){var k=__RAWSTORE.key(i);if(k&&k.indexOf(pre+'|')===0)ks.push(k)}
       ks.forEach(function(k){try{__RAWSTORE.removeItem(k)}catch(e){}});
