@@ -2343,7 +2343,7 @@ function __ownMbr(){
 function __ownSeed(){
   try{
     if(__isVaultAcct())return false;
-    if(typeof __isMemberAcct==='function'&&__isMemberAcct())return false;  /* 2027-01-01.312000: جهاز عضو مايكتبش علامة صاحب المحطة */
+    if(typeof __isMemberAcct==='function'&&__isMemberAcct())return false;  /* 2027-01-01.313000: جهاز عضو مايكتبش علامة صاحب المحطة */
     if(String(__curSt()||'')!=='5')return false;
     if(!window.__loaded)return false;
     var cur=__ownMbrRaw();
@@ -2926,31 +2926,57 @@ function __fbInit(){
 if(window.firebase){__fbInit()}
 else{document.addEventListener('DOMContentLoaded',__fbInit);window.addEventListener('load',__fbInit);setTimeout(__fbInit,7000)}
 const __q=new Map();let __qt=null;
-/* 2027-01-01.312000: مستند اليوم قيمة واحدة، فأي جهاز بيرفع يوم ناقص كان بيمسح خانات جهاز تاني.
+/* 2027-01-01.313000: مستند اليوم قيمة واحدة، فأي جهاز بيرفع يوم ناقص كان بيمسح خانات جهاز تاني.
    الدمج هنا في اتجاه واحد آمن: اتحاد المفاتيح، المحلي بيكسب في مفاتيحه،
    وأي خانة موجودة في السحابة ومش موجودة محليًا (أو محليًا فاضية) بتفضل زي ما هي. */
-function __mergeDay(k,v){
+function __mergeVal(k,cv,v){
   try{
-    if(!/^(day|mon):/.test(String(k)))return v;
-    if(typeof v!=='string'||v.charAt(0)!=='{')return v;
-    var cv=window.__cloudV?window.__cloudV[k]:null;
-    if(typeof cv!=='string'||cv.charAt(0)!=='{')return v;
+    if(!/^(day|mon):/.test(String(k)))return __cv(v);
+    if(typeof v!=='string'||v.charAt(0)!=='{')return __cv(v);
+    if(typeof cv!=='string'||cv.charAt(0)!=='{')return __cv(v);
     var co=JSON.parse(cv),lo=JSON.parse(v);
     if(!co||typeof co!=='object'||!lo||typeof lo!=='object')return v;
+    var seen=window.__cloudV?window.__cloudV[k]:null;
+    var seenO=null;try{seenO=(typeof seen==='string'&&seen.charAt(0)==='{')?JSON.parse(seen):null}catch(e){seenO=null}
     var out={},kept=0;
     Object.keys(co).forEach(function(x){out[x]=co[x];if(!(x in lo))kept++});
     Object.keys(lo).forEach(function(x){
       var lv=lo[x];
       if((lv===undefined||lv===null||String(lv).trim()==='')&&out[x]!==undefined&&String(out[x]).trim()!==''){kept++;return}
+      /* 2027-01-01.313000: لو السيرفر اتغيّر بعد آخر snapshot عندنا، قيمة السيرفر هي الأحدث — بتكسب */
+      if(seenO&&Object.prototype.hasOwnProperty.call(co,x)&&Object.prototype.hasOwnProperty.call(seenO,x)&&String(co[x])!==String(seenO[x])){kept++;return}
       out[x]=lv;
     });
     if(kept){
       try{var t=Number(window.localStorage.getItem('__mergeKept')||0)+kept;window.localStorage.setItem('__mergeKept',String(t));window.__mergeKeptLast=kept}catch(e){}
     }
     return JSON.stringify(out);
-  }catch(e){return v}
+  }catch(e){return __cv(v)}
 }
-window.__mergeDay=__mergeDay;
+function __mergeDay(k,v){try{return __mergeVal(k,(window.__cloudV?window.__cloudV[k]:null),v)}catch(e){return __cv(v)}}
+window.__mergeDay=__mergeDay;window.__mergeVal=__mergeVal;
+/* 2027-01-01.313000: الكتابة على مستند اليوم لازم تكون ذرية — بنقرا من السيرفر جوه transaction
+   وبعدين ندمج ونكتب، فجهاز تاني كتب في نفس الوقت مايتلغيش. ومع الازدحام بنعيد بمهلة متزايدة. */
+function __txWrite(key,val){
+  if(!__db||typeof __db.runTransaction!=='function')return Promise.reject(new Error('no-tx'));
+  var ref=__coll().doc(__fid(__sk(key))),n=0;
+  var run=function(){
+    return __db.runTransaction(function(tx){
+      return tx.get(ref).then(function(snap){
+        var cur=null;try{cur=(snap&&snap.exists)?((snap.data()||{}).v):null}catch(e){cur=null}
+        var merged=__mergeVal(key,cur,val);
+        tx.set(ref,{v:merged,ts:Date.now()});
+        try{window.__cloudV[key]=merged;window.__cloudT[key]=Date.now()}catch(e){}
+      });
+    }).catch(function(e){
+      n++;
+      if(n>=4)throw e;
+      var ms=400*Math.pow(2,n)+Math.floor(Math.random()*250);
+      return new Promise(function(r){setTimeout(r,ms)}).then(run);
+    });
+  };
+  return run();
+}
 function __flush(){if(!__col||!__q.size)return;
   /* 2027-01-01.291000 (بند ١): ولا الرفع المتأجل قبل ما نشوف السحابة */ 
   if(!window.__loaded){clearTimeout(__qt);__qt=setTimeout(__flush,4000);return}
@@ -2960,11 +2986,15 @@ function __flush(){if(!__col||!__q.size)return;
   var __pre0='';try{__pre0=String(__stPrefix())}catch(e1){__pre0=''}
   var __drop=[];
   const items=[...__q].filter(function(it){var k=String(it[0]);if(__pre0&&k.indexOf(__pre0)!==0&&__isDataKey(k)){__drop.push(k);return false}return true})
-    .map(function(it){var kk=String(it[0]),vv=it[1];try{vv=__mergeDay(__unsk(kk),vv)}catch(e){}return [kk,vv]});
+    .map(function(it){var kk=String(it[0]),vv=it[1];try{vv=__mergeDay(__unsk(kk),vv)}catch(e){}
+      /* 2027-01-01.313000: نفس فحص «القيمة أصغر من اللي في السحابة» جوه الرفع نفسه */
+      try{if(__shrinks(__unsk(kk),vv)){try{window.__shrinkSkip=(Number(window.localStorage.getItem('__shrinkSkip')||0)||0)+1;window.localStorage.setItem('__shrinkSkip',String(window.__shrinkSkip))}catch(e){};return null}}catch(e){}
+      return [kk,vv]})
+    .filter(function(x){return !!x});
   __q.clear();
   if(__drop.length){try{window.__staleDrop=__drop.slice(0,6)}catch(e2){}}
   const retry=function(list,ms){list.forEach(function(it){if(!__q.has(it[0]))__q.set(it[0],it[1])});clearTimeout(__qt);__qt=setTimeout(__flush,ms||5000)};
-  const ok=function(){window.__upOk=true;window.__cloudState='ok';
+  const ok=function(){window.__upOk=true;window.__cloudState='ok';try{window.__retryN=0}catch(e){};
     try{window.__lastUp={n:items.length,t:Date.now(),ok:1};window.localStorage.setItem('__lastUp',JSON.stringify(window.__lastUp));var __lr=window.__lastRec;if(__lr&&!__lr.ok){__lr.ok=1;__lr.done=Date.now();window.localStorage.setItem('__lastRec',JSON.stringify(__lr))}}catch(e){}try{window.localStorage.setItem('syncAt',String(Date.now()));if(window.__syncLineUpd)window.__syncLineUpd()}catch(e){}
     try{const p=JSON.parse(window.localStorage.getItem('pend')||'[]').filter(function(k){return items.every(function(it){return it[0]!==k})});window.localStorage.setItem('pend',JSON.stringify(p))}catch(e){};try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){}};
   const bad=function(e,keys){console.warn('write',e);window.__cloudState='fail';
@@ -2976,24 +3006,47 @@ function __flush(){if(!__col||!__q.size)return;
           k:(keys||items.map(function(it){return String(it[0])})).slice(0,6),
           p:(keys||[]).slice(0,3).map(function(kk){return __cl+'/'+String(__fid(kk))})}))}catch(x){}
     try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){};try{if(window.__syncLineUpd)window.__syncLineUpd()}catch(x){}};
-  /* 2027-01-01.312000: Firestore بيرفض أي حقل قيمته undefined وبيرفض الدفعة كلها —
+  /* 2027-01-01.313000: Firestore بيرفض أي حقل قيمته undefined وبيرفض الدفعة كلها —
      فبنشيل أي مفتاح قيمته undefined قبل الكتابة. */
   const __cleanV=function(v){return __cv(v)};
   const put=function(it){const b=__db.batch();b.set(__coll().doc(__fid(it[0])),{v:__cleanV(it[1]),ts:Date.now()});return b.commit()};
   /* 2026-12-31.241000: الرفع على دفعات 400، ولو دفعة فشلت بنجرّب كل مستند لوحده —
      نرفع السليم ونعرف اسم المرفوض بالظبط بدل ما مستند واحد يعطّل كل حاجة */
+  /* 2027-01-01.313000: مستندات اليوم/الشهر بتمشي على transaction واحد لكل مستند، والباقي دفعات */
+  const __isTxKey=function(k){return /^(day|mon):/.test(String(k))};
+  const txItems=items.filter(function(it){return __isTxKey(__unsk(String(it[0])))});
+  const plainItems=items.filter(function(it){return !__isTxKey(__unsk(String(it[0])))});
   const CH=400;let i2=0;
-  const step=function(){ if(i2>=items.length)return Promise.resolve();
-    const part=items.slice(i2,i2+CH);i2+=CH;
+  const step=function(){ if(i2>=plainItems.length)return Promise.resolve();
+    const part=plainItems.slice(i2,i2+CH);i2+=CH;
     const b=__db.batch();
     try{part.forEach(function(it){b.set(__coll().doc(__fid(it[0])),{v:__cleanV(it[1]),ts:Date.now()})})}
     catch(e3){bad(e3,part.map(function(it){return String(it[0])}));return Promise.resolve()}
     return b.commit().then(step); };
-  step().then(ok).catch(function(e){
+  const __runTx=function(){
+    var i=0;
+    var next=function(){
+      if(i>=txItems.length)return Promise.resolve();
+      var it=txItems[i++];
+      return __txWrite(__unsk(String(it[0])),it[1]).catch(function(e){
+        if(String((e&&e.code)||'')==='not-found'||String((e&&e.message)||'')==='no-tx')return Promise.reject(e);
+        throw e;
+      }).then(next);
+    };
+    return next();
+  };
+  __runTx().then(function(){return step()}).then(ok).catch(function(e){
     let j=0;const failed=[];
     const one=function(){
       if(j>=items.length){
-        if(failed.length){bad(e,failed.map(function(f){return f.k}));retry(items.filter(function(it){return failed.some(function(f){return f.k===String(it[0])})}),60000)}
+        if(failed.length){
+          bad(e,failed.map(function(f){return f.k}));
+          /* 2027-01-01.313000: backoff متزايد بسقف وعدد محاولات محدود بدل ٦٠ ثانية ثابتة */
+          var __n=Number(window.__retryN||0)+1;window.__retryN=__n;
+          if(__n>5){try{window.localStorage.setItem('__lastUpErr',JSON.stringify({t:Date.now(),c:'retry-stop',m:'وقفنا المحاولة بعد ٥ مرات',k:failed.slice(0,4).map(function(f){return f.k})}))}catch(x){};return}
+          var __d=Math.min(120000,5000*Math.pow(2,__n-1));
+          retry(items.filter(function(it){return failed.some(function(f){return f.k===String(it[0])})}),__d);
+        }
         else{ok()}
         return;
       }
@@ -3008,9 +3061,9 @@ function __resend(){try{const p=JSON.parse(window.localStorage.getItem('pend')||
   if(!window.__loaded)return;
   p.forEach(function(k){if(String(k).indexOf('__')===0)return;if(__cache.has(k))__q.set(__sk(k),__cache.get(k))});
   if(__q.size){clearTimeout(__qt);__qt=setTimeout(__flush,600)}}catch(e){}}
-/* 2027-01-01.312000: إعادة رفع كل مستند على الجهاز مش موجود في السحابة أو أحدث منها.
+/* 2027-01-01.313000: إعادة رفع كل مستند على الجهاز مش موجود في السحابة أو أحدث منها.
    بعد ما رفض الدفعة كان بيمنع حفظ أيام كاملة — الخطوة دي بترفع اللي فشل. مفيش أي حساب أو تعديل أرقام. */
-/* 2027-01-01.312000: فحص أثر أرقام البيض (ok) لكل يوم في كل مصادر الجهاز — تشخيص بس، مفيش تعديل */
+/* 2027-01-01.313000: فحص أثر أرقام البيض (ok) لكل يوم في كل مصادر الجهاز — تشخيص بس، مفيش تعديل */
 function __eggTrace(){
   var isod=function(x){return new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
   var days=[];for(var i=0;i<4;i++){var dt=new Date();dt.setDate(dt.getDate()-i);days.push(isod(dt))}
@@ -3035,7 +3088,7 @@ function __eggTrace(){
   return days.map(function(d){var r=res[d];return d.slice(5)+': ذاكرة'+r.mem+'/'+r.eg+' bk7:'+r.bk7+'/'+r.eg7+' auto:'+r.auto+'/'+r.egauto+' سحابة:'+r.bk+'/'+r.egbk}).join('  ');
 }
 window.__eggTrace=__eggTrace;
-/* 2027-01-01.312000: استرجاع أرقام البيض من نسخ آخر ٧ أيام — معاينة الأول، وبعدين بموافقة صاحبه.
+/* 2027-01-01.313000: استرجاع أرقام البيض من نسخ آخر ٧ أيام — معاينة الأول، وبعدين بموافقة صاحبه.
    دمج مش استبدال: مايمسحش أي خانة موجودة. */
 var EGRE=/^(ok|small|bad|dbl|br|sp)[A-H]$/;
 function __egRecPlan(){
@@ -3066,7 +3119,7 @@ function __egRecPlan(){
       if(Object.keys(add).length)best[d]=add;
     });
   });
-  /* 2027-01-01.312000: مصادر إضافية للجمعات — اللقطة المحلية eglast والنسخة المحفوظة egsave */
+  /* 2027-01-01.313000: مصادر إضافية للجمعات — اللقطة المحلية eglast والنسخة المحفوظة egsave */
   var addFrom=function(d,o){
     if(!o||typeof o!=='object')return;
     if(!best[d])best[d]={};
@@ -3109,7 +3162,7 @@ function __egSelInit(p){
     if(!sel[x.d]||typeof sel[x.d]!=='object')sel[x.d]={};
     x.diff.forEach(function(y){
       if(sel[x.d][y.f]!==undefined)return;
-      /* 2027-01-01.312000: كسر (br) وتالف (sp) مش داخلين افتراضيًا — طلب محمد */
+      /* 2027-01-01.313000: كسر (br) وتالف (sp) مش داخلين افتراضيًا — طلب محمد */
       if(/^(br|sp)[A-H]$/.test(y.f)){sel[x.d][y.f]=false;return}
       /* أي خانة موجودة بقيمة مختلفة في الذاكرة: مش داخل افتراضيًا عشان ما نكتبش فوق أحدث */
       if(y.old!==''){sel[x.d][y.f]=false;return}
@@ -3238,7 +3291,7 @@ function __reconcile(){
         if(k.indexOf('__')===0)return;
         if(!__isDataKey(k))return;
         var lv=__cache.get(k);
-        if(__blank(lv))return;                       /* 2027-01-01.312000: ممنوع نرفع قيمة فاضية فوق السحابة */
+        if(__blank(lv))return;                       /* 2027-01-01.313000: ممنوع نرفع قيمة فاضية فوق السحابة */
         if(__shrinks(k,lv))return;                   /* ولا نرفع قيمة أقل من اللي في السحابة */
         if(!(k in window.__cloudV)){q.push(k);return}
         var cv=window.__cloudV[k];
@@ -3301,7 +3354,7 @@ function __acctGuard(){
 }
 window.__acctGuard=__acctGuard;
 var __memSyncT=null;
-/* 2027-01-01.312000: أي قيمة undefined بترفض الدفعة كلها في Firestore — فبنتأكد إنها ماتوصلش أصلًا */
+/* 2027-01-01.313000: أي قيمة undefined بترفض الدفعة كلها في Firestore — فبنتأكد إنها ماتوصلش أصلًا */
 function __cv(v){if(v===undefined||v===null)return '';try{if(typeof v!=='string')return String(v)}catch(e){return ''}return v}
 function __put(k,v){if(v===undefined||v===null)v='';try{if(typeof __kickedWatch==='function')__kickedWatch()}catch(e){}
 if(String(k).indexOf('member_')===0){clearTimeout(__memSyncT);__memSyncT=setTimeout(function(){try{__memSync()}catch(e){}},900)}
@@ -3322,7 +3375,7 @@ const __LS=new Proxy({},{
   get:function(t,p){
     if(p==='getItem')return function(k){k=String(k);return __cache.has(k)?__cache.get(k):null};
     if(p==='setItem')return function(k,v){k=String(k);v=String(v);if(window.__blockWrites&&__isDataKey(k))return;if(window.__devPendNow&&__isDataKey(k))return;try{if(window.__devOld)window.__devOld(k,__cache.has(k)?__cache.get(k):null)}catch(e){};__cache.set(k,v);__put(k,v)};
-    if(p==='removeItem')return function(k){k=String(k);try{if(__isDataKey(k)&&typeof devLogAdd==='function')devLogAdd('حذف — '+__devPendName(k),{})}catch(e){};__cache.delete(k);try{window.localStorage.removeItem(k)}catch(e){};try{window.localStorage.removeItem('__src:'+k)}catch(e){}
+    if(p==='removeItem')return function(k){k=String(k);try{if(__isDataKey(k))localStorage.setItem('__del:'+k,'1')}catch(e){};try{if(__isDataKey(k)&&typeof devLogAdd==='function')devLogAdd('حذف — '+__devPendName(k),{})}catch(e){};__cache.delete(k);try{window.localStorage.removeItem(k)}catch(e){};try{window.localStorage.removeItem('__src:'+k)}catch(e){}
       if(__col&&String(k).indexOf('member_')!==0)__coll().doc(__fid(__sk(k))).delete().catch(function(){})};
     if(p==='key')return function(i){const a=[...__cache.keys()];return i<a.length?a[i]:null};
     if(p==='length')return __cache.size;
@@ -3339,7 +3392,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.312000';
+const BUILD='2027-01-01.313000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4750,7 +4803,7 @@ function render(){
   try{var __cfA=curFl();if(__cfA&&__cfA.bd){var __k='age:'+satOf(iso(new Date()));var __w=__bdWeek(__cfA.bd);if(__w&&String(window.localStorage.getItem(__k)||'')!==String(__w)){__put(__k,__w)}var __ae=$('age');if(__ae&&__w&&document.activeElement!==__ae)__ae.value=__w}}catch(e){}
   const date=$('date').value,d=load(date);
   $('day').textContent=new Date(date+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'});
-  /* 2027-01-01.312000: بنسجّل مفاتيح شاشة اليوم اللي بتترسم فعلًا على الجهاز ده */
+  /* 2027-01-01.313000: بنسجّل مفاتيح شاشة اليوم اللي بتترسم فعلًا على الجهاز ده */
   try{setTimeout(function(){try{
     if(tab!=='day')return;
     var el=document.getElementById('view')||document.body;
@@ -4888,6 +4941,10 @@ function render(){
         <button data-egrec="preview" style="margin-top:8px;padding:10px 16px;border:0;border-radius:12px;background:#214332;color:#fff;font-weight:800;font-size:12.5px">معاينة الاسترجاع</button>
         <div id="egrecOut">${(function(){try{return (window.__egRecRes&&window.__egRecRes.length)?__egRecHtml(window.__egRecRes,null):''}catch(e){return ''}})()}</div>
       </div>
+      <div class="frow"><label>حذف من السحابة</label><b style="font-size:10px;line-height:1.9">${(function(){try{
+        var n=Number(window.localStorage.getItem('__trashN')||0);
+        return safe(n?('اتمنع مسح '+n+' مستند — محفوظين في __trash'):'مفيش');
+      }catch(e){return '—'}})()}</b></div>
       <div class="frow"><label>حماية الدمج</label><b style="font-size:10px;line-height:1.9">${(function(){try{
         var t=Number(window.localStorage.getItem('__mergeKept')||0);
         return safe(t?('منعنا مسح '+t+' خانة كانت هتضيع من مستندات اليوم'):'مفيش خانات اتمسحت');
@@ -11970,7 +12027,7 @@ function bk7SetIdx(a){try{bk7Raw().setItem(BK7I,JSON.stringify(a.slice(-7)))}cat
 function bk7Data(){
   const o=BK(),d={};
   Object.keys(o).forEach(function(k){
-    if(k.indexOf('day:')===0||k==='flocks'||k==='birdTypes'||k==='mortMax'||k==='devmax:s'+(devStation()||'1')||k.indexOf('age:')===0)d[k]=o[k];
+    if(k.indexOf('day:')===0||k.indexOf('mon:')===0||k.indexOf('wts:')===0||k==='flocks'||k==='birdTypes'||k==='mortMax'||k==='devmax:s'+(devStation()||'1')||k.indexOf('age:')===0)d[k]=o[k];
   });
   return d;
 }
@@ -12002,6 +12059,9 @@ function bk7Download(today,json){
     return 'web';
   }catch(e){return ''}
 }
+/* 2027-01-01.313000: نسخة اليوم كمان عند الخروج/الإخفاء، مش أول ما التطبيق يفتح بس */
+try{document.addEventListener('visibilitychange',function(){try{if(document.visibilityState==='hidden')bk7Run(false)}catch(e){}});
+  window.addEventListener('pagehide',function(){try{bk7Run(false)}catch(e){}})}catch(e){}
 function bk7Run(force){
   try{
     const today=iso(new Date());
@@ -13771,7 +13831,7 @@ function rrAsk(dk){
    +'</div></div>';
   document.body.appendChild(m);
 }
-/* 2027-01-01.312000: ديوك السبايكنج (r1_mn_) ما بتتضافش في الأسبوعي.
+/* 2027-01-01.313000: ديوك السبايكنج (r1_mn_) ما بتتضافش في الأسبوعي.
    بداية الأسبوع للذكور = r1_mo_ (الديوك القديمة) في العنابر اللي عليها سبايكينج (A وG)،
    وباقي العنابر زي ما هي (r1_m_). لو r1_mo_ مش موجود نرجع لـ r1_m_ − r1_ms_. */
 function wkMaleStart(day,ls,dk){
@@ -14644,7 +14704,7 @@ document.addEventListener('input',e=>{if(e.target.dataset&&(e.target.dataset.fnp
 $('date').value=iso(new Date());render();
 /* نسخة احتياطية */
 const BKSET=['flocks','curFlock','birdsInit','birdTypes','flockMode','cumOpen','cumLock','__st'];
-const BKNEXT=k=>/^(day|age|mon):/.test(k)||BKSET.indexOf(k)>=0;
+const BKNEXT=k=>/^(day|age|mon|wts):/.test(k)||BKSET.indexOf(k)>=0;
 const BK=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(BKNEXT(k))o[k]=localStorage.getItem(k)}return o};
 function bkOut(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,data:BK()})],{type:'application/json'}));a.download='station-'+iso(new Date())+'.json';a.click();try{window.localStorage.setItem('bkAutoAt',iso(new Date()))}catch(e){}setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function bkIn(f){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result),d=o.data||o;let n=0;Object.keys(d).forEach(k=>{if(BKNEXT(k)){localStorage.setItem(k,d[k]);n++}});render();alert('تم استرجاع '+n+' سجل')}catch(e){alert('الملف مش سليم')}};r.readAsText(f)}
@@ -15343,10 +15403,41 @@ async function __go(){
       const __first=!window.__snapFirst;
       if(!window.__snapFirst){window.__snapFirst=1;try{window.__cloudState='ok';window.localStorage.setItem('syncAt',String(Date.now()));if(window.__syncLineUpd)window.__syncLineUpd()}catch(e){};try{__vaultStalePurge(s.size)}catch(e){};try{window.__loaded=1}catch(e){};try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){}}
       s.docChanges().forEach(c=>{const __phys=__lk(c.doc.id);const k=__unsk(__phys);if(k===null)return;if(String(k).indexOf('__')===0)return;
-        if(c.type==='removed'){if(__cache.delete(k))ch=true;if(String(k).indexOf('member_')===0){try{__pvCheck(String(k).slice(7),null,true)}catch(e){}}}
+        if(c.type==='removed'){
+          var __k2=k;
+          /* 2027-01-01.313000: لو تحويل الاسم رجّع null، بناخد الاسم الخام لو هو مفتاح بيانات */
+          if(__k2===null){try{if(__isDataKey(String(c.doc.id)))__k2=String(c.doc.id)}catch(e){}}
+          try{window.__removedN=(window.__removedN||0)+1;window.__removedLast=String(c.doc.id)+'→'+String(__k2)}catch(e){}
+          /* حذف جاي من السحابة مايمسحش الجهاز من نفسه — لازم علامة حذف مقصود من نفس الجهاز */
+          if(__k2!==null){
+            var __mineDel=false;try{__mineDel=String(localStorage.getItem('__del:'+__k2)||'')==='1'}catch(e){}
+            if(__mineDel){try{localStorage.removeItem('__del:'+__k2)}catch(e){};if(__cache.delete(__k2))ch=true;}
+            else{
+              try{localStorage.setItem('__trash:'+__k2,JSON.stringify({t:Date.now(),v:__cache.has(__k2)?__cache.get(__k2):null}))}catch(e){}
+              try{window.__trashN=(Number(window.localStorage.getItem('__trashN')||0)||0)+1;window.localStorage.setItem('__trashN',String(window.__trashN))}catch(e){}
+            }
+            if(String(__k2).indexOf('member_')===0){try{__pvCheck(String(__k2).slice(7),null,true)}catch(e){}}
+          }
+        }
         else{const dd=c.doc.data()||{},v=dd.v;try{window.__cloudV[k]=v;window.__cloudT[k]=dd.ts}catch(e){};try{if(String(k).indexOf('member_')===0)__pvCheck(String(k).slice(7),v)}catch(e){}
           if((__wtsNewer(k,dd.ts)||(__blank(v)&&__keepLocal(k)))&&!__shrinks(k,__cache.get(k))){if(__cache.get(k)!==v){__q.set(__sk(k),__cache.get(k));clearTimeout(__qt);__qt=setTimeout(__flush,900)}}
           else if(__cache.get(k)!==v){__cache.set(k,v);try{localStorage.setItem(k,v)}catch(e){};ch=true}}});
+      /* 2027-01-01.313000: شبكة أمان للحذف — أي مفتاح كان في آخر snapshot واختفى من السحابة،
+         بنحفظ نسخته في __trash ومانمسحوش من الجهاز إلا لو فيه علامة حذف مقصود من نفس الجهاز. */
+      try{
+        var __present={};
+        if(s&&typeof s.forEach==='function')s.forEach(function(d){try{var kk2=__unsk(__lk(d.id));if(kk2!==null)__present[kk2]=1}catch(e){}});
+        Object.keys(window.__cloudV||{}).forEach(function(kk3){
+          if(__present[kk3])return;
+          var __mine2=false;try{__mine2=String(localStorage.getItem('__del:'+kk3)||'')==='1'}catch(e){}
+          if(__mine2){try{localStorage.removeItem('__del:'+kk3)}catch(e){};try{__cache.delete(kk3)}catch(e){};ch=true;}
+          else{
+            try{localStorage.setItem('__trash:'+kk3,JSON.stringify({t:Date.now(),v:__cache.has(kk3)?__cache.get(kk3):null}))}catch(e){}
+            try{window.__trashN=(Number(localStorage.getItem('__trashN')||0)||0)+1;localStorage.setItem('__trashN',String(window.__trashN))}catch(e){}
+          }
+          try{delete window.__cloudV[kk3]}catch(e){}
+        });
+      }catch(e){}
       /* 2027-01-01.291000 (بند ١): الشغل اللي كان بيحصل قبل التحميل بيتأجل لأول snapshot وبعد الدمج —
          رفع اللي في pend، وبذر مستندات الحساب، ونشر قايمة الأعضاء. */
       if(__first){
