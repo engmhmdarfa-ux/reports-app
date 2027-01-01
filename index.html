@@ -808,12 +808,13 @@ html[data-apk] #vmBtn,html[data-apk] #vmBub{display:none!important}
 </style>
 
 <style id="wirdcss">
+@font-face{font-family:'MQ';src:url('quran/amiri-quran.woff2') format('woff2');font-display:block;font-weight:400;font-style:normal}
 /* ===== 2027-01-01.314000: وِردك + أذكار + قايمة جانبية ===== */
 #menu.m4{position:fixed;top:0;right:0;bottom:0;left:auto;width:306px;max-width:88vw;height:100%;border-radius:22px 0 0 22px;
   padding:0 0 14px;box-shadow:-10px 0 34px #0f3a2f38;overflow-y:auto;background:#FDF6E4;border:0;display:flex;flex-direction:column;
-  z-index:1600;transform:none}
+  z-index:2600;transform:none}
 #menu.m4[hidden]{display:none!important}
-#mScrim{position:fixed;inset:0;z-index:1590;background:#0f3a2f6b;opacity:0;transition:opacity .18s ease;pointer-events:none}
+#mScrim{position:fixed;inset:0;z-index:2500;background:#0f3a2f6b;opacity:0;transition:opacity .18s ease;pointer-events:none}
 #mScrim.on{opacity:1;pointer-events:auto}
 #menu.m4 .m4caret{display:none}
 #menu.m4 .mtabbar{position:sticky;top:0;background:#FDF6E4;padding:10px 10px 6px;z-index:2}
@@ -839,6 +840,8 @@ html[data-apk] #vmBtn,html[data-apk] #vmBub{display:none!important}
 .mnew .vxs input{width:14px;height:14px;accent-color:#214332}
 .mnew .tm input{border:0;background:transparent;font-family:inherit;font-size:12px;font-weight:900;color:#214332;width:52px;direction:ltr;text-align:center;padding:0}
 body.wovl #vmBtn,body.wovl #vmBub{display:none!important}
+body.menuopen #tabbar{filter:brightness(.5) saturate(.6)}
+body.menuopen #vmBtn,body.menuopen #vmBub{filter:brightness(.6)}
 .ovl{position:fixed;inset:0;z-index:3000;background:#FDF6E4;display:flex;flex-direction:column;color:#214332}
 .ovl[hidden]{display:none}
 .ovl .hd{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 10px;background:#214332;color:#FDF6E4}
@@ -847,10 +850,21 @@ body.wovl #vmBtn,body.wovl #vmBub{display:none!important}
 .ovl .sub{font-size:11.5px;color:#D0A858;font-weight:800}
 .pbar{height:4px;background:#21433218}
 .pbar i{display:block;height:100%;background:#D0A858;width:0}
-.wbody{flex:1;overflow-y:auto;padding:14px 16px 20px;line-height:2.15;font-size:19px}
-.wbody .sn{display:block;text-align:center;font-size:14px;font-weight:900;color:#214332;background:#21433210;border-radius:10px;padding:6px;margin:14px 0 10px}
-.wbody .ay{display:inline;font-size:19px}
-.wbody .an{display:inline-block;font-size:12px;color:#D0A858;font-weight:900;margin:0 4px;vertical-align:middle}
+.mstage{flex:1;min-width:0;overflow:hidden;position:relative;background:#E8DDC2;display:flex;align-items:center;justify-content:center;padding:6px}
+.mzoom{width:100%;min-width:0;height:100%;display:flex;align-items:center;justify-content:center;transform-origin:center center;will-change:transform}
+.mpage{position:relative;width:100%;min-width:0;max-width:100%;height:100%;background:#FFFDF3;border:2px solid #B48A3C;border-radius:9px;box-shadow:0 6px 18px #0000001f;padding:18px 14px 20px;display:flex;flex-direction:column;box-sizing:border-box}
+.mpage:before{content:"";position:absolute;inset:5px;border:1px solid #C9A96A;border-radius:6px;pointer-events:none}
+.mpage:after{content:"";position:absolute;inset:8px;border:1px solid #E6D8AF;border-radius:5px;pointer-events:none}
+.mlines{flex:1;min-width:0;max-width:100%;display:flex;flex-direction:column;justify-content:space-between;font-family:'MQ',serif;direction:rtl;overflow:hidden}
+.ml{width:100%;max-width:100%;box-sizing:border-box;white-space:nowrap;text-align:justify;text-align-last:justify;color:#141414;overflow:hidden;letter-spacing:0}
+.ml.me{color:transparent}
+.ml.ms{text-align:center;text-align-last:center}
+.ml.mb{text-align-last:center}
+.ml.mc{text-align:center;text-align-last:center}
+.ml.ms span{display:inline-block;background:#F5E9CB;border:1px solid #C9A96A;border-radius:99px;padding:1px 16px;font-size:.66em;color:#6b4a12}
+.ml.mb{text-align:center;color:#1B1B1B}
+.mn{font-size:.6em;color:#8a6a2a;padding:0 1px;vertical-align:middle}
+.mpno{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-family:'MQ',serif;font-size:11px;color:#7a5b12}
 .wfoot{display:flex;gap:10px;padding:10px 14px 16px;background:#FDF6E4;border-top:1px solid #21433214}
 .wfoot button{flex:1;padding:13px;border:0;border-radius:14px;background:#214332;color:#fff;font-weight:900;font-size:13.5px;font-family:inherit}
 .wfoot button[disabled]{background:#c9d3cd}
@@ -3474,7 +3488,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.318000';
+const BUILD='2027-01-01.319000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4495,6 +4509,7 @@ function wxCard(){
     if(!place)place=wxEsc(approx?WX_DEF.name:'مكانك');
     let note='';
     if(WX_ASKING)note='بجيب مكانك دلوقتي — وافق على إذن الموقع لما المتصفح يسأل';
+    else if(WX_DENY)note='فعّل إذن الموقع للتطبيق من إعدادات الموبايل — وبعدها دوس «مكاني»';
     else if(WX_NEED&&approx)note='محتاج إذن الموقع — دوس «مكاني» واختار «سماح» عشان يجيب مكانك';
     else if(WX_NEED&&!approx)note='مقدرتش أجيب مكانك دلوقتي — لسه على آخر مكان محفوظ';
     else if(approx)note='المكان تقريبي — دوس «مكاني» عشان يجيب مكانك';
@@ -4562,24 +4577,52 @@ function wxUpdate(force){
   }catch(e){WX_BUSY=false;WX_FAIL=true}
 }
 /* 2026-12-30.208700: «مكاني» بيطلب إذن الموقع ويجيب المكان الحقيقي، ولو اترفض بيفضل التقريبي مع رسالة */
+var WX_DENY=false;
+try{window.__wxAskPlace=function(){try{wxAskPlace()}catch(e){}};window.__wxState=function(){try{var l=wxLocNow();return {need:WX_NEED,deny:WX_DENY,asking:WX_ASKING,loc:l||null}}catch(e){return null}}}catch(e){}
 function wxApprox(){const c=wxLocNow();if(c&&!c.approx)return;wxSet(WX_LOC,{lat:WX_DEF.lat,lon:WX_DEF.lon,name:WX_DEF.name,approx:true})}
 function wxAskPlace(){
-  WX_NEED=false;WX_ASKING=true;wxPaint();
-  const fail=function(){
-    WX_ASKING=false;WX_NEED=true;
+  WX_NEED=false;WX_DENY=false;WX_ASKING=true;wxPaint();
+  var ok=function(lat,lon,acc){
+    WX_ASKING=false;WX_NEED=false;WX_DENY=false;
+    wxSet(WX_LOC,{lat:lat,lon:lon,name:'',approx:false,acc:Math.round(acc||0),at:Date.now()});
+    wxPaint();wxUpdate(true);wxName(wxLocNow());
+  };
+  var fail=function(deny){
+    WX_ASKING=false;WX_NEED=true;if(deny)WX_DENY=true;
     if(!wxLocNow())wxApprox();
     wxPaint();
     if(!wxStored())wxUpdate(true);
   };
-  if(typeof navigator==='undefined'||!navigator.geolocation){fail();return}
+  /* ===== 2027-01-01.319000: جسر أندرويد الأول — أدق وأسرع من المتصفح ===== */
+  try{
+    if(window.AndroidApp&&typeof window.AndroidApp.myLocation==='function'){
+      window.__myLocation=null;
+      var done=false,t0=Date.now();
+      var finish=function(v){
+        if(done)return;done=true;
+        var o=null;
+        try{o=(typeof v==='string')?JSON.parse(v):v}catch(e){o=null}
+        if(o&&o.ok&&isFinite(o.lat)&&isFinite(o.lon)){ok(o.lat,o.lon,o.acc);return}
+        if(o&&o.reason==='no_permission'){fail(true);return}
+        if(o&&(o.reason==='no_provider'||o.reason==='timeout')){fail(false);return}
+        fail(false);
+      };
+      var iv=setInterval(function(){
+        if(window.__myLocation){clearInterval(iv);finish(window.__myLocation);return}
+        if(Date.now()-t0>18000){clearInterval(iv);finish(null)}
+      },250);
+      try{window.AndroidApp.myLocation()}catch(e){clearInterval(iv);finish(null)}
+      return;
+    }
+  }catch(e){}
+  if(typeof navigator==='undefined'||!navigator.geolocation){fail(false);return}
   try{
     navigator.geolocation.getCurrentPosition(function(p){
-      WX_ASKING=false;WX_NEED=false;
-      wxSet(WX_LOC,{lat:p.coords.latitude,lon:p.coords.longitude,name:'',approx:false,
-        acc:Math.round((p.coords&&p.coords.accuracy)||0),at:Date.now()});
-      wxPaint();wxUpdate(true);wxName(wxLocNow());
-    },fail,{timeout:15000,maximumAge:0,enableHighAccuracy:true});
-  }catch(e){fail()}
+      ok(p.coords.latitude,p.coords.longitude,(p.coords&&p.coords.accuracy)||0);
+    },function(err){
+      fail(!!(err&&(err.code===1||err.code===3&&err.message==='User denied Geolocation')));
+    },{timeout:15000,maximumAge:0,enableHighAccuracy:true});
+  }catch(e){fail(false)}
 }
 window.__wxMaybe=function(){
   try{
@@ -19503,18 +19546,18 @@ function idbGet(k){return idbOpen().then(function(db){return new Promise(functio
 function idbPut(k,v){return idbOpen().then(function(db){return new Promise(function(res,rej){
   var t=db.transaction(ST,'readwrite').objectStore(ST).put(v,k);t.onsuccess=function(){res(1)};t.onerror=function(){rej(t.error)}})})}
 
-var QDOC=null,QLOAD=null;
-function loadQuran(){
-  if(QDOC)return Promise.resolve(QDOC);
-  if(QLOAD)return QLOAD;
-  QLOAD=idbGet('quran_pages').then(function(v){
-    if(v&&v.pages&&v.pages.length===604){QDOC=v;return v}
-    return fetch('quran/pages.json',{cache:'force-cache'}).then(function(r){return r.json()}).then(function(j){
-      QDOC=j;try{idbPut('quran_pages',j)}catch(e){};return j});
+var MDOC=null,MLOAD=null;
+function loadMushaf(){
+  if(MDOC)return Promise.resolve(MDOC);
+  if(MLOAD)return MLOAD;
+  MLOAD=idbGet('mushaf_v3').then(function(v){
+    if(v&&v.pages&&v.pages.length===604){MDOC=v;return v}
+    return fetch('quran/mushaf.json',{cache:'force-cache'}).then(function(r){return r.json()}).then(function(j){
+      MDOC=j;try{idbPut('mushaf_v3',j)}catch(e){};return j});
   }).catch(function(){
-    return fetch('quran/pages.json').then(function(r){return r.json()}).then(function(j){QDOC=j;return j});
+    return fetch('quran/mushaf.json').then(function(r){return r.json()}).then(function(j){MDOC=j;return j});
   });
-  return QLOAD;
+  return MLOAD;
 }
 var ADOC=null,ALOAD=null;
 function loadAdh(){
@@ -19528,61 +19571,138 @@ function loadAdh(){
 }
 
 /* ---------- المصحف ---------- */
-function pageOfAyah(su,ay){
-  return loadQuran().then(function(d){
-    for(var i=0;i<d.pages.length;i++){var p=d.pages[i];
-      if(p.length&&(p[0][0]>su||(p[0][0]===su&&p[0][1]<=ay))&&(p[p.length-1][0]>su||(p[p.length-1][0]===su&&p[p.length-1][1]>=ay)))return i+1;
-      var a=p[0],b=p[p.length-1];
-      if((su>a[0]||(su===a[0]&&ay>=a[1]))&&(su<b[0]||(su===b[0]&&ay<=b[1])))return i+1;
-    }
-    return 1;
-  });
-}
 function buildWird(){
   var o=el('div','ovl');o.id='wirdOvl';o.hidden=true;
   o.innerHTML='<div class="hd"><button class="x" id="wirdX">×</button><b>وِردك</b><span class="sub" id="wirdCnt">—</span></div>'+
     '<div class="pbar"><i id="wirdBar"></i></div>'+
-    '<div class="wbody" id="wirdBody"></div>'+
+    '<div class="mstage" id="wirdStage"><div class="mzoom" id="wirdZoom"><div class="mpage"><div class="mlines" id="mlines"></div><div class="mpno" id="mpno"></div></div></div></div>'+
     '<div class="wfoot"><button id="wirdPrev">السابق</button><div class="mid" id="wirdMid">—</div><button id="wirdNext">التالي</button></div>';
   document.body.appendChild(o);
   $('wirdX').onclick=function(){o.hidden=true;document.body.classList.remove('wovl')};
   $('wirdPrev').onclick=function(){wirdGo(-1)};
   $('wirdNext').onclick=function(){wirdGo(1)};
+  wirdGestures();
   return o;
+}
+function fitPage(){
+  var box=$('mlines');if(!box)return;
+  var lines=[].slice.call(box.children);
+  var H=box.clientHeight||0;
+  if(!H||!lines.length)return;
+  var n=Math.max(lines.length,15),lh=H/n;
+  box.style.lineHeight=lh+'px';
+  var pr=box.__probe;
+  if(!pr||!pr.parentNode){pr=el('div','');box.parentNode.appendChild(pr);
+    pr.style.cssText='position:absolute;visibility:hidden;left:0;top:0;white-space:pre;width:max-content;font-family:MQ,serif;direction:rtl;pointer-events:none';
+    box.__probe=pr}
+  var CW=box.getBoundingClientRect().width||box.clientWidth||0;
+  if(!CW)return;
+  function scan(fs){
+    box.style.fontSize=fs+'px';pr.style.fontSize=fs+'px';
+    var worst=0;
+    for(var j=0;j<lines.length;j++){
+      var el=lines[j];
+      if(el.classList.contains('me'))continue;
+      var t=el.textContent;if(!t||t==='.')continue;
+      pr.textContent=t;
+      var w=pr.getBoundingClientRect().width;
+      if(w>CW-3)return -1;
+      if(w>worst)worst=w;
+    }
+    return worst;
+  }
+  var lo=6,hi=Math.max(Math.min(lh/1.5,lh/2.4),7),best=lo;
+  if(scan(hi)>0)best=hi;
+  else{for(var k=0;k<13;k++){var mid=(lo+hi)/2;if(scan(mid)>0){best=mid;lo=mid}else hi=mid}}
+  box.style.fontSize=best+'px';
+  pr.style.fontSize=best+'px';
+  for(var i=0;i<lines.length;i++){
+    var el2=lines[i];
+    if(el2.classList.contains('me'))continue;
+    var t2=el2.textContent;if(!t2||t2==='.')continue;
+    pr.textContent=t2;
+    var w2=pr.getBoundingClientRect().width;
+    el2.classList.toggle('mc',!(w2>=CW*0.93));
+  }
+}
+function wirdGestures(){
+  var st=$('wirdStage'),zm=$('wirdZoom');
+  if(!st||st.__g)return;st.__g=1;
+  var zs=1,tx=0,ty=0,pinch=null,t0=null;
+  function dist(t){var dx=t[0].clientX-t[1].clientX,dy=t[0].clientY-t[1].clientY;return Math.sqrt(dx*dx+dy*dy)}
+  function apply(){zm.style.transform='translate('+tx+'px,'+ty+'px) scale('+zs+')'}
+  function reset(){zs=1;tx=0;ty=0;apply()}
+  st.addEventListener('touchstart',function(e){
+    if(e.touches.length===2){pinch={d:dist(e.touches),s:zs};t0=null}
+    else if(e.touches.length===1){t0={x:e.touches[0].clientX,y:e.touches[0].clientY,px:tx,py:ty};}
+  },{passive:true});
+  st.addEventListener('touchmove',function(e){
+    if(e.touches.length===2&&pinch){
+      e.preventDefault();
+      var d=dist(e.touches);
+      zs=Math.min(3.5,Math.max(1,pinch.s*d/pinch.d));
+      if(zs<=1.02){tx=0;ty=0}
+      apply();
+    }else if(e.touches.length===1&&t0&&zs>1.02){
+      e.preventDefault();
+      tx=t0.px+(e.touches[0].clientX-t0.x);
+      ty=t0.py+(e.touches[0].clientY-t0.y);
+      apply();
+    }
+  },{passive:false});
+  st.addEventListener('touchend',function(e){
+    if(pinch){
+      pinch=null;
+      if(zs<1.05){reset()}
+      return;
+    }
+    if(t0&&zs<=1.02&&e.changedTouches&&e.changedTouches[0]){
+      var dx=e.changedTouches[0].clientX-t0.x;
+      var dy=e.changedTouches[0].clientY-t0.y;
+      if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4){wirdGo(dx<0?1:-1)}
+    }
+    t0=null;
+  });
+  st.addEventListener('dblclick',function(){if(zs>1){reset()}else{zs=2;apply()}});
 }
 var WPG=0;
 function wirdGo(d){
-  loadQuran().then(function(doc){
+  loadMushaf().then(function(doc){
     var n=(WPG||1)+d;
     if(n<1)n=1;if(n>doc.pages.length)n=doc.pages.length;
-    renderPage(n);
+    if(n!==WPG)renderPage(n);
   });
 }
 function renderPage(n){
-  loadQuran().then(function(doc){
+  loadMushaf().then(function(doc){
     WPG=n;s('quran_page',String(n));
-    var p=doc.pages[n-1]||[];
-    var h='',lastSu=0;
-    for(var i=0;i<p.length;i++){
-      var su=p[i][0],ay=p[i][1],tx=p[i][2];
-      if(su!==lastSu){
-        lastSu=su;
-        h+='<span class="sn">سورة '+((doc.names[su-1]||('')+su))+'</span>';
-        if(ay===1&&su!==1&&su!==9)h+='<span class="ay" style="display:block;text-align:center;margin:0 0 10px">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span>';
-      }
-      h+='<span class="ay">'+tx+'</span> <span class="an">﴿'+ay+'﴾</span> ';
+    var pg=doc.pages[n-1]||[];
+    var h='';
+    for(var i=0;i<pg.length;i++){
+      var k=pg[i][0],t=pg[i][1]||'';
+      if(k===1)h+='<div class="ml ms"><span>'+t+'</span></div>';
+      else if(k===2)h+='<div class="ml mb">'+t+'</div>';
+      else if(k===3)h+='<div class="ml me">.</div>';
+      else h+='<div class="ml">'+t.replace(/([٠-٩]+)/g,'<span class="mn">$1</span>')+'</div>';
     }
-    var b=$('wirdBody');b.innerHTML=h;b.scrollTop=0;
+    var box=$('mlines');if(box){box.innerHTML=h;
+      var rows=0;for(var q=0;q<pg.length;q++){if(pg[q][0]===0&&pg[q][1])rows++}
+      box.style.justifyContent=(rows>=10?'space-between':'center');
+    }
+    var pn=$('mpno');if(pn)pn.textContent=n;
+    var z=$('wirdZoom');if(z)z.style.transform='';
+    try{if(document.fonts&&document.fonts.load)document.fonts.load('20px MQ').then(fitPage,function(){})}catch(e){}
+    fitPage();
     $('wirdCnt').textContent='صفحة '+n+' من '+doc.pages.length;
     $('wirdMid').textContent=n+' / '+doc.pages.length;
     $('wirdBar').style.width=(n/doc.pages.length*100).toFixed(1)+'%';
     $('wirdPrev').disabled=(n<=1);$('wirdNext').disabled=(n>=doc.pages.length);
-  }).catch(function(e){$('wirdBody').textContent='مش قادر أحمّل المصحف. اتأكد إن الملفات اتحمّلت مرة واحدة والتطبيق أونلاين.'});
+  }).catch(function(){$('mlines').textContent='مش قادر أحمّل المصحف.'});
 }
 function openWird(){
   var o=$('wirdOvl')||buildWird();
   o.hidden=false;document.body.classList.add('wovl');
-  $('wirdBody').innerHTML='<div style="text-align:center;padding:30px;color:#6E857A;font-weight:800">بيفتح…</div>';
+  var bx=$('mlines');if(bx)bx.innerHTML='<div style="text-align:center;padding:30px;color:#6E857A;font-weight:800">بيفتح…</div>';
   var st=parseInt(g('quran_page','1'),10)||1;
   renderPage(st);
 }
@@ -19658,7 +19778,7 @@ function adhShow(mode){
   $('adhM').className=(mode==='morning'?'on':'');$('adhE').className=(mode==='evening'?'on':'');
   var k=(mode==='morning'?'adh_t_m':'adh_t_e');
   $('adhTm').innerHTML='<label>وقت '+(mode==='morning'?'الصباح':'المساء')+' <input type="text" inputmode="numeric" id="adhIn" value="'+tGet(k,mode==='morning'?'06:00':'17:00')+'"></label>';
-  $('adhIn').onchange=function(){var v=normTime(this.value);if(!v){this.value=tGet(k,mode==='morning'?'06:00':'17:00');return}this.value=v;s(k,v);adhSched()};
+  $('adhIn').onchange=function(){var v=normTime(this.value);if(!v){this.value=tGet(k,mode==='morning'?'06:00':'17:00');return}this.value=v;s(k,v);adhClear(mode==='morning'?'m':'e');adhSched()};
   adhRender();
 }
 function openAdh(mode){
@@ -19722,7 +19842,14 @@ if(VOX_OK){
   document.addEventListener('touchstart',unlockVoice,true);
   document.addEventListener('keydown',unlockVoice,true);
 }
-function adhSched(){try{adhCheck(true)}catch(e){}}
+function adhClear(k){
+  try{
+    var tk=todayKey();
+    L.removeItem('adh_seen_'+tk+'_'+k);
+    L.removeItem('adh_spoke_'+tk+'_'+k);
+  }catch(e){}
+}
+function adhSched(){try{adhCheck(true)}catch(e){}setTimeout(function(){try{adhCheck()}catch(e){}},800)}
 function todayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function mins(hhmm){var a=hhmm.split(':');return (+a[0])*60+(+a[1])}
 function adhCheck(force){
@@ -19805,9 +19932,15 @@ function menuInject(){
   m.insertBefore(d,m.firstChild);
   $('mWird').onclick=function(){m.hidden=true;openWird()};
   $('mAdh').onclick=function(){m.hidden=true;openAdh()};
-  $('tmM').onchange=function(){var v=normTime(this.value);if(!v){this.value=tGet('adh_t_m','06:00');return}this.value=v;s('adh_t_m',v);adhSched()};
-  $('tmE').onchange=function(){var v=normTime(this.value);if(!v){this.value=tGet('adh_t_e','17:00');return}this.value=v;s('adh_t_e',v);adhSched()};
-  $('tmW').onchange=function(){var v=normTime(this.value);if(!v){this.value=tGet('adh_t_w','20:00');return}this.value=v;s('adh_t_w',v);adhSched()};
+  $('tmM').onchange=function(){var v=normTime(this.value);if(!v){this.value=tGet('adh_t_m','06:00');return}this.value=v;s('adh_t_m',v);adhClear('m');adhSched()};
+  $('tmE').onchange=function(){var v=normTime(this.value);if(!v){this.value=tGet('adh_t_e','17:00');return}this.value=v;s('adh_t_e',v);adhClear('e');adhSched()};
+  ['tmM','tmE','tmW'].forEach(function(id){
+    var elx=$(id);if(!elx)return;
+    elx.oninput=function(){var v=normTime(this.value);if(!v)return;
+      var kk=(id==='tmM'?'adh_t_m':(id==='tmE'?'adh_t_e':'adh_t_w'));
+      s(kk,v);adhClear(id==='tmM'?'m':(id==='tmE'?'e':'w'))};
+  });
+  $('tmW').onchange=function(){var v=normTime(this.value);if(!v){this.value=tGet('adh_t_w','20:00');return}this.value=v;s('adh_t_w',v);adhClear('w');adhSched()};
   $('voxAll').onchange=function(){s('adh_v',this.checked?'1':'0');$('voxTypes').className='vxs'+(this.checked?'':' off');if(this.checked)unlockVoice()};
   $('voxW').onchange=function(){s('adh_v_w',this.checked?'1':'0')};
   $('voxM').onchange=function(){s('adh_v_m',this.checked?'1':'0')};
@@ -19843,9 +19976,12 @@ function boot(){
   try{mo.observe(document.body,{childList:true,subtree:true})}catch(e){}
   setTimeout(function(){
     try{loadAdh().catch(function(){})}catch(e){}
-    try{if(g('qpage_ready','')!=='1')loadQuran().then(function(){s('qpage_ready','1')}).catch(function(){})}catch(e){}
+    try{if(g('mq_ready','')!=='1'){loadMushaf().then(function(){s('mq_ready','1');try{fetch('quran/amiri-quran.woff2')}catch(e){}}).catch(function(){})}}catch(e){}
   },2500);
   setInterval(function(){try{adhCheck()}catch(e){}},30000);
+  document.addEventListener('visibilitychange',function(){try{if(!document.hidden)adhCheck()}catch(e){}});
+  window.addEventListener('focus',function(){try{adhCheck()}catch(e){}});
+  window.addEventListener('pageshow',function(){try{adhCheck()}catch(e){}});
   setTimeout(function(){try{adhCheck()}catch(e){}},1500);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
