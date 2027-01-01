@@ -2843,7 +2843,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.268000';
+const BUILD='2026-12-31.269000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -12827,8 +12827,11 @@ function __weekIn(dk){
 /* 2026-12-31.210300: الأسابيع الكاملة = floor(الأيام÷7) من عدد الأيام نفسه.
    قبل كده كانت (__weekIn−1)، وده بقى مش مضبوط في يوم إتمام الأسبوع بعد ما رقم الأسبوع بقى ceil. */
 function __weeksDone(dk){
-  try{var a=ageDaysOf(dk);if(a!==''&&a!==null){var n=num(a);if(isFinite(n))return n>0?Math.floor(n/7):0}}catch(e){}
-  var w=__weekIn(dk);return w>0?w-1:0;
+  /* 2026-12-31.269000: العمر = الأسابيع الكاملة. يوم ٧ = الأسبوع اكتمل فالعمر = رقم الأسبوع، والأيام ١–٦ = رقم الأسبوع − ١ */
+  try{var a=ageDaysOf(dk);if(a!==''&&a!==null){var n=num(a);if(isFinite(n))return n>0?Math.floor((n+1)/7):0}}catch(e){}
+  var w=__weekIn(dk);if(!(w>0))return 0;
+  try{var dn=Number(dyNo(dk));if(dn>=7)return w}catch(e){}
+  return w-1;
 }
 const __wkOf=dk=>{try{var w=__weekIn(dk);return w>0?String(w):''}catch(e){return ''}};
 const __preArr=dk=>{try{const a=__ageAnchor();return !!(a&&dk&&String(dk)<a)}catch(e){return false}};
