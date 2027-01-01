@@ -2896,7 +2896,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.286000';
+const BUILD='2026-12-31.287000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -14657,14 +14657,17 @@ async function __go(){
     else if(__col&&window.__hasPw&&!window.__hasPw()){window.__gateDone=0;window.__gateT=setTimeout(function(){if(!window.__gateDone&&window.__lockScrShow)window.__lockScrShow('wait')},350)}
   }catch(e){}
   if(__col){
-    let __n=0;
-    try{const s=await __coll().get();__n=s.size;window.__cloudState='ok';try{window.localStorage.setItem('syncAt',String(Date.now()));if(window.__syncLineUpd)window.__syncLineUpd()}catch(e){};try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){};const __push=[];
+    /* 2027-01-01.287000: كل فتحة كانت بتقرا الكولكشن كلها (٢٥٤ مستند) + المستمع بيقراها تاني =
+       حوالي ٥٠٨ قراءة لكل فتحة. دلوقتي: جهاز عنده بيانات محلية بيعرضها على طول،
+       والمستمع (onSnapshot) هو اللي بيجيب الفرق بس — يعني ٢٥٤ مرة واحدة أول فتحة بس. */
+    let __n=-1;
+    if(!__hasData()){ try{const s=await __coll().get();__n=s.size;window.__cloudState='ok';try{window.localStorage.setItem('syncAt',String(Date.now()));if(window.__syncLineUpd)window.__syncLineUpd()}catch(e){};try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){};const __push=[];
       s.forEach(d=>{const __phys=String(d.id||'');if(__phys.indexOf('__')===0)return;const k=__unsk(__phys);if(k===null)return;const dd=d.data()||{};try{window.__cloudV[k]=dd.v}catch(e){};const __sh=__shrinks(k,__cache.get(k));if(!__sh&&(__wtsNewer(k,dd.ts)||(__blank(dd.v)&&__keepLocal(k))))__push.push(k);else{__cache.set(k,dd.v);if(dd.v!==undefined){try{window.localStorage.setItem(k,dd.v);if(__isDataKey(k))window.localStorage.setItem('__src:'+k,__srcTag())}catch(e){}}}});
       if(__push.length){__push.forEach(k=>{if(__cache.has(k))__q.set(__sk(k),__cache.get(k))});clearTimeout(__qt);__qt=setTimeout(__flush,900)}
-    }catch(e){console.warn('load',e);window.__cloudState='fail';try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){}}
+    }catch(e){console.warn('load',e);window.__cloudState='fail';try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){}}}
     try{window.__loaded=(window.__cloudState==='ok'||__hasData()||__isVaultAcct())?1:0}catch(e){window.__loaded=1}
     /* 2026-12-29.009400: قبل أي رسم أو رفع — لو السحابة فاضية للخزنة دي، امسح نسختها القديمة من الجهاز */
-    try{__vaultStalePurge(__n)}catch(e){}
+    if(__n>=0){try{__vaultStalePurge(__n)}catch(e){}}
     try{__memSync()}catch(e){}
     __dataArrived();
     try{window.__gateDone=1;clearTimeout(window.__gateT);if(window.__gate)window.__gate()}catch(e){}
@@ -14676,6 +14679,7 @@ async function __go(){
       }
     }
     try{__coll().onSnapshot(s=>{try{__dataArrived()}catch(e){}let ch=false;
+      if(!window.__snapFirst){window.__snapFirst=1;try{window.__cloudState='ok';window.localStorage.setItem('syncAt',String(Date.now()));if(window.__syncLineUpd)window.__syncLineUpd()}catch(e){};try{__vaultStalePurge(s.size)}catch(e){};try{window.__loaded=1}catch(e){};try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){}}
       s.docChanges().forEach(c=>{const __phys=__lk(c.doc.id);const k=__unsk(__phys);if(k===null)return;if(String(k).indexOf('__')===0)return;
         if(c.type==='removed'){if(__cache.delete(k))ch=true;if(String(k).indexOf('member_')===0){try{__pvCheck(String(k).slice(7),null,true)}catch(e){}}}
         else{const dd=c.doc.data()||{},v=dd.v;try{window.__cloudV[k]=v}catch(e){};try{if(String(k).indexOf('member_')===0)__pvCheck(String(k).slice(7),v)}catch(e){}
