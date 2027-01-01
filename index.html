@@ -3025,7 +3025,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.294000';
+const BUILD='2027-01-01.295000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -15851,7 +15851,10 @@ async function __uidsSeed(){
 }
 async function __bossSeed(){
   try{
-    if(!__isVaultAcct())return false;
+    /* 2027-01-01.295000: علامة صاحب الخزنة في kv_st<N>/boss كمان، عشان قواعد Firestore تتحقق من صاحب المحطة
+       من مستند حقيقي بدل ما تثق في شكل الإيميل. بتتكتب من حساب المحطة الأساسي بس (s5@reports.app). */
+    var __stOwn=(/^st[1-8]$/.test(String(__vid()||''))&&__ownerAcct());
+    if(!__isVaultAcct()&&!__stOwn)return false;
     if(!window.__loaded)return false;
     var au=(typeof __authGet==='function')?__authGet():null;
     var u=au&&au.currentUser;if(!u)return false;
