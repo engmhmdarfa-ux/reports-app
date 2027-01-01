@@ -873,11 +873,18 @@ body.wovl #vmBtn,body.wovl #vmBub{display:none!important}
 .adhSum{display:flex;align-items:center;gap:10px;padding:6px 14px 2px;font-size:12px;font-weight:900;color:#6E857A}
 .adhSum b{color:#214332}
 .adhSum button{margin-inline-start:auto;border:1px solid #21433222;background:#fff;color:#214332;border-radius:10px;padding:6px 10px;font-family:inherit;font-size:11px;font-weight:900}
-.adhBar{position:fixed;left:12px;right:12px;bottom:14px;z-index:2900;background:#214332;color:#FDF6E4;border-radius:16px;padding:12px 14px;
-  box-shadow:0 10px 26px #21433255;display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:800}
-.adhBar[hidden]{display:none}
-.adhBar button{border:0;border-radius:10px;padding:8px 12px;background:#D0A858;color:#214332;font-weight:900;font-size:12px;font-family:inherit}
-.adhBar .x{margin-inline-start:auto;background:#ffffff22;color:#fff}
+.adhModal{position:fixed;inset:0;z-index:2950;background:#0f3a2f73;display:flex;align-items:center;justify-content:center;padding:24px}
+.adhModal[hidden]{display:none}
+.adhModal .amBox{position:relative;background:#FDF6E4;border-radius:22px;padding:22px 20px 18px;width:100%;max-width:322px;text-align:center;box-shadow:0 18px 44px #0f3a2f59;border:1px solid #D0A85866}
+.adhModal .amIc{font-size:34px;line-height:1;margin-bottom:8px}
+.adhModal .amT{font-size:17.5px;font-weight:900;color:#214332;line-height:1.7}
+.adhModal .amS{font-size:11.5px;color:#6E857A;font-weight:800;margin-top:6px;line-height:1.8}
+.adhModal .amB{display:flex;gap:8px;margin-top:16px}
+.adhModal .amB button{flex:1;border:0;border-radius:14px;padding:12px;font-family:inherit;font-weight:900;font-size:13px}
+.adhModal #amGo{background:#214332;color:#fff}
+.adhModal #amHear{background:#D0A858;color:#214332}
+.adhModal #amHear[disabled]{opacity:.45}
+.adhModal .amX{position:absolute;top:6px;inset-inline-end:10px;border:0;background:transparent;font-size:22px;line-height:1;color:#6E857A;padding:6px}
 </style>
 </head><body dir="rtl">
 <script>
@@ -3467,7 +3474,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.317000';
+const BUILD='2027-01-01.318000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -19672,26 +19679,40 @@ function voxPick(){
 function unlockVoice(){
   if(!VOX_OK||VOX_READY)return;
   try{
+    voxPick();
     var u=new SpeechSynthesisUtterance(' ');
     u.volume=0;u.lang='ar-EG';
+    if(VOX_VOICE)u.voice=VOX_VOICE;
+    u.onstart=function(){VOX_READY=true};
+    try{window.speechSynthesis.resume()}catch(e){}
     window.speechSynthesis.speak(u);
-    VOX_READY=true;
-    voxPick();
-    setTimeout(function(){try{adhCheck()}catch(e){}},1200);   /* بعد أول لمسة: ننطق التنبيه المستحق لو فيه */
+    setTimeout(function(){VOX_READY=true},400);   /* أغلب المتصفحات بتقبل بعد أول لمسة حتى لو النطق الصامت ما اشتغلش */
+    setTimeout(function(){try{adhCheck()}catch(e){}},1500);
   }catch(e){}
 }
-function speak(txt){
-  if(!VOX_OK)return false;
+function voxHasAr(){try{var vs=window.speechSynthesis.getVoices()||[];for(var i=0;i<vs.length;i++){if(/^ar/i.test(vs[i].lang))return true}}catch(e){}return false}
+function speak(txt,cb,useDefault){
+  if(!VOX_OK){if(cb)cb(false);return false}
+  var done=false;
+  function fin(ok){if(done)return;done=true;if(ok)VOX_READY=true;if(cb)cb(ok)}
   try{
-    if(!VOX_READY)return false;           /* المتصفح لسه ما ادّاش إذن صوت */
     voxPick();
     var u=new SpeechSynthesisUtterance(txt);
-    u.lang='ar-EG';u.rate=0.95;u.pitch=1;
-    if(VOX_VOICE)u.voice=VOX_VOICE;
-    window.speechSynthesis.cancel();
+    if(useDefault){u.lang='';}
+    else{u.lang='ar-EG';u.rate=0.95;u.pitch=1;if(VOX_VOICE)u.voice=VOX_VOICE;}
+    u.onstart=function(){fin(true)};
+    u.onerror=function(){fin(false)};
+    try{window.speechSynthesis.resume()}catch(e){}
+    try{window.speechSynthesis.cancel()}catch(e){}
     window.speechSynthesis.speak(u);
+    setTimeout(function(){
+      if(done)return;
+      /* مابدأش — لو كان بصوت عربي نجرب صوت الجهاز الافتراضي مرة واحدة */
+      if(!useDefault){fin(false);speak(txt,cb,true);}
+      else fin(false);
+    },1600);
     return true;
-  }catch(e){return false}
+  }catch(e){fin(false);return false}
 }
 function voxOn(k){try{return g('adh_v','1')!=='0'&&g('adh_v_'+k,'1')!=='0'}catch(e){return false}}
 if(VOX_OK){
@@ -19715,20 +19736,52 @@ function adhCheck(force){
     if(g(sk,'')==='1')return;
     if(voxOn(x[0])){
       var vk='adh_spoke_'+tk+'_'+x[0];
-      if(g(vk,'')!=='1'){if(speak(x[4]))s(vk,'1')}
+      if(g(vk,'')!=='1'){speak(x[4],function(ok){if(ok)s(vk,'1')})}
     }
     showBar(x[3],x[1],sk);
   });
 }
 function showBar(title,mode,sk){
   var b=$('adhBar');
-  if(!b){b=el('div','adhBar');b.id='adhBar';document.body.appendChild(b)}
-  b.innerHTML='<span>حان وقت '+title+'</span>';
-  var go=el('button',null,'افتح');go.onclick=function(){b.hidden=true;s(sk,'1');if(mode==='wird')openWird();else openAdh(mode)};
-  var x=el('button','x','×');x.onclick=function(){b.hidden=true;s(sk,'1')};
-  b.appendChild(go);b.appendChild(x);b.hidden=false;
+  if(!b){
+    b=el('div','adhModal');b.id='adhBar';b.hidden=true;
+    document.body.appendChild(b);
+  }
+  var sentence='';
+  try{
+    if(mode==='wird')sentence='وقت وِردك — افتح وِردك واقرا صفحة أو صفحتين';
+    else if(mode==='morning')sentence='ما تنساش أذكار الصباح';
+    else if(mode==='evening')sentence='ما تنساش أذكار المساء';
+  }catch(e){}
+  b.innerHTML='<div class="amBox"><button class="amX" id="amX">×</button>'+
+    '<div class="amIc"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#D0A858" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>'+
+    '<div class="amT">حان وقت '+title+'</div>'+
+    '<div class="amS">'+(mode==='wird'?'افتح وِردك واقرا صفحة أو صفحتين':'اقرا أذكارك — العدّاد جاهز')+'</div>'+
+    '<div class="amB"><button id="amHear">اسمع</button><button id="amGo">افتح</button></div></div>';
+  b.hidden=false;
+  var tk=todayKey(),vk='adh_spoke_'+tk+'_'+modeKey(mode);
+  b.querySelector('#amX').onclick=function(){b.hidden=true;s(sk,'1')};
+  b.querySelector('#amGo').onclick=function(){b.hidden=true;s(sk,'1');if(mode==='wird')openWird();else openAdh(mode)};
+  var hb=b.querySelector('#amHear');
+  if(!VOX_OK){hb.disabled=true;hb.textContent='الصوت مش مدعوم'}
+  hb.onclick=function(){
+    var ok=speak(sentence,function(good){if(good){s(vk,'1');hb.textContent='اسمع تاني'}else{hb.textContent='مفيش صوت عربي على الجهاز'}});
+    if(!ok)hb.textContent='مفيش صوت عربي على الجهاز';
+  };
+  /* لو لسه ما نطقناش: نحاول تاني كل ٣ ثواني والرسالة مفتوحة */
+  if(voxOn(modeKey(mode))&&g(vk,'')!=='1'){
+    var tries=0;
+    (function again(){
+      setTimeout(function(){
+        if(b.hidden||tries>=4||g(vk,'')==='1')return;
+        tries++;
+        speak(sentence,function(good){if(good)s(vk,'1')});
+        again();
+      },3000);
+    })();
+  }
 }
-
+function modeKey(mode){return mode==='wird'?'w':(mode==='morning'?'m':'e')}
 /* ---------- القايمة الجانبية ---------- */
 function menuInject(){
   var m=$('menu');if(!m||$('mNew'))return;
