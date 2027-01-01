@@ -15853,7 +15853,9 @@ async function __bossSeed(){
   try{
     /* 2027-01-01.295000: علامة صاحب الخزنة في kv_st<N>/boss كمان، عشان قواعد Firestore تتحقق من صاحب المحطة
        من مستند حقيقي بدل ما تثق في شكل الإيميل. بتتكتب من حساب المحطة الأساسي بس (s5@reports.app). */
-    var __stOwn=(/^st[1-8]$/.test(String(__vid()||''))&&__ownerAcct());
+    var __svB=String(__vid()||''),__stB=/^st[1-8]$/.test(__svB)?__svB.slice(2):'';
+    var __sufB=String((typeof __MAIN_ACCT!=='undefined'?__MAIN_ACCT:'')).split('@')[0].split('.').slice(1).join('.');
+    var __stOwn=!!__stB&&!!__sufB&&String(__authEmail()||'').toLowerCase()===('s'+__stB+'.'+__sufB+'@reports.app');
     if(!__isVaultAcct()&&!__stOwn)return false;
     if(!window.__loaded)return false;
     var au=(typeof __authGet==='function')?__authGet():null;
@@ -16139,7 +16141,7 @@ function __codeMake(kind){
     /* 2026-12-31.244000: القواعد بتشترط وجود مستند boss للخزنة قبل توليد الكود — بننشئه لو ناقص (لخزنة الحساب نفسه بس، مش للمحطة) */
     var __bossP=Promise.resolve();
     if(/^u/.test(String(myv||''))){try{__bossP=db.collection('kv_'+myv).doc('boss').set({uid:__uid0}).catch(function(){})}catch(e1){__bossP=Promise.resolve()}}
-    __bossP.then(function(){return db.collection('codes').doc(code).set({v:myv,vn:vid,st:stN,exp:0,by:__uid0,vo:(__kind==='owner'?1:0),kind:__kind,n:nm,at:Date.now(),bn:bn,r:rl})}).then(function(){
+    __bossP.then(function(){return db.collection('codes').doc(code).set({v:myv,vn:(stN?'':vid),st:stN,exp:0,by:__uid0,vo:(__kind==='owner'?1:0),kind:__kind,n:nm,at:Date.now(),bn:bn,r:rl})}).then(function(){
       try{__codeLogAdd(code,nm,vid,rl,stN)}catch(e){}
       __corrNotice((__kind==='owner'?'كود مالك: ':'كود موظف: ')+code+'\n\n'+(__kind==='owner'?'ده كود صاحب المحطة — اللي يدخل بيه يبقى صاحب المحطة (يولّد أكواد ويطرد أعضاء).':'ده كود موظف — اللي يدخل بيه يشتغل عادي من غير أي صلاحية إدارة.')+'\n\n'+(stN?'الكود بيفتح خزنة المحطة نفسها (kv_st'+stN+') — اللي يدخل بيه يقرا ويكتب على نفس بيانات المحطة.':((/^[uv]/.test(myv))?'الكود بيفتح خزنتك انت، فاللي هيستخدمه هيشتغل على نفس بياناتك — ويشوف البيانات ويشتغل عليها، بس مايشوفش الأكواد ولا الأسرار.':'الكود بيعمل خزنة لوحده للشخص اللي هيستخدمه، ومش هيشوف بياناتك.'))+'\n\nالكود شغال على طول، فاحتفظ بيه.');
       try{render()}catch(e){}
@@ -16167,7 +16169,7 @@ function __pairMake(){
     var uid=String(au.currentUser.uid||'');
     var bn='';try{bn=String(__codeOwnerName()||'')}catch(e){bn=''}
     window.__pairBusy=1;try{render()}catch(e){}
-    db.collection('codes').doc(code).set({v:myv,vn:('v'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4)),st:stN,exp:(Date.now()+600000),by:uid,vo:0,kind:'device',n:'جهاز جديد',at:Date.now(),bn:bn,r:''}).then(function(){
+    db.collection('codes').doc(code).set({v:myv,vn:'',st:stN,exp:(Date.now()+600000),by:uid,vo:0,kind:'device',n:'جهاز جديد',at:Date.now(),bn:bn,r:''}).then(function(){
       window.__pairBusy=0;window.__pairCode=code;window.__devShowQr=1;
       try{window.localStorage.setItem('__pairCode',code)}catch(e){}
       try{render()}catch(e){}
@@ -16349,7 +16351,7 @@ window.__joinLoad=function(force){
       var a=[];
       (docs||[]).forEach(function(d){
         var o={};try{o=(typeof d.data==='function')?(d.data()||{}):{}}catch(e){o={}}
-        if(String(o.st||'')!=='join')return;
+        if(String(o.j||o.st||'')!=='join')return;
         var ex=Number(o.exp||0);if(ex>0&&Date.now()>ex)return;
         a.push({id:String(d.id||''),em:String(o.em||''),uid:String(o.uid||''),c:String(o.c||''),at:Number(o.at||0),r:String(o.r||'')});
       });
@@ -16399,7 +16401,7 @@ window.__joinDecide=function(id,ok){
     var myv2='';try{myv2=String(__vid()||'')}catch(e){myv2=''}
     var did=String(id)+(ok?'a':'b');
     var row=null;for(var i=0;i<(window.__joinList||[]).length;i++){if(window.__joinList[i].id===String(id)){row=window.__joinList[i];break}}
-    db.collection('codes').doc(did).set({v:myv2,by:uid,st:(ok?'ok':'no'),jid:String(id),em:(row?String(row.em||''):''),ruid:(row?String(row.uid||''):''),at:Date.now(),exp:0,r:''}).then(function(){
+    db.collection('codes').doc(did).set({v:myv2,by:uid,j:(ok?'ok':'no'),jid:String(id),em:(row?String(row.em||''):''),ruid:(row?String(row.uid||''):''),at:Date.now(),exp:0,r:''}).then(function(){
       try{db.collection('codes').doc(String(id)).delete().catch(function(){})}catch(e){}
       window.__joinList=(window.__joinList||[]).filter(function(x){return x.id!==String(id)});
       try{if(typeof tab!=='undefined'&&tab==='devs')render()}catch(e){}
@@ -16457,13 +16459,16 @@ function __joinRequest(cd){
       var bossSdk=function(){
         return new Promise(function(r){
           if(!db)return r(false);
+          /* 2027-01-01.295000: مستند boss لخزنة المحطة بيكتبه حساب المحطة بس (__bossSeed).
+             العضو مايلمسوش — قبل كده كان بيقدر يكتب نفسه صاحب الخزنة. */
+          if(!/^u/.test(myv9))return r(false);
           try{db.collection('kv_'+myv9).doc('boss').set({uid:uidS}).then(function(){r(true)}).catch(function(){r(false)})}catch(e){r(false)}
         });
       };
       var codesSdk=function(){
         return new Promise(function(r){
           if(!db)return r({ok:false,why:'nodb'});
-          try{db.collection('codes').doc(jid).set({v:myv9,by:uidS,st:'join',uid:uidS,em:emS,c:String(cd||''),at:atN,exp:expN,r:''}).then(function(){r({ok:true})}).catch(function(e){r({ok:false,why:String((e&&e.code)||(e&&e.message)||'sdk')})})}catch(e){r({ok:false,why:'ex'})}
+          try{db.collection('codes').doc(jid).set({v:myv9,by:uidS,j:'join',uid:uidS,em:emS,c:String(cd||''),at:atN,exp:expN,r:''}).then(function(){r({ok:true})}).catch(function(e){r({ok:false,why:String((e&&e.code)||(e&&e.message)||'sdk')})})}catch(e){r({ok:false,why:'ex'})}
         });
       };
       bossSdk().then(function(bOk){
@@ -16472,7 +16477,7 @@ function __joinRequest(cd){
           window.__joinWhy=String((c1&&c1.why)||'');
           var p=bOk?Promise.resolve(true):__fbRestWrite('kv_'+myv9,'boss',{uid:{stringValue:uidS}},u);
           return p.then(function(){
-            return __fbRestWrite('codes',jid,{v:{stringValue:myv9},by:{stringValue:uidS},st:{stringValue:'join'},uid:{stringValue:uidS},em:{stringValue:emS},c:{stringValue:String(cd||'')},at:{integerValue:String(atN)},exp:{integerValue:String(expN)},r:{stringValue:''}},u);
+            return __fbRestWrite('codes',jid,{v:{stringValue:myv9},by:{stringValue:uidS},j:{stringValue:'join'},uid:{stringValue:uidS},em:{stringValue:emS},c:{stringValue:String(cd||'')},at:{integerValue:String(atN)},exp:{integerValue:String(expN)},r:{stringValue:''}},u);
           }).then(function(c2){
             if(c2&&c2.ok)return done();
             window.__joinWhy+=' / rest '+String((c2&&c2.why)||'');
