@@ -3025,7 +3025,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.296000';
+const BUILD='2027-01-01.297000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -3922,9 +3922,10 @@ document.addEventListener('click',function(e){
   const g=e.target&&e.target.closest?e.target.closest('[data-wtsgo]'):null;
   if(g){const d=Number(g.dataset.wtsgo)||0;const base=WTSSAT||satOf($('date').value);
     WTSSAT=iso(new Date(new Date(base+'T12:00').getTime()+d*7*864e5));render();try{window.scrollTo(0,0)}catch(x){}return}
-  const xs=e.target&&e.target.closest?e.target.closest('[data-wtxsex],[data-wtxgen],[data-wtxadd],[data-wtxundo],[data-genclose],[data-genclear],[data-genadd],[data-wtxpush],[data-pushtog],[data-wtcopy],[data-wtwa]'):null;
+  const xs=e.target&&e.target.closest?e.target.closest('[data-wtxsex],[data-wtxgen],[data-wtxadd],[data-wtxundo],[data-genclose],[data-genclear],[data-genadd],[data-wtxpush],[data-pushtog],[data-wtcopy],[data-wtcopy1],[data-wtwa]'):null;
   if(xs){
     if(xs.dataset.wtcopy!==undefined){wtCopy();return}
+    if(xs.dataset.wtcopy1!==undefined){wtCopyPen(xs.dataset.wtcopy1);return}
     if(xs.dataset.wtwa!==undefined){wtWa();return}
     if(xs.dataset.wtxsex!==undefined){wtxSexSet(xs.dataset.wtxsex);render();return}
     if(xs.dataset.wtxgen!==undefined){wtxGenDlg();return}
@@ -6165,7 +6166,10 @@ function wtxPrevHTML(){
       ? list.map(function(w,i){return '<div class="pfr"><input class="pwt" data-genw="'+h+'" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+(w||'')+'"><i class="ptl"></i></div>'}).join('')
       : pairs.map(function(q,i){return '<div class="pfr"><input class="pwt" data-genw="'+h+'" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+(q[0]||'')+'"><input class="pcn" data-genc="'+h+'" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+(q[1]||'')+'"><i class="ptl"></i></div>'}).join('');
     return '<div class="pencard gen"><div class="penh">PEN '+h
-      +'<button type="button" data-genclear="'+h+'" style="border:0;background:none;font:inherit;font-size:13px;color:#6B5320;padding:0 2px">×</button></div>'
+      +'<span style="display:inline-flex;gap:4px;align-items:center">'
+      +'<button type="button" class="wtxgen" data-wtcopy1="'+h+'" title="انسخ أوزان العمود ده" style="padding:2px 7px;font-size:11px;line-height:1.5">نسخ</button>'
+      +'<button type="button" data-genclear="'+h+'" style="border:0;background:none;font:inherit;font-size:13px;color:#6B5320;padding:0 2px">×</button>'
+      +'</span></div>'
       +stat('المتوسط',st?st.av:'—')+stat('التجانس',st?Math.round(st.hg):'—')+stat('CV',st&&st.cv!==null?st.cv.toFixed(1):'—')
       +stat('عدد العينات',st?st.n:'—')+stat('عدد العينات الداخلة',st?st.nn:'—')+stat('AV+10',st?st.avp:'—')+stat('AV-10',st?st.avm:'—')
       +'<div class="pfl"><button type="button" class="genadd" data-genadd="'+h+'">＋ ضيف وزن</button>'+rows+'</div></div>';
@@ -12801,11 +12805,12 @@ function __wtCurve(){
 function wtNum(v){
   return String(v==null?'':v).replace(/[\u0660-\u0669]/g,function(d){return '0123456789'.charAt('٠١٢٣٤٥٦٧٨٩'.indexOf(d))}).replace(/[^0-9.]/g,'');
 }
-function wtText(){
+/* 2027-01-01.297000: النسخ بقى لكل عمود لوحده — نفس الشكل بالظبط، بس لعمود واحد */
+function wtTextOf(list){
   const sat=WTSSAT||satOf($('date').value),sex=wtxSexNow(),isM=(sex==='m');
   const out=[];
   const g=wtxgAll(sat,sex);
-  L.forEach(function(h){
+  (list||[]).forEach(function(h){
     const o=g[h];
     if(!o)return;
     const lines=[];
@@ -12825,7 +12830,7 @@ function wtText(){
   });
   if(!out.length){
     const o2=wtxLoad(sat,sex);
-    L.forEach(function(h){
+    (list||[]).forEach(function(h){
       const p=wtxPen(o2[h]),lines=[];
       (p.r||[]).forEach(function(r){
         if(!r)return;
@@ -12841,6 +12846,8 @@ function wtText(){
   }
   return out.join('\n\n');
 }
+function wtText(){return wtTextOf(L)}
+function wtTextPen(h){return wtTextOf([h])}
 function wtNoWeights(){try{toast('مفيش أوزان في الشاشة دي')}catch(e){}}
 function wtCopyFallback(txt){
   try{
@@ -12857,6 +12864,18 @@ function wtCopy(){
   try{
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(txt).then(function(){try{toast('الأوزان اتنسخت')}catch(e){}},function(){wtCopyFallback(txt)});
+      return;
+    }
+  }catch(e){}
+  wtCopyFallback(txt);
+}
+function wtCopyPen(h){
+  const txt=wtTextPen(h);
+  if(!txt){try{toast('مفيش أوزان في PEN '+h)}catch(e){};return}
+  const done=function(){try{toast('أوزان PEN '+h+' اتنسخت')}catch(e){}};
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done,function(){wtCopyFallback(txt)});
       return;
     }
   }catch(e){}
