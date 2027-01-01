@@ -2172,7 +2172,18 @@ function __typedMail(){
     if(o){try{v=String(__RAWSTORE.getItem(o+'|__userMail:'+uid)||'')}catch(e){v=''}}
     if(!v){try{v=String(__RAWSTORE.getItem('__userMail:'+uid)||'')}catch(e){v=''}}
     v=String(v).trim().toLowerCase();
-    return (v&&v.indexOf('@')>0)?v:'';
+    if(v&&v.indexOf('@')>0)return v;
+    /* 2027-01-01.292000 (بند ٥-ب): حساب قديم اتسجل قبل التحديث — مفيش إيميل مكتوب محفوظ،
+       فبنسنتجه من خريطة الـalias المحلية (الإيميل الداخلي ← الإيميل اللي بيتكتب)، وبنحفظه عشان مايدوّرش تاني. */
+    try{
+      var em=String((typeof __authEmail==='function')?__authEmail():'').trim().toLowerCase();
+      if(em){
+        var m={};try{m=(typeof __aliasMap==='function')?__aliasMap():{}}catch(e2){m={}}
+        var f=String((m&&m[em])||'').trim().toLowerCase();
+        if(f&&f.indexOf('@')>0&&f!==em){try{__typedMailSet(f)}catch(e3){}return f}
+      }
+    }catch(e4){}
+    return '';
   }catch(e){return ''}
 }
 /* 2026-12-29.010000: علامة الخزنة ماتتحسبش غير لو الحساب الحالي هو صاحبها فعلاً */
@@ -15964,6 +15975,8 @@ async function __aliasSeed(){
       if(String((d2&&d2.exists?(d2.data()||{}).e:'')||'')!==__ALIAS_SEED_AUTH)return false;
     }
     __aliasMapSet(__ALIAS_SEED_AUTH,__ALIAS_SEED_ADDR);
+    /* 2027-01-01.292000: الخريطة دي هي مصدر الإيميل المكتوب للحسابات القديمة — نعيد الرسم لو ظهر */
+    try{if(typeof __typedMail==='function'&&__typedMail()&&window.__rerender)window.__rerender()}catch(e){}
     return true;
   }catch(e){return false}
 }
