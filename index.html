@@ -3541,7 +3541,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.320000';
+const BUILD='2027-01-01.321000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -7018,7 +7018,7 @@ function wtsayStop(done){
     if(!WTSAY)return;
     WTSAY.on=false;
     clearTimeout(WTSAY.est);clearTimeout(WTSAY.pause);
-    try{if(window.speechSynthesis)window.speechSynthesis.cancel()}catch(e){}
+    try{voxStop()}catch(e){}
     try{
       if(window.AndroidApp){
         if(typeof window.AndroidApp.stopSpeak==='function')window.AndroidApp.stopSpeak();
@@ -19603,10 +19603,10 @@ var MDOC=null,MLOAD=null;
 function loadMushaf(){
   if(MDOC)return Promise.resolve(MDOC);
   if(MLOAD)return MLOAD;
-  MLOAD=idbGet('mushaf_v3').then(function(v){
+  MLOAD=idbGet('mushaf_v4').then(function(v){
     if(v&&v.pages&&v.pages.length===604){MDOC=v;return v}
     return fetch('quran/mushaf.json',{cache:'force-cache'}).then(function(r){return r.json()}).then(function(j){
-      MDOC=j;try{idbPut('mushaf_v3',j)}catch(e){};return j});
+      MDOC=j;try{idbPut('mushaf_v4',j)}catch(e){};return j});
   }).catch(function(){
     return fetch('quran/mushaf.json').then(function(r){return r.json()}).then(function(j){MDOC=j;return j});
   });
@@ -19664,7 +19664,7 @@ function fitPage(){
     }
     return worst;
   }
-  var lo=6,hi=Math.max(Math.min(lh/1.5,lh/2.4),7),best=lo;
+  var lo=6,hi=Math.max(lh/1.55,7),best=lo;
   if(scan(hi)>0)best=hi;
   else{for(var k=0;k<13;k++){var mid=(lo+hi)/2;if(scan(mid)>0){best=mid;lo=mid}else hi=mid}}
   box.style.fontSize=best+'px';
@@ -19841,7 +19841,9 @@ function openAdh(mode){
 
 /* ---------- تنبيه الوقتين ---------- */
 /* ===== 2027-01-01.317000: تنبيه صوتي (speechSynthesis) ===== */
-var VOX_OK=(function(){try{return typeof window.speechSynthesis!=='undefined'&&typeof window.SpeechSynthesisUtterance!=='undefined'}catch(e){return false}})();
+var VOX_NATIVE=(function(){try{return !!(window.AndroidApp&&typeof window.AndroidApp.speak==='function')}catch(e){return false}})();
+var VOX_OK=(function(){if(VOX_NATIVE)return true;try{return typeof window.speechSynthesis!=='undefined'&&typeof window.SpeechSynthesisUtterance!=='undefined'}catch(e){return false}})();
+function voxStop(){try{if(VOX_NATIVE&&window.AndroidApp.stopSpeaking)window.AndroidApp.stopSpeaking()}catch(e){}try{if(window.speechSynthesis)window.speechSynthesis.cancel()}catch(e){}}
 var VOX_READY=false,VOX_VOICE=null;
 function voxPick(){
   try{
@@ -19851,6 +19853,7 @@ function voxPick(){
   }catch(e){}
 }
 function unlockVoice(){
+  if(VOX_NATIVE){try{adhCheck()}catch(e){}return}
   if(!VOX_OK||VOX_READY)return;
   try{
     voxPick();
@@ -19866,6 +19869,10 @@ function unlockVoice(){
 }
 function voxHasAr(){try{var vs=window.speechSynthesis.getVoices()||[];for(var i=0;i<vs.length;i++){if(/^ar/i.test(vs[i].lang))return true}}catch(e){}return false}
 function speak(txt,cb,useDefault){
+  if(VOX_NATIVE){
+    try{window.AndroidApp.speak(String(txt||''));VOX_READY=true;if(cb)setTimeout(function(){cb(true)},150);return true}
+    catch(e){if(cb)cb(false);return false}
+  }
   if(!VOX_OK){if(cb)cb(false);return false}
   var done=false;
   function fin(ok){if(done)return;done=true;if(ok)VOX_READY=true;if(cb)cb(ok)}
@@ -20039,7 +20046,7 @@ function boot(){
   setTimeout(function(){try{adhCheck()}catch(e){}},1500);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-window.__adhStyle=function(n){var o=$('adhOvl');if(o)o.className='ovl'+(n?' '+n:'');return o?o.className:''};window.__wirdOpen=openWird;window.__adhOpen=openAdh;window.__wirdPage=renderPage;window.__adhCheck=function(){try{adhCheck(true)}catch(e){}};
+window.__voxSay=speak;window.__voxStop=voxStop;window.__adhStyle=function(n){var o=$('adhOvl');if(o)o.className='ovl'+(n?' '+n:'');return o?o.className:''};window.__wirdOpen=openWird;window.__adhOpen=openAdh;window.__wirdPage=renderPage;window.__adhCheck=function(){try{adhCheck(true)}catch(e){}};
 })();
 </script>
 <script id="updgate">
