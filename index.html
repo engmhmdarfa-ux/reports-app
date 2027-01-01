@@ -3025,7 +3025,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.297000';
+const BUILD='2027-01-01.298000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -3921,7 +3921,7 @@ document.addEventListener('click',function(e){
   if(e.target&&e.target.closest&&e.target.closest('[data-brk]')){BRKROWS=!BRKROWS;if(BRKROWS)BRKSHOW=false;brkSaveState();render();return}
   const g=e.target&&e.target.closest?e.target.closest('[data-wtsgo]'):null;
   if(g){const d=Number(g.dataset.wtsgo)||0;const base=WTSSAT||satOf($('date').value);
-    WTSSAT=iso(new Date(new Date(base+'T12:00').getTime()+d*7*864e5));render();try{window.scrollTo(0,0)}catch(x){}return}
+    wtsSetSat(iso(new Date(new Date(base+'T12:00').getTime()+d*7*864e5)));render();try{window.scrollTo(0,0)}catch(x){}return}
   const xs=e.target&&e.target.closest?e.target.closest('[data-wtxsex],[data-wtxgen],[data-wtxadd],[data-wtxundo],[data-genclose],[data-genclear],[data-genadd],[data-wtxpush],[data-pushtog],[data-wtcopy],[data-wtcopy1],[data-wtwa],[data-wtpen],[data-wtxsay]'):null;
   if(xs){
     if(xs.dataset.wtcopy!==undefined){wtCopy();return}
@@ -12979,7 +12979,13 @@ function wtsTab(){
   return ent+seg+head+wtbar+prev+empty+note;
 }
 /* ===== الأوزان الأسبوعية: الأرقام اللي بيكتبها هو بس ===== */
-let WTSSAT=null;
+/* 2027-01-01.298000: الأسبوع اللي الشاشة مفتوحة عليه بيتحفظ على الجهاز —
+   قبل كده كان في الذاكرة بس، فأي تحديث أو reload بيرجّعه لأول أسبوع وبيبان كأن البيانات راحت. */
+let WTSSAT=(function(){try{var v=String(window.localStorage.getItem('wtsSat')||'');return /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(v)?v:null}catch(e){return null}})();
+function wtsSetSat(v){
+  WTSSAT=v;
+  try{if(v)window.localStorage.setItem('wtsSat',String(v));else window.localStorage.removeItem('wtsSat')}catch(e){}
+}
 const wtsKey=s=>'wts:'+s;
 const wtsRead=k=>{let v=null;try{v=localStorage.getItem(k)}catch(e){}
   if(v===null||v===undefined){try{v=localStorage.getItem(k)}catch(e){}}return v};
