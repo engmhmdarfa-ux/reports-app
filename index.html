@@ -2867,7 +2867,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.271000';
+const BUILD='2026-12-31.272000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -14778,7 +14778,8 @@ async function __enter(){
     if(__pv&&__pv!==__lv){try{__q.clear();window.localStorage.setItem('pend','[]');window.localStorage.removeItem('__lastUpErr')}catch(e3){}}
     window.localStorage.setItem('__lastVid',__lv);
   }catch(e4){}
-  try{if(typeof __resend==='function')__resend()}catch(e){} }
+  try{if(typeof __resend==='function')__resend()}catch(e){}
+  try{if(typeof __spwMigrateIfNeeded==='function')setTimeout(__spwMigrateIfNeeded,4000)}catch(e){} }
 const __lm=document.getElementById('lgMode');
 if(__lm)__lm.addEventListener('click',function(){
   window.__lgMember=!window.__lgMember;
@@ -15092,7 +15093,9 @@ function __spwCloudGet(st){
       var url='https://firestore.googleapis.com/v1/projects/'+__MEM_PROJ+'/databases/(default)/documents/kv/'+(__isVaultAcct()?('_'+__vid()):('spw:s'+st))+'?key='+__MEM_KEY;
       if(__isVaultAcct()){viaSdk();return}
       fetch(url).then(function(r){
-        if(r.status===404){clearTimeout(tm);fin({state:'none'});return null}
+        /* 2026-12-31.272000 (بند ١١): 404 على المسار القديم مش معناه إن مفيش باسورد —
+           المستند الحقيقي في kv_<vid>، فبنكمّل عليه بدل ما نقول 'none' على طول */
+        if(r.status===404){viaSdk();return null}
         if(!r.ok)throw new Error('http'+r.status);
         return r.json();
       }).then(function(j){
@@ -15113,6 +15116,37 @@ function __spwStore(st,pw){
     var h=__MA.hash(String(pw),salt);
     var v=JSON.stringify({h:h,s:salt,t:Date.now()});
     try{__LS.setItem('spw:s'+st,v)}catch(e){try{window.localStorage.setItem('spw:s'+st,v)}catch(x){}}
+    /* 2026-12-31.272000 (بند ١١): الهاش بيطلع السحابة كمان — عشان أي جهاز جديد يلاقيه.
+       __lk('spw') بيرجع 'spw:s<st>' للمحطة و'spw:<vid>' للخزنة، و__fid بيحوّلهم لمستند 'spw'. */
+    try{if(typeof __put==='function')__put(__lk('spw'),v)}catch(e){}
+    return true;
+  }catch(e){return false}
+}
+/* 2026-12-31.272000 (بند ١١): ترحيل مرة واحدة عند أول فتح — الهاش اللي على الجهاز يطلع السحابة لو المستند فاضي */
+function __spwMigrateIfNeeded(){
+  try{
+    if(localStorage.getItem('spwMigAt'))return;
+    if(!/^st[1-8]$/.test(String(__vid()||'')))return;            /* المحطات بس */
+    if(typeof __ownerAcct==='function'&&!__ownerAcct())return;   /* صاحب المحطة بس */
+    var st=String(__curSt());
+    var o=null;try{o=JSON.parse(window.localStorage.getItem('spw_h:s'+st)||'null')}catch(e){o=null}
+    if(!o||!o.h||!o.s)return;                                     /* مفيش هاش على الجهاز — مفيش حاجة تترفع */
+    __spwCloudGet(st).then(function(c){
+      try{
+        if(c&&c.state==='none'){__spwMigrate(st);}
+        else if(c&&c.state==='ok'){try{localStorage.setItem('spwMigAt',String(Date.now()))}catch(e){}}
+      }catch(e){}
+    });
+  }catch(e){}
+}
+function __spwMigrate(st){
+  try{
+    var o=null;
+    try{o=JSON.parse(window.localStorage.getItem('spw_h:s'+st)||'null')}catch(e){o=null}
+    if(!o||!o.h||!o.s)return false;
+    var v=JSON.stringify({h:String(o.h),s:String(o.s),t:Number(o.t)||Date.now()});
+    if(typeof __put==='function')__put(__lk('spw'),v);
+    try{window.localStorage.setItem('spwMigAt',String(Date.now()))}catch(e){}
     return true;
   }catch(e){return false}
 }
@@ -15126,14 +15160,16 @@ function __spwVerify(st,pw){
         return ok?'ok':'bad';
       }
       if(c&&c.state==='none'){
-        if(dev==='ok'){
+        /* 2026-12-31.272000 (بند ١١): السحابة فاضية فعلاً. لو الجهاز عنده هاش، بنرفعه ونكمّل بيه
+           (محمد مايتقفلش بره). لو الجهاز كمان فاضي، دي أول مرة بجد. */
+        if(dev==='ok'||dev==='bad'){
+          try{__spwMigrate(st)}catch(e){}
           try{
             var o=JSON.parse(window.localStorage.getItem('spw_h:s'+st)||'null');
             if(o&&o.h&&o.s)__LS.setItem('spw:s'+st,JSON.stringify({h:String(o.h),s:String(o.s),t:Date.now()}));
           }catch(e){}
-          return 'ok';
+          return dev;
         }
-        if(dev==='bad')return 'bad';
         return 'first';
       }
     }catch(e){}
@@ -16384,6 +16420,8 @@ function __pwErr(e,what){
   return 'مش عارف '+verb+' دلوقتي — جرب تاني'+(c?' ('+c+')':'');
 }
 async function __pwChange(){
+  /* 2026-12-31.272000 (بند ١١): تغيير كلمة سر المحطة لصاحب المحطة بس */
+  try{if(typeof __ownerAcct==='function'&&!__ownerAcct()){alert('تغيير كلمة سر المحطة لصاحب المحطة بس');return}}catch(e){}
   let st='1';
   try{const v=String(localStorage.getItem('__st')||'');if(/^[1-8]$/.test(v))st=v}catch(e){}
   const np=prompt('اكتب كلمة السر الجديدة (٦ حروف على الأقل)');
@@ -16397,6 +16435,8 @@ async function __pwChange(){
   if(r==='bad'){alert('كلمة السر الحالية غلط');return}
   if(r==='unknown'){alert('مش عارف أراجع كلمة السر دلوقتي — جرّب لما النت يرجع');return}
   try{if(window.__MA&&window.__MA.spwSave)window.__MA.spwSave(st,nps)}catch(e){}
+  /* 2026-12-31.272000 (بند ١١): الهاش الجديد بيطلع السحابة كمان، وأي جهاز تاني هيطلب الباسورد الجديد */
+  try{__spwStore(st,nps)}catch(e){}
   try{const au=__authGet();if(au&&au.currentUser)au.currentUser.updatePassword(nps).catch(function(){})}catch(e){}
   alert('اتغيرت كلمة السر ✅ — استخدم الجديدة في الدخول من دلوقتي');
 }
