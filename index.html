@@ -2889,7 +2889,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2026-12-31.280000';
+const BUILD='2026-12-31.282000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4263,8 +4263,9 @@ function render(){
   /* 2026-12-31.245000: شاشة الأكواد لحساب المحطة بس */
   try{var __dc=document.querySelector('button[data-tab="codes"]');if(__dc)__dc.style.display=(typeof __canCodes==='function'&&__canCodes())?'':'none'}catch(e){}
   try{var __ds=document.querySelector('button[data-tab="secrets"]');if(__ds)__ds.style.display=__vaultOwner()?'':'none'}catch(e){}
+  try{var __dv=document.querySelector('button[data-tab="vault"]');if(__dv)__dv.style.display=(typeof __canCodes==='function'&&__canCodes())?'':'none'}catch(e){}
   try{if(tab==='devs'&&!__mainOwner())tab='home'}catch(e){}
-  try{if(tab==='vault'&&!(typeof __isMainAcct==='function'&&__isMainAcct()))tab='home'}catch(e){}
+  try{if(tab==='vault'&&!(typeof __canCodes==='function'&&__canCodes()))tab='home'}catch(e){}
   try{if(tab==='codes'&&!(typeof __canCodes==='function'&&__canCodes()))tab='home'}catch(e){}
   try{if(tab==='secrets'&&!__vaultOwner())tab='home'}catch(e){}
   try{
@@ -10696,15 +10697,26 @@ window.__codeRole=__codeRole;
 function __codeDel(code){
   return new Promise(function(res){
     try{
-      if(!__mainOwner())return res({ok:false,msg:'حذف الأكواد لصاحب المحطة بس'});
+      /* 2026-12-31.281000: صاحب الخزنة بس، والكود لازم يكون بتاع خزنته */
+      if(!(typeof __vaultOwner==='function'&&__vaultOwner()))return res({ok:false,msg:'حذف الأكواد لصاحب الخزنة بس'});
       if(!__db)return res({ok:false,msg:'مفيش اتصال بالسحابة — جرّب تاني'});
-      __db.collection('codes').doc(String(code)).delete().then(function(){
+      var __myv='';try{__myv=String(__vid()||'')}catch(e){__myv=''}
+      var __chk=__db.collection('codes').doc(String(code)).get().then(function(d){
+        if(!d||!d.exists)return {ok:false,msg:'الكود مش موجود'};
+        var o={};try{o=d.data()||{}}catch(e){o={}};
+        if(String(o.v||'')!==__myv)return {ok:false,msg:'الكود ده مش بتاع خزنتك'};
+        return {ok:true};
+      }).catch(function(){return {ok:true}});
+      __chk.then(function(ch){
+        if(!ch.ok)return res(ch);
+        __db.collection('codes').doc(String(code)).delete().then(function(){
         /* 2026-12-31.276000: بنشيله من الفهرس خالص بدل ما نعلّمه «غير متصل» */
         var a=__codeIdx().filter(function(x){return String(x.c)!==String(code)});
         __put('codesidx',JSON.stringify(a));
         var st=window.__codeStat||{};st[code]=false;window.__codeStat=st;
         res({ok:true});
-      }).catch(function(e){res({ok:false,msg:'السحابة رفضت الحذف — '+(e&&e.code?e.code:'')})});
+        }).catch(function(e){res({ok:false,msg:'السحابة رفضت الحذف — '+(e&&e.code?e.code:'')})});
+      });
     }catch(e){res({ok:false,msg:'حصلت مشكلة — جرّب تاني'})}
   });
 }
@@ -10903,8 +10915,8 @@ function __ownNmFix(){
   }catch(e){}
 }
 function vaultTab(){
-  /* 2026-12-31.247000: لحساب المحطة بس */
-  if(!(typeof __isMainAcct==='function'&&__isMainAcct()))return '';
+  /* 2026-12-31.281000: صاحب أي خزنة */
+  if(!(typeof __canCodes==='function'&&__canCodes()))return '';
   var __in=__isVaultAcct();
   var h='';
   h+='<div class="b-lead">'+(__in?'كود الخزنة بيدخل صاحبه على نفس بياناتك، وكل واحد له كلمة سر لوحده محدش يشوفها.':'كود الخزنة بيدخل صاحبه على بيانات المحطة نفسها، وكل واحد له كلمة سر لوحده محدش يشوفها.')+'</div>';
@@ -15795,12 +15807,15 @@ function __isMainAcct(){
 function __canCodes(){
   try{
     if(typeof __isMainAcct==='function'&&__isMainAcct())return true;
-    var em=String(__authEmail()||'');if(!em)return false;
-    var lp=String(em.split('@')[0]||'');
-    if(lp.indexOf('.')>=0)return false;                 /* حسابات المحطات والأكواد */
     var v=String(__vid()||'');
-    if(!/^u/.test(v))return false;
-    return __vOwnHas(v)||String(window.__bossOK||'')===v;
+    /* 2026-12-31.281000: صاحب أي خزنة يعمل أكواد لخزنته — مش حساب المحطة الأساسي بس */
+    if(/^st[1-8]$/.test(v))return (typeof __ownerAcct==='function')&&__ownerAcct();   /* صاحب المحطة، مش عضو */
+    if(/^u/.test(v)){
+      var uid='';try{var __au=__authGet();uid=(__au&&__au.currentUser)?String(__au.currentUser.uid||''):''}catch(e){uid=''}
+      /* خزنته هو بس — العضو اللي داخل بكود على خزنة حد تاني مايعملش أكواد */
+      return !!(uid&&v===('u'+uid));
+    }
+    return false;
   }catch(e){return false}
 }
 window.__canCodes=__canCodes;
@@ -15978,8 +15993,8 @@ window.__signup=function(){
     const IN='width:100%;margin-top:9px;padding:11px;border-radius:11px;border:1px solid #E4ECE9;font:inherit;font-size:14px;background:#fff;color:#0c1a17;text-align:center';
     const o=document.createElement('div');o.id='suOv';o.className='impov';
     o.innerHTML='<div class="impbox" style="max-width:360px"><b>إنشاء حساب جديد</b>'
-      +'<div style="font-size:12px;color:#6E857A;line-height:1.8;margin-top:6px">حسابك بإيميلك — محطة خاصة بيك، وبياناتك تبدأ فاضية ومحدش غيرك يشوفها. تفعيل الحساب بكود من '+__ownerName()+' أو بتأكيد إيميلك — أي واحدة تكفي.</div>'
-      +'<input id="suCode" type="text" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="off" placeholder="كود التفعيل (٦ أرقام)" style="'+IN+'">'
+      +'<div style="font-size:12px;color:#6E857A;line-height:1.8;margin-top:6px">حسابك بإيميلك — خزنة خاصة بيك، وبياناتك تبدأ فاضية ومحدش غيرك يشوفها. تدخل على طول من غير كود. الكود تحت اختياري بس لو صاحب خزنة بعتلك واحد تدخل على خزنته.</div>'
+      +'<input id="suCode" type="text" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="off" placeholder="كود من صاحب خزنة (اختياري)" style="'+IN+'">'
       +'<input id="suMail" type="email" dir="ltr" autocomplete="email" placeholder="الإيميل" style="'+IN+'">'
       +'<input id="suPw" type="password" autocomplete="new-password" placeholder="كلمة السر (٦ حروف على الأقل)" style="'+IN+'">'
       +'<input id="suPw2" type="password" autocomplete="new-password" placeholder="تأكيد كلمة السر" style="'+IN+'">'
@@ -16251,6 +16266,9 @@ window.__showPending=function(){
 function __actOK(){try{return localStorage.getItem('__actOK')==='1'}catch(e){return false}}
 window.__actOK=__actOK;
 function __needGate(){
+  /* 2026-12-31.282000: محمد طلب إن أي حد يعمل حساب بإيميل يدخل على طول —
+     من غير كود تفعيل ومن غير استناد لموافقة حد. كل حساب إيميل ليه خزنة لوحده. */
+  return false;
   try{
     var au=__authGet();var u=au&&au.currentUser;if(!u)return false;
     if(u.emailVerified)return false;
