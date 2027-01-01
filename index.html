@@ -3269,9 +3269,42 @@ const __q=new Map();let __qt=null;
 /* 2027-01-01.314000: مستند اليوم قيمة واحدة، فأي جهاز بيرفع يوم ناقص كان بيمسح خانات جهاز تاني.
    الدمج هنا في اتجاه واحد آمن: اتحاد المفاتيح، المحلي بيكسب في مفاتيحه،
    وأي خانة موجودة في السحابة ومش موجودة محليًا (أو محليًا فاضية) بتفضل زي ما هي. */
+/* 2027-01-01.336000 (بند ٤): الأوزان وتعريف القطيع كانوا «آخر كتابة تكسب» —
+   دلوقتي بيدخلوا نفس دمج اليوم/الشهر، وflocks بيتدمجوا بالقطيع (id/no) مش بالكتلة. */
+function __mergeFlocks(co,lo,fallback){
+  try{
+    if(!Array.isArray(co)||!Array.isArray(lo))return fallback;
+    var key=function(f){return String((f&&(f.id!==undefined?f.id:(f.no!==undefined?f.no:'')))||'')};
+    var out=co.slice(),idx={};
+    out.forEach(function(f,i){var k2=key(f);if(k2)idx[k2]=i});
+    lo.forEach(function(f){
+      var k2=key(f);if(!k2)return;
+      if(idx[k2]===undefined){out.push(f);idx[k2]=out.length-1;return}
+      var cur=out[idx[k2]],m={};
+      Object.keys(cur||{}).forEach(function(x){m[x]=cur[x]});
+      Object.keys(f||{}).forEach(function(x){
+        var lv=f[x];
+        if((lv===undefined||lv===null||String(lv).trim()==='')&&m[x]!==undefined&&String(m[x]).trim()!=='')return;
+        if(m[x]===undefined||String(m[x])==='')m[x]=lv;
+      });
+      out[idx[k2]]=m;
+    });
+    return JSON.stringify(out);
+  }catch(e){return fallback}
+}
 function __mergeVal(k,cv,v){
   try{
-    if(!/^(day|mon):/.test(String(k)))return __cv(v);
+    var __K=String(k);
+    if(__K==='flocks'){
+      if(typeof v!=='string'||v.charAt(0)!=='[')return __cv(v);
+      if(typeof cv!=='string'||cv.charAt(0)!=='[')return __cv(v);
+      var ca=null,la=null;
+      try{ca=JSON.parse(cv)}catch(e){ca=null}
+      try{la=JSON.parse(v)}catch(e){la=null}
+      if(!Array.isArray(ca)||!Array.isArray(la))return __cv(v);
+      return __mergeFlocks(ca,la,v);
+    }
+    if(!/^(day|mon|wts):/.test(__K)&&__K!=='birdTypes')return __cv(v);
     if(typeof v!=='string'||v.charAt(0)!=='{')return __cv(v);
     if(typeof cv!=='string'||cv.charAt(0)!=='{')return __cv(v);
     var co=JSON.parse(cv),lo=JSON.parse(v);
@@ -3293,6 +3326,25 @@ function __mergeVal(k,cv,v){
     return JSON.stringify(out);
   }catch(e){return __cv(v)}
 }
+/* 2027-01-01.336000 (بند ٨): علامات الحذف القديمة بتتنضف — أي علامة أقدم من ٧ أيام بتتشال،
+   والعلامات بالشكل القديم ('1' بدون وقت) بنختمها بالوقت الحالي فتنتهي بعد ٧ أيام. */
+function __delClean(){
+  try{
+    var now=Date.now(),kill=[],stamp=[];
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(!k||k.indexOf('__del:')!==0)continue;
+      var raw=String(localStorage.getItem(k)||''),t=Number(raw);
+      /* العلامة القديمة كانت '1' من غير وقت — بنختمها بالوقت الحالي فتنتهي بعد ٧ أيام من النهاردة */
+      if(raw.length<12||!isFinite(t)||t<=0){stamp.push(k);continue}
+      if(now-t>7*864e5)kill.push(k);
+    }
+    stamp.forEach(function(k){try{localStorage.setItem(k,String(now))}catch(e){}});
+    kill.forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
+    return kill.length;
+  }catch(e){return 0}
+}
+window.__delClean=__delClean;
 function __mergeDay(k,v){try{return __mergeVal(k,(window.__cloudV?window.__cloudV[k]:null),v)}catch(e){return __cv(v)}}
 window.__mergeDay=__mergeDay;window.__mergeVal=__mergeVal;
 /* 2027-01-01.314000: الكتابة على مستند اليوم لازم تكون ذرية — بنقرا من السيرفر جوه transaction
@@ -3715,7 +3767,7 @@ const __LS=new Proxy({},{
   get:function(t,p){
     if(p==='getItem')return function(k){k=String(k);return __cache.has(k)?__cache.get(k):null};
     if(p==='setItem')return function(k,v){k=String(k);v=String(v);if(window.__blockWrites&&__isDataKey(k))return;if(window.__devPendNow&&__isDataKey(k))return;try{if(window.__devOld)window.__devOld(k,__cache.has(k)?__cache.get(k):null)}catch(e){};__cache.set(k,v);__put(k,v)};
-    if(p==='removeItem')return function(k){k=String(k);try{if(__isDataKey(k))localStorage.setItem('__del:'+k,'1')}catch(e){};try{if(__isDataKey(k)&&typeof devLogAdd==='function')devLogAdd('حذف — '+__devPendName(k),{})}catch(e){};__cache.delete(k);try{window.localStorage.removeItem(k)}catch(e){};try{window.localStorage.removeItem('__src:'+k)}catch(e){}
+    if(p==='removeItem')return function(k){k=String(k);try{if(__isDataKey(k))localStorage.setItem('__del:'+k,String(Date.now()))}catch(e){};try{if(__isDataKey(k)&&typeof devLogAdd==='function')devLogAdd('حذف — '+__devPendName(k),{})}catch(e){};__cache.delete(k);try{window.localStorage.removeItem(k)}catch(e){};try{window.localStorage.removeItem('__src:'+k)}catch(e){}
       if(__col&&String(k).indexOf('member_')!==0)__coll().doc(__fid(__sk(k))).delete().catch(function(){})};
     if(p==='key')return function(i){const a=[...__cache.keys()];return i<a.length?a[i]:null};
     if(p==='length')return __cache.size;
@@ -3732,7 +3784,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.334000';
+const BUILD='2027-01-01.337000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -15865,7 +15917,7 @@ async function __go(){
           try{window.__removedN=(window.__removedN||0)+1;window.__removedLast=String(c.doc.id)+'→'+String(__k2)}catch(e){}
           /* حذف جاي من السحابة مايمسحش الجهاز من نفسه — لازم علامة حذف مقصود من نفس الجهاز */
           if(__k2!==null){
-            var __mineDel=false;try{__mineDel=String(localStorage.getItem('__del:'+__k2)||'')==='1'}catch(e){}
+            var __mineDel=false;try{__mineDel=!!String(localStorage.getItem('__del:'+__k2)||'')}catch(e){}
             if(__mineDel){try{localStorage.removeItem('__del:'+__k2)}catch(e){};if(__cache.delete(__k2))ch=true;}
             else{
               try{window.__trashPut(__k2,__cache.has(__k2)?__cache.get(__k2):null)}catch(e){}
@@ -15883,7 +15935,7 @@ async function __go(){
         if(s&&typeof s.forEach==='function')s.forEach(function(d){try{var kk2=__unsk(__lk(d.id));if(kk2!==null)__present[kk2]=1}catch(e){}});
         Object.keys(window.__cloudV||{}).forEach(function(kk3){
           if(__present[kk3])return;
-          var __mine2=false;try{__mine2=String(localStorage.getItem('__del:'+kk3)||'')==='1'}catch(e){}
+          var __mine2=false;try{__mine2=!!String(localStorage.getItem('__del:'+kk3)||'')}catch(e){}
           if(__mine2){try{localStorage.removeItem('__del:'+kk3)}catch(e){};try{__cache.delete(kk3)}catch(e){};ch=true;}
           else{
             try{window.__trashPut(kk3,__cache.has(kk3)?__cache.get(kk3):null)}catch(e){}
@@ -15903,6 +15955,7 @@ async function __go(){
         try{__aliasSeed()}catch(e){}
         try{if(typeof __bossVerify==='function')__bossVerify()}catch(e){}
         try{__memSync()}catch(e){}
+        try{__delClean()}catch(e){}
       }
       try{if(ch&&window.__devBeat)window.__devBeat(true)}catch(e){}
       if(ch&&window.__rerender)window.__rerender()})}catch(e){console.warn('snap',e)}
