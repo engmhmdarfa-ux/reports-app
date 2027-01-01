@@ -2343,7 +2343,7 @@ function __ownMbr(){
 function __ownSeed(){
   try{
     if(__isVaultAcct())return false;
-    if(typeof __isMemberAcct==='function'&&__isMemberAcct())return false;  /* 2027-01-01.309000: جهاز عضو مايكتبش علامة صاحب المحطة */
+    if(typeof __isMemberAcct==='function'&&__isMemberAcct())return false;  /* 2027-01-01.311000: جهاز عضو مايكتبش علامة صاحب المحطة */
     if(String(__curSt()||'')!=='5')return false;
     if(!window.__loaded)return false;
     var cur=__ownMbrRaw();
@@ -2926,7 +2926,7 @@ function __fbInit(){
 if(window.firebase){__fbInit()}
 else{document.addEventListener('DOMContentLoaded',__fbInit);window.addEventListener('load',__fbInit);setTimeout(__fbInit,7000)}
 const __q=new Map();let __qt=null;
-/* 2027-01-01.309000: مستند اليوم قيمة واحدة، فأي جهاز بيرفع يوم ناقص كان بيمسح خانات جهاز تاني.
+/* 2027-01-01.311000: مستند اليوم قيمة واحدة، فأي جهاز بيرفع يوم ناقص كان بيمسح خانات جهاز تاني.
    الدمج هنا في اتجاه واحد آمن: اتحاد المفاتيح، المحلي بيكسب في مفاتيحه،
    وأي خانة موجودة في السحابة ومش موجودة محليًا (أو محليًا فاضية) بتفضل زي ما هي. */
 function __mergeDay(k,v){
@@ -2976,7 +2976,7 @@ function __flush(){if(!__col||!__q.size)return;
           k:(keys||items.map(function(it){return String(it[0])})).slice(0,6),
           p:(keys||[]).slice(0,3).map(function(kk){return __cl+'/'+String(__fid(kk))})}))}catch(x){}
     try{if(window.__cloudLineUpd)window.__cloudLineUpd()}catch(x){};try{if(window.__syncLineUpd)window.__syncLineUpd()}catch(x){}};
-  /* 2027-01-01.309000: Firestore بيرفض أي حقل قيمته undefined وبيرفض الدفعة كلها —
+  /* 2027-01-01.311000: Firestore بيرفض أي حقل قيمته undefined وبيرفض الدفعة كلها —
      فبنشيل أي مفتاح قيمته undefined قبل الكتابة. */
   const __cleanV=function(v){return __cv(v)};
   const put=function(it){const b=__db.batch();b.set(__coll().doc(__fid(it[0])),{v:__cleanV(it[1]),ts:Date.now()});return b.commit()};
@@ -3008,13 +3008,14 @@ function __resend(){try{const p=JSON.parse(window.localStorage.getItem('pend')||
   if(!window.__loaded)return;
   p.forEach(function(k){if(String(k).indexOf('__')===0)return;if(__cache.has(k))__q.set(__sk(k),__cache.get(k))});
   if(__q.size){clearTimeout(__qt);__qt=setTimeout(__flush,600)}}catch(e){}}
-/* 2027-01-01.309000: إعادة رفع كل مستند على الجهاز مش موجود في السحابة أو أحدث منها.
+/* 2027-01-01.311000: إعادة رفع كل مستند على الجهاز مش موجود في السحابة أو أحدث منها.
    بعد ما رفض الدفعة كان بيمنع حفظ أيام كاملة — الخطوة دي بترفع اللي فشل. مفيش أي حساب أو تعديل أرقام. */
-/* 2027-01-01.309000: فحص أثر أرقام البيض (ok) لكل يوم في كل مصادر الجهاز — تشخيص بس، مفيش تعديل */
+/* 2027-01-01.311000: فحص أثر أرقام البيض (ok) لكل يوم في كل مصادر الجهاز — تشخيص بس، مفيش تعديل */
 function __eggTrace(){
   var isod=function(x){return new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
   var days=[];for(var i=0;i<4;i++){var dt=new Date();dt.setDate(dt.getDate()-i);days.push(isod(dt))}
-  var res={};days.forEach(function(d){res[d]={mem:0,bk7:0,auto:0,bk:0,eg:0,egl:0}});
+  var res={};days.forEach(function(d){res[d]={mem:0,bk7:0,auto:0,bk:0,eg:0,egl:0,eg7:0,egauto:0,egbk:0}});
+  var cntE=function(o){var n=0;if(!o||typeof o!=='object')return 0;Object.keys(o).forEach(function(k){if(/^r3_egg_/.test(k)){var v=o[k];if(v!==undefined&&v!==null&&String(v)!=='')n++}});return n};
   var cnt=function(o){var n=0;if(!o||typeof o!=='object')return 0;Object.keys(o).forEach(function(k){if(/^ok[A-H]$/.test(k)){var v=o[k];if(v!==undefined&&v!==null&&String(v)!=='')n++}});return n};
   var from=function(raw,key){try{var j=JSON.parse(raw);var dd=(j&&j.data)?j.data[key]:null;if(!dd)return null;return (typeof dd==='string')?JSON.parse(dd):dd}catch(e){return null}};
   days.forEach(function(d){
@@ -3023,18 +3024,18 @@ function __eggTrace(){
     Object.keys(o).forEach(function(k){if(/^r3_egg_/.test(k))res[d].eg++});
   });
   try{var raw=localStorage.getItem('autobk:last');
-    if(raw)days.forEach(function(d){res[d].auto=cnt(from(raw,'day:'+d))})}catch(e){}
+    if(raw)days.forEach(function(d){var o3=from(raw,'day:'+d);res[d].auto=cnt(o3);res[d].egauto=cntE(o3)})}catch(e){}
   try{var idx=JSON.parse(localStorage.getItem('__bk7idx')||'[]');
     if(Array.isArray(idx))idx.forEach(function(dd){var raw=localStorage.getItem('__bk7:'+dd);if(!raw)return;
-      days.forEach(function(d){var v=cnt(from(raw,'day:'+d));if(v>res[d].bk7)res[d].bk7=v})})}catch(e){}
-  try{days.forEach(function(d){var raw=__cache.get('bk:'+d);if(raw)res[d].bk=cnt(from(raw,'day:'+d))})}catch(e){}
+      days.forEach(function(d){var o3=from(raw,'day:'+d);var v=cnt(o3);if(v>res[d].bk7)res[d].bk7=v;var e3=cntE(o3);if(e3>res[d].eg7)res[d].eg7=e3})})}catch(e){}
+  try{days.forEach(function(d){var raw=__cache.get('bk:'+d);if(raw){var o3=from(raw,'day:'+d);res[d].bk=cnt(o3);res[d].egbk=cntE(o3)}})}catch(e){}
   try{days.forEach(function(d){var raw=localStorage.getItem('eglast:'+d);if(!raw)return;
     try{var o2=JSON.parse(raw);Object.keys(o2).forEach(function(k){if(/^r3_egg_/.test(k))res[d].egl++})}catch(e){}})}catch(e){}
   window.__eggTraceRes=res;
-  return days.map(function(d){var r=res[d];return d.slice(5)+': ذاكرة'+r.mem+' bk7:'+r.bk7+' auto:'+r.auto+' سحابة:'+r.bk+' جمعات:'+r.eg}).join('  ');
+  return days.map(function(d){var r=res[d];return d.slice(5)+': ذاكرة'+r.mem+'/'+r.eg+' bk7:'+r.bk7+'/'+r.eg7+' auto:'+r.auto+'/'+r.egauto+' سحابة:'+r.bk+'/'+r.egbk}).join('  ');
 }
 window.__eggTrace=__eggTrace;
-/* 2027-01-01.309000: استرجاع أرقام البيض من نسخ آخر ٧ أيام — معاينة الأول، وبعدين بموافقة صاحبه.
+/* 2027-01-01.311000: استرجاع أرقام البيض من نسخ آخر ٧ أيام — معاينة الأول، وبعدين بموافقة صاحبه.
    دمج مش استبدال: مايمسحش أي خانة موجودة. */
 var EGRE=/^(ok|small|bad|dbl|br|sp)[A-H]$/;
 function __egRecPlan(){
@@ -3055,10 +3056,37 @@ function __egRecPlan(){
       var o=null;try{o=JSON.parse(data[k])}catch(e){o=null}
       if(!o||typeof o!=='object')return;
       var add={};
-      Object.keys(o).forEach(function(f){if(EGRE.test(f)){var v=o[f];if(v!==undefined&&v!==null&&String(v).trim()!=='')add[f]=String(v)}});
+      Object.keys(o).forEach(function(f){
+        if(f==='a')return;
+        var v=o[f];
+        if(v===undefined||v===null||String(v).trim()==='')return;
+        if(typeof v==='object')return;
+        add[f]=String(v);
+      });
       if(Object.keys(add).length)best[d]=add;
     });
   });
+  /* 2027-01-01.311000: مصادر إضافية للجمعات — اللقطة المحلية eglast والنسخة المحفوظة egsave */
+  var addFrom=function(d,o){
+    if(!o||typeof o!=='object')return;
+    if(!best[d])best[d]={};
+    Object.keys(o).forEach(function(f){
+      if(f==='a'||best[d][f]!==undefined)return;
+      var v=o[f];if(v===undefined||v===null||String(v).trim()==='')return;
+      if(typeof v==='object')return;
+      best[d][f]=String(v);
+    });
+  };
+  try{
+    var egDays={};
+    Object.keys(best).forEach(function(d){egDays[d]=1});
+    try{var sl=JSON.parse(localStorage.getItem('egsaved')||'[]');if(Array.isArray(sl))sl.forEach(function(d){egDays[String(d)]=1})}catch(e){}
+    Object.keys(egDays).forEach(function(d){
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>today)return;
+      try{var r1=localStorage.getItem('eglast:'+d);if(r1)addFrom(d,JSON.parse(r1))}catch(e){}
+      try{var r2=localStorage.getItem('egsave:'+d);if(r2)addFrom(d,JSON.parse(r2))}catch(e){}
+    });
+  }catch(e){}
   var plan=[];
   Object.keys(best).sort().forEach(function(d){
     var cur={};try{cur=load(d)||{}}catch(e){cur={}}
@@ -3079,7 +3107,14 @@ function __egSelInit(p){
   var sel=window.__egRecSel||{};
   p.forEach(function(x){
     if(!sel[x.d]||typeof sel[x.d]!=='object')sel[x.d]={};
-    x.diff.forEach(function(y){if(sel[x.d][y.f]===undefined)sel[x.d][y.f]=true});
+    x.diff.forEach(function(y){
+      if(sel[x.d][y.f]!==undefined)return;
+      /* 2027-01-01.311000: كسر (br) وتالف (sp) مش داخلين افتراضيًا — طلب محمد */
+      if(/^(br|sp)[A-H]$/.test(y.f)){sel[x.d][y.f]=false;return}
+      /* أي خانة موجودة بقيمة مختلفة في الذاكرة: مش داخل افتراضيًا عشان ما نكتبش فوق أحدث */
+      if(y.old!==''){sel[x.d][y.f]=false;return}
+      sel[x.d][y.f]=true;
+    });
   });
   window.__egRecSel=sel;return sel;
 }
@@ -3104,6 +3139,15 @@ function __egRecApply(){
   return {n:n,d:dd};
 }
 window.__egRecApply=__egRecApply;
+function __egFam(f){
+  if(/^(ok|small|bad|dbl|br|sp)[A-H]$/.test(f))return 'التقسيمة';
+  if(/^r3_egg_/.test(f))return 'الجمعات';
+  if(/^(birds|males|kg|gram)[A-H]$/.test(f))return 'الأعداد والعلف';
+  if(/^r1_/.test(f))return 'عينة الأسبوع';
+  return 'أخرى';
+}
+window.__egFam=__egFam;
+var __egFamOrder=['التقسيمة','الجمعات','الأعداد والعلف','عينة الأسبوع','أخرى'];
 function __egRecHtml(p,err){
   var box=function(inner,col){return '<div style="margin-top:8px;font-size:12px;line-height:1.95;color:'+(col||'#214332')+'">'+inner+'</div>'};
   if(err)return box('<b>خطأ في المعاينة:</b> <span dir="ltr">'+String((err&&err.message)||err)+'</span><br><span style="color:#6E857A">في __egRecPlan</span>','#E24137');
@@ -3116,15 +3160,23 @@ function __egRecHtml(p,err){
     var on=!!(sel[d]&&sel[d][y.f]);
     return '<button data-egrec="t" data-d="'+d+'" data-f="'+y.f+'" dir="ltr" style="margin:3px 3px 0 0;padding:5px 9px;border-radius:10px;border:1px solid '+(on?'#1f8a5b':'#c9d3cd')+';background:'+(on?'#1f8a5b':'#ffffff')+';color:'+(on?'#fff':'#8a9a91')+';font-weight:800;font-size:11.5px;text-decoration:'+(on?'none':'line-through')+'">'+y.f+'='+y.v+(y.old?'<span style="opacity:.75;font-weight:600"> (كان '+y.old+')</span>':'')+'</button>';
   };
-  var html='<div style="font-size:11.5px;color:#6E857A;margin-top:8px">دوس على أي خانة عشان تشيلها أو ترجّعها. اللي مختار بس هو اللي هيتكتب.</div>';
+  var html='<div style="font-size:11.5px;color:#6E857A;margin-top:8px">دوس على أي خانة عشان تشيلها أو ترجّعها. اللي مختار بس هو اللي هيتكتب. «كسر» و«تالف» مش داخلين افتراضيًا، وأي خانة ليها قيمة مختلفة عندك مش داخلة افتراضيًا كمان.</div>';
   p.forEach(function(x){
-    var on=x.diff.filter(function(y){return sel[x.d]&&sel[x.d][y.f]}).length;
-    html+='<div style="margin-top:10px;border-top:1px solid #e6ece8;padding-top:8px">'
+    html+='<div style="margin-top:12px;border-top:1px solid #e6ece8;padding-top:8px">'
       +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
       +'<b dir="ltr" style="font-size:12.5px;color:#214332">'+x.d+'</b>'
-      +'<span style="font-size:11.5px;color:#6E857A">داخل '+on+' من '+x.diff.length+'</span>'
       +'<button data-egrec="day" data-d="'+x.d+'" style="margin-inline-start:auto;padding:4px 10px;border:1px solid #214332;border-radius:10px;background:#fff;color:#214332;font-weight:800;font-size:11px">اليوم كله</button>'
-      +'</div><div style="margin-top:2px">'+x.diff.map(function(y){return chip(x.d,y)}).join('')+'</div></div>';
+      +'</div>';
+    var fams={};
+    x.diff.forEach(function(y){var f=__egFam(y.f);(fams[f]=fams[f]||[]).push(y)});
+    __egFamOrder.forEach(function(f){
+      var arr=fams[f];if(!arr||!arr.length)return;
+      var on=arr.filter(function(y){return sel[x.d]&&sel[x.d][y.f]}).length;
+      html+='<details '+(f==='التقسيمة'||f==='الجمعات'?'open':'')+' style="margin-top:8px">'
+        +'<summary style="cursor:pointer;font-size:12px;font-weight:800;color:#214332;padding:4px 0">'+f+': '+arr.length+' خانة · داخل '+on+'</summary>'
+        +'<div style="margin-top:2px">'+arr.map(function(y){return chip(x.d,y)}).join('')+'</div></details>';
+    });
+    html+='</div>';
   });
   html+='<div style="display:flex;gap:8px;margin-top:12px">'
     +'<button data-egrec="apply" '+(total?'':'disabled')+' style="flex:1;padding:11px;border:0;border-radius:12px;background:'+(total?'#1f8a5b':'#c9d3cd')+';color:#fff;font-weight:900;font-size:12.5px">استرجع اللي مختار ('+total+')</button>'
@@ -3186,7 +3238,7 @@ function __reconcile(){
         if(k.indexOf('__')===0)return;
         if(!__isDataKey(k))return;
         var lv=__cache.get(k);
-        if(__blank(lv))return;                       /* 2027-01-01.309000: ممنوع نرفع قيمة فاضية فوق السحابة */
+        if(__blank(lv))return;                       /* 2027-01-01.311000: ممنوع نرفع قيمة فاضية فوق السحابة */
         if(__shrinks(k,lv))return;                   /* ولا نرفع قيمة أقل من اللي في السحابة */
         if(!(k in window.__cloudV)){q.push(k);return}
         var cv=window.__cloudV[k];
@@ -3249,7 +3301,7 @@ function __acctGuard(){
 }
 window.__acctGuard=__acctGuard;
 var __memSyncT=null;
-/* 2027-01-01.309000: أي قيمة undefined بترفض الدفعة كلها في Firestore — فبنتأكد إنها ماتوصلش أصلًا */
+/* 2027-01-01.311000: أي قيمة undefined بترفض الدفعة كلها في Firestore — فبنتأكد إنها ماتوصلش أصلًا */
 function __cv(v){if(v===undefined||v===null)return '';try{if(typeof v!=='string')return String(v)}catch(e){return ''}return v}
 function __put(k,v){if(v===undefined||v===null)v='';try{if(typeof __kickedWatch==='function')__kickedWatch()}catch(e){}
 if(String(k).indexOf('member_')===0){clearTimeout(__memSyncT);__memSyncT=setTimeout(function(){try{__memSync()}catch(e){}},900)}
@@ -3287,7 +3339,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.309000';
+const BUILD='2027-01-01.311000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4696,7 +4748,7 @@ function render(){
   try{var __cfA=curFl();if(__cfA&&__cfA.bd){var __k='age:'+satOf(iso(new Date()));var __w=__bdWeek(__cfA.bd);if(__w&&String(window.localStorage.getItem(__k)||'')!==String(__w)){__put(__k,__w)}var __ae=$('age');if(__ae&&__w&&document.activeElement!==__ae)__ae.value=__w}}catch(e){}
   const date=$('date').value,d=load(date);
   $('day').textContent=new Date(date+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'});
-  /* 2027-01-01.309000: بنسجّل مفاتيح شاشة اليوم اللي بتترسم فعلًا على الجهاز ده */
+  /* 2027-01-01.311000: بنسجّل مفاتيح شاشة اليوم اللي بتترسم فعلًا على الجهاز ده */
   try{setTimeout(function(){try{
     if(tab!=='day')return;
     var el=document.getElementById('view')||document.body;
