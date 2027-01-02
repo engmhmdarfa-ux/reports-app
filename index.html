@@ -3739,7 +3739,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.374000';
+const BUILD='2027-01-02.375000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -5593,7 +5593,9 @@ function render(){
   const w=week(),age=ageOf(w[0].k);
   if($('wk'))$('wk').style.display=(tab=='eggs'||tab=='devs'||tab=='leaves'||tab=='vault'||tab=='codes'||tab=='secrets')?'none':'';
   /* 2027-01-02.372000: سطر «عمر القطيع بالأسبوع» في الهيدر مالوش لازمة في «حول» — ومكانه هناك كان بيركب على الكلام */
-  try{var __ageRowEl=document.getElementById('ageRow');if(__ageRowEl)__ageRowEl.style.display=(tab=='about')?'none':'flex'}catch(e){}
+  /* 2027-01-02.375000: سطر «عمر القطيع بالأسبوع» بيتخفي في شاشات الأدوات كلها — طلب محمد */
+  try{var __TOOLTAB={about:1,addons:1,devs:1,leaves:1,rev:1,db:1,std:1,refs:1,vault:1,secrets:1,codes:1,learn:1,upd:1};
+    var __ageRowEl=document.getElementById('ageRow');if(__ageRowEl)__ageRowEl.style.display=__TOOLTAB[tab]?'none':'flex'}catch(e){}
   try{if($('bldTag'))$('bldTag').textContent='نسخة .'+((String(BUILD).match(/(\d{6})$/)||[String(BUILD)])[0])}catch(e){}
   /* 2026-12-31.215000: على شاشة الأوزان السطر بيبقى مضغوط في سطر واحد */
   if(tab==='wts'){
@@ -5691,6 +5693,13 @@ function render(){
         for(let i=0;i<arr.length;i++){const raw=ls.reduce((a,l)=>a+num(arr[i].data[pre+l]),0);if(raw){
           return ls.reduce((a,l)=>a+num(arr[i].data[pre+l]),0)}}
         return 0};
+      /* 2027-01-02.375000: صفوف النفوق والفرزة في الأسبوعي بتتجمع من خانات الأيام نفسها.
+         نفوق إناث = مجموع r1_fd_ · نفوق ذكور = مجموع r1_md_ · مباع = مجموع r1_fs_ / r1_ms_ فقط.
+         (عنابر السباكينج مالهاش علاقة بالأسبوعي) */
+      const sumDays=pre=>w.reduce((a,x)=>a+ls.reduce((b2,l)=>b2+num(x.data[pre+l]),0),0);
+      const mortSumF=sumDays('r1_fd_'),mortSumM=sumDays('r1_md_');
+      const cullSumF=sumDays('r1_fs_'),cullSumM=sumDays('r1_ms_');
+      const anyStored=pre=>w.some(x=>ls.some(l=>{const v=x.data[pre+l];return v!==undefined&&v!==null&&String(v).trim()!==''}));
       let startF=scan('r1_f_');
       let startM=0;{for(let i=0;i<w.length;i++){const v=wkMaleStart(w[i].data,ls,w[i].k);if(v){startM=v;break}}}
       let endF=scan('r1_fr_',1),endM=scan('r1_mr_',1);
@@ -5698,7 +5707,11 @@ function render(){
       /* 2027-01-02.349000: End Week بياخد من «رصيد» (r1_fr_) اليوم بس.
          قبل كده لو مفيش رصيد محفوظ كان بيسقط على عدد الطيور (birds) فيطلع رقم أكبر من المرحل
          ويطلع نفوق بالسالب. دلوقتي: مفيش رصيد → End = Start، وممنوع End > Start من غير استلام مسجّل. */
-      if(!endF&&!endM){endF=startF;endM=startM}
+      /* 2027-01-02.375000: لو الأسبوع مفيهوش رصيد محفوظ (r1_fr_) خالص — زي ما بيحصل لما اليوم يتفتح
+         من السحابة والرصيد مش مرفوع — بنحسب النهاية = المرحل − النفوق − المباع بدل ما ناخد المرحل نفسه.
+         قبل كده كان End = Start بالحرف فالنفوق يطلع صفر. */
+      if(!anyStored('r1_fr_'))endF=Math.max(0,startF-mortSumF-cullSumF);
+      if(!anyStored('r1_mr_'))endM=Math.max(0,startM-mortSumM-cullSumM);
       try{
         const __rec=pre=>w.reduce((a,x)=>a+ls.reduce((b2,l)=>b2+num(x.data[pre+l]),0),0);
         const __recF=__rec('r1_in_'),__recM=__rec('r1_mn_');
@@ -5723,6 +5736,7 @@ function render(){
         cumFF+=__fF;cumFM+=__fM;cumFeed+=__fF+__fM}
       return{n,ls,g,st,eggs,hatch,start,end,days,cum,init,feedWeek,gram,cumFeed,
         startF,startM,endF,endM,initF,initM,feedF,feedM,gramF,gramM,cumFF,cumFM,
+        mortSumF,mortSumM,cullSumF,cullSumM,
         /* 2027-01-02.349000: ممنوع نفوق بالسالب — لو الرصيد أكبر من المرحل مفيش نفوق، مش نفوق سالب */
         mortF:Math.max(0,startF-endF),mortM:Math.max(0,startM-endM),
         mortPctF:endF?Math.max(0,startF-endF)/endF*100:0,mortPctM:endM?Math.max(0,startM-endM)/endM*100:0,
@@ -5820,8 +5834,8 @@ function render(){
           ['No. Of Bird Started With',o=>smI(o),''],
           ['Age - Days',o=>{const __w=num(wkNo(w[0].k));if(!__w)return '';const __a=(__w-1)*7+1,__b=__a+6;return '<span class="agedrg">'+__a+' ← '+__b+'</span>'},''],
           ['No. Of Birds Start Week',o=>pc('start',o,n0(o.startF),n0(o.startM)),''],
-          ['Mortality',o=>pc('mort',o,n0(o.mortF),n0(o.mortM)),'tot'],
-          ['Culls',o=>sm('culls',o),''],
+          ['Mortality',o=>pc('mort',o,n0(o.mortSumF),n0(o.mortSumM)),'tot'],
+          ['Culls',o=>pc('culls',o,n0(o.cullSumF),n0(o.cullSumM)),''],
           ['Selection And Sex Error',o=>sm('sexerr',o),''],
           ['No. Of Birds End Week',o=>pc('endb',o,n0(o.endF),n0(o.endM)),'tot'],
           ['% Mortality Birds End Week',o=>pc('mortpct',o,d1(o.mortPctF),d1(o.mortPctM)),''],
@@ -15246,9 +15260,14 @@ window.__adRun=function(what){
       rd.onload=function(){try{const j=JSON.parse(String(rd.result||'{}'));const data=j.data||j;const ks=Object.keys(data);
         if(!ks.length){toast('الملف فاضي');return}
         if(!confirm('استرجاع '+ks.length+' مفتاح؟ ده هيستبدل البيانات الحالية.'))return;
-        ks.forEach(k=>{try{localStorage.setItem(k,String(data[k]))}catch(e){}});
-        try{__adPush({d:dk,k:'bulk:restore',o:'',n:'استرجاع '+ks.length+' مفتاح من ملف'})}catch(e){}
-        toast('تم الاسترجاع — هيعيد التحميل');setTimeout(function(){location.reload()},900)}catch(e){toast('الملف مش صالح')}};
+        /* 2027-01-02.375000: صورة الوضع قبل الاسترجاع، ومفتاح undefined مش بيتكتب، والرفع للسحابة قبل إعادة التحميل */
+        try{bkUndoSet('رجوع عن الاسترجاع من ملف')}catch(e){}
+        let __n=0;ks.forEach(k=>{const __kk=String(k||'').trim();if(!__kk||__kk==='undefined'||__kk==='null')return;
+          try{if(typeof __isDataKey==='function'&&!__isDataKey(__kk))return}catch(e){}
+          try{localStorage.setItem(__kk,String(data[k]));__n++}catch(e){}});
+        try{__adPush({d:dk,k:'bulk:restore',o:'',n:'استرجاع '+__n+' مفتاح من ملف'})}catch(e){}
+        try{__flush()}catch(e){}
+        toast('تم الاسترجاع ('+__n+' مفتاح) — هيعيد التحميل');setTimeout(function(){location.reload()},1600)}catch(e){toast('الملف مش صالح')}};
       rd.readAsText(f)};return;
   }
   if(what==='fillprev'){
@@ -15607,13 +15626,18 @@ document.addEventListener('input',e=>{if(e.target.dataset&&(e.target.dataset.fnp
   if(e.target.id=='date'){if(e.target.value)render();return}
   if(e.target.id=='age'){try{localStorage.setItem('age:'+week()[0].k,e.target.value)}catch(x){}if(tab=='week')render();else sheet();return}
   if(e.target.id==='cumStart'){if(cumLocked()||cumSavedNow())return;var __o=loadCumOpen();__o._a=String(e.target.value||'');saveCumOpen(__o);try{render()}catch(x){};return}
-  const date=$('date').value,d=load(date);d[e.target.dataset.k]=e.target.value;
+  /* 2027-01-02.375000: أي خانة من غير data-k كانت بتكتب مفتاح اسمه «undefined» في مستند اليوم */
+  const __dk=(e.target.dataset&&e.target.dataset.k)||'';
+  if(!__dk){live();try{sheet()}catch(__e2){};return}
+  const date=$('date').value,d=load(date);d[__dk]=e.target.value;
   try{localStorage.setItem('day:'+date,JSON.stringify(d))}catch(x){}
   if(feedStable()&&FEEDRE.test(String(e.target.dataset.k||''))){
     week().map(x=>x.k).forEach(dk=>{if(dk===date)return;const dd=load(dk);dd[e.target.dataset.k]=e.target.value;delete dd['u1_'+String(e.target.dataset.k).replace(/^r1_/,'')];
       try{localStorage.setItem('day:'+dk,JSON.stringify(dd))}catch(x){}});}
   if(String(e.target.dataset.k||'').startsWith('r1_'))syncR1(date);
   if(String(e.target.dataset.k||'').startsWith('r1_fco_'))refreshFeedTotals();
+  /* 2027-01-02.375000: نفوق/مباع — الرصيد يتحدث في نفس اللحظة (birdRoll) ويترفع للسحابة */
+  if(/^r1_(fd|fs|md|ms|mdn|mdo|msn|mso)_/.test(String(e.target.dataset.k||''))){try{refreshBirds();__put('day:'+date,localStorage.getItem('day:'+date))}catch(__x){}}
   live();try{if(!(document.activeElement&&(document.activeElement.tagName==='INPUT'||document.activeElement.tagName==='TEXTAREA')&&document.activeElement.closest&&document.activeElement.closest('#sheet,#view')))sheet()}catch(__e){}});
 $('date').value=iso(new Date());render();
 /* نسخة احتياطية */
@@ -15621,7 +15645,12 @@ const BKSET=['flocks','curFlock','birdsInit','birdTypes','flockMode','cumOpen','
 const BKNEXT=k=>/^(day|age|mon|wts):/.test(k)||BKSET.indexOf(k)>=0;
 const BK=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(BKNEXT(k))o[k]=localStorage.getItem(k)}return o};
 function bkOut(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,data:BK()})],{type:'application/json'}));a.download='station-'+iso(new Date())+'.json';a.click();try{window.localStorage.setItem('bkAutoAt',iso(new Date()))}catch(e){}setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-function bkIn(f){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result),d=o.data||o;let n=0;Object.keys(d).forEach(k=>{if(BKNEXT(k)){localStorage.setItem(k,d[k]);n++}});render();alert('تم استرجاع '+n+' سجل')}catch(e){alert('الملف مش سليم')}};r.readAsText(f)}
+function bkIn(f){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result),d=o.data||o;
+  /* 2027-01-02.375000: صورة الوضع قبل الاسترجاع + منع مفتاح undefined + الرفع للسحابة */
+  try{bkUndoSet('رجوع عن الاسترجاع من ملف')}catch(e){}
+  let n=0;Object.keys(d).forEach(k=>{const kk=String(k||'').trim();if(!kk||kk==='undefined'||kk==='null')return;if(!BKNEXT(kk))return;try{localStorage.setItem(kk,d[k]);n++}catch(e){}});
+  try{__flush()}catch(e){}
+  render();alert('تم استرجاع '+n+' سجل')}catch(e){alert('الملف مش سليم')}};r.readAsText(f)}
 /* ---- نسخة احتياطية أسبوعية تلقائية ---- */
 const BKAT='bkAutoAt',BKLST='autobk:last',BKTRYAT='bkTryAt';
 function bkAge(){try{const l=window.localStorage.getItem(BKAT);if(!l)return 9999;const t=new Date(l+'T00:00:00').getTime();if(isNaN(t))return 9999;return Math.floor((Date.now()-t)/864e5)}catch(e){return 9999}}
