@@ -3610,7 +3610,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.360000';
+const BUILD='2027-01-02.361000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -5083,26 +5083,39 @@ function __revs(){try{var a=JSON.parse(__RD('reviews')||'[]');return (a&&a.lengt
 function __revSave(a){try{__put('reviews',JSON.stringify(a||[]))}catch(e){}}
 function homeRevCard(){
   var dk=String($('date').value||'');
-  var a=__revs().filter(function(r){return String(r.d||'')===dk});
-  var n=a.length;
-  var rows=a.slice(0,2).map(function(r){
-    return '<div class="hrevN"><span class="hrevT">✓</span> '+safe(r.n||'—')+' <span class="hrevS">('+(String(r.s||'')==='مجدول'?'مجدول':'راجع النهاردة')+')</span></div>';
+  var seen={},rows=[];
+  function push(n,s2){
+    n=String(n||'').trim();if(!n||seen[n])return;seen[n]=1;rows.push({n:n,s:s2});
+  }
+  /* 2027-01-02.361000: الكارت بيتغذى أوتوماتيك من الإجازات — مين راجع النهاردة ومين راجع بكرة */
+  try{lvBackToday().forEach(function(r){push(r&&r.n,'راجع النهاردة')})}catch(e){}
+  try{lvReturning().forEach(function(r){push(r&&r.n,'راجع بكرة')})}catch(e){}
+  /* وبعدين الإضافات اليدوية اللي محمد بيكتبها من «المزيد ← مراجعات وزيارات» */
+  try{
+    __revs().filter(function(r){return String(r.d||'')===dk}).forEach(function(r){
+      push(r&&r.n,(String(r.s||'')==='مجدول'?'مجدول':'راجع النهاردة'));
+    });
+  }catch(e){}
+  var n=rows.length;
+  var rowsH=rows.slice(0,2).map(function(r){
+    return '<div class="hrevN"><span class="hrevT">✓</span> '+safe(r.n)+' <span class="hrevS">('+safe(r.s)+')</span></div>';
   }).join('');
   return '<div class="card hrev">'
     +'<div class="hrevH"><span>مراجعات اليوم</span>'+__clipIco()+'</div>'
-    +'<div class="hrevBig">'+(n?(n+' مراجعة'):'مفيش مراجعات')+'</div>'
-    +rows
+    +'<div class="hrevBig">'+(n?(n+' مراجعة'):'مفيش مراجعات النهاردة')+'</div>'
+    +rowsH
     +(n>2?'<div class="hrevMore">و'+(n-2)+' كمان</div>':'')
-    +(!n?'<div class="hrevEmpty">ضيف من «المزيد ← مراجعات وزيارات»</div>':'')
+    +(n?'':'<div class="hrevEmpty">مفيش حد راجع من إجازة النهاردة ولا بكرة</div>')
   +'</div>';
 }
+
 var __revEdit=null;
 function revTab(){
   var dk=String($('date').value||'');
   var all=__revs().slice().sort(function(x,y){return String(y.d||'').localeCompare(String(x.d||''))});
   var e=null;
   if(__revEdit){for(var i=0;i<all.length;i++){if(String(all[i].id)===String(__revEdit)){e=all[i];break}}}
-  var h='<div class="card"><b>مراجعات وزيارات</b><small style="display:block;margin-top:6px">اكتب الاسم والنوع والحالة. كارت «مراجعات اليوم» في الرئيسية بيوري اللي تاريخه نفس اليوم المختار.</small></div>';
+  var h='<div class="card"><b>مراجعات وزيارات</b><small style="display:block;margin-top:6px">الكارت في الرئيسية بياخد أوتوماتيك اللي راجع من إجازة النهاردة وبكرة. الشاشة دي لإضافة أي حاجة تانية بإيدك.</small></div>';
   h+='<div class="card"><b>'+(e?'تعديل مراجعة':'إضافة مراجعة')+'</b>'
     +'<div class="frow"><label>الاسم</label><input id="rvName" value="'+(e?safe(e.n||''):'')+'" placeholder="مثال: أحمد محمود"></div>'
     +'<div class="frow"><label>النوع</label><select id="rvType">'+['مراجعة','زيارة'].map(function(t){return '<option'+(e&&String(e.t)===t?' selected':'')+'>'+t+'</option>'}).join('')+'</select></div>'
