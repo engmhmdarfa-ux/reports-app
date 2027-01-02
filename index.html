@@ -3610,7 +3610,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.353000';
+const BUILD='2027-01-02.354000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -20728,6 +20728,67 @@ function check(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',check);else check();
 setTimeout(function(){try{check()}catch(e){}},0);
 window.__gateCheck=check;
+})();
+</script>
+</body>
+<style id="s354000">
+/* 2027-01-02.354000: صف عنوان ثابت لجداول التقارير (اليومي ١ و٢ والأسبوعي) — يتزامن رأسي وأفقي */
+#stkHead{position:fixed;top:0;left:0;right:0;z-index:9998;overflow:hidden;display:none;background:var(--card);box-shadow:0 3px 0 rgba(15,58,47,.16)}
+#stkHead .stkWrap{position:absolute;top:0;left:0;will-change:transform}
+#stkHead table{border-collapse:collapse;table-layout:fixed;margin:0}
+.scroll.stkOn>table>thead{visibility:hidden}
+</style>
+<script id="js354000">
+(function(){
+  var bar=null,box=null,raf=0,key='',tick=0;
+  function isRep(t){return !!(t&&t.tagName==='TABLE'&&(t.classList.contains('drep')||t.classList.contains('rep')))}
+  function pick(){
+    var bxs=document.querySelectorAll('.scroll');
+    for(var i=0;i<bxs.length;i++){
+      var bx=bxs[i];if(!isRep(bx.firstElementChild))continue;
+      var r=bx.getBoundingClientRect();
+      if(r.bottom>0&&r.top<window.innerHeight)return bx;
+    }
+    return null;
+  }
+  function off(){if(box)box.classList.remove('stkOn');box=null;key='';if(bar)bar.style.display='none'}
+  function build(bx){
+    var tbl=bx.firstElementChild,th=tbl.tHead;if(!th)return false;
+    if(!bar){bar=document.createElement('div');bar.id='stkHead';document.body.appendChild(bar)}
+    var wrap=document.createElement('div');wrap.className='stkWrap';
+    var ct=tbl.cloneNode(false);ct.removeAttribute('id');ct.style.width=tbl.offsetWidth+'px';ct.style.tableLayout='fixed';
+    var ch=th.cloneNode(true);
+    var src=th.rows[0]?th.rows[0].cells:[],dst=ch.rows[0]?ch.rows[0].cells:[];
+    for(var i=0;i<dst.length&&i<src.length;i++){dst[i].style.width=src[i].offsetWidth+'px';dst[i].style.boxSizing='border-box'}
+    ct.appendChild(ch);wrap.appendChild(ct);bar.innerHTML='';bar.appendChild(wrap);
+    bar.style.height=th.offsetHeight+'px';
+    return true;
+  }
+  function sync(){
+    raf=0;
+    var bx=pick();
+    if(!bx)return off();
+    var tbl=bx.firstElementChild,th=tbl.tHead;if(!th)return off();
+    var rt=th.getBoundingClientRect(),rb=bx.getBoundingClientRect();
+    if(!(rt.bottom<=0&&rb.bottom>th.offsetHeight))return off();
+    var k=tbl.offsetWidth+'|'+th.offsetHeight+'|'+th.rows.length+'|'+tbl.rows.length;
+    if(box!==bx||k!==key){if(box&&box!==bx)box.classList.remove('stkOn');box=bx;key=k;build(bx)}
+    box.classList.add('stkOn');
+    bar.style.display='block';
+    var w=bar.firstElementChild;
+    if(w){
+      w.style.transform='translateX(0px)';
+      var ct=w.firstElementChild;
+      var tr=tbl.getBoundingClientRect(),cr=ct.getBoundingClientRect();
+      w.style.transform='translateX('+(tr.left-cr.left)+'px)';
+    }
+  }
+  function req(){if(!raf)raf=requestAnimationFrame(sync)}
+  window.addEventListener('scroll',req,{passive:true});
+  window.addEventListener('resize',req);
+  document.addEventListener('scroll',req,true);
+  setInterval(function(){tick++;if(box&&tick%3===0){key='';req()}},700);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',req);else req();
 })();
 </script>
 </body>
