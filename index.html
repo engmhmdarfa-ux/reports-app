@@ -3610,7 +3610,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.354000';
+const BUILD='2027-01-02.355000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -20732,15 +20732,14 @@ window.__gateCheck=check;
 </script>
 </body>
 <style id="s354000">
-/* 2027-01-02.354000: صف عنوان ثابت لجداول التقارير (اليومي ١ و٢ والأسبوعي) — يتزامن رأسي وأفقي */
+/* 2027-01-02.355000: صفوف عنوان ثابتة لجداول التقارير (اليومي ١ و٢ والأسبوعي) — كل صفوف العنوان مع بعض، بتتزامن رأسي وأفقي */
 #stkHead{position:fixed;top:0;left:0;right:0;z-index:9998;overflow:hidden;display:none;background:var(--card);box-shadow:0 3px 0 rgba(15,58,47,.16)}
 #stkHead .stkWrap{position:absolute;top:0;left:0;will-change:transform}
 #stkHead table{border-collapse:collapse;table-layout:fixed;margin:0}
-.scroll.stkOn>table>thead{visibility:hidden}
 </style>
 <script id="js354000">
 (function(){
-  var bar=null,box=null,raf=0,key='',tick=0;
+  var bar=null,box=null,raf=0,key='',hidden=[],tick=0;
   function isRep(t){return !!(t&&t.tagName==='TABLE'&&(t.classList.contains('drep')||t.classList.contains('rep')))}
   function pick(){
     var bxs=document.querySelectorAll('.scroll');
@@ -20751,29 +20750,57 @@ window.__gateCheck=check;
     }
     return null;
   }
-  function off(){if(box)box.classList.remove('stkOn');box=null;key='';if(bar)bar.style.display='none'}
+  function headRows(tbl){
+    var out=[],th=tbl.tHead;
+    if(th){for(var i=0;i<th.rows.length;i++)out.push(th.rows[i]);return out}
+    var rs=tbl.rows;
+    for(var j=0;j<rs.length;j++){
+      var r=rs[j],par=r.parentNode;
+      if(par&&par.tagName==='THEAD'){out.push(r);continue}
+      if(!par||(par!==tbl&&par.tagName!=='TBODY'))break;
+      var n=0,allTh=true;
+      for(var k=0;k<r.cells.length;k++){if(r.cells[k].tagName!=='TH'){allTh=false;break}n++}
+      if(!allTh||!n)break;
+      out.push(r);
+    }
+    return out;
+  }
+  function unhide(){for(var i=0;i<hidden.length;i++){try{hidden[i].style.visibility=''}catch(e){}}hidden=[]}
+  function off(){unhide();box=null;key='';if(bar)bar.style.display='none'}
   function build(bx){
-    var tbl=bx.firstElementChild,th=tbl.tHead;if(!th)return false;
+    var tbl=bx.firstElementChild,rows=headRows(tbl);
+    if(!rows.length)return false;
     if(!bar){bar=document.createElement('div');bar.id='stkHead';document.body.appendChild(bar)}
     var wrap=document.createElement('div');wrap.className='stkWrap';
     var ct=tbl.cloneNode(false);ct.removeAttribute('id');ct.style.width=tbl.offsetWidth+'px';ct.style.tableLayout='fixed';
-    var ch=th.cloneNode(true);
-    var src=th.rows[0]?th.rows[0].cells:[],dst=ch.rows[0]?ch.rows[0].cells:[];
-    for(var i=0;i<dst.length&&i<src.length;i++){dst[i].style.width=src[i].offsetWidth+'px';dst[i].style.boxSizing='border-box'}
-    ct.appendChild(ch);wrap.appendChild(ct);bar.innerHTML='';bar.appendChild(wrap);
-    bar.style.height=th.offsetHeight+'px';
+    var tb=document.createElement('tbody'),h=0;
+    for(var i=0;i<rows.length;i++){
+      var cl=rows[i].cloneNode(true),src=rows[i].cells,dst=cl.cells;
+      for(var j=0;j<dst.length&&j<src.length;j++){dst[j].style.width=src[j].offsetWidth+'px';dst[j].style.boxSizing='border-box'}
+      h+=rows[i].offsetHeight;
+      tb.appendChild(cl);
+    }
+    ct.appendChild(tb);wrap.appendChild(ct);
+    bar.innerHTML='';bar.appendChild(wrap);
+    bar.style.height=h+'px';
     return true;
   }
   function sync(){
     raf=0;
     var bx=pick();
     if(!bx)return off();
-    var tbl=bx.firstElementChild,th=tbl.tHead;if(!th)return off();
-    var rt=th.getBoundingClientRect(),rb=bx.getBoundingClientRect();
-    if(!(rt.bottom<=0&&rb.bottom>th.offsetHeight))return off();
-    var k=tbl.offsetWidth+'|'+th.offsetHeight+'|'+th.rows.length+'|'+tbl.rows.length;
-    if(box!==bx||k!==key){if(box&&box!==bx)box.classList.remove('stkOn');box=bx;key=k;build(bx)}
-    box.classList.add('stkOn');
+    var tbl=bx.firstElementChild,rows=headRows(tbl);
+    if(!rows.length)return off();
+    var first=rows[0].getBoundingClientRect(),rb=bx.getBoundingClientRect();
+    var total=0;for(var i=0;i<rows.length;i++)total+=rows[i].offsetHeight;
+    if(!(first.bottom<=0&&rb.bottom>total))return off();
+    var k=tbl.offsetWidth+'|'+total+'|'+rows.length+'|'+tbl.rows.length;
+    if(box!==bx||k!==key){
+      if(box&&box!==bx)unhide();
+      box=bx;key=k;unhide();
+      build(bx);
+      for(var m=0;m<rows.length;m++){rows[m].style.visibility='hidden';hidden.push(rows[m])}
+    }
     bar.style.display='block';
     var w=bar.firstElementChild;
     if(w){
