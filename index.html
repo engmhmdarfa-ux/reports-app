@@ -3803,7 +3803,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.339000';
+const BUILD='2027-01-02.340000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -19501,8 +19501,10 @@ window.__ocrSeed=function(){
 #view .scroll{overflow-x:auto!important;-webkit-overflow-scrolling:touch}
 /* 2027-01-02.339000: جداول التقرير اليومي مالهاش سكرول رأسي جواها — الصفحة هي اللي بتتمرر،
    عشان مكان التمرير يثبت ومفيش صناديق سكرول جوه بعض */
-#repBody[data-flat="1"] .scroll{max-height:none!important}
-#repBody[data-flat="1"] .scroll thead{position:static;box-shadow:none}
+/* 2027-01-02.340000: كل شاشات التطبيق بتتمرر بالصفحة — مفيش صناديق سكرول جوه بعض.
+   قبل كده كل جدول كان ليه max-height:72vh وسكرول لوحده، والتمرير الرأسي كان بيتوه جواه. */
+#view .scroll{max-height:none!important}
+#view .scroll thead{position:static;box-shadow:none}
 
 #view .scroll>table.rep th.lbl{position:sticky;inset-inline-start:0;z-index:4;background:var(--card)}
 /* 2026-12-29.182000: قاعدة محمد — ممنوع تصغير أي مربع إدخال.
