@@ -1080,7 +1080,7 @@ setTimeout(hide,2500);
 ['pointerdown','touchstart','keydown','click'].forEach(function(ev){try{window.addEventListener(ev,hide,{passive:true,once:true})}catch(e){window.addEventListener(ev,hide,false)}});
 })();</script>
 
-<header class="top"><div><button id="menuBtn" aria-label="المزيد">⋮</button><div id="menu" class="m4" hidden><span class="m4caret"></span><button id="mSave" data-save hidden>حفظ وترحيل</button><button id="mPrint" data-print hidden>طباعة</button><div class="mtabbar"><button type="button" data-mtab="rep" class="on">تقارير</button><button type="button" data-mtab="data">بيانات</button><button type="button" data-mtab="set">إعدادات</button></div><div class="mgrp" data-grp="rep"><button data-tab="watch"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.4 9 11.4l3.4 3.4L20 7.4" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 7.4H20v4.2" fill="none" stroke="#D0A858" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>متابعة وتحليل</button><button data-tab="std"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="4.6" width="16.8" height="14.8" rx="2.2" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M3.6 9.6h16.8M9.6 9.6v9.8M15 9.6v9.8" stroke="#D0A858" stroke-width="1.6" stroke-linecap="round"/></svg></span>القياسيات</button><button data-tab="db"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.4" rx="7" ry="2.8" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M5 6.4v11.2c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6.4" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" fill="none" stroke="#D0A858" stroke-width="1.7"/></svg></span>قاعدة البيانات</button><button data-tab="refs"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.8h9.4a3.2 3.2 0 0 1 3.2 3.2v11.4H8.2A3.2 3.2 0 0 1 5 16.2z" fill="none" stroke="#214332" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.6 8.4h5.6M8.6 11.4h5.6M8.6 14.4h3.2" stroke="#D0A858" stroke-width="1.6" stroke-linecap="round"/></svg></span>مراجع</button></div><div class="mgrp" data-grp="data" hidden><button data-tab="addons"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.2" y="4.4" width="6.6" height="6.6" rx="1.6" fill="none" stroke="#214332" stroke-width="1.7"/><rect x="13.2" y="4.4" width="6.6" height="6.6" rx="1.6" fill="none" stroke="#D0A858" stroke-width="1.7"/><rect x="4.2" y="13.4" width="6.6" height="6.6" rx="1.6" fill="none" stroke="#D0A858" stroke-width="1.7"/><rect x="13.2" y="13.4" width="6.6" height="6.6" rx="1.6" fill="none" stroke="#214332" stroke-width="1.7"/></svg></span>كل الإضافات</button><button data-tab="devs"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="5.4" width="11.6" height="8.4" rx="1.8" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M9.1 13.8v3.6M6.6 17.4h5" stroke="#214332" stroke-width="1.7" stroke-linecap="round"/><rect x="16.4" y="9.2" width="4.4" height="8.2" rx="1.4" fill="none" stroke="#D0A858" stroke-width="1.7"/></svg></span>الأجهزة المتصلة</button><button data-tab="vault" id="mVault" style="display:none"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.4" y="9.6" width="15.2" height="10" rx="2" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M8 9.6V7.4a4 4 0 0 1 8 0v2.2" fill="none" stroke="#D0A858" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="14.4" r="1.3" fill="#214332"/></svg></span>الأكواد الخاصة بالخزنة</button><button data-tab="secrets" id="mSecrets" style="display:none"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.6" y="10.2" width="14.8" height="9.4" rx="2.4" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M8.2 10.2V7.6a3.8 3.8 0 0 1 7.6 0v2.6" fill="none" stroke="#D0A858" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="14.6" r="1.5" fill="#214332"/><path d="M12 16.1v1.6" stroke="#214332" stroke-width="1.7" stroke-linecap="round"/></svg></span>أرقامك السرية</button><button data-tab="codes" id="mCodes" style="display:none"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.4" y="4.4" width="15.2" height="15.2" rx="3" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M8 9.6h8M8 12.6h8M8 15.6h5" stroke="#D0A858" stroke-width="1.8" stroke-linecap="round"/></svg></span>سجل الأكواد</button><button data-tab="learn"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.6C10.4 5.3 8.3 4.7 5.4 4.9v12.2c2.9-.2 5 .4 6.6 1.7 1.6-1.3 3.7-1.9 6.6-1.7V4.9c-2.9-.2-5 .4-6.6 1.7z" fill="#FDF6E4" stroke="#214332" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.6v12.2" stroke="#214332" stroke-width="1.5"/><path d="M15.4 8.6h2.6M15.4 11.4h2.6M6 8.6h2.6M6 11.4h2.6" stroke="#D0A858" stroke-width="1.5" stroke-linecap="round"/></svg></span>تعلم</button></div><div class="mgrp" data-grp="set" hidden><button data-tab="about"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="#214332" stroke-width="1.7"/><circle cx="12" cy="8.3" r="1.15" fill="#214332"/><path d="M12 11.2v5.1" stroke="#214332" stroke-width="1.9" stroke-linecap="round"/></svg></span>حول</button><button data-tab="upd"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.6v9.2M8.6 10.6 12 14l3.4-3.4" fill="none" stroke="#214332" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.4 16.4v2.2h13.2v-2.2" fill="none" stroke="#D0A858" stroke-width="1.7" stroke-linecap="round"/></svg></span>تحديث التطبيق والملفات</button><button data-upd><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round"/><path d="M19.6 4.4v4.2h-4.2" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.5" fill="#D0A858"/></svg></span>البحث عن تحديث</button><button id="mPass" class="m4acc"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.6" cy="8.6" r="3.6" fill="none" stroke="#214332" stroke-width="1.8"/><path d="M11.2 11.2 19 19M16.4 16.4l1.9-1.9M14.1 14.1l1.9-1.9" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round"/><circle cx="8.6" cy="8.6" r="1.1" fill="#D0A858"/></svg></span>تغيير كلمة السر</button><button id="mOut" class="m4acc m4out"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 4.8H6.4a1.8 1.8 0 0 0-1.8 1.8v10.8a1.8 1.8 0 0 0 1.8 1.8h8" fill="none" stroke="#214332" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 12h7.2M16.8 8.8 20 12l-3.2 3.2" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>تسجيل الخروج</button></div><input type="file" id="bkfile" accept=".json" hidden></div><h1 id="title"></h1><div id="stChip" class="stchip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 20.4V9.6l8.4-4.8 8.4 4.8v10.8" fill="none" stroke="#D0A858" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.2 20.4v-5.2h5.6v5.2" fill="none" stroke="#D0A858" stroke-width="1.7" stroke-linejoin="round"/></svg><span id="stChipName"></span></div><div class="lkrow"><button id="mWatchTop" type="button" data-tab="watch" aria-label="متابعة وتحليل" style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin-inline-end:6px;background:#00000012;color:var(--ink);border-radius:12px;vertical-align:top"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 19.2V10.6M12 19.2V5M19 19.2v-6.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div><div id="zoomrow"><div id="zoomctl" aria-label="حجم الشاشة"><button type="button" data-zoom="out" aria-label="تصغير الشاشة">−</button><b id="zoomPct">100%</b><button type="button" data-zoom="in" aria-label="تكبير الشاشة">+</button></div></div><input type="date" id="date" aria-label="التاريخ"> <button id="prev" aria-label="اليوم السابق">▶</button> <button id="next" aria-label="اليوم التالي">◀</button> <span id="day"></span><button id="updChip" class="uchip" data-upd hidden><span class="ic">&#8635;</span>تحديث</button><br><div id="ageRow" style="display:flex;align-items:center;gap:10px;margin-top:8px;max-width:100%;overflow:hidden"><label for="age" style="color:var(--ink);font-size:13px;font-weight:800;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis">عمر القطيع بالأسبوع</label><input id="age" inputmode="numeric" style="flex:0 0 auto;width:52px;font-family:inherit;font-size:14px;font-weight:800;line-height:1.4;border:0;border-radius:10px;padding:3px 8px;background:var(--ink);color:#fff;text-align:center"></div><div id="wk" style="margin-top:6px;font-size:13px;font-weight:600"></div></div></header>
+<header class="top"><div><button id="menuBtn" aria-label="المزيد">⋮</button><div id="menu" class="m4" hidden><span class="m4caret"></span><button id="mSave" data-save hidden>حفظ وترحيل</button><button id="mPrint" data-print hidden>طباعة</button><div class="mtabbar"><button type="button" data-mtab="rep" class="on">تقارير</button><button type="button" data-mtab="data">بيانات</button><button type="button" data-mtab="set">إعدادات</button></div><div class="mgrp" data-grp="rep"><button data-tab="watch"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.4 9 11.4l3.4 3.4L20 7.4" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 7.4H20v4.2" fill="none" stroke="#D0A858" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>متابعة وتحليل</button><button data-tab="std"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="4.6" width="16.8" height="14.8" rx="2.2" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M3.6 9.6h16.8M9.6 9.6v9.8M15 9.6v9.8" stroke="#D0A858" stroke-width="1.6" stroke-linecap="round"/></svg></span>القياسيات</button><button data-tab="db"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.4" rx="7" ry="2.8" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M5 6.4v11.2c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6.4" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" fill="none" stroke="#D0A858" stroke-width="1.7"/></svg></span>قاعدة البيانات</button><button data-tab="refs"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.8h9.4a3.2 3.2 0 0 1 3.2 3.2v11.4H8.2A3.2 3.2 0 0 1 5 16.2z" fill="none" stroke="#214332" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.6 8.4h5.6M8.6 11.4h5.6M8.6 14.4h3.2" stroke="#D0A858" stroke-width="1.6" stroke-linecap="round"/></svg></span>مراجع</button></div><div class="mgrp" data-grp="data" hidden><button data-tab="rev"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.2" y="4.6" width="13.6" height="16.2" rx="2.6" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M9 4.6V3.6a1.4 1.4 0 0 1 1.4-1.4h3.2A1.4 1.4 0 0 1 15 3.6v1" fill="none" stroke="#214332" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 10.2h6M9 13.6h6M9 17h3.6" stroke="#D0A858" stroke-width="1.7" stroke-linecap="round"/></svg></span>مراجعات وزيارات</button><button data-tab="addons"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.2" y="4.4" width="6.6" height="6.6" rx="1.6" fill="none" stroke="#214332" stroke-width="1.7"/><rect x="13.2" y="4.4" width="6.6" height="6.6" rx="1.6" fill="none" stroke="#D0A858" stroke-width="1.7"/><rect x="4.2" y="13.4" width="6.6" height="6.6" rx="1.6" fill="none" stroke="#D0A858" stroke-width="1.7"/><rect x="13.2" y="13.4" width="6.6" height="6.6" rx="1.6" fill="none" stroke="#214332" stroke-width="1.7"/></svg></span>كل الإضافات</button><button data-tab="devs"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="5.4" width="11.6" height="8.4" rx="1.8" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M9.1 13.8v3.6M6.6 17.4h5" stroke="#214332" stroke-width="1.7" stroke-linecap="round"/><rect x="16.4" y="9.2" width="4.4" height="8.2" rx="1.4" fill="none" stroke="#D0A858" stroke-width="1.7"/></svg></span>الأجهزة المتصلة</button><button data-tab="vault" id="mVault" style="display:none"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.4" y="9.6" width="15.2" height="10" rx="2" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M8 9.6V7.4a4 4 0 0 1 8 0v2.2" fill="none" stroke="#D0A858" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="14.4" r="1.3" fill="#214332"/></svg></span>الأكواد الخاصة بالخزنة</button><button data-tab="secrets" id="mSecrets" style="display:none"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.6" y="10.2" width="14.8" height="9.4" rx="2.4" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M8.2 10.2V7.6a3.8 3.8 0 0 1 7.6 0v2.6" fill="none" stroke="#D0A858" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="14.6" r="1.5" fill="#214332"/><path d="M12 16.1v1.6" stroke="#214332" stroke-width="1.7" stroke-linecap="round"/></svg></span>أرقامك السرية</button><button data-tab="codes" id="mCodes" style="display:none"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.4" y="4.4" width="15.2" height="15.2" rx="3" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M8 9.6h8M8 12.6h8M8 15.6h5" stroke="#D0A858" stroke-width="1.8" stroke-linecap="round"/></svg></span>سجل الأكواد</button><button data-tab="learn"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.6C10.4 5.3 8.3 4.7 5.4 4.9v12.2c2.9-.2 5 .4 6.6 1.7 1.6-1.3 3.7-1.9 6.6-1.7V4.9c-2.9-.2-5 .4-6.6 1.7z" fill="#FDF6E4" stroke="#214332" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.6v12.2" stroke="#214332" stroke-width="1.5"/><path d="M15.4 8.6h2.6M15.4 11.4h2.6M6 8.6h2.6M6 11.4h2.6" stroke="#D0A858" stroke-width="1.5" stroke-linecap="round"/></svg></span>تعلم</button></div><div class="mgrp" data-grp="set" hidden><button data-tab="about"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="#214332" stroke-width="1.7"/><circle cx="12" cy="8.3" r="1.15" fill="#214332"/><path d="M12 11.2v5.1" stroke="#214332" stroke-width="1.9" stroke-linecap="round"/></svg></span>حول</button><button data-tab="upd"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.6v9.2M8.6 10.6 12 14l3.4-3.4" fill="none" stroke="#214332" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.4 16.4v2.2h13.2v-2.2" fill="none" stroke="#D0A858" stroke-width="1.7" stroke-linecap="round"/></svg></span>تحديث التطبيق والملفات</button><button data-upd><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round"/><path d="M19.6 4.4v4.2h-4.2" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.5" fill="#D0A858"/></svg></span>البحث عن تحديث</button><button id="mPass" class="m4acc"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.6" cy="8.6" r="3.6" fill="none" stroke="#214332" stroke-width="1.8"/><path d="M11.2 11.2 19 19M16.4 16.4l1.9-1.9M14.1 14.1l1.9-1.9" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round"/><circle cx="8.6" cy="8.6" r="1.1" fill="#D0A858"/></svg></span>تغيير كلمة السر</button><button id="mOut" class="m4acc m4out"><span class="m4i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 4.8H6.4a1.8 1.8 0 0 0-1.8 1.8v10.8a1.8 1.8 0 0 0 1.8 1.8h8" fill="none" stroke="#214332" stroke-width="1.7" stroke-linecap="round"/><path d="M12.6 12h7.2M16.8 8.8 20 12l-3.2 3.2" fill="none" stroke="#214332" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>تسجيل الخروج</button></div><input type="file" id="bkfile" accept=".json" hidden></div><h1 id="title"></h1><div id="stChip" class="stchip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 20.4V9.6l8.4-4.8 8.4 4.8v10.8" fill="none" stroke="#D0A858" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.2 20.4v-5.2h5.6v5.2" fill="none" stroke="#D0A858" stroke-width="1.7" stroke-linejoin="round"/></svg><span id="stChipName"></span></div><div class="lkrow"><button id="mWatchTop" type="button" data-tab="watch" aria-label="متابعة وتحليل" style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin-inline-end:6px;background:#00000012;color:var(--ink);border-radius:12px;vertical-align:top"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 19.2V10.6M12 19.2V5M19 19.2v-6.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div><div id="zoomrow"><div id="zoomctl" aria-label="حجم الشاشة"><button type="button" data-zoom="out" aria-label="تصغير الشاشة">−</button><b id="zoomPct">100%</b><button type="button" data-zoom="in" aria-label="تكبير الشاشة">+</button></div></div><input type="date" id="date" aria-label="التاريخ"> <button id="prev" aria-label="اليوم السابق">▶</button> <button id="next" aria-label="اليوم التالي">◀</button> <span id="day"></span><button id="updChip" class="uchip" data-upd hidden><span class="ic">&#8635;</span>تحديث</button><br><div id="ageRow" style="display:flex;align-items:center;gap:10px;margin-top:8px;max-width:100%;overflow:hidden"><label for="age" style="color:var(--ink);font-size:13px;font-weight:800;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis">عمر القطيع بالأسبوع</label><input id="age" inputmode="numeric" style="flex:0 0 auto;width:52px;font-family:inherit;font-size:14px;font-weight:800;line-height:1.4;border:0;border-radius:10px;padding:3px 8px;background:var(--ink);color:#fff;text-align:center"></div><div id="wk" style="margin-top:6px;font-size:13px;font-weight:600"></div></div></header>
 <style id="lgDesign3">
 /* ===== 2027-01-01.290000: شاشة دخول جديدة (هيدر أخضر برسمة + شيت أبيض) — تصميم ٣ اللي محمد اختاره ===== */
 #login{flex-direction:column;background:#fff;padding:0;align-items:stretch;justify-content:flex-start;overflow:hidden}
@@ -1159,7 +1159,7 @@ body:has(#login[style*="flex"]) #vmBtn,body:has(#login[style*="flex"]) #__micFab
 </div></div>
 
 <div id="updStrip" hidden><span class="usic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.4v9.4M8.4 10.6 12 14.2l3.6-3.6" fill="none" stroke="#FDF6E4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 16.6v2.6h12.8v-2.6" fill="none" stroke="#FDF6E4" stroke-width="2" stroke-linecap="round"/></svg></span><span class="ustx"><b id="usNew">نسخة جديدة</b> <span id="usDot">·</span> <i id="usHave"></i></span><button id="usGo" class="usgo" type="button">تحديث</button><button id="usLater" class="uslater" type="button">مش دلوقتي</button></div><main id="view"></main>
-<nav id="tabbar" aria-label="التنقل"><button id="mHome" type="button" data-tab="home" aria-label="الرئيسية"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4.5 9.6h15v9.9c0 1.2-.98 2.2-2.2 2.2H6.7a2.2 2.2 0 0 1-2.2-2.2z" fill="#FBF0DC"/><path d="M10.7 2.9a1.9 1.9 0 0 1 2.6 0l8.5 7.1c.7.58.29 1.7-.6 1.7H2.8c-.89 0-1.3-1.12-.6-1.7z" fill="#4F46E5"/><path d="M10.2 15.1h3.6c.44 0 .8.36.8.8v5.8h-5.2v-5.8c0-.44.36-.8.8-.8z" fill="#E9A93A"/><rect x="6.1" y="12.1" width="2.3" height="2.3" rx="0.8" opacity=".85" fill="#E9A93A"/><rect x="15.6" y="12.1" width="2.3" height="2.3" rx="0.8" opacity=".85" fill="#E9A93A"/></svg><span>الرئيسية</span></button><button id="mDay" type="button" data-tab="day" aria-label="يومي"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="3.9" y="3.1" width="17" height="5.9" rx="2.1" fill="#FBF0DC"/><rect x="7.1" y="3.1" width="13.8" height="5.9" rx="2.1" fill="#E9A93A"/><rect x="3.4" y="9.15" width="17" height="5.9" rx="2.1" fill="#FBF0DC"/><rect x="6.6" y="9.15" width="13.8" height="5.9" rx="2.1" fill="#E9A93A"/><rect x="2.9" y="15.2" width="17" height="5.9" rx="2.1" fill="#FBF0DC"/><rect x="6.1" y="15.2" width="13.8" height="5.9" rx="2.1" fill="#4F46E5"/><rect x="15.4" y="5.2" width="3.3" height="1.4" rx="0.7" opacity=".95" fill="#FFFFFF"/><rect x="14.9" y="11.3" width="3.3" height="1.4" rx="0.7" opacity=".95" fill="#FFFFFF"/><rect x="14.4" y="17.4" width="3.3" height="1.4" rx="0.7" opacity=".95" fill="#FFFFFF"/></svg><span>يومي</span></button><button id="mWk" type="button" data-tab="week" aria-label="أسبوعي"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3.4 11.9c-1.5-1.1-2.3.9-1.7 2.2.6 1.3 1.9 2.2 3.2 1.9z" fill="#D3922A"/><ellipse cx="8.7" cy="14" rx="5.9" ry="5.1" fill="#E9A93A"/><path d="M7.4 18.7v2M10.6 18.7v2" fill="none" stroke="#D3922A" stroke-width="1.5" stroke-linecap="round"/><circle cx="13.5" cy="8.5" r="3" fill="#E9A93A"/><path d="M11.5 6.1a1.05 1.05 0 0 1 1.7-.35 1.05 1.05 0 0 1 1.5-.1 1.05 1.05 0 0 1 1.35.6l.35 1.4h-5.2z" fill="#D3922A"/><path d="M16.4 8.4 18.9 9.4l-2.5 1.1z" fill="#D3922A"/><circle cx="14.5" cy="8.1" r="0.62" fill="#2A2350"/><circle cx="15.7" cy="10.9" r="0.85" fill="#D3922A"/><ellipse cx="19.2" cy="16.8" rx="3" ry="3.9" fill="#E7C489"/><ellipse cx="19.2" cy="16.2" rx="3" ry="3.9" fill="#F7DCAE"/></svg><span>أسبوعي</span></button><button id="mMon" type="button" data-tab="month" aria-label="شهري"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="6.3" y="2.7" width="1.9" height="4.1" rx="0.95" fill="#D3922A"/><rect x="15.8" y="2.7" width="1.9" height="4.1" rx="0.95" fill="#D3922A"/><rect x="2.6" y="4.9" width="18.8" height="16.4" rx="3.3" fill="#FBF0DC"/><path d="M2.6 8.2a3.3 3.3 0 0 1 3.3-3.3h12.2a3.3 3.3 0 0 1 3.3 3.3v2.9H2.6z" fill="#4F46E5"/><rect x="4.9" y="12.4" width="2.4" height="2.4" rx="0.9" fill="#4F46E5"/><rect x="8.6" y="12.4" width="2.4" height="2.4" rx="0.9" fill="#E9A93A"/><rect x="12.3" y="12.4" width="2.4" height="2.4" rx="0.9" fill="#E9A93A"/><rect x="16" y="12.4" width="2.4" height="2.4" rx="0.9" fill="#D3922A"/><rect x="4.9" y="16.2" width="2.4" height="2.4" rx="0.9" fill="#E9A93A"/><rect x="8.6" y="16.2" width="2.4" height="2.4" rx="0.9" fill="#E9A93A"/><rect x="12.3" y="16.2" width="2.4" height="2.4" rx="0.9" fill="#4F46E5"/><rect x="16" y="16.2" width="2.4" height="2.4" rx="0.9" fill="#E9A93A"/></svg><span>شهري</span></button><button id="mEggs" type="button" data-tab="eggs" aria-label="الجمعة"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 3.1c3.7 0 7 6.05 7 10.8A7 7 0 0 1 5 13.9c0-4.75 3.3-10.8 7-10.8z" fill="#E7C489"/><path d="M12 2.4c3.7 0 7 6.05 7 10.8A7 7 0 0 1 5 13.2c0-4.75 3.3-10.8 7-10.8z" fill="#F7DCAE"/><path d="M12 2.4c3.7 0 7 6.05 7 10.8A7 7 0 0 1 5 13.2c0-4.75 3.3-10.8 7-10.8z" fill="none" stroke="#E7C489" stroke-width="0.8" stroke-linecap="round"/><ellipse cx="9.2" cy="7.6" rx="1.5" ry="2.35" opacity=".9" transform="rotate(-18 9.2 7.6)" fill="#FFFFFF"/></svg><span>الجمعة</span></button><button id="mLv" type="button" data-tab="leaves" aria-label="إجازات"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M8.8 7.3V5.7A1.7 1.7 0 0 1 10.5 4h3a1.7 1.7 0 0 1 1.7 1.7v1.6" fill="none" stroke="#D3922A" stroke-width="2" stroke-linecap="round"/><rect x="2.6" y="7" width="18.8" height="13.4" rx="3.2" fill="#4F46E5"/><path d="M2.6 10.2a3.2 3.2 0 0 1 3.2-3.2h12.4a3.2 3.2 0 0 1 3.2 3.2v1.5H2.6z" fill="#6366F1"/><rect x="7.5" y="7" width="1.9" height="13.4" rx="0" fill="#E9A93A"/><rect x="14.6" y="7" width="1.9" height="13.4" rx="0" fill="#E9A93A"/><circle cx="18.2" cy="16.9" r="1.15" fill="#FBF0DC"/></svg><span>إجازات</span></button><button id="mWts" type="button" data-tab="wts" aria-label="الوزن"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="11.05" y="4.4" width="1.9" height="13.2" rx="0" fill="#4F46E5"/><circle cx="12" cy="4.3" r="1.15" fill="#E9A93A"/><rect x="3.2" y="5.9" width="17.6" height="1.9" rx="0.95" fill="#E9A93A"/><path d="M5.6 7.6v1.9M18.4 7.6v1.9" fill="none" stroke="#4F46E5" stroke-width="1.2" stroke-linecap="round"/><path d="M2.9 9.4a2.7 2.7 0 0 0 5.4 0z" fill="#E9A93A"/><path d="M15.7 9.4a2.7 2.7 0 0 0 5.4 0z" fill="#E9A93A"/><path d="M7.7 17.6h8.6l1.6 2.7a1.4 1.4 0 0 1-1.2 2.1H7.3a1.4 1.4 0 0 1-1.2-2.1z" fill="#4F46E5"/></svg><span>الوزن</span></button></nav><div id="sheet"></div><div id="load" hidden><div id="cring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#DCE5E1" stroke-width="7"/><circle id="carc" cx="50" cy="50" r="44" fill="none" stroke="#D0A858" stroke-width="7" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="276.46" transform="rotate(-90 50 50)"/></svg><b id="loadpct">0%</b></div><div id="loadtxt">بيحدّث…</div><div id="loadbar" hidden style="display:none"><i id="loadfill"></i></div><div id="loaddua"></div><div id="loadaya"></div></div><div id="toast" hidden></div><div id="updbar" hidden data-upd role="button"><span class="ic">&#8635;</span><span id="updmsg">في تحديث جديد — دوس التحديث</span></div><div id="exitbar" hidden><span>تخرج من التطبيق؟</span><button class="no" type="button">كمّل</button><button class="go" type="button">خروج</button></div>
+<nav id="tabbar" aria-label="التنقل"><button id="mHome" type="button" data-tab="home" aria-label="الرئيسية"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4.5 9.6h15v9.9c0 1.2-.98 2.2-2.2 2.2H6.7a2.2 2.2 0 0 1-2.2-2.2z" fill="#FBF0DC"/><path d="M10.7 2.9a1.9 1.9 0 0 1 2.6 0l8.5 7.1c.7.58.29 1.7-.6 1.7H2.8c-.89 0-1.3-1.12-.6-1.7z" fill="#4F46E5"/><path d="M10.2 15.1h3.6c.44 0 .8.36.8.8v5.8h-5.2v-5.8c0-.44.36-.8.8-.8z" fill="#E9A93A"/><rect x="6.1" y="12.1" width="2.3" height="2.3" rx="0.8" opacity=".85" fill="#E9A93A"/><rect x="15.6" y="12.1" width="2.3" height="2.3" rx="0.8" opacity=".85" fill="#E9A93A"/></svg><span>الرئيسية</span></button><button id="mDay" type="button" data-tab="day" aria-label="يومي"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="3.9" y="3.1" width="17" height="5.9" rx="2.1" fill="#FBF0DC"/><rect x="7.1" y="3.1" width="13.8" height="5.9" rx="2.1" fill="#E9A93A"/><rect x="3.4" y="9.15" width="17" height="5.9" rx="2.1" fill="#FBF0DC"/><rect x="6.6" y="9.15" width="13.8" height="5.9" rx="2.1" fill="#E9A93A"/><rect x="2.9" y="15.2" width="17" height="5.9" rx="2.1" fill="#FBF0DC"/><rect x="6.1" y="15.2" width="13.8" height="5.9" rx="2.1" fill="#4F46E5"/><rect x="15.4" y="5.2" width="3.3" height="1.4" rx="0.7" opacity=".95" fill="#FFFFFF"/><rect x="14.9" y="11.3" width="3.3" height="1.4" rx="0.7" opacity=".95" fill="#FFFFFF"/><rect x="14.4" y="17.4" width="3.3" height="1.4" rx="0.7" opacity=".95" fill="#FFFFFF"/></svg><span>يومي</span></button><button id="mWk" type="button" data-tab="week" aria-label="أسبوعي"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3.4 11.9c-1.5-1.1-2.3.9-1.7 2.2.6 1.3 1.9 2.2 3.2 1.9z" fill="#D3922A"/><ellipse cx="8.7" cy="14" rx="5.9" ry="5.1" fill="#E9A93A"/><path d="M7.4 18.7v2M10.6 18.7v2" fill="none" stroke="#D3922A" stroke-width="1.5" stroke-linecap="round"/><circle cx="13.5" cy="8.5" r="3" fill="#E9A93A"/><path d="M11.5 6.1a1.05 1.05 0 0 1 1.7-.35 1.05 1.05 0 0 1 1.5-.1 1.05 1.05 0 0 1 1.35.6l.35 1.4h-5.2z" fill="#D3922A"/><path d="M16.4 8.4 18.9 9.4l-2.5 1.1z" fill="#D3922A"/><circle cx="14.5" cy="8.1" r="0.62" fill="#2A2350"/><circle cx="15.7" cy="10.9" r="0.85" fill="#D3922A"/><ellipse cx="19.2" cy="16.8" rx="3" ry="3.9" fill="#E7C489"/><ellipse cx="19.2" cy="16.2" rx="3" ry="3.9" fill="#F7DCAE"/></svg><span>أسبوعي</span></button><button id="mMon" type="button" style="display:none" data-tab="month" aria-label="شهري"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="6.3" y="2.7" width="1.9" height="4.1" rx="0.95" fill="#D3922A"/><rect x="15.8" y="2.7" width="1.9" height="4.1" rx="0.95" fill="#D3922A"/><rect x="2.6" y="4.9" width="18.8" height="16.4" rx="3.3" fill="#FBF0DC"/><path d="M2.6 8.2a3.3 3.3 0 0 1 3.3-3.3h12.2a3.3 3.3 0 0 1 3.3 3.3v2.9H2.6z" fill="#4F46E5"/><rect x="4.9" y="12.4" width="2.4" height="2.4" rx="0.9" fill="#4F46E5"/><rect x="8.6" y="12.4" width="2.4" height="2.4" rx="0.9" fill="#E9A93A"/><rect x="12.3" y="12.4" width="2.4" height="2.4" rx="0.9" fill="#E9A93A"/><rect x="16" y="12.4" width="2.4" height="2.4" rx="0.9" fill="#D3922A"/><rect x="4.9" y="16.2" width="2.4" height="2.4" rx="0.9" fill="#E9A93A"/><rect x="8.6" y="16.2" width="2.4" height="2.4" rx="0.9" fill="#E9A93A"/><rect x="12.3" y="16.2" width="2.4" height="2.4" rx="0.9" fill="#4F46E5"/><rect x="16" y="16.2" width="2.4" height="2.4" rx="0.9" fill="#E9A93A"/></svg><span>شهري</span></button><button id="mEggs" type="button" data-tab="eggs" aria-label="الجمعة"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 3.1c3.7 0 7 6.05 7 10.8A7 7 0 0 1 5 13.9c0-4.75 3.3-10.8 7-10.8z" fill="#E7C489"/><path d="M12 2.4c3.7 0 7 6.05 7 10.8A7 7 0 0 1 5 13.2c0-4.75 3.3-10.8 7-10.8z" fill="#F7DCAE"/><path d="M12 2.4c3.7 0 7 6.05 7 10.8A7 7 0 0 1 5 13.2c0-4.75 3.3-10.8 7-10.8z" fill="none" stroke="#E7C489" stroke-width="0.8" stroke-linecap="round"/><ellipse cx="9.2" cy="7.6" rx="1.5" ry="2.35" opacity=".9" transform="rotate(-18 9.2 7.6)" fill="#FFFFFF"/></svg><span>الجمعة</span></button><button id="mLv" type="button" style="display:none" data-tab="leaves" aria-label="إجازات"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M8.8 7.3V5.7A1.7 1.7 0 0 1 10.5 4h3a1.7 1.7 0 0 1 1.7 1.7v1.6" fill="none" stroke="#D3922A" stroke-width="2" stroke-linecap="round"/><rect x="2.6" y="7" width="18.8" height="13.4" rx="3.2" fill="#4F46E5"/><path d="M2.6 10.2a3.2 3.2 0 0 1 3.2-3.2h12.4a3.2 3.2 0 0 1 3.2 3.2v1.5H2.6z" fill="#6366F1"/><rect x="7.5" y="7" width="1.9" height="13.4" rx="0" fill="#E9A93A"/><rect x="14.6" y="7" width="1.9" height="13.4" rx="0" fill="#E9A93A"/><circle cx="18.2" cy="16.9" r="1.15" fill="#FBF0DC"/></svg><span>إجازات</span></button><button id="mWts" type="button" style="display:none" data-tab="wts" aria-label="الوزن"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="11.05" y="4.4" width="1.9" height="13.2" rx="0" fill="#4F46E5"/><circle cx="12" cy="4.3" r="1.15" fill="#E9A93A"/><rect x="3.2" y="5.9" width="17.6" height="1.9" rx="0.95" fill="#E9A93A"/><path d="M5.6 7.6v1.9M18.4 7.6v1.9" fill="none" stroke="#4F46E5" stroke-width="1.2" stroke-linecap="round"/><path d="M2.9 9.4a2.7 2.7 0 0 0 5.4 0z" fill="#E9A93A"/><path d="M15.7 9.4a2.7 2.7 0 0 0 5.4 0z" fill="#E9A93A"/><path d="M7.7 17.6h8.6l1.6 2.7a1.4 1.4 0 0 1-1.2 2.1H7.3a1.4 1.4 0 0 1-1.2-2.1z" fill="#4F46E5"/></svg><span>الوزن</span></button><button id="mMore" type="button" aria-label="المزيد"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="4.2" y="4.4" width="6.6" height="6.6" rx="1.9" fill="#4F46E5"/><rect x="13.2" y="4.4" width="6.6" height="6.6" rx="1.9" fill="#E9A93A"/><rect x="4.2" y="13.4" width="6.6" height="6.6" rx="1.9" fill="#E9A93A"/><rect x="13.2" y="13.4" width="6.6" height="6.6" rx="1.9" fill="#4F46E5"/></svg><span>المزيد</span></button></nav><div id="sheet"></div><div id="load" hidden><div id="cring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="#DCE5E1" stroke-width="7"/><circle id="carc" cx="50" cy="50" r="44" fill="none" stroke="#D0A858" stroke-width="7" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="276.46" transform="rotate(-90 50 50)"/></svg><b id="loadpct">0%</b></div><div id="loadtxt">بيحدّث…</div><div id="loadbar" hidden style="display:none"><i id="loadfill"></i></div><div id="loaddua"></div><div id="loadaya"></div></div><div id="toast" hidden></div><div id="updbar" hidden data-upd role="button"><span class="ic">&#8635;</span><span id="updmsg">في تحديث جديد — دوس التحديث</span></div><div id="exitbar" hidden><span>تخرج من التطبيق؟</span><button class="no" type="button">كمّل</button><button class="go" type="button">خروج</button></div>
 
 <style id="refsCSS">
 
@@ -3610,7 +3610,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.358000';
+const BUILD='2027-01-02.359000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -5027,6 +5027,135 @@ function __lockApply(){
   }catch(e){}
 }
 
+/* ===== 2027-01-02.359000: دوال الشاشة الرئيسية الجديدة (لازم قبل render) ===== */
+
+/* ===== 2027-01-02.359000: الشاشة الرئيسية الجديدة — تصميم محمد ===== */
+function __pairSrc(){return 'img/flock-pair.png'}
+function __dayInWeek(){try{var d=new Date($('date').value+'T12:00');return ((d.getDay()+1)%7)+1}catch(e){return 1}}
+function __flockStatus(){
+  var warn='';
+  try{warn=String((typeof mortWarn==='function')?mortWarn():'')||''}catch(e){warn=''}
+  return warn?{t:'محتاج متابعة',c:'warn'}:{t:'✓ مستقر وطبيعي',c:'ok'};
+}
+function __lastDayWithData(){
+  try{
+    var t=new Date($('date').value+'T12:00');
+    for(var i=0;i<400;i++){
+      var k=iso(new Date(t.getTime()-i*864e5)),d=load(k),hit=false;
+      for(var j=0;j<EGG.length;j++){if(num(d[EGG[j][0]+'A'])>0){hit=true;break}}
+      if(!hit){for(var q=0;q<L.length;q++){for(var j2=0;j2<EGG.length;j2++){if(num(d[EGG[j2][0]+L[q]])>0){hit=true;break}}if(hit)break}}
+      if(hit)return k;
+    }
+  }catch(e){}
+  return '';
+}
+function __eggIco(){return '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="flex:none"><path d="M12 3.4c3.4 0 6.4 5.6 6.4 9.9A6.4 6.4 0 0 1 5.6 13.3c0-4.3 3-9.9 6.4-9.9z" fill="none" stroke="#2C4A78" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.4 8.4a3.4 3.4 0 0 1 2.2-2.2" fill="none" stroke="#D0A858" stroke-width="1.7" stroke-linecap="round"/></svg>'}
+function __clipIco(){return '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="flex:none"><rect x="5.2" y="4.6" width="13.6" height="16.2" rx="2.6" fill="none" stroke="#8A5A22" stroke-width="1.7"/><path d="M9 4.6V3.6a1.4 1.4 0 0 1 1.4-1.4h3.2A1.4 1.4 0 0 1 15 3.6v1" fill="none" stroke="#8A5A22" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 10.2h6M9 13.6h6M9 17h3.6" stroke="#D0A858" stroke-width="1.7" stroke-linecap="round"/></svg>'}
+function homeAgeCard(ageW){
+  var w=Number(ageW)||0,st=__flockStatus();
+  var pct=Math.max(3,Math.min(100,Math.round(w/64*100)));
+  var dk=String($('date').value||'');
+  var dtx=dk?(dk.slice(8,10)+'-'+dk.slice(5,7)+'-'+dk.slice(0,4)):'';
+  return '<div class="card hage">'
+    +'<div class="hageTxt">'
+      +'<div class="hageLbl">عمر القطيع:</div>'
+      +'<div class="hageBig">'+w+' أسبوع</div>'
+      +'<div class="hageBar"><i style="width:'+pct+'%"></i></div>'
+      +'<div class="hageRow"><span class="hageBd '+st.c+'">'+st.t+'</span><span class="hageDt">الأسبوع '+(w+1)+' · اليوم '+__dayInWeek()+' · '+dtx+'</span></div>'
+    +'</div>'
+    +'<div class="hageImg"><img src="'+__pairSrc()+'" alt=""></div>'
+  +'</div>';
+}
+function homeProdCard(){
+  var k=__lastDayWithData(),d=k?load(k):{};
+  var pf=k?__homeProdPct(d,F):'—';
+  var pm=k?__homeProdPct(d,M):'—';
+  return '<div class="card hprod">'
+    +'<div class="hprodH"><span>نسبة الإنتاج</span>'+__eggIco()+'</div>'
+    +'<div class="hprodRow">'
+      +'<div class="hprodC"><div class="hprodL">خط إناث</div><div class="hprodV">'+pf+'</div></div>'
+      +'<div class="hprodC"><div class="hprodL">خط ذكور</div><div class="hprodV">'+pm+'</div></div>'
+    +'</div>'
+    +'<div class="hprodF">بيض الخط ÷ رصيد إناثه — آخر يوم فيه بيانات</div>'
+  +'</div>';
+}
+function __revs(){try{var a=JSON.parse(__RD('reviews')||'[]');return (a&&a.length!==undefined)?a:[]}catch(e){return[]}}
+function __revSave(a){try{__put('reviews',JSON.stringify(a||[]))}catch(e){}}
+function homeRevCard(){
+  var dk=String($('date').value||'');
+  var a=__revs().filter(function(r){return String(r.d||'')===dk});
+  var n=a.length;
+  var rows=a.slice(0,2).map(function(r){
+    return '<div class="hrevN"><span class="hrevT">✓</span> '+safe(r.n||'—')+' <span class="hrevS">('+(String(r.s||'')==='مجدول'?'مجدول':'راجع النهاردة')+')</span></div>';
+  }).join('');
+  return '<div class="card hrev">'
+    +'<div class="hrevH"><span>مراجعات اليوم</span>'+__clipIco()+'</div>'
+    +'<div class="hrevBig">'+(n?(n+' مراجعة'):'مفيش مراجعات')+'</div>'
+    +rows
+    +(n>2?'<div class="hrevMore">و'+(n-2)+' كمان</div>':'')
+    +(!n?'<div class="hrevEmpty">ضيف من «المزيد ← مراجعات وزيارات»</div>':'')
+  +'</div>';
+}
+var __revEdit=null;
+function revTab(){
+  var dk=String($('date').value||'');
+  var all=__revs().slice().sort(function(x,y){return String(y.d||'').localeCompare(String(x.d||''))});
+  var e=null;
+  if(__revEdit){for(var i=0;i<all.length;i++){if(String(all[i].id)===String(__revEdit)){e=all[i];break}}}
+  var h='<div class="card"><b>مراجعات وزيارات</b><small style="display:block;margin-top:6px">اكتب الاسم والنوع والحالة. كارت «مراجعات اليوم» في الرئيسية بيوري اللي تاريخه نفس اليوم المختار.</small></div>';
+  h+='<div class="card"><b>'+(e?'تعديل مراجعة':'إضافة مراجعة')+'</b>'
+    +'<div class="frow"><label>الاسم</label><input id="rvName" value="'+(e?safe(e.n||''):'')+'" placeholder="مثال: أحمد محمود"></div>'
+    +'<div class="frow"><label>النوع</label><select id="rvType">'+['مراجعة','زيارة'].map(function(t){return '<option'+(e&&String(e.t)===t?' selected':'')+'>'+t+'</option>'}).join('')+'</select></div>'
+    +'<div class="frow"><label>الحالة</label><select id="rvStat">'+['جاري المتابعة','مجدول'].map(function(t){return '<option'+(e&&String(e.s)===t?' selected':'')+'>'+t+'</option>'}).join('')+'</select></div>'
+    +'<div class="frow"><label>التاريخ</label><input id="rvDate" type="date" value="'+safe(e&&e.d?e.d:dk)+'"></div>'
+    +'<div class="frow"><label>ملاحظة</label><input id="rvNote" value="'+(e?safe(e.note||''):'')+'" placeholder="اختياري"></div>'
+    +'<div style="display:flex;gap:8px;margin-top:10px">'
+      +'<button class="print" data-rvadd style="margin:0;flex:1;background:#214332;color:#D0A858">'+(e?'حفظ التعديل':'أضف')+'</button>'
+      +(e?'<button class="print" data-rvcancel style="margin:0;background:#F4FAF7;color:#214332;border:1px solid #E4ECE9">إلغاء</button>':'')
+    +'</div></div>';
+  h+='<div class="card"><b>الكل ('+all.length+')</b>';
+  if(!all.length)h+='<div style="margin-top:8px;font-size:12.5px;font-weight:700;color:#6E857A">لسه مفيش مراجعات مسجّلة.</div>';
+  all.forEach(function(r){
+    h+='<div class="rvrow"><div class="rvmain"><b>'+safe(r.n||'—')+'</b><small>'+safe(r.t||'')+' · '+safe(r.s||'')+' · '+safe(r.d||'')+(r.note?(' · '+safe(r.note)):'')+'</small></div>'
+      +'<div class="rvbtns"><button data-rvedit="'+safe(r.id)+'">تعديل</button><button data-rvdel="'+safe(r.id)+'">حذف</button></div></div>';
+  });
+  return h+'</div>';
+}
+function __rvRead(){
+  var g=function(id){var el=$(id);return el?String(el.value||'').trim():''};
+  return {n:g('rvName'),t:g('rvType'),s:g('rvStat'),d:g('rvDate'),note:g('rvNote')};
+}
+document.addEventListener('click',function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  if(t.closest('#mMore')){e.preventDefault();try{var b=$('menuBtn');if(b)b.click()}catch(x){}return}
+  if(t.closest('[data-rvcancel]')){__revEdit=null;render();return}
+  if(t.closest('[data-rvadd]')){
+    var v=__rvRead();
+    if(!v.n){try{alert('اكتب الاسم الأول')}catch(x){};return}
+    if(!v.d){try{alert('اختار التاريخ')}catch(x){};return}
+    var a=__revs();
+    if(__revEdit){
+      for(var i=0;i<a.length;i++){if(String(a[i].id)===String(__revEdit)){a[i].n=v.n;a[i].t=v.t;a[i].s=v.s;a[i].d=v.d;a[i].note=v.note;break}}
+      __revEdit=null;
+    }else{
+      a.push({id:'r'+Date.now().toString(36),n:v.n,t:v.t,s:v.s,d:v.d,note:v.note});
+    }
+    __revSave(a);render();return;
+  }
+  var ed=t.closest('[data-rvedit]');
+  if(ed){__revEdit=ed.getAttribute('data-rvedit');render();return}
+  var dl=t.closest('[data-rvdel]');
+  if(dl){
+    var id=dl.getAttribute('data-rvdel');
+    var ok=true;try{ok=confirm('تحذف المراجعة دي؟')}catch(x){ok=true}
+    if(!ok)return;
+    __revSave(__revs().filter(function(r){return String(r.id)!==String(id)}));
+    if(String(__revEdit)===String(id))__revEdit=null;
+    render();return;
+  }
+});
+
+
 function render(){
   try{if(typeof wtsayMaybeStop==='function')wtsayMaybeStop(tab)}catch(e){}
   try{if(window.__stGo){window.__stGo=0;tab='start'}}catch(e){}
@@ -5068,7 +5197,7 @@ function render(){
     var u=[];ks.forEach(function(k){if(u.indexOf(k)<0)u.push(k)});
     if(u.length)window.__dayKeys=u;
   }catch(e){}},80)}catch(e){}
-  $('title').textContent={home:'محطتي',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',learn:'تعلم',watch:'متابعة وتحليل',eggs:'سجل جمعات البيض',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',leaves:'إجازات المحطة',devs:'الأجهزة المتصلة',vault:'الأكواد الخاصة بالخزنة',codes:'سجل الأكواد',secrets:'أرقامك السرية',about:'حول',upd:'تحديث التطبيق والملفات',std:'القياسيات',refs:'مراجع',start:'تسجيل قطيعك'}[tab];
+  $('title').textContent={home:'محطتي',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',learn:'تعلم',watch:'متابعة وتحليل',eggs:'سجل جمعات البيض',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',leaves:'إجازات المحطة',devs:'الأجهزة المتصلة',vault:'الأكواد الخاصة بالخزنة',codes:'سجل الأكواد',secrets:'أرقامك السرية',about:'حول',upd:'تحديث التطبيق والملفات',std:'القياسيات',rev:'مراجعات وزيارات',refs:'مراجع',start:'تسجيل قطيعك'}[tab];
   ['mHome','mData','mDay','mWk','mFind','mMon','mEggs','mLv','mWts'].forEach((id,i)=>{const el=$(id);if(!el)return;const k=['home','data','day','week','find','month','eggs','leaves','wts'][i];el.classList.toggle('on',k==tab||(k=='week'&&tab=='wk')||(k=='home'&&tab=='hist'))});
   if(tab=='data'){
     const a=flocks(),cf=curFl(),ef=(editFl&&cf)?cf:null,vf=k=>safe(ef?(ef[k]||''):'');
@@ -5316,37 +5445,7 @@ function render(){
   var __ageDisp=(tab==='week')?(__ageShow||''):(__wdone||'');
   if(document.activeElement!=$('age'))$('age').value=__ageDisp;
   if(tab=='home'){const s=stats(d,L),t=w.map(x=>stats(x.data,L).total),max=Math.max(...t,1);
-    $('view').innerHTML=homeAya()+bkTomorrow()+wxCard()+syncLine()+flHero(d)
-      +flHome(__wdone)+homeAdds()
-      +`<div class="card w1card"><small>إنتاج الأسبوع</small>${(()=>{
-        const N=v=>v?v.toLocaleString('en-US'):'0';
-        const fs_=w.map(x=>stats(x.data,F)),ms_=w.map(x=>stats(x.data,M));
-        const ft=fs_.reduce((a,s)=>a+s.total,0),mt=ms_.reduce((a,s)=>a+s.total,0),tt=ft+mt;
-        const tv=w.map((x,i)=>fs_[i].total+ms_[i].total);
-        const ageN=num(age)||0,stF=std('f',ageN)||[],stM=std('m',ageN)||[];
-        const bF=w.map(x=>sum(x.data,'birds',F)).filter(Boolean),bM=w.map(x=>sum(x.data,'birds',M)).filter(Boolean);
-        const eF=bF.length?bF[bF.length-1]:0,eM=bM.length?bM[bM.length-1]:0;
-        const stdDay=(eF||eM)?Math.round(eF*(stF[1]||0)/100+eM*(stM[1]||0)/100):0;
-        const mx=Math.max(1,stdDay,...tv),top=mx*1.16,W=336,H=134,pad=W/14,step=W/7;
-        const px=i=>W-pad-i*step,py=v=>H-8-(v/top)*(H-28);
-        const pts=w.map((x,i)=>({x:px(i),y:py(tv[i]),v:tv[i]}));
-        const av=pts.filter(p=>p.v>0);
-        const line=av.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');
-        const area=av.length>1?line+' L'+av[av.length-1].x.toFixed(1)+' '+H+' L'+av[0].x.toFixed(1)+' '+H+' Z':'';
-        const dots=av.map(p=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.4" fill="#fff" stroke="#214332" stroke-width="2"/>`).join('');
-        const vals=av.map(p=>`<text x="${p.x.toFixed(1)}" y="${(p.y-9).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="800" fill="#214332" font-family="Cairo,sans-serif" paint-order="stroke" stroke="#fff" stroke-width="2.8" stroke-linejoin="round">${N(p.v)}</text>`).join('');
-        const sline=stdDay?`<line x1="${(W-pad).toFixed(1)}" y1="${py(stdDay).toFixed(1)}" x2="${pad.toFixed(1)}" y2="${py(stdDay).toFixed(1)}" stroke="#D0A858" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>`:'';
-        const lbl=w.map((x,i)=>{const f=fs_[i].total,m=ms_[i].total,t=f+m;
-          const pc=t?window.__n2(f/t*100)+'%':'—';
-          const gp=(stdDay&&t)?t-stdDay:null;
-          const gs=gp===null?'—':(gp>0?'+':gp<0?'\u2212':'')+N(Math.abs(gp));
-          return `<div data-day="${x.k}"><b>${pc}</b><span class="nm">${x.n}</span><span class="gp${gp>0?' up':gp<0?' dn':''}">${gs}</span></div>`}).join('');
-        return `<div class="w1big">${N(tt)}</div>
-          <div class="w1sum"><span><i class="d f"></i>إجمالي الإناث <b>${N(ft)}</b></span><span class="w1pl">+</span><span><i class="d m"></i>إجمالي الديوك <b>${N(mt)}</b></span></div>
-          <div class="w1lg"><span><i class="ln f"></i>الإنتاج الفعلي</span><span><i class="ln s"></i>القياسي <b>${stdDay?N(stdDay)+'/يوم':'—'}</b></span></div>
-          <div class="w1ch"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="إنتاج الأسبوع الفعلي مقابل القياسي"><defs><linearGradient id="w1g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#214332" stop-opacity=".20"/><stop offset="1" stop-color="#214332" stop-opacity="0"/></linearGradient></defs>${area?`<path d="${area}" fill="url(#w1g)"/>`:''}${sline}${av.length>1?`<path d="${line}" fill="none" stroke="#214332" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`:''}${dots}${vals}</svg></div>
-          <div class="w1lb">${lbl}</div>
-          <div class="w1cap">${stdDay?'النسبة = نصيب الإناث من إنتاج اليوم · الفرق = الفعلي − القياسي':'مفيش عدد طيور مسجّل للأسبوع ده، فالقياسي مش بيتحسب'}</div>`})()}</div>`+homeCards(w,age)+lrnCard()+notifHomeCard()
+    $('view').innerHTML=syncLine()+homeAgeCard(__wdone)+'<div class="hmrow">'+homeRevCard()+homeProdCard()+'</div>'+wxCard()+homeAdds()+homeAya()+'<div class="hspacer"></div>'
       }
   if(tab=='day'){
     const dtabs=[['init','الإدخالات أول مرة'],['slip','القسيمة'],['d1','تقرير يومي ١'],['d2','تقرير يومي ٢']];
@@ -5363,6 +5462,7 @@ function render(){
   try{if(tab=='day'&&(dtab=='d1'||dtab=='slip'))setTimeout(function(){try{window.__secAll()}catch(e){}},0)}catch(e){}
   try{__hdRun()}catch(e){}
   if(tab=='addons'){$('view').innerHTML=addonsPage();}
+  if(tab=='rev'){$('view').innerHTML=revTab();}
   if(tab=='leaves'){$('view').innerHTML=leaveTab();}
   if(tab=='devs'){$('view').innerHTML=devTab();try{if(window.__joinLoad)window.__joinLoad()}catch(e){}}
   document.body.classList.toggle('devsmode',tab=='devs');
@@ -20844,5 +20944,50 @@ window.__gateCheck=check;
 })();
 </script>
 </body>
+
+<style id="s359000">
+/* ===== 2027-01-02.359000: الشاشة الرئيسية الجديدة — كارت العمر بصورة القطيع + نسبة الإنتاج + مراجعات اليوم ===== */
+#view .hage{background:linear-gradient(90deg,#FDF3DC,#FCEBC9);border:1px solid #F0DFB8;display:flex;align-items:center;gap:10px}
+#view .hageTxt{flex:1 1 auto;min-width:0}
+#view .hageLbl{font-size:12px;font-weight:900;color:#7A5312}
+#view .hageBig{font-size:30px;font-weight:900;letter-spacing:-1px;line-height:1.32;margin-top:4px;color:#214332}
+#view .hageBar{height:7px;border-radius:999px;background:#EFE2C4;overflow:hidden;margin-top:8px}
+#view .hageBar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#4FA36B,#8CBF62)}
+#view .hageRow{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+#view .hageBd{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px;font-size:10.5px;font-weight:800;background:#EAF4EC;color:#1F5C3E}
+#view .hageBd.warn{background:#FBEFD9;color:#7A5312}
+#view .hageDt{font-size:9.5px;font-weight:800;color:#8A7A56}
+#view .hageImg{flex:none;display:flex;align-items:center;direction:ltr}
+#view .hageImg img{height:98px;width:auto;display:block}
+#view .hmrow{display:flex;gap:9px;margin:0 0 10px}
+#view .hmrow>.card{flex:1 1 0;min-width:0;margin-bottom:0}
+#view .hprod{background:#EEF3FB;border-color:#DCE6F6}
+#view .hprodH{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:900;color:#2C4A78}
+#view .hprodRow{display:flex;gap:6px;margin-top:6px}
+#view .hprodC{flex:1 1 0;min-width:0;background:#fff;border-radius:12px;padding:8px 6px;text-align:center}
+#view .hprodL{font-size:9.5px;font-weight:800;color:#6E857A}
+#view .hprodV{font-size:19px;font-weight:900;color:#214332;letter-spacing:-.5px;line-height:1.3}
+#view .hprodF{font-size:9px;font-weight:700;color:#6E857A;margin-top:6px;text-align:center;line-height:1.5}
+#view .hrev{background:#FDF1E6;border-color:#F3DEC8}
+#view .hrevH{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:900;color:#8A5A22}
+#view .hrevBig{font-size:26px;font-weight:900;color:#3B2B12;letter-spacing:-1px;line-height:1.35;margin-top:2px}
+#view .hrevN{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:#3B2B12;margin-top:6px;flex-wrap:wrap}
+#view .hrevT{color:#37A169}
+#view .hrevS{font-size:9.5px;color:#8A7A56;font-weight:700}
+#view .hrevMore,#view .hrevEmpty{font-size:9.5px;font-weight:700;color:#8A7A56;margin-top:6px}
+#view .rvrow{display:flex;align-items:center;gap:8px;border-top:1px solid #EFE9DA;padding:9px 0}
+#view .rvmain{flex:1 1 auto;min-width:0}
+#view .rvmain b{display:block;font-size:13px;font-weight:800;color:#214332}
+#view .rvmain small{display:block;font-size:10.5px;color:#6E857A;font-weight:700;margin-top:2px}
+#view .rvbtns{flex:none;display:flex;gap:6px}
+#view .rvbtns button{border:1px solid #E4ECE9;background:#F4FAF7;color:#214332;border-radius:9px;padding:5px 9px;font-family:inherit;font-size:11px;font-weight:800}
+#tabbar #mMon,#tabbar #mLv,#tabbar #mWts{display:none!important}
+#tabbar button span{display:block!important;font-size:10px!important;font-weight:800!important;line-height:1.1!important;white-space:nowrap;color:#2A2350}
+#tabbar button{font-size:10px!important;gap:2px!important}
+#tabbar button.on{flex:1 1 0!important;padding:0 3px!important;min-width:0!important;background:#EAF4EC!important;border-radius:14px!important}
+#tabbar button.on span{color:#1F5C3E!important}
+#view .hspacer{height:92px}
+</style>
+
 </body>
 </html>
