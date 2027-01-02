@@ -3271,21 +3271,40 @@ const __q=new Map();let __qt=null;
    وأي خانة موجودة في السحابة ومش موجودة محليًا (أو محليًا فاضية) بتفضل زي ما هي. */
 /* 2027-01-01.336000 (بند ٤): الأوزان وتعريف القطيع كانوا «آخر كتابة تكسب» —
    دلوقتي بيدخلوا نفس دمج اليوم/الشهر، وflocks بيتدمجوا بالقطيع (id/no) مش بالكتلة. */
-function __mergeFlocks(co,lo,fallback){
+function __mergeFlocks(co,lo,fallback,k){
   try{
     if(!Array.isArray(co)||!Array.isArray(lo))return fallback;
-    var key=function(f){return String((f&&(f.id!==undefined?f.id:(f.no!==undefined?f.no:'')))||'')};
+    /* 2027-01-02.338000: المفتاح رقم القطيع (no) — لأن رقم القطيع هو اللي التطبيق بيستخدمه،
+       وبعض الأجهزة القديمة عندها نفس القطيع من غير id فكان بيتكرر ويضاعف أرقام الرئيسية. */
+    var key=function(f){
+      if(!f||typeof f!=='object')return '';
+      var n=(f.no!==undefined&&String(f.no).trim()!=='')?String(f.no).trim():'';
+      if(n)return 'n:'+n;
+      if(f.id!==undefined&&String(f.id).trim()!=='')return 'i:'+String(f.id).trim();
+      return '';
+    };
+    var seenA=null;
+    try{
+      var sv=(k&&window.__cloudV)?window.__cloudV[k]:null;
+      if(typeof sv==='string'&&sv.charAt(0)==='[')seenA=JSON.parse(sv);
+    }catch(e){seenA=null}
+    var seenBy={};
+    (Array.isArray(seenA)?seenA:[]).forEach(function(f){var k2=key(f);if(k2)seenBy[k2]=f});
     var out=co.slice(),idx={};
     out.forEach(function(f,i){var k2=key(f);if(k2)idx[k2]=i});
     lo.forEach(function(f){
       var k2=key(f);if(!k2)return;
       if(idx[k2]===undefined){out.push(f);idx[k2]=out.length-1;return}
-      var cur=out[idx[k2]],m={};
-      Object.keys(cur||{}).forEach(function(x){m[x]=cur[x]});
-      Object.keys(f||{}).forEach(function(x){
+      var cur=out[idx[k2]]||{},m={};
+      Object.keys(cur).forEach(function(x){m[x]=cur[x]});
+      var sn=seenBy[k2]||null;
+      Object.keys(f).forEach(function(x){
         var lv=f[x];
-        if((lv===undefined||lv===null||String(lv).trim()==='')&&m[x]!==undefined&&String(m[x]).trim()!=='')return;
-        if(m[x]===undefined||String(m[x])==='')m[x]=lv;
+        var empty=(lv===undefined||lv===null||String(lv).trim()==='');
+        if(empty&&m[x]!==undefined&&String(m[x]).trim()!=='')return;              /* فاضي مايمسحش مليان */
+        /* السيرفر يكسب بس لو اتغيّر بعد آخر snapshot عندنا — غير كده تعديل الجهاز هو الأحدث */
+        if(sn&&Object.prototype.hasOwnProperty.call(cur,x)&&Object.prototype.hasOwnProperty.call(sn,x)&&String(cur[x])!==String(sn[x]))return;
+        if(m[x]===undefined||String(m[x])===''||!empty)m[x]=lv;
       });
       out[idx[k2]]=m;
     });
@@ -3302,7 +3321,7 @@ function __mergeVal(k,cv,v){
       try{ca=JSON.parse(cv)}catch(e){ca=null}
       try{la=JSON.parse(v)}catch(e){la=null}
       if(!Array.isArray(ca)||!Array.isArray(la))return __cv(v);
-      return __mergeFlocks(ca,la,v);
+      return __mergeFlocks(ca,la,v,__K);
     }
     if(!/^(day|mon|wts):/.test(__K)&&__K!=='birdTypes')return __cv(v);
     if(typeof v!=='string'||v.charAt(0)!=='{')return __cv(v);
@@ -3784,7 +3803,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.337000';
+const BUILD='2027-01-02.338000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -5191,6 +5210,43 @@ function __lockApply(){
   }catch(e){}
 }
 
+/* 2027-01-02.338000: render() بقى بيحافظ على مكان التمرير — قبل كده أي إعادة رسم
+   (تعديل خانة، أو وصول تحديث من السحابة) كانت بترجّع الصفحة وجداول التقرير لأولها. */
+var __renderRaw=render,__lastViewSig=null;
+function __viewSig(){try{return String(tab)+'|'+String(dtab)+'|'+String(wtab)+'|'+String($('date')?$('date').value:'')}catch(e){return ''}}
+render=function(){
+  var __sig=__viewSig(),__same=(__lastViewSig!==null&&__sig===__lastViewSig);
+  var __sy=0;try{__sy=window.scrollY||window.pageYOffset||0}catch(e){}
+  var __bx=[];try{var __ns=document.querySelectorAll('#view .scroll');for(var __i=0;__i<__ns.length;__i++)__bx.push([__ns[__i].scrollTop,__ns[__i].scrollLeft])}catch(e){}
+  try{__renderRaw()}catch(e){try{console.error('render',e)}catch(x){}}
+  __lastViewSig=__sig;
+  if(!__same){try{window.scrollTo(0,0)}catch(e){}}
+  else{
+    try{if(__sy)window.scrollTo(0,__sy)}catch(e){}
+    var __restore=function(){try{var __n2=document.querySelectorAll('#view .scroll');
+      for(var __j=0;__j<__n2.length&&__j<__bx.length;__j++){
+        if(__bx[__j][0]&&__n2[__j].scrollTop!==__bx[__j][0])__n2[__j].scrollTop=__bx[__j][0];
+        if(__bx[__j][1]&&__n2[__j].scrollLeft!==__bx[__j][1])__n2[__j].scrollLeft=__bx[__j][1];
+      }}catch(e){}};
+    __restore();
+    /* الجداول بتتبني من جديد، فممكن المتصفح يرجّع السكرول لأوله لحد ما يحسب المقاسات — بنعيد بعد فريم */
+    try{requestAnimationFrame(__restore)}catch(e){}
+    try{setTimeout(__restore,180)}catch(e){}
+  }
+};
+try{if(window.__app)window.__app.render=render}catch(e){}
+/* 2027-01-02.338000: جداول التقرير اليومي بتتحرك بالجنب مع بعض — قبل كده كل جدول كان ليه سكرول لوحده
+   فالأعمدة كانت بتختلف من جدول لجدول والهيدر يتقطع. */
+document.addEventListener('scroll',function(e){
+  var el=e.target;
+  try{
+    if(!el||!el.classList||!el.classList.contains('scroll'))return;
+    var host=el.closest?el.closest('#repBody'):null;if(!host)return;
+    if(el.__mirror)return;
+    var ls=host.querySelectorAll('.scroll');
+    for(var i=0;i<ls.length;i++){var o=ls[i];if(o===el)continue;if(o.scrollLeft===el.scrollLeft)continue;o.__mirror=1;o.scrollLeft=el.scrollLeft;o.__mirror=0}
+  }catch(x){}
+},true);
 function render(){
   try{if(typeof wtsayMaybeStop==='function')wtsayMaybeStop(tab)}catch(e){}
   try{if(window.__stGo){window.__stGo=0;tab='start'}}catch(e){}
@@ -15568,7 +15624,9 @@ async function checkUpd(){
   let rm=null;
   for(let i=0;i<5;i++){
     rm=await fetchRemote();
-    if(rm&&isNewer(rm))break;
+    /* 2027-01-02.338000: لو السيرفر رد رد سليم مفيش داعي نعيد ٥ مرات (كان بيخلي الزرار يعلّق ~١٣ ثانية
+       وبعدها يقفل على رسالة من غير أي تحديث). بنعيد بس لو الرد فشل. */
+    if(rm)break;
     if(i<4){T.textContent='جاري التحديث…';await anim(30+i*10,700);await new Promise(r=>setTimeout(r,2200))}
   }
   if(!rm){set(0);T.textContent='معرفت أكمّل التحديث — اتأكد من النت وجرب تاني';setTimeout(()=>{L.hidden=true},2500);return}
@@ -15594,6 +15652,8 @@ async function checkUpd(){
       if(__m)__m.textContent='النسخة '+(rm.build||'')+' مسجلة والملف لسه '+(__srv||'مش ظاهر')+' — دوس التحديث بعد دقيقة';
       if(__b)__b.hidden=false;
       setTimeout(()=>{L.hidden=true;set(0)},5000);
+      /* 2027-01-02.338000: بنكمل مراقبة لوحدنا — أول ما الملف الجديد يوصل بنفتحه من غير ما يدوس تاني */
+      waitServedBuild(rm.build,30,3000).then(function(__ok2){if(__ok2){try{location.replace(location.pathname+'?upd=1&v='+Date.now())}catch(x){}}});
       return;
     }
     T.textContent='تم التحديث ✅';
@@ -15606,8 +15666,10 @@ async function checkUpd(){
   }
   await anim(100,700);
   try{localStorage.setItem('filesSig',__cur)}catch(x){}
-  T.textContent='انت على أحدث نسخة ✓';
-  setTimeout(()=>{L.hidden=true;set(0)},2000);
+  /* 2027-01-02.338000: لو مفيش نسخة أحدث، الزرار كان بيقفل على رسالة ومفيش أي حاجة بتتحدّث.
+     بقى بيعمل تحديث حقيقي للصفحة، فالشاشة والأرقام بتتحدّث فعلًا. */
+  T.textContent='بنحدّث الشاشة…';
+  setTimeout(function(){try{location.replace(location.pathname+'?upd=1&v='+Date.now())}catch(x){try{location.reload()}catch(y){}}},400);
 }
 document.addEventListener('click',e=>{
   const ht=e.target&&e.target.closest;
@@ -19426,6 +19488,7 @@ window.__ocrSeed=function(){
 <style>
 /* 2026-12-29.181000: المربعات بحجمها الأصلي — اللي مش داخل الشاشة بيتحرك عليه بالجنب، مش بيتصغّر */
 #view .scroll{overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+
 #view .scroll>table.rep th.lbl{position:sticky;inset-inline-start:0;z-index:4;background:var(--card)}
 /* 2026-12-29.182000: قاعدة محمد — ممنوع تصغير أي مربع إدخال.
    لو العرض ضاق: سكرول بالجنب أو أعمدة أقل. مفيش تصغير للخانات. */
