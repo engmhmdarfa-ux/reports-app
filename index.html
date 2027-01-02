@@ -3825,7 +3825,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.344000';
+const BUILD='2027-01-02.345000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -5279,11 +5279,32 @@ window.__flDiag=function(){
   dump('LOCAL (localStorage: flocks)',loc);
   dump('CLOUD (last snapshot)',cloud);
   var cf=null;try{cf=curFl()}catch(e){}
-  var idx=-1;try{idx=(cf&&Array.isArray(loc))?loc.indexOf(cf):-1}catch(e){}
+  var idx=-1;try{
+    if(cf&&Array.isArray(loc)){
+      var cj=JSON.stringify(cf);
+      for(var i0=0;i0<loc.length;i0++){if(JSON.stringify(loc[i0])===cj){idx=i0;break}}
+      if(idx<0){for(var i1=0;i1<loc.length;i1++){if(String(loc[i1].no)===String(cf.no)&&__flScore(loc[i1])===__flScore(cf)){idx=i1;break}}}
+    }
+  }catch(e){}
   L.push('== curFl() ==');
-  L.push('  index = '+idx+(cf?('   no='+(cf.no!==undefined?cf.no:'—')+'   id='+(cf.id!==undefined?cf.id:'—')):'   (null)'));
+  L.push('  index = '+idx+(cf?('   no='+(cf.no!==undefined?cf.no:'—')+'   id='+(cf.id!==undefined?cf.id:'—')+'   fields='+__flScore(cf)):'   (null)'));
   var anyBd=false;try{(loc||[]).concat(Array.isArray(cloud)?cloud:[]).forEach(function(f){if(f&&String(f.bd||'').trim())anyBd=true})}catch(e){}
   if(!anyBd)L.push('  WARN: no bd stored in any flock entry');
+  /* 2027-01-02.345000: فحص مفاتيح التخزين — أسماء وأحجام بس، وأي مفتاح فيه تاريخ بنطبع أول ٢٠٠ حرف منه */
+  L.push('');
+  L.push('== localStorage keys (name / bytes) ==');
+  var ks=[];try{for(var i2=0;i2<localStorage.length;i2++)ks.push(localStorage.key(i2))}catch(e){}
+  ks.sort();
+  var hits=[];
+  ks.forEach(function(k){
+    var v='';try{v=String(localStorage.getItem(k)||'')}catch(e){v=''}
+    var b=0;try{b=(k+'='+v).length}catch(e){b=0}
+    L.push('  '+k+'   ('+b+' B)');
+    if(/20[12][0-9]-[01][0-9]-[0-3][0-9]/.test(v))hits.push([k,v]);
+  });
+  L.push('== keys containing a date (20xx-xx-xx) ==');
+  if(!hits.length)L.push('  (none)');
+  hits.forEach(function(h){L.push('  '+h[0]+' ('+h[1].length+' B):');L.push('    '+h[1].slice(0,200))});
   return L.join('\n');
 };
 document.addEventListener('click',function(e){
@@ -14147,6 +14168,8 @@ function curFl(){
   const last=a[a.length-1]||null;if(!last)return null;
   let best2=last;
   a.forEach(function(f){if(String(f.no)===String(last.no)&&__flScore(f)>__flScore(best2))best2=f});
+  /* 2027-01-02.345000: لو curFlock مش متسجل أو مش مطابق، نرجّع العنصر الأكثر حقولًا في القايمة كلها */
+  a.forEach(function(f){if(__flScore(f)>__flScore(best2))best2=f});
   return best2;
 }
 function migrateFlockKeys(a,b){if(String(a)===String(b))return;try{
