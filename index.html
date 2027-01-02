@@ -3670,7 +3670,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.368000';
+const BUILD='2027-01-02.369000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -5116,7 +5116,8 @@ function homeAgeCard(ageW){
   /* 2027-01-02.368000: قاعدة محمد — الكبير = رقم الأسبوع (بيتغيّر كل سبت)، وتحته «الأسابيع المكتملة + رقم اليوم» */
   var wkn=Number(__wkOf(dk0))||((Number(ageW)||0)+1);
   var w=wkn,st=__flockStatus();
-  var pct=Math.max(3,Math.min(100,Math.round(w/64*100)));
+  /* 2027-01-02.369000: الشريط يمشي مع أيام الأسبوع (يوم كام من ٧) */
+  var pct=Math.max(0,Math.min(100,Math.round((Number(__dayInWeek())||1)/7*100)));
   var dk=String($('date').value||'');
   var dtx=dk?(dk.slice(8,10)+'-'+dk.slice(5,7)+'-'+dk.slice(0,4)):'';
   return '<div class="card hage">'
