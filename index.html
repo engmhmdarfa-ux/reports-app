@@ -3610,7 +3610,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.356000';
+const BUILD='2027-01-02.357000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -20786,8 +20786,15 @@ window.__gateCheck=check;
       var cl=rows[i].cloneNode(true),src=rows[i].cells,dst=cl.cells;
       for(var j=0;j<dst.length&&j<src.length;j++){
         dst[j].style.width=src[j].offsetWidth+'px';dst[j].style.boxSizing='border-box';
-        /* عمود البيان الثابت في الأصل لازم يفضل ثابت في الشريط كمان */
-        try{if(getComputedStyle(src[j]).position==='sticky'){dst[j].setAttribute('data-stk','1');dst[j].style.zIndex='7';dst[j].style.background=getComputedStyle(src[j]).backgroundColor}}catch(e){}
+        /* 2027-01-02.357000: ألوان وخطوط الخانات بتتنسخ من الأصل — قواعد الـCSS متقيّدة بـ.scroll فمش بتوصل للشريط */
+        try{
+          var cs=getComputedStyle(src[j]);
+          ['color','backgroundColor','fontWeight','fontSize','fontFamily','fontStyle','lineHeight','textAlign','padding','letterSpacing','whiteSpace','verticalAlign','borderTop','borderBottom','borderLeft','borderRight','textTransform','opacity'].forEach(function(pr){
+            try{dst[j].style.setProperty(pr.replace(/[A-Z]/g,function(m){return '-'+m.toLowerCase()}),cs[pr],'important')}catch(e){}
+          });
+          /* عمود البيان الثابت في الأصل لازم يفضل ثابت في الشريط كمان */
+          if(cs.position==='sticky'){dst[j].setAttribute('data-stk','1');dst[j].style.zIndex='7'}
+        }catch(e){}
       }
       h+=rows[i].offsetHeight;
       tb.appendChild(cl);
