@@ -3570,7 +3570,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-01.330000';
+const BUILD='2027-01-02.349000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -5366,7 +5366,17 @@ function render(){
       let startM=0;{for(let i=0;i<w.length;i++){const v=wkMaleStart(w[i].data,ls,w[i].k);if(v){startM=v;break}}}
       let endF=scan('r1_fr_',1),endM=scan('r1_mr_',1);
       if(!startF&&!startM){startF=start;startM=0}
-      if(!endF&&!endM){endF=end;endM=0}
+      /* 2027-01-02.349000: End Week بياخد من «رصيد» (r1_fr_) اليوم بس.
+         قبل كده لو مفيش رصيد محفوظ كان بيسقط على عدد الطيور (birds) فيطلع رقم أكبر من المرحل
+         ويطلع نفوق بالسالب. دلوقتي: مفيش رصيد → End = Start، وممنوع End > Start من غير استلام مسجّل. */
+      if(!endF&&!endM){endF=startF;endM=startM}
+      try{
+        const __rec=pre=>w.reduce((a,x)=>a+ls.reduce((b2,l)=>b2+num(x.data[pre+l]),0),0);
+        const __recF=__rec('r1_in_'),__recM=__rec('r1_mn_');
+        if(endF>startF+__recF)endF=startF+__recF;
+        if(endM>startM+__recM)endM=startM+__recM;
+        if(endF<0)endF=0;if(endM<0)endM=0;
+      }catch(e){}
       const initF=ls.reduce((acc,l)=>acc+num(gi0['f_'+l]),0)||startF;
       const initM=ls.reduce((acc,l)=>acc+num(gi0['m_'+l]),0)||startM;
       const feedF=w.reduce((acc,x)=>acc+ls.reduce((b2,l)=>b2+num(x.data['r1_fco_'+l+'_f']),0),0);
@@ -5384,8 +5394,9 @@ function render(){
         cumFF+=__fF;cumFM+=__fM;cumFeed+=__fF+__fM}
       return{n,ls,g,st,eggs,hatch,start,end,days,cum,init,feedWeek,gram,cumFeed,
         startF,startM,endF,endM,initF,initM,feedF,feedM,gramF,gramM,cumFF,cumFM,
-        mortF:startF-endF,mortM:startM-endM,
-        mortPctF:endF?(startF-endF)/endF*100:0,mortPctM:endM?(startM-endM)/endM*100:0,
+        /* 2027-01-02.349000: ممنوع نفوق بالسالب — لو الرصيد أكبر من المرحل مفيش نفوق، مش نفوق سالب */
+        mortF:Math.max(0,startF-endF),mortM:Math.max(0,startM-endM),
+        mortPctF:endF?Math.max(0,startF-endF)/endF*100:0,mortPctM:endM?Math.max(0,startM-endM)/endM*100:0,
         cumMortF:initF?(initF-endF)/initF*100:0,cumMortM:initM?(initM-endM)/initM*100:0,
         perDayF:(feedDaysF?feedF/feedDaysF:(days?feedWeek/days:0)),perDayM:(feedDaysM?feedM/feedDaysM:0),
         tfphF:initF?cumFF/initF:0,tfphM:initM?cumFM/initM:0,
