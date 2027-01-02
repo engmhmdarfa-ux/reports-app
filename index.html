@@ -3803,7 +3803,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.338000';
+const BUILD='2027-01-02.339000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -5216,14 +5216,17 @@ var __renderRaw=render,__lastViewSig=null;
 function __viewSig(){try{return String(tab)+'|'+String(dtab)+'|'+String(wtab)+'|'+String($('date')?$('date').value:'')}catch(e){return ''}}
 render=function(){
   var __sig=__viewSig(),__same=(__lastViewSig!==null&&__sig===__lastViewSig);
-  var __sy=0;try{__sy=window.scrollY||window.pageYOffset||0}catch(e){}
+  var __se=null;try{__se=document.scrollingElement||document.documentElement}catch(e){}
+  var __sy=0;try{__sy=window.scrollY||window.pageYOffset||(__se&&__se.scrollTop)||0}catch(e){}
   var __bx=[];try{var __ns=document.querySelectorAll('#view .scroll');for(var __i=0;__i<__ns.length;__i++)__bx.push([__ns[__i].scrollTop,__ns[__i].scrollLeft])}catch(e){}
   try{__renderRaw()}catch(e){try{console.error('render',e)}catch(x){}}
+  try{var __rb=document.getElementById('repBody');if(__rb){if(tab==='day'&&(dtab==='d1'||dtab==='d2'))__rb.setAttribute('data-flat','1');else __rb.removeAttribute('data-flat')}}catch(e){}
   __lastViewSig=__sig;
   if(!__same){try{window.scrollTo(0,0)}catch(e){}}
   else{
-    try{if(__sy)window.scrollTo(0,__sy)}catch(e){}
-    var __restore=function(){try{var __n2=document.querySelectorAll('#view .scroll');
+    try{if(__sy){window.scrollTo(0,__sy);if(__se)__se.scrollTop=__sy}}catch(e){}
+    var __restore=function(){try{if(__sy){window.scrollTo(0,__sy);if(__se&&Math.abs(__se.scrollTop-__sy)>1)__se.scrollTop=__sy}}catch(e){}
+      try{var __n2=document.querySelectorAll('#view .scroll');
       for(var __j=0;__j<__n2.length&&__j<__bx.length;__j++){
         if(__bx[__j][0]&&__n2[__j].scrollTop!==__bx[__j][0])__n2[__j].scrollTop=__bx[__j][0];
         if(__bx[__j][1]&&__n2[__j].scrollLeft!==__bx[__j][1])__n2[__j].scrollLeft=__bx[__j][1];
@@ -15735,6 +15738,14 @@ window.__renderForce=function(){try{window.__pending=false;render()}catch(e){con
 window.__rerender=function(){try{
   if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)){window.__pending=true;return}
   render()}catch(e){console.warn('rr',e)}};
+/* 2027-01-02.339000: تحديث من السحابة وهو واقف على التقرير اليومي مايعيدش بناء الصفحة كلها —
+   كان ده اللي بيرجّع السكرول لأوله كل شوية. بنحدّث الخلايا المحسوبة في مكانها بس. */
+window.__rerenderSoft=function(){try{
+  if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){window.__pending=true;return}
+  if(tab==='day'&&(dtab==='d1'||dtab==='d2')){
+    try{live();return}catch(e){}
+  }
+  render()}catch(e){console.warn('rs',e)}};
 try{window.__app={secDef:secDef,IMPPENS:IMPPENS,impKey:impKey,render:render,load:load,SECDEF:SECDEF};window.__appErr='';}catch(e){window.__appErr=String(e&&e.message);}
 document.addEventListener('input',function(e){try{if(e.target&&e.target.dataset&&e.target.dataset.k)window.__lastCellKey=e.target.dataset.k}catch(x){}},true);
 document.addEventListener('focusout',function(){if(window.__pending){setTimeout(function(){try{
@@ -16020,7 +16031,7 @@ async function __go(){
         try{__delClean()}catch(e){}
       }
       try{if(ch&&window.__devBeat)window.__devBeat(true)}catch(e){}
-      if(ch&&window.__rerender)window.__rerender()})}catch(e){console.warn('snap',e)}
+      if(ch&&(window.__rerenderSoft||window.__rerender))(window.__rerenderSoft||window.__rerender)()})}catch(e){console.warn('snap',e)}
   }
   try{__resend()}catch(e){}
   if(!window.__booted){try{__app(__LS)}catch(e){console.error('boot',e)}}
@@ -19488,6 +19499,10 @@ window.__ocrSeed=function(){
 <style>
 /* 2026-12-29.181000: المربعات بحجمها الأصلي — اللي مش داخل الشاشة بيتحرك عليه بالجنب، مش بيتصغّر */
 #view .scroll{overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+/* 2027-01-02.339000: جداول التقرير اليومي مالهاش سكرول رأسي جواها — الصفحة هي اللي بتتمرر،
+   عشان مكان التمرير يثبت ومفيش صناديق سكرول جوه بعض */
+#repBody[data-flat="1"] .scroll{max-height:none!important}
+#repBody[data-flat="1"] .scroll thead{position:static;box-shadow:none}
 
 #view .scroll>table.rep th.lbl{position:sticky;inset-inline-start:0;z-index:4;background:var(--card)}
 /* 2026-12-29.182000: قاعدة محمد — ممنوع تصغير أي مربع إدخال.
