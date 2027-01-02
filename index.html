@@ -3283,6 +3283,27 @@ function __mergeFlocks(co,lo,fallback,k){
       if(f.id!==undefined&&String(f.id).trim()!=='')return 'i:'+String(f.id).trim();
       return '';
     };
+    /* 2027-01-02.342000: دمج أي عنصرين بنفس المفتاح في عنصر واحد — المليان يكسب، ومفيش حقل بيضيع */
+    var __dedupe=function(arr){
+      var out=[],idx={};
+      (Array.isArray(arr)?arr:[]).forEach(function(f){
+        var k2=key(f);
+        if(!k2){out.push(f);return}
+        if(idx[k2]===undefined){idx[k2]=out.length;out.push(f);return}
+        var cur=out[idx[k2]]||{},m={};
+        Object.keys(cur).forEach(function(x){m[x]=cur[x]});
+        Object.keys(f||{}).forEach(function(x){
+          var v=f[x];
+          var vE=(v===undefined||v===null||String(v).trim()==='');
+          var mE=(m[x]===undefined||m[x]===null||String(m[x]).trim()==='');
+          if(vE&&!mE)return;
+          if(!vE&&mE){m[x]=v;return}
+          if(m[x]===undefined)m[x]=v;
+        });
+        out[idx[k2]]=m;
+      });
+      return out;
+    };
     var seenA=null;
     try{
       var sv=(k&&window.__cloudV)?window.__cloudV[k]:null;
@@ -3290,6 +3311,7 @@ function __mergeFlocks(co,lo,fallback,k){
     }catch(e){seenA=null}
     var seenBy={};
     (Array.isArray(seenA)?seenA:[]).forEach(function(f){var k2=key(f);if(k2)seenBy[k2]=f});
+    co=__dedupe(co);lo=__dedupe(lo);
     var out=co.slice(),idx={};
     out.forEach(function(f,i){var k2=key(f);if(k2)idx[k2]=i});
     lo.forEach(function(f){
@@ -3803,7 +3825,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.341000';
+const BUILD='2027-01-02.342000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -14080,7 +14102,19 @@ function syncR1(k){
   if(ch)try{localStorage.setItem('day:'+k,JSON.stringify(d))}catch(x){}
 }
 function flocks(){try{return JSON.parse(__RD('flocks')||'[]')}catch(x){return[]}}
-function curFl(){const a=flocks();const id=localStorage.getItem('curFlock');return a.find(f=>String(f.no)===String(id))||a[a.length-1]||null}
+/* 2027-01-02.342000: لو فيه قطيع مكرر (نفس الرقم) نختار العنصر الأكثر حقولًا مليانة —
+   قبل كده كانت بتاخد أول تطابق، ولو المكرر الفاضي جه الأول الشاشة كانت تطلع فاضية. */
+function __flScore(f){try{var n=0;Object.keys(f||{}).forEach(function(k){var v=f[k];if(v!==undefined&&v!==null&&String(v).trim()!=='')n++});return n}catch(e){return 0}}
+function curFl(){
+  const a=flocks();const id=localStorage.getItem('curFlock');
+  let best=null;
+  a.forEach(function(f){if(id!==null&&String(f.no)===String(id)){if(!best||__flScore(f)>__flScore(best))best=f}});
+  if(best)return best;
+  const last=a[a.length-1]||null;if(!last)return null;
+  let best2=last;
+  a.forEach(function(f){if(String(f.no)===String(last.no)&&__flScore(f)>__flScore(best2))best2=f});
+  return best2;
+}
 function migrateFlockKeys(a,b){if(String(a)===String(b))return;try{
   const i=__allInit();if(i['k'+a]!==undefined){i['k'+b]=i['k'+a];delete i['k'+a];localStorage.setItem(INITKEY,JSON.stringify(i))}
   const t=__allTypes();if(t['k'+a]!==undefined){t['k'+b]=t['k'+a];delete t['k'+a];localStorage.setItem(TYPEKEY,JSON.stringify(t))}
@@ -19562,6 +19596,14 @@ window.__ocrSeed=function(){
 #view .scroll>table.drep:not(.r2) td.split .sp input,#view .scroll>table.drep:not(.r2) td.split input{width:calc(50% - 1px)!important;min-width:0!important;max-width:calc(50% - 1px)!important;flex:1 1 0!important;height:24px!important;line-height:22px!important;font-size:10px!important}
 #view .scroll>table.drep.r2 td,#view .scroll>table.drep.r2 th{min-width:50px!important;max-width:50px!important;padding:1px!important}
 #view .scroll>table.drep.r2 th.lblc{min-width:60px!important;max-width:60px!important;font-size:8.5px!important;white-space:normal!important;line-height:1.1!important}
+/* 2027-01-02.341000 (محلي — مش مرفوع): العمود الثابت (أسماء البنود) بعرضه الكامل */
+#view .scroll>table th.lbl,#view .scroll>table td.lbl{
+  width:112px!important;min-width:112px!important;max-width:112px!important;
+  white-space:normal!important;overflow:visible!important;
+  font-size:10px!important;line-height:1.25!important;padding:2px 4px!important;
+  position:sticky!important;inset-inline-start:0!important;z-index:5!important;
+  background:var(--card)!important;box-shadow:1px 0 0 var(--line)!important;text-align:right!important}
+#view .scroll>table th.lbl{background:var(--bg)!important;font-weight:800!important}
 #view .scroll>table.drep.r2 td input{width:100%!important;min-width:0!important;height:28px!important;line-height:26px!important;font-size:12.5px!important;padding:0!important;box-sizing:border-box!important}
 /* 2026-12-29.196000: عدد الأعمدة الظاهرة مقفول على 5 (A–E) عند أي عرض شاشة — العرض محسوب من عرض الشاشة */
 #view .scroll>table.drep td:not([colspan]),#view .scroll>table.drep th:not([colspan]):not(.lblc){width:var(--colw,52px)!important;min-width:var(--colw,52px)!important;max-width:var(--colw,52px)!important}
@@ -19572,7 +19614,8 @@ window.__ocrSeed=function(){
 /* 2026-12-29.197000: الأسبوعي — أرقام أوضح (16px) وأسماء صفوف أكبر، والتصغير التلقائي خط أخير بس */
 #view .scroll>table.rep[dir="ltr"] td{font-size:16px!important;font-weight:700!important;padding:2px 2px!important;line-height:1.2!important}
 #view .scroll>table.rep[dir="ltr"] th{font-size:10px!important;line-height:1.15!important}
-#view .scroll>table.rep[dir="ltr"] th.lbl{font-size:10px!important;min-width:64px!important;max-width:64px!important;white-space:normal!important;line-height:1.15!important}
+#view .scroll>table.rep[dir="ltr"] th.lbl,#view .scroll>table.rep[dir="ltr"] td.lbl{font-size:10px!important;min-width:112px!important;max-width:112px!important;width:112px!important;white-space:normal!important;line-height:1.15!important;padding:2px 4px!important;position:sticky!important;inset-inline-start:0!important;z-index:6!important;background:var(--card)!important;box-shadow:1px 0 0 var(--line)!important;text-align:right!important}
+#view .scroll>table.rep[dir="ltr"] th.lbl{background:var(--bg)!important;font-weight:800!important}
 #view .scroll>table.rep[dir="ltr"] td input.cellin{font-size:16px!important;font-weight:700!important;width:100%!important;max-width:100%!important;height:28px!important;line-height:26px!important;margin:0!important}
 #view .scroll>table.rep[dir="ltr"] td .sp2{display:flex!important;flex-direction:row!important;gap:2px!important;width:100%!important}
 #view .scroll>table.rep[dir="ltr"] td .sp2 input{font-size:14px!important;font-weight:700!important;width:calc(50% - 1px)!important;max-width:calc(50% - 1px)!important;min-width:0!important;height:28px!important;line-height:26px!important;padding:1px 2px!important;border:1.5px solid #214332!important;border-radius:6px!important;background:#fff!important;color:#214332!important}
