@@ -3825,7 +3825,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.346000';
+const BUILD='2027-01-02.347000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -5261,7 +5261,7 @@ render=function(){
 };
 try{if(window.__app)window.__app.render=render}catch(e){}
 /* 2027-01-02.344000: تشخيص بيانات القطيع — قراءة بس، مفيش أي كتابة أو حذف */
-window.__flDiag=function(){
+window.__flDiag=function(short){
   var L=[];
   var loc=[];try{loc=flocks()||[]}catch(e){loc=[]}
   var cloud=null;try{var cv=window.__cloudV&&window.__cloudV['flocks'];if(typeof cv==='string')cloud=JSON.parse(cv)}catch(e){cloud=null}
@@ -5276,6 +5276,18 @@ window.__flDiag=function(){
       L.push('      bd='+(((f&&f.bd)&&String(f.bd).trim())?String(f.bd):'—'));
     });
   }
+  /* 2027-01-02.347000: الترتيب بقى: مفاتيح فيها تاريخ → flocks → curFl → كل المفاتيح */
+  var ks0=[];try{for(var i3=0;i3<localStorage.length;i3++)ks0.push(localStorage.key(i3))}catch(e){}
+  ks0.sort();
+  var hits0=[];
+  ks0.forEach(function(k){
+    var v='';try{v=String(localStorage.getItem(k)||'')}catch(e){v=''}
+    if(/20[12][0-9]-[01][0-9]-[0-3][0-9]/.test(v))hits0.push([k,v]);
+  });
+  L.push('== keys containing a date (20xx-xx-xx) ==');
+  if(!hits0.length)L.push('  (none)');
+  hits0.forEach(function(h){L.push('  '+h[0]+' ('+h[1].length+' B):');L.push('    '+h[1].slice(0,200))});
+  L.push('');
   dump('LOCAL (localStorage: flocks)',loc);
   dump('CLOUD (last snapshot)',cloud);
   var cf=null;try{cf=curFl()}catch(e){}
@@ -5290,28 +5302,46 @@ window.__flDiag=function(){
   L.push('  index = '+idx+(cf?('   no='+(cf.no!==undefined?cf.no:'—')+'   id='+(cf.id!==undefined?cf.id:'—')+'   fields='+__flScore(cf)):'   (null)'));
   var anyBd=false;try{(loc||[]).concat(Array.isArray(cloud)?cloud:[]).forEach(function(f){if(f&&String(f.bd||'').trim())anyBd=true})}catch(e){}
   if(!anyBd)L.push('  WARN: no bd stored in any flock entry');
-  /* 2027-01-02.345000: فحص مفاتيح التخزين — أسماء وأحجام بس، وأي مفتاح فيه تاريخ بنطبع أول ٢٠٠ حرف منه */
+  if(short){
+    /* نسخة مختصرة: سطر لكل مفتاح فيه تاريخ + حالة flocks */
+    var S=[];
+    S.push('flocks: local='+(Array.isArray(loc)?loc.length:'?')+' cloud='+(Array.isArray(cloud)?cloud.length:'?')+' bd='+(anyBd?'FOUND':'NONE'));
+    S.push('curFl index='+idx+(cf?(' no='+cf.no):''));
+    if(!hits0.length)S.push('date-keys: (none)');
+    hits0.forEach(function(h){S.push('date-key '+h[0]+': '+h[1].slice(0,200))});
+    return S.join('\n');
+  }
   L.push('');
   L.push('== localStorage keys (name / bytes) ==');
-  var ks=[];try{for(var i2=0;i2<localStorage.length;i2++)ks.push(localStorage.key(i2))}catch(e){}
-  ks.sort();
-  var hits=[];
-  ks.forEach(function(k){
+  ks0.forEach(function(k){
     var v='';try{v=String(localStorage.getItem(k)||'')}catch(e){v=''}
     var b=0;try{b=(k+'='+v).length}catch(e){b=0}
     L.push('  '+k+'   ('+b+' B)');
-    if(/20[12][0-9]-[01][0-9]-[0-3][0-9]/.test(v))hits.push([k,v]);
   });
-  L.push('== keys containing a date (20xx-xx-xx) ==');
-  if(!hits.length)L.push('  (none)');
-  hits.forEach(function(h){L.push('  '+h[0]+' ('+h[1].length+' B):');L.push('    '+h[1].slice(0,200))});
   return L.join('\n');
 };
 document.addEventListener('click',function(e){
+  var cp=(e.target&&e.target.closest)?e.target.closest('[data-fldcopy]'):null;
+  if(cp){
+    var txt='';try{txt=window.__flDiag?window.__flDiag(true):''}catch(x){txt=''}
+    var done=function(ok){try{cp.textContent=ok?'اتنسخ ✓':'مش قادر';setTimeout(function(){cp.textContent='انسخ'},2200)}catch(x){}};
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){done(true)}).catch(function(){fallback()});
+      }else fallback();
+    }catch(x){fallback()}
+    function fallback(){try{
+      var ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta);ta.focus();ta.select();
+      var ok=false;try{ok=document.execCommand('copy')}catch(x){ok=false}
+      document.body.removeChild(ta);done(ok);
+    }catch(x){done(false)}}
+    return;
+  }
   var b=(e.target&&e.target.closest)?e.target.closest('[data-fldiag]'):null;if(!b)return;
   var p=document.getElementById('flDiag');if(!p)return;
   p.style.display='block';
-  p.textContent=(window.__flDiag?window.__flDiag():'—');
+  p.textContent=(window.__flDiag?window.__flDiag(false):'—');
 },true);
 /* 2027-01-02.338000: جداول التقرير اليومي بتتحرك بالجنب مع بعض — قبل كده كل جدول كان ليه سكرول لوحده
    فالأعمدة كانت بتختلف من جدول لجدول والهيدر يتقطع. */
@@ -5435,7 +5465,7 @@ function render(){
     /* 2027-01-01.294000: الموظف ميشوفش تفاصيل الخزنة ولا النسخة الاحتياطية ولا المسح */
     const __mbrAbout=(function(){try{return !!(typeof __isMemberAcct==='function'&&__isMemberAcct())}catch(e){return false}})();
     $('view').innerHTML=`<div class="card"><b>محطتي</b>
-      <div class="frow"><label>بيانات القطيع (تشخيص)</label><b><button type="button" class="abtn" data-fldiag>اعرض</button></b></div>
+      <div class="frow"><label>بيانات القطيع (تشخيص)</label><b><button type="button" class="abtn" data-fldiag>اعرض</button> <button type="button" class="abtn" data-fldcopy>انسخ</button></b></div>
       <pre id="flDiag" dir="ltr" style="display:none;white-space:pre-wrap;word-break:break-word;font:600 10px/1.6 monospace;background:#0f3a2f0d;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px;max-height:52vh;overflow:auto;user-select:text"></pre>
       <div class="frow"><label>الإصدار</label><b>.${__ver}</b></div>
       <div class="frow"><label>نسخة التطبيق</label><b>${safe(__appVer()||'متصفح')}</b></div>
