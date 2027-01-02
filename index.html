@@ -3610,7 +3610,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.351000';
+const BUILD='2027-01-02.352000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -8174,6 +8174,7 @@ document.addEventListener('click',function(e){
 /* ===== القطيع: بيانات الرئيسية ===== */
 function flVals(age){
   const d=load($('date').value);
+  const gi0=(function(){try{return loadInit()||{}}catch(e){return{}}})();
   const hv=v=>(v!==undefined&&v!==null&&String(v)!=='')?num(v):null;
   const R={A:{pens:0,f:0,m:0,hasF:false,hasM:false,fd:0,md:0,sF:0,sM:0},
            B:{pens:0,f:0,m:0,hasF:false,hasM:false,fd:0,md:0,sF:0,sM:0}};
@@ -8210,23 +8211,24 @@ function flVals(age){
     });
     L.forEach(function(h){
       const g=R[F.indexOf(h)>=0?'A':'B'];
-      const fdH=dF[h]||0,mdH=dM[h]||0;
-      const baseF=(startF[h]!==undefined)?startF[h]:((nowF[h]!==null&&nowF[h]>0)?nowF[h]+fdH:0);
-      const baseM=(nowM[h]!==null&&nowM[h]>0)?nowM[h]:((startM[h]!==undefined)?startM[h]:0);
-      if(baseF>0){g.sF+=baseF;g.fd+=fdH}
-      if(baseM>0){g.sM+=baseM;g.md+=mdH}
+      /* 2027-01-02.352000: الأساس = «عدد الطيور عند الاستلام» (birdsInit)، ولو مش مسجّل → أول «مرحل» مسجّل، ولو الاتنين مفيش → «—» */
+      const iniF=num(gi0['f_'+h])||num(startF[h])||0;
+      const iniM=num(gi0['m_'+h])||num(startM[h])||0;
+      if(iniF>0)g.sF+=iniF;
+      if(iniM>0)g.sM+=iniM;
     });
   }catch(e){}
   const N=v=>v?v.toLocaleString('en-US'):'—';
-  const P=(x,base)=>(any&&base>0)?((x/(base))*100).toFixed(1)+'%':'—';
+  /* 2027-01-02.352000: النسبة = (الاستلام − الحالي) ÷ الاستلام × 100 — «—» لو عدد الاستلام مش مسجّل */
+  const P=(x,base)=>(base>0)?((Math.max(0,x)/base)*100).toFixed(1)+'%':'—';
   const ageN=num(age);
   return{
     pensF:R.A.pens?String(R.A.pens):'—',pensM:R.B.pens?String(R.B.pens):'—',
     Ffem:R.A.hasF?N(R.A.f):'—',Fmale:R.A.hasM?N(R.A.m):'—',
     Mfem:R.B.hasF?N(R.B.f):'—',Mmale:R.B.hasM?N(R.B.m):'—',
     age:ageN?String(ageN):'—',
-    mortFf:P(R.A.fd,R.A.sF),mortFm:P(R.A.md,R.A.sM),
-    mortMf:P(R.B.fd,R.B.sF),mortMm:P(R.B.md,R.B.sM),
+    mortFf:P(R.A.sF-R.A.f,R.A.sF),mortFm:P(R.A.sM-R.A.m,R.A.sM),
+    mortMf:P(R.B.sF-R.B.f,R.B.sF),mortMm:P(R.B.sM-R.B.m,R.B.sM),
     st:(function(){try{return __stName()||''}catch(e){return''}})()
   };
 }
