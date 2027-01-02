@@ -3737,7 +3737,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.371000';
+const BUILD='2027-01-02.372000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -5436,7 +5436,19 @@ function render(){
             <div class="frow"><label>الحساب السحابي</label><b>${__cloudOn?'متصل بحساب':'غير متصل بحساب'}</b></div>
       <div class="frow"><label>حسابك</label><b dir="ltr" style="font-size:11.5px">${safe(__myEmail)}</b></div>
       <div class="frow"><label>الإيميل الداخلي</label><b dir="ltr" style="font-size:11.5px">${safe(__innerEmail)}</b></div>
-      <div class="frow"><label>تشخيص العرض</label><b style="font-size:10.5px;line-height:1.9">${(function(){try{
+      <div class="card" style="margin:10px 0;padding:12px 12px 10px">
+        <div style="font-weight:900;color:#214332;font-size:13px;margin-bottom:6px">استرجاع أرقام البيض من نسخة احتياطية</div>
+        <div style="font-size:12px;color:#6E857A;line-height:1.9">بيقرا نسخ آخر ٧ أيام اللي على الجهاز (__bk7) ويوريك الخانات الناقصة قبل أي كتابة. مفيش أي استرجاع تلقائي.</div>
+        <button data-egrec="preview" style="margin-top:8px;padding:10px 16px;border:0;border-radius:12px;background:#214332;color:#fff;font-weight:800;font-size:12.5px">معاينة الاسترجاع</button>
+        <div id="egrecOut">${(function(){try{return (window.__egRecRes&&window.__egRecRes.length)?__egRecHtml(window.__egRecRes,null):''}catch(e){return ''}})()}</div>
+      </div>
+      
+      ${__mbrAbout?'':`<div class="frow"><label>النسخة الاحتياطية</label><b><button type="button" class="abtn" data-bkopen>افتح</button></b></div>`}
+      <div class="frow"><label>حذف حسابي</label><b><button type="button" class="abtn" data-delacct style="color:#B4442F;border-color:#B4442F">امسح حسابي</button></b></div>
+      ${__mbrAbout?'':`<div class="frow"><label>حذف بيانات الخزنة</label><b>${__vaultOwner()?`<button type="button" class="abtn" data-wipe style="color:#B4442F;border-color:#B4442F">مسح بيانات الخزنة</button>`:'حدّد «كود مسح بيانات الخزنة» الأول من تاب «أرقامك السرية»'}</b></div>`}
+      ${window.__wipeMsg?('<div class="b-wmsg">'+safe(String(window.__wipeMsg))+'</div>'):''}
+      <button type="button" class="print abtn" data-aboutmore style="margin-top:12px">المزيد</button>
+      <div id="aboutMore" hidden><div class="frow"><label>تشخيص العرض</label><b style="font-size:10.5px;line-height:1.9">${(function(){try{
         var dv=String(($('date')||{}).value||'');
         var yv='';try{var t=new Date(dv+'T12:00');t.setDate(t.getDate()-1);yv=iso(t)}catch(e){}
         var L2=function(k){try{var v=__cache.get(k);if(v===undefined||v===null)return 'مفيش';var x=String(v);return (x.length>90?(x.length+'ح'):x)}catch(e){return 'خطأ'}};
@@ -5486,12 +5498,6 @@ function render(){
         var t2=new Date(Number(le.t)||0);var hh=t2.getHours(),mi2=t2.getMinutes(),ap2=hh<12?'ص':'م';hh=hh%12||12;
         return safe(String(le.c||'خطأ')+' · '+le.k+' · '+(hh+':'+(mi2<10?'0':'')+mi2+' '+ap2));
       }catch(e){return '—'}})()}</b></div>
-      <div class="card" style="margin:10px 0;padding:12px 12px 10px">
-        <div style="font-weight:900;color:#214332;font-size:13px;margin-bottom:6px">استرجاع أرقام البيض من نسخة احتياطية</div>
-        <div style="font-size:12px;color:#6E857A;line-height:1.9">بيقرا نسخ آخر ٧ أيام اللي على الجهاز (__bk7) ويوريك الخانات الناقصة قبل أي كتابة. مفيش أي استرجاع تلقائي.</div>
-        <button data-egrec="preview" style="margin-top:8px;padding:10px 16px;border:0;border-radius:12px;background:#214332;color:#fff;font-weight:800;font-size:12.5px">معاينة الاسترجاع</button>
-        <div id="egrecOut">${(function(){try{return (window.__egRecRes&&window.__egRecRes.length)?__egRecHtml(window.__egRecRes,null):''}catch(e){return ''}})()}</div>
-      </div>
       <div class="frow"><label>حذف من السحابة</label><b style="font-size:10px;line-height:1.9">${(function(){try{
         var n=Number(window.localStorage.getItem('__trashN')||0);
         return safe(n?('اتمنع مسح '+n+' مستند — محفوظين في __trash'):'مفيش');
@@ -5572,27 +5578,20 @@ function render(){
       ${notifHint()?`<div class="aboutline" style="font-size:12.5px;line-height:1.9;font-weight:600">${notifHint()}</div>`:''}
       ${notifBtn()}`}
       <div class="aboutline" style="font-size:12.5px;line-height:1.9;font-weight:600">🔊 التنبيه بالصوت بيشتغل والتطبيق مفتوح (الوِرد وأذكار الصباح والمساء) — تقدر تقفله من القايمة. ولو التطبيق مقفول محتاج إشعارات، ودي لسه مش مفعّلة.</div>
-      <button class="print abtn" data-tab="home" style="margin-top:10px">رجوع</button></div>`
-      +(__mbrAbout?'':`<div class="card"><b>النسخة الاحتياطية</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+      ${__mbrAbout?'':`<div class="card"><b>نسخة ملف على جهازك</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
       <button class="print abtn" data-bk>تصدير نسخة احتياطية</button>
       <button class="print abtn" data-bk2>استرجاع نسخة</button>
-      <button class="print abtn" data-bk3>تصدير CSV</button></div></div>`
-      +`<div class="card"><b>مسح بيانات الخزنة</b>`
-      +`<small style="display:block;margin-top:8px;font-size:11.5px;color:#6E857A;line-height:1.9">المسح بيتطلب «كود مسح بيانات الخزنة». لو لسه مش محدد، حدده الأول من تاب «أرقامك السرية».</small>`
-      +(__vaultOwner()?`<div style="margin-top:10px"><button class="print abtn" data-wipe style="color:#B4442F;border-color:#B4442F">مسح بيانات الخزنة</button></div>`:'')
-      +(window.__wipeMsg?('<div class="b-wmsg">'+safe(String(window.__wipeMsg))+'</div>'):'')
-      +`</div>`)
-      /* 2027-01-01.296000: «امسح حسابي» انتقل لآخر صفحة «حول» — آخر عنصر في الصفحة */
-      +`<div class="card"><b>حذف الحساب</b>`
-      +`<small style="display:block;margin-top:8px;font-size:11.5px;color:#6E857A;line-height:1.9">لو مسحت حسابك، الجهاز ده بيتقفل ومابتدخلش تاني غير بكود جديد من صاحب الخزنة.</small>`
-      +`<div style="margin-top:10px"><button type="button" class="print abtn" data-delacct style="color:#B4442F;border-color:#B4442F">امسح حسابي</button></div>`
-      +`</div>`;
+      <button class="print abtn" data-bk3>تصدير CSV</button></div></div>`}</div>
+      <button class="print abtn" data-tab="home" style="margin-top:10px">رجوع</button></div>`;
   }
+
   if($('mSave'))$('mSave').hidden=!(tab=='day');
   if($('mPrint'))$('mPrint').hidden=!(tab=='day'||tab=='wk'||tab=='week'||tab=='month');
   try{if(WKFIND&&satOf($('date').value)!==WKFIND.sat)WKFIND=null}catch(e){}
   const w=week(),age=ageOf(w[0].k);
   if($('wk'))$('wk').style.display=(tab=='eggs'||tab=='devs'||tab=='leaves'||tab=='vault'||tab=='codes'||tab=='secrets')?'none':'';
+  /* 2027-01-02.372000: سطر «عمر القطيع بالأسبوع» في الهيدر مالوش لازمة في «حول» — ومكانه هناك كان بيركب على الكلام */
+  try{var __ageRowEl=document.getElementById('ageRow');if(__ageRowEl)__ageRowEl.style.display=(tab=='about')?'none':'flex'}catch(e){}
   try{if($('bldTag'))$('bldTag').textContent='نسخة .'+((String(BUILD).match(/(\d{6})$/)||[String(BUILD)])[0])}catch(e){}
   /* 2026-12-31.215000: على شاشة الأوزان السطر بيبقى مضغوط في سطر واحد */
   if(tab==='wts'){
@@ -12647,6 +12646,23 @@ function bk7Card(){
     +bkcSection()
     +'</div>';
 }
+/* ===== 2027-01-02.372000: «حول» — بند النسخة الاحتياطية يفتح نفس القسم، وزرار «المزيد» ===== */
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('[data-aboutmore]'):null;
+  if(!t)return;
+  var m=document.getElementById('aboutMore');
+  if(!m)return;
+  m.hidden=!m.hidden;
+  t.textContent=m.hidden?'المزيد':'أقل';
+});
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('[data-bkopen]'):null;
+  if(!t)return;
+  try{DBSHOW='home'}catch(x){}
+  var b=document.querySelector('[data-tab="db"]');
+  if(b){try{b.click()}catch(x){}}
+  setTimeout(function(){try{var x=document.querySelector('[data-bkcnow]');var c=(x&&x.closest)?x.closest('.card'):null;if(c&&c.scrollIntoView)c.scrollIntoView({block:'start'})}catch(x){}},450);
+});
 /* ===== 2027-01-02.370000: نسخة احتياطية يومية على السحابة (آخر ٧ أيام) + استرجاع أي يوم =====
    مفيش أي لمسة على الأرقام ولا التقارير ولا قواعد Firestore:
    النسخة بتتحفظ في نفس كولكشن المحطة، في مستند اسمه __bk:<التاريخ> (المزامنة بتتخطى أي مستند يبدأ بـ__)،
