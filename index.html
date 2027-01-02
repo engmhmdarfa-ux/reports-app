@@ -3662,7 +3662,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.365000';
+const BUILD='2027-01-02.366000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4933,7 +4933,7 @@ function __ayaRun(){__ayaStop();__ayaFit();if(tab!='home'||document.hidden)retur
   __ayaT=setInterval(__ayaTick,15000)}
 document.addEventListener('visibilitychange',function(){try{if(document.hidden){__ayaStop();__hdStop()}else if(tab=='home'){__ayaRun();__hdRun()}}catch(e){}});
 function pendView(){
-  try{$('title').textContent={home:'محطتي',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',learn:'تعلم',watch:'متابعة وتحليل',eggs:'سجل جمعات البيض',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',leaves:'إجازات المحطة',devs:'الأجهزة المتصلة',vault:'الأكواد الخاصة بالخزنة',codes:'سجل الأكواد',secrets:'أرقامك السرية',about:'حول',upd:'تحديث التطبيق والملفات',refs:'مراجع',start:'تسجيل قطيعك'}[tab]||'محطتي'}catch(e){}
+  try{$('title').textContent={home:'',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',more:'المزيد',data:'البيانات',wk:'التقرير الأسبوعي',learn:'تعلم',watch:'متابعة وتحليل',eggs:'سجل جمعات البيض',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',leaves:'إجازات المحطة',devs:'الأجهزة المتصلة',vault:'الأكواد الخاصة بالخزنة',codes:'سجل الأكواد',secrets:'أرقامك السرية',about:'حول',upd:'تحديث التطبيق والملفات',refs:'مراجع',start:'تسجيل قطيعك'}[tab]||'محطتي'}catch(e){}
   try{if($('age')&&document.activeElement!=$('age'))$('age').value=''}catch(e){}
   try{$('view').innerHTML='<div class="card" style="text-align:center;padding:28px 18px"><div class="spin pspin"></div><b style="display:block;margin-top:14px;font-size:16px">بيفتح بيانات المحطة…</b><small style="display:block;margin-top:6px">لحظة واحدة وكل الأرقام تظهر</small></div>'}catch(e){}
   try{if($('mSave'))$('mSave').hidden=true;if($('mPrint'))$('mPrint').hidden=true}catch(e){}
@@ -5213,7 +5213,7 @@ function __rvRead(){
 }
 document.addEventListener('click',function(e){
   var t=e.target;if(!t||!t.closest)return;
-  if(t.closest('#mMore')){e.preventDefault();try{var b=$('menuBtn');if(b)b.click()}catch(x){}return}
+  if(t.closest('#mMore')){e.preventDefault();tab='more';try{render()}catch(x){};return}
   if(t.closest('[data-rvcancel]')){__revEdit=null;render();return}
   if(t.closest('[data-rvadd]')){
     var v=__rvRead();
@@ -5283,7 +5283,7 @@ function render(){
     var u=[];ks.forEach(function(k){if(u.indexOf(k)<0)u.push(k)});
     if(u.length)window.__dayKeys=u;
   }catch(e){}},80)}catch(e){}
-  $('title').textContent={home:'محطتي',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',data:'البيانات',wk:'التقرير الأسبوعي',learn:'تعلم',watch:'متابعة وتحليل',eggs:'سجل جمعات البيض',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',leaves:'إجازات المحطة',devs:'الأجهزة المتصلة',vault:'الأكواد الخاصة بالخزنة',codes:'سجل الأكواد',secrets:'أرقامك السرية',about:'حول',upd:'تحديث التطبيق والملفات',std:'القياسيات',rev:'مراجعات وزيارات',refs:'مراجع',start:'تسجيل قطيعك'}[tab];
+  $('title').textContent={home:'',day:'التقارير اليومية',week:'الأسبوع',month:'التقرير الشهري',more:'المزيد',data:'البيانات',wk:'التقرير الأسبوعي',learn:'تعلم',watch:'متابعة وتحليل',eggs:'سجل جمعات البيض',r1:'التقرير الأسبوعي 1',r2:'التقرير الأسبوعي 2',find:'البحث بالعمر',db:'قاعدة البيانات',leaves:'إجازات المحطة',devs:'الأجهزة المتصلة',vault:'الأكواد الخاصة بالخزنة',codes:'سجل الأكواد',secrets:'أرقامك السرية',about:'حول',upd:'تحديث التطبيق والملفات',std:'القياسيات',rev:'مراجعات وزيارات',refs:'مراجع',start:'تسجيل قطيعك'}[tab];
   ['mHome','mData','mDay','mWk','mFind','mMon','mEggs','mLv','mWts'].forEach((id,i)=>{const el=$(id);if(!el)return;const k=['home','data','day','week','find','month','eggs','leaves','wts'][i];el.classList.toggle('on',k==tab||(k=='week'&&tab=='wk')||(k=='home'&&tab=='hist'))});
   if(tab=='data'){
     const a=flocks(),cf=curFl(),ef=(editFl&&cf)?cf:null,vf=k=>safe(ef?(ef[k]||''):'');
@@ -5556,6 +5556,7 @@ function render(){
   try{__ayaRun()}catch(e){}
   try{if(tab=='day'&&(dtab=='d1'||dtab=='slip'))setTimeout(function(){try{window.__secAll()}catch(e){}},0)}catch(e){}
   try{__hdRun()}catch(e){}
+  if(tab=='more'){$('view').innerHTML=morePage();}
   if(tab=='addons'){$('view').innerHTML=addonsPage();}
   if(tab=='rev'){$('view').innerHTML=revTab();}
   if(tab=='leaves'){$('view').innerHTML=leaveTab();}
@@ -5568,6 +5569,7 @@ function render(){
   document.body.classList.toggle('daymode',tab=='day'||tab=='week'||tab=='wk'||tab=='wts');
   document.body.classList.toggle('wkmode',tab=='week'||tab=='wk');
   document.body.classList.toggle('wtsmode',tab=='wts'||tab=='watch'||tab=='eggs');
+  document.body.classList.toggle('lightage',tab=='eggs'||tab=='watch');
   if((tab=='week'||tab=='wk')&&wtab=='cum'){$('view').innerHTML=cumTab();}
   else if(tab=='week'||tab=='wk'){$('view').innerHTML='<div id="repBody">'+(wkReport()+noteWeekSection()+coCompare())+'</div>'+__repShareBtn('التقرير الأسبوعي');}
   if(tab=='month'){
@@ -14765,6 +14767,22 @@ function __adAudit(dk){
   });
   return {rows:rows,feed:feed,prev:__adPrevDay(dk)};
 }
+function morePage(){
+  function ico(k){
+    if(k==='month')return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5.2" width="17.2" height="15" rx="3" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M3.4 9.6h17.2" stroke="#214332" stroke-width="1.7"/><rect x="7.2" y="3.2" width="1.9" height="3.6" rx=".95" fill="#D0A858"/><rect x="14.9" y="3.2" width="1.9" height="3.6" rx=".95" fill="#D0A858"/><rect x="6.6" y="12.4" width="2.6" height="2.6" rx=".9" fill="#D0A858"/><rect x="10.7" y="12.4" width="2.6" height="2.6" rx=".9" fill="#214332"/><rect x="14.8" y="12.4" width="2.6" height="2.6" rx=".9" fill="#D0A858"/><rect x="6.6" y="16.4" width="2.6" height="2.6" rx=".9" fill="#214332"/><rect x="10.7" y="16.4" width="2.6" height="2.6" rx=".9" fill="#D0A858"/></svg>';
+    if(k==='leaves')return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.8 7.3V5.7A1.7 1.7 0 0 1 10.5 4h3a1.7 1.7 0 0 1 1.7 1.7v1.6" fill="none" stroke="#D0A858" stroke-width="2" stroke-linecap="round"/><rect x="2.6" y="7" width="18.8" height="13.4" rx="3.2" fill="none" stroke="#214332" stroke-width="1.7"/><path d="M2.6 11.4h18.8" stroke="#214332" stroke-width="1.7"/><rect x="7.5" y="7" width="1.9" height="13.4" fill="#D0A858"/><rect x="14.6" y="7" width="1.9" height="13.4" fill="#D0A858"/></svg>';
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="11.05" y="4.4" width="1.9" height="13.2" fill="#214332"/><circle cx="12" cy="4.3" r="1.15" fill="#D0A858"/><rect x="3.2" y="5.9" width="17.6" height="1.9" rx=".95" fill="#214332"/><path d="M2.9 9.4a2.7 2.7 0 0 0 5.4 0z" fill="#D0A858"/><path d="M15.7 9.4a2.7 2.7 0 0 0 5.4 0z" fill="#D0A858"/><path d="M7.7 17.6h8.6l1.6 2.7a1.4 1.4 0 0 1-1.2 2.1H7.3a1.4 1.4 0 0 1-1.2-2.1z" fill="none" stroke="#214332" stroke-width="1.7"/></svg>';
+  }
+  function tile(tab,name,sub){
+    return '<button type="button" class="moreTile" data-tab="'+tab+'"><span class="mi">'+ico(tab)+'</span><span><b>'+name+'</b><small>'+sub+'</small></span><span class="mgo">‹</span></button>';
+  }
+  return '<div class="card" style="padding:14px">'
+    +'<div style="font-size:12px;font-weight:800;color:#7A8A80;margin-bottom:10px">أقسام المحطة</div>'
+    +tile('month','التقرير الشهري','ملخص الشهر كله وأرقامه')
+    +tile('leaves','الإجازات','إجازات المحطة والمراجعات')
+    +tile('wts','الوزن','منحنى الوزن على الأسابيع')
+    +'</div>';
+}
 function addonsPage(){
   const dk=$('date').value;
   /* 2027-01-01.294000: الموظف ميشوفش النسخة الاحتياطية/الاسترجاع ولا سجل التعديلات — والترقيم يفضل متصل */
@@ -21124,5 +21142,32 @@ body.wide .hrow3 #wk{white-space:normal;overflow:visible}
 #view .hspacer{height:92px}
 </style>
 
+<style id="hdr366Css">
+#title:empty{display:none!important}
+.hrow1 #title{line-height:1.5!important;padding-top:6px!important;overflow:visible!important;white-space:normal!important}
+.hrow1 #stChip{max-width:none!important;flex:0 0 auto!important;overflow:visible!important;text-overflow:clip!important}
+body:not(.wide) #title{display:none!important}
+body:not(.wide) .hrow1{flex-wrap:nowrap!important;min-height:40px!important}
+body:not(.wide) #stChip{background:transparent!important;border:0!important;padding:0!important;margin:0!important;color:var(--ink)!important;font-size:22px!important;font-weight:900!important;gap:8px!important}
+body:not(.wide) #stChip svg{width:21px!important;height:21px!important}
+body.wide .hrow1{flex-wrap:wrap!important;row-gap:2px!important}
+body.wide .hrow1 #stChip{order:1}
+body.wide .hrow1 #zoomrow{order:2;margin-inline-start:auto!important}
+body.wide .hrow1 #title{order:3;flex:1 0 100%!important}
+.hrowtop{display:none!important}
+body.lightage #ageRow label{color:#214332!important}
+body.lightage .hrow3{display:block!important}
+body.lightage #ageRow{justify-content:center!important}
+body.lightage #wk{color:#214332!important;white-space:normal!important;overflow:visible!important;line-height:1.65!important;font-size:10px!important;text-align:center!important;width:100%!important;margin-top:6px!important}
+.moreTile{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-family:inherit;text-align:start;cursor:pointer;margin-bottom:10px}
+.moreTile .mi{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:#FBF3DF;border:1px solid #E8D9B4;flex:none}
+.moreTile .mi svg{width:24px;height:24px;display:block}
+.moreTile b{display:block;font-size:14.5px;font-weight:900;color:var(--ink)}
+.moreTile small{display:block;font-size:11px;font-weight:700;color:#7A8A80;margin-top:3px}
+.moreTile .mgo{margin-inline-start:auto;color:#9BB0A7;font-size:20px;font-weight:900}
+body.daymode .moreTile{background:#ffffff14;border-color:#ffffff2e}
+body.daymode .moreTile b{color:#fff}
+body.daymode .moreTile small{color:#c9d6cf}
+</style>
 </body>
 </html>
