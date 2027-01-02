@@ -3825,7 +3825,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.345000';
+const BUILD='2027-01-02.346000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -19653,6 +19653,15 @@ window.__ocrSeed=function(){
 #view .scroll>table.drep:not(.r2) td.split .sp input,#view .scroll>table.drep:not(.r2) td.split input{width:calc(50% - 1px)!important;min-width:0!important;max-width:calc(50% - 1px)!important;flex:1 1 0!important;height:24px!important;line-height:22px!important;font-size:10px!important}
 #view .scroll>table.drep.r2 td,#view .scroll>table.drep.r2 th{min-width:50px!important;max-width:50px!important;padding:1px!important}
 #view .scroll>table.drep.r2 th.lblc{min-width:60px!important;max-width:60px!important;font-size:8.5px!important;white-space:normal!important;line-height:1.1!important}
+/* 2027-01-02.344000 (محلي — مش مرفوع): عمود «البيان» ثابت بعرض كامل في كل التقارير */
+#view .scroll table th.lbl,#view .scroll table td.lbl,
+#view .scroll table th.lblc,#view .scroll table td.lblc{
+  width:112px!important;min-width:112px!important;max-width:112px!important;
+  white-space:normal!important;overflow:visible!important;
+  font-size:10px!important;line-height:1.25!important;padding:2px 5px!important;
+  position:sticky!important;inset-inline-start:0!important;z-index:9!important;
+  background:var(--card)!important;box-shadow:1px 0 0 var(--line)!important;text-align:right!important}
+#view .scroll table th.lbl,#view .scroll table th.lblc{background:var(--bg)!important;font-weight:800!important}
 #view .scroll>table.drep.r2 td input{width:100%!important;min-width:0!important;height:28px!important;line-height:26px!important;font-size:12.5px!important;padding:0!important;box-sizing:border-box!important}
 /* 2026-12-29.196000: عدد الأعمدة الظاهرة مقفول على 5 (A–E) عند أي عرض شاشة — العرض محسوب من عرض الشاشة */
 #view .scroll>table.drep td:not([colspan]),#view .scroll>table.drep th:not([colspan]):not(.lblc){width:var(--colw,52px)!important;min-width:var(--colw,52px)!important;max-width:var(--colw,52px)!important}
@@ -19663,7 +19672,7 @@ window.__ocrSeed=function(){
 /* 2026-12-29.197000: الأسبوعي — أرقام أوضح (16px) وأسماء صفوف أكبر، والتصغير التلقائي خط أخير بس */
 #view .scroll>table.rep[dir="ltr"] td{font-size:16px!important;font-weight:700!important;padding:2px 2px!important;line-height:1.2!important}
 #view .scroll>table.rep[dir="ltr"] th{font-size:10px!important;line-height:1.15!important}
-#view .scroll>table.rep[dir="ltr"] th.lbl{font-size:10px!important;min-width:64px!important;max-width:64px!important;white-space:normal!important;line-height:1.15!important}
+#view .scroll>table.rep[dir="ltr"] th.lbl,#view .scroll>table.rep[dir="ltr"] td.lbl{font-size:10px!important;min-width:112px!important;max-width:112px!important;width:112px!important;white-space:normal!important;line-height:1.25!important;padding:2px 5px!important;position:sticky!important;inset-inline-start:0!important;z-index:9!important;background:var(--card)!important;box-shadow:1px 0 0 var(--line)!important;text-align:right!important;overflow:visible!important}
 #view .scroll>table.rep[dir="ltr"] td input.cellin{font-size:16px!important;font-weight:700!important;width:100%!important;max-width:100%!important;height:28px!important;line-height:26px!important;margin:0!important}
 #view .scroll>table.rep[dir="ltr"] td .sp2{display:flex!important;flex-direction:row!important;gap:2px!important;width:100%!important}
 #view .scroll>table.rep[dir="ltr"] td .sp2 input{font-size:14px!important;font-weight:700!important;width:calc(50% - 1px)!important;max-width:calc(50% - 1px)!important;min-width:0!important;height:28px!important;line-height:26px!important;padding:1px 2px!important;border:1.5px solid #214332!important;border-radius:6px!important;background:#fff!important;color:#214332!important}
