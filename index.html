@@ -5817,7 +5817,7 @@ function render(){
       const A=[
         ['MORTALITY',[
           ['No. Of Bird Started With',o=>smI(o),''],
-          ['Age - Days',o=>{const __w=num(wkNo(w[0].k));if(!__w)return '';const __a=(__w-1)*7+1,__b=__a+6;return '<span class="agedrg">'+__a+' ← '+__b+'</span>'},''],
+          ['Age - Days',o=>{let __a=num(ageDaysOf(w[0].k));if(!isFinite(__a)||__a<=0){const __w=num(wkNo(w[0].k));if(!__w)return '';__a=(__w-1)*7+1}const __b=__a+6;return '<span class="agedrg">'+__a+' ← '+__b+'</span>'},''],  /* 2027-01-02.370000: العمر بالأيام من تاريخ التربية مباشرة، مش من رقم الأسبوع */
           ['No. Of Birds Start Week',o=>pc('start',o,n0(o.startF),n0(o.startM)),''],
           ['Mortality',o=>pc('mort',o,n0(o.mortF),n0(o.mortM)),'tot'],
           ['Culls',o=>sm('culls',o),''],
@@ -12065,8 +12065,9 @@ function __stAgeText(dv){
   try{
     if(!dv)return '—';
     var w=__stWkNum(dv);if(!w)return '—';
-    var dn=Number(dyNo(iso(new Date())))||1;
-    var age=(Number(w)-1)*7+dn;
+    /* 2027-01-02.370100: العمر بالأيام من تاريخ استلام التربية مباشرة، مش من رقم الأسبوع */
+    var age=Math.round((new Date(iso(new Date())+'T12:00')-new Date(String(dv)+'T12:00'))/864e5);
+    if(!isFinite(age)||age<0)age=0;
     return 'الأسبوع '+w+' — اليوم '+age;
   }catch(e){return '—'}
 }
@@ -14203,7 +14204,7 @@ function dyNo(dk){try{return ((new Date(dk+'T12:00').getDay()+1)%7)+1}catch(e){r
 function repHead(d,pr,title,sub){
   const cf0=curFl();
   const st=(k,lb)=>{if(cf0)return k==='flock'?`قطيع رقم ${safe(cf0.no)}`:`${safe(cf0.station)||"—"}`;const def=(k==='station'&&__stLabel())?__stLabel():(d[k]||'');return pr?`${lb} ${safe(def)||'…'}`:`${lb} <input data-k="${k}" value="${safe(def)}">`};
-  return `<div class="card"><div class="dhead">${title}<br><small>${st('station','محطة رقم')} &nbsp; ${st('flock','قطيع رقم')}</small><br><small>اليوم: ${new Date($('date').value+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})} الموافق ${$('date').value}</small><br><small>الأسبوع ${__wkOf($('date').value)||'—'} &nbsp;·&nbsp; اليوم رقم ${dyNo($('date').value)}</small></div>`;
+  return `<div class="card"><div class="dhead">${title}<br><small>${st('station','محطة رقم')} &nbsp; ${st('flock','قطيع رقم')}</small><br><small>اليوم: ${new Date($('date').value+'T12:00').toLocaleDateString('ar-EG',{weekday:'long'})} الموافق ${$('date').value}</small><br><small>الأسبوع ${__wkOf($('date').value)||'—'} &nbsp;·&nbsp; اليوم رقم ${dyNo($('date').value)}${(function(){try{var a=ageDaysOf($('date').value);return (a===''||a==null)?'':' &nbsp;·&nbsp; العمر '+a+' يوم'}catch(e){return ''}})()}</small></div>`;
 }
 function feedTotals(d,dk){
   const ft=d.r1_feed||'1';let f1=0,f2=0,m=0,tr=0;
