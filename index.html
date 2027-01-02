@@ -3610,7 +3610,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.355000';
+const BUILD='2027-01-02.356000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -20740,7 +20740,8 @@ window.__gateCheck=check;
 <script id="js354000">
 (function(){
   var bar=null,box=null,raf=0,key='',hidden=[],tick=0;
-  function isRep(t){return !!(t&&t.tagName==='TABLE'&&(t.classList.contains('drep')||t.classList.contains('rep')))}
+  /* 2027-01-02.356000: الأسبوعي بس (تقرير أسبوع ١ و٢) — اليومي ما بيتلمسش */
+  function isRep(t){return !!(t&&t.tagName==='TABLE'&&(t.classList.contains('r1w')||t.classList.contains('r2w')))}
   function pick(){
     var bxs=document.querySelectorAll('.scroll');
     for(var i=0;i<bxs.length;i++){
@@ -20750,11 +20751,16 @@ window.__gateCheck=check;
     }
     return null;
   }
+  function isLettersRow(r){
+    var n=0;
+    for(var i=0;i<r.cells.length;i++){var t=String(r.cells[i].textContent||'').replace(/\s+/g,'');if(/^[A-H]$/.test(t))n++}
+    return n>=3;
+  }
   function headRows(tbl){
     var out=[],th=tbl.tHead;
     if(th){for(var i=0;i<th.rows.length;i++)out.push(th.rows[i]);return out}
-    var rs=tbl.rows;
-    for(var j=0;j<rs.length;j++){
+    var rs=tbl.rows,j=0;
+    for(;j<rs.length;j++){
       var r=rs[j],par=r.parentNode;
       if(par&&par.tagName==='THEAD'){out.push(r);continue}
       if(!par||(par!==tbl&&par.tagName!=='TBODY'))break;
@@ -20763,6 +20769,8 @@ window.__gateCheck=check;
       if(!allTh||!n)break;
       out.push(r);
     }
+    /* صف الحروف ممكن يكون <td> — بنضيفه لو اللي بعده لسه صف حروف A–H */
+    if(j<rs.length&&rs[j]&&isLettersRow(rs[j])&&!rs[j].querySelector('input,textarea,select'))out.push(rs[j]);
     return out;
   }
   function unhide(){for(var i=0;i<hidden.length;i++){try{hidden[i].style.visibility=''}catch(e){}}hidden=[]}
@@ -20776,13 +20784,19 @@ window.__gateCheck=check;
     var tb=document.createElement('tbody'),h=0;
     for(var i=0;i<rows.length;i++){
       var cl=rows[i].cloneNode(true),src=rows[i].cells,dst=cl.cells;
-      for(var j=0;j<dst.length&&j<src.length;j++){dst[j].style.width=src[j].offsetWidth+'px';dst[j].style.boxSizing='border-box'}
+      for(var j=0;j<dst.length&&j<src.length;j++){
+        dst[j].style.width=src[j].offsetWidth+'px';dst[j].style.boxSizing='border-box';
+        /* عمود البيان الثابت في الأصل لازم يفضل ثابت في الشريط كمان */
+        try{if(getComputedStyle(src[j]).position==='sticky'){dst[j].setAttribute('data-stk','1');dst[j].style.zIndex='7';dst[j].style.background=getComputedStyle(src[j]).backgroundColor}}catch(e){}
+      }
       h+=rows[i].offsetHeight;
       tb.appendChild(cl);
     }
     ct.appendChild(tb);wrap.appendChild(ct);
     bar.innerHTML='';bar.appendChild(wrap);
-    bar.style.height=h+'px';
+    /* الارتفاع النهائي من النسخة نفسها بعد ما تترسم — عشان لو الصف الأول اتكسر لسطرين مايتقصّش اللي بعده */
+    var hh=Math.ceil(ct.getBoundingClientRect().height)||h;
+    bar.style.height=hh+'px';
     return true;
   }
   function sync(){
@@ -20803,11 +20817,15 @@ window.__gateCheck=check;
     }
     bar.style.display='block';
     var w=bar.firstElementChild;
+    if(w){var ch2=Math.ceil(w.firstElementChild.getBoundingClientRect().height);if(ch2>0&&Math.abs(ch2-parseInt(bar.style.height||'0',10))>1)bar.style.height=ch2+'px'}
     if(w){
       w.style.transform='translateX(0px)';
       var ct=w.firstElementChild;
       var tr=tbl.getBoundingClientRect(),cr=ct.getBoundingClientRect();
-      w.style.transform='translateX('+(tr.left-cr.left)+'px)';
+      var dx=tr.left-cr.left;
+      w.style.transform='translateX('+dx+'px)';
+      var stk=w.querySelectorAll('[data-stk]');
+      for(var q=0;q<stk.length;q++)stk[q].style.transform='translateX('+(-dx)+'px)';
     }
   }
   function req(){if(!raf)raf=requestAnimationFrame(sync)}
