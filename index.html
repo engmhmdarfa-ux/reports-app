@@ -3534,6 +3534,43 @@ window.__acctGuard=__acctGuard;
 var __memSyncT=null;
 /* 2027-01-01.314000: أي قيمة undefined بترفض الدفعة كلها في Firestore — فبنتأكد إنها ماتوصلش أصلًا */
 function __cv(v){if(v===undefined||v===null)return '';try{if(typeof v!=='string')return String(v)}catch(e){return ''}return v}
+/* 2027-01-02.350000: دمج قايمة القطعان حقل بحقل — المليان يكسب، ومفيش عنصر بيتشال */
+function __mergeFlockArrays(cv,lv){
+  try{
+    var ca=null,la=null;
+    try{ca=JSON.parse(cv)}catch(e){ca=null}
+    try{la=JSON.parse(lv)}catch(e){la=null}
+    if(!Array.isArray(ca)&&!Array.isArray(la))return cv;
+    if(!Array.isArray(ca))return lv;
+    if(!Array.isArray(la))return cv;
+    var key=function(f){
+      if(!f||typeof f!=='object')return '';
+      var n=(f.no!==undefined&&String(f.no).trim()!=='')?String(f.no).trim():'';
+      if(n)return 'n:'+n;
+      if(f.id!==undefined&&String(f.id).trim()!=='')return 'i:'+String(f.id).trim();
+      return '';
+    };
+    var out=[],idx={};
+    ca.forEach(function(f){var k2=key(f);if(!k2){out.push(f);return}if(idx[k2]===undefined){idx[k2]=out.length;out.push(f)}});
+    la.forEach(function(f){
+      var k2=key(f);
+      if(!k2){out.push(f);return}
+      if(idx[k2]===undefined){out.push(f);idx[k2]=out.length-1;return}
+      var cur=out[idx[k2]]||{},m={};
+      Object.keys(cur).forEach(function(x){m[x]=cur[x]});
+      Object.keys(f).forEach(function(x){
+        var v=f[x];
+        var vE=(v===undefined||v===null||String(v).trim()==='');
+        var mE=(m[x]===undefined||m[x]===null||String(m[x]).trim()==='');
+        if(vE&&!mE)return;
+        if(!vE)m[x]=v;
+        else if(m[x]===undefined)m[x]=v;
+      });
+      out[idx[k2]]=m;
+    });
+    return JSON.stringify(out);
+  }catch(e){return cv}
+}
 function __put(k,v){if(v===undefined||v===null)v='';try{if(typeof __kickedWatch==='function')__kickedWatch()}catch(e){}
 if(String(k).indexOf('member_')===0){clearTimeout(__memSyncT);__memSyncT=setTimeout(function(){try{__memSync()}catch(e){}},900)}
 if(window.__blockWrites&&__isDataKey(k))return;if(window.__devPendNow&&__isDataKey(k))return;
@@ -3570,7 +3607,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.349000';
+const BUILD='2027-01-02.350000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -14829,12 +14866,17 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tab],[data
       try{localStorage.setItem('flocks',JSON.stringify(arr));
         if(String(no)!==String(editNo))migrateFlockKeys(editNo,no);
         if(String(localStorage.getItem('curFlock'))===String(editNo))localStorage.setItem('curFlock',no);
+        try{__cache.set('flocks',JSON.stringify(arr))}catch(e){}
+        try{__put('flocks',JSON.stringify(arr))}catch(e){}
       }catch(x){}
       editFl=false;editNo=null;toast('تم تعديل بيانات القطيع '+no+' ✓');render();return;
     }
     if(arr.some(f=>String(f.no)===String(no))){toast('رقم القطيع ده موجود بالفعل');return}
     arr.push(rec);
-    try{localStorage.setItem('flocks',JSON.stringify(arr));localStorage.setItem('curFlock',no)}catch(x){}
+    try{localStorage.setItem('flocks',JSON.stringify(arr));localStorage.setItem('curFlock',no);
+      try{__cache.set('flocks',JSON.stringify(arr))}catch(e){}
+      try{__put('flocks',JSON.stringify(arr))}catch(e){}
+    }catch(x){}
     editFl=false;editNo=null;toast('تم حفظ بيانات القطيع '+no);render();return;
   }
   if(t.dataset.feed){const dd=load($('date').value);dd.r1_feed=t.dataset.feed;try{localStorage.setItem('day:'+$('date').value,JSON.stringify(dd))}catch(x){}render();return}
@@ -15724,7 +15766,14 @@ async function __go(){
         }
         else{const dd=c.doc.data()||{},v=dd.v;try{window.__cloudV[k]=v;window.__cloudT[k]=dd.ts}catch(e){};try{if(String(k).indexOf('member_')===0)__pvCheck(String(k).slice(7),v)}catch(e){}
           if((__wtsNewer(k,dd.ts)||(__blank(v)&&__keepLocal(k)))&&!__shrinks(k,__cache.get(k))){if(__cache.get(k)!==v){__q.set(__sk(k),__cache.get(k));clearTimeout(__qt);__qt=setTimeout(__flush,900)}}
-          else if(__cache.get(k)!==v){__cache.set(k,v);try{localStorage.setItem(k,v)}catch(e){};ch=true}}});
+          else if(__cache.get(k)!==v){
+            if(k==='flocks'){
+              var __mg=__mergeFlockArrays(v,__cache.get(k));
+              try{__cache.set(k,__mg);localStorage.setItem(k,__mg)}catch(e){}
+              if(__mg!==v){try{__q.set(__sk(k),__mg);clearTimeout(__qt);__qt=setTimeout(__flush,900)}catch(e){}}
+              ch=true;
+            }else{__cache.set(k,v);try{localStorage.setItem(k,v)}catch(e){};ch=true}
+          }}});
       /* 2027-01-01.314000: شبكة أمان للحذف — أي مفتاح كان في آخر snapshot واختفى من السحابة،
          بنحفظ نسخته في __trash ومانمسحوش من الجهاز إلا لو فيه علامة حذف مقصود من نفس الجهاز. */
       try{
