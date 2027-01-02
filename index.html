@@ -3670,7 +3670,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.367000';
+const BUILD='2027-01-02.368000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -5112,7 +5112,10 @@ function __lastDayWithData(){
 function __eggIco(){return '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="flex:none"><path d="M12 3.4c3.4 0 6.4 5.6 6.4 9.9A6.4 6.4 0 0 1 5.6 13.3c0-4.3 3-9.9 6.4-9.9z" fill="none" stroke="#2C4A78" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.4 8.4a3.4 3.4 0 0 1 2.2-2.2" fill="none" stroke="#D0A858" stroke-width="1.7" stroke-linecap="round"/></svg>'}
 function __clipIco(){return '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="flex:none"><rect x="5.2" y="4.6" width="13.6" height="16.2" rx="2.6" fill="none" stroke="#8A5A22" stroke-width="1.7"/><path d="M9 4.6V3.6a1.4 1.4 0 0 1 1.4-1.4h3.2A1.4 1.4 0 0 1 15 3.6v1" fill="none" stroke="#8A5A22" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 10.2h6M9 13.6h6M9 17h3.6" stroke="#D0A858" stroke-width="1.7" stroke-linecap="round"/></svg>'}
 function homeAgeCard(ageW){
-  var w=Number(ageW)||0,st=__flockStatus();
+  var dk0=String($('date').value||'');
+  /* 2027-01-02.368000: قاعدة محمد — الكبير = رقم الأسبوع (بيتغيّر كل سبت)، وتحته «الأسابيع المكتملة + رقم اليوم» */
+  var wkn=Number(__wkOf(dk0))||((Number(ageW)||0)+1);
+  var w=wkn,st=__flockStatus();
   var pct=Math.max(3,Math.min(100,Math.round(w/64*100)));
   var dk=String($('date').value||'');
   var dtx=dk?(dk.slice(8,10)+'-'+dk.slice(5,7)+'-'+dk.slice(0,4)):'';
@@ -5122,7 +5125,7 @@ function homeAgeCard(ageW){
       +'<div class="hageLbl">عمر القطيع:</div>'
       +'<div class="hageBig">'+w+' أسبوع</div>'
       +'<div class="hageBar"><i style="width:'+pct+'%"></i></div>'
-      +'<div class="hageRow"><span class="hageBd '+st.c+'">'+st.t+'</span><span class="hageDt">الأسبوع '+(w+1)+' · اليوم '+__dayInWeek()+' · '+dtx+'</span></div>'
+      +'<div class="hageRow"><span class="hageBd '+st.c+'">'+st.t+'</span><span class="hageDt">'+(wkn-1)+' + '+__dayInWeek()+' · '+dtx+'</span></div>'
     +'</div>'
     +'<div class="hageImg"><img src="'+__pairSrc()+'" alt=""></div>'
     +'</div>'
@@ -5538,7 +5541,7 @@ function render(){
   /* 2026-12-29.030000 */
   var __ageShow=age;
   try{var __wi=__weekIn($('date').value);if(__wi>0)__ageShow=String(__wi)}catch(e){}
-  var __wdone=0;try{__wdone=__weeksDone($('date').value)}catch(e){__wdone=0}
+  var __wdone=0;try{__wdone=Number(__wkOf($('date').value))||0}catch(e){__wdone=0}  /* 2027-01-02.368000: عمر القطيع بالأسبوع = رقم الأسبوع (قاعدة محمد) */
   /* 2026-12-30.199000: «عمر القطيع بالأسبوع» = الأسابيع الكاملة اللي خلصت بس (الأسبوع الحالي لسه مفتوح)
      2026-12-30.201000: في صفحة الأسبوعي بس بنكتب الأسبوع اللي إحنا فيه، لأن القياسات اللي تحته بتاعته */
   var __ageDisp=(tab==='week')?(__ageShow||''):(__wdone||'');
@@ -14117,11 +14120,9 @@ function __weekIn(dk){
 /* 2026-12-31.210300: الأسابيع الكاملة = floor(الأيام÷7) من عدد الأيام نفسه.
    قبل كده كانت (__weekIn−1)، وده بقى مش مضبوط في يوم إتمام الأسبوع بعد ما رقم الأسبوع بقى ceil. */
 function __weeksDone(dk){
-  /* 2026-12-31.269000: العمر = الأسابيع الكاملة. يوم ٧ = الأسبوع اكتمل فالعمر = رقم الأسبوع، والأيام ١–٦ = رقم الأسبوع − ١ */
-  try{var a=ageDaysOf(dk);if(a!==''&&a!==null){var n=num(a);if(isFinite(n))return n>0?Math.floor((n+1)/7):0}}catch(e){}
-  var w=__weekIn(dk);if(!(w>0))return 0;
-  try{var dn=Number(dyNo(dk));if(dn>=7)return w}catch(e){}
-  return w-1;
+  /* 2027-01-02.368000: قاعدة محمد — الأسبوع سبت→جمعة. يوم ٧ (الجمعة) = الأسبوع اكتمل فالعمر = رقم الأسبوع،
+     والأيام ١–٦ = رقم الأسبوع − ١. (قبل كده كان بيحسب من العمر بالأيام فكان بيتغيّر يوم قبل الجمعة) */
+  try{var w=__weekIn(dk);if(!(w>0))return 0;var dn=Number(dyNo(dk));return (dn>=7)?w:(w-1)}catch(e){return 0}
 }
 const __wkOf=dk=>{try{var w=__weekIn(dk);return w>0?String(w):''}catch(e){return ''}};
 const __preArr=dk=>{try{const a=__ageAnchor();return !!(a&&dk&&String(dk)<a)}catch(e){return false}};
