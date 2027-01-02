@@ -2442,7 +2442,11 @@ try{
 /* 2026-12-31.248000: حماية من الكتابة فوق بيانات السحابة بنسخة أقل منها */
 window.__cloudV=window.__cloudV||{};window.__cloudT=window.__cloudT||{};
 function __cells(v){try{if(typeof v!=='string')return 0;const o=JSON.parse(v);if(o===null||o===undefined)return 0;if(Array.isArray(o))return o.length;if(typeof o!=='object')return 1;let n=0;for(const k in o){const x=o[k];if(x!==null&&x!==undefined&&x!=='')n++}return n}catch(e){return 0}}
-function __shrinks(k,v){try{const c=window.__cloudV[k];if(c===null||c===undefined)return false;const cn=__cells(c);if(cn<=0)return false;return __cells(v)<cn}catch(e){return false}}
+/* 2027-01-02.377000: مسح خانة بإيد المستخدم بيقلّل عدد الخانات — الحارس ده كان بيمنع الرفع
+   فالسحابة تفضل فيها القيمة القديمة وترجع تاني. بنسمح بالفرق اللي المستخدم مسحه بنفسه بس. */
+function __shrinks(k,v){try{const c=window.__cloudV[k];if(c===null||c===undefined)return false;const cn=__cells(c);if(cn<=0)return false;
+  var ok=0;try{ok=Number((window.__shrinkOk||{})[k]||0)||0}catch(e){ok=0}
+  return __cells(v)<(cn-ok)}catch(e){return false}}
 /* ---- local first: fill the in-memory copy from the device before anything paints ---- */
 /* ===== 2026-12-29.001200: كل محطة ليها بياناتها لوحدها ===== */
 var __OWNER_ST='5';
@@ -3252,7 +3256,11 @@ function __mergeVal(k,cv,v){
     Object.keys(co).forEach(function(x){out[x]=co[x];if(!(x in lo))kept++});
     Object.keys(lo).forEach(function(x){
       var lv=lo[x];
-      if((lv===undefined||lv===null||String(lv).trim()==='')&&out[x]!==undefined&&String(out[x]).trim()!==''){kept++;return}
+      if((lv===undefined||lv===null||String(lv).trim()==='')&&out[x]!==undefined&&String(out[x]).trim()!==''){
+        /* 2027-01-02.377000: خانة المستخدم مسحها بإيده — الفاضي بتاعه بيكسب (قبل كده السحابة كانت بترجّعها) */
+        var __clr=false;try{var __m=window.__clrOk&&window.__clrOk[k];__clr=!!(__m&&__m[x])}catch(e){__clr=false}
+        if(__clr){out[x]=lv;return}
+        kept++;return}
       /* 2027-01-01.314000: لو السيرفر اتغيّر بعد آخر snapshot عندنا، قيمة السيرفر هي الأحدث — بتكسب */
       if(seenO&&Object.prototype.hasOwnProperty.call(co,x)&&Object.prototype.hasOwnProperty.call(seenO,x)&&String(co[x])!==String(seenO[x])){kept++;return}
       out[x]=lv;
@@ -3739,7 +3747,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.376000';
+const BUILD='2027-01-02.377000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -15635,7 +15643,16 @@ document.addEventListener('input',e=>{if(e.target.dataset&&(e.target.dataset.fnp
   /* 2027-01-02.375000: أي خانة من غير data-k كانت بتكتب مفتاح اسمه «undefined» في مستند اليوم */
   const __dk=(e.target.dataset&&e.target.dataset.k)||'';
   if(!__dk){live();try{sheet()}catch(__e2){};return}
-  const date=$('date').value,d=load(date);d[__dk]=e.target.value;
+  const date=$('date').value,d=load(date);
+  /* 2027-01-02.377000: الخانة اللي المستخدم بيمسحها بتتسجّل كفرق مسموح بيه في الرفع */
+  try{const __old=String(d[__dk]===undefined?'':d[__dk]),__new=String(e.target.value===undefined?'':e.target.value);
+    window.__shrinkOk=window.__shrinkOk||{};
+    if(__old.trim()!==''&&__new.trim()===''){window.__shrinkOk['day:'+date]=(Number(window.__shrinkOk['day:'+date])||0)+1;
+      window.__clrOk=window.__clrOk||{};window.__clrOk['day:'+date]=window.__clrOk['day:'+date]||{};window.__clrOk['day:'+date][__dk]=Date.now()}
+    else if(__new.trim()!==''){window.__shrinkOk['day:'+date]=0;
+      try{if(window.__clrOk&&window.__clrOk['day:'+date])delete window.__clrOk['day:'+date][__dk]}catch(__e4){}}
+  }catch(__e3){}
+  d[__dk]=e.target.value;
   try{localStorage.setItem('day:'+date,JSON.stringify(d))}catch(x){}
   if(feedStable()&&FEEDRE.test(String(e.target.dataset.k||''))){
     week().map(x=>x.k).forEach(dk=>{if(dk===date)return;const dd=load(dk);dd[e.target.dataset.k]=e.target.value;delete dd['u1_'+String(e.target.dataset.k).replace(/^r1_/,'')];
