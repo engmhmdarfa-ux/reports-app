@@ -3825,7 +3825,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.343000';
+const BUILD='2027-01-02.344000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -5260,6 +5260,38 @@ render=function(){
   }
 };
 try{if(window.__app)window.__app.render=render}catch(e){}
+/* 2027-01-02.344000: تشخيص بيانات القطيع — قراءة بس، مفيش أي كتابة أو حذف */
+window.__flDiag=function(){
+  var L=[];
+  var loc=[];try{loc=flocks()||[]}catch(e){loc=[]}
+  var cloud=null;try{var cv=window.__cloudV&&window.__cloudV['flocks'];if(typeof cv==='string')cloud=JSON.parse(cv)}catch(e){cloud=null}
+  function dump(src,arr){
+    L.push('== '+src+' ==');
+    if(!Array.isArray(arr)){L.push('  (مفيش)');return}
+    L.push('  length = '+arr.length);
+    arr.forEach(function(f,i){
+      var keys=[];try{Object.keys(f||{}).forEach(function(k){var v=f[k];if(v!==undefined&&v!==null&&String(v).trim()!=='')keys.push(k)})}catch(e){}
+      L.push('  ['+i+'] no='+((f&&f.no!==undefined)?f.no:'—')+'  id='+((f&&f.id!==undefined)?f.id:'—')+'  fields='+keys.length);
+      L.push('      '+keys.join(', '));
+      L.push('      bd='+(((f&&f.bd)&&String(f.bd).trim())?String(f.bd):'—'));
+    });
+  }
+  dump('LOCAL (localStorage: flocks)',loc);
+  dump('CLOUD (last snapshot)',cloud);
+  var cf=null;try{cf=curFl()}catch(e){}
+  var idx=-1;try{idx=(cf&&Array.isArray(loc))?loc.indexOf(cf):-1}catch(e){}
+  L.push('== curFl() ==');
+  L.push('  index = '+idx+(cf?('   no='+(cf.no!==undefined?cf.no:'—')+'   id='+(cf.id!==undefined?cf.id:'—')):'   (null)'));
+  var anyBd=false;try{(loc||[]).concat(Array.isArray(cloud)?cloud:[]).forEach(function(f){if(f&&String(f.bd||'').trim())anyBd=true})}catch(e){}
+  if(!anyBd)L.push('  WARN: no bd stored in any flock entry');
+  return L.join('\n');
+};
+document.addEventListener('click',function(e){
+  var b=(e.target&&e.target.closest)?e.target.closest('[data-fldiag]'):null;if(!b)return;
+  var p=document.getElementById('flDiag');if(!p)return;
+  p.style.display='block';
+  p.textContent=(window.__flDiag?window.__flDiag():'—');
+},true);
 /* 2027-01-02.338000: جداول التقرير اليومي بتتحرك بالجنب مع بعض — قبل كده كل جدول كان ليه سكرول لوحده
    فالأعمدة كانت بتختلف من جدول لجدول والهيدر يتقطع. */
 document.addEventListener('scroll',function(e){
@@ -5382,6 +5414,8 @@ function render(){
     /* 2027-01-01.294000: الموظف ميشوفش تفاصيل الخزنة ولا النسخة الاحتياطية ولا المسح */
     const __mbrAbout=(function(){try{return !!(typeof __isMemberAcct==='function'&&__isMemberAcct())}catch(e){return false}})();
     $('view').innerHTML=`<div class="card"><b>محطتي</b>
+      <div class="frow"><label>بيانات القطيع (تشخيص)</label><b><button type="button" class="abtn" data-fldiag>اعرض</button></b></div>
+      <pre id="flDiag" dir="ltr" style="display:none;white-space:pre-wrap;word-break:break-word;font:600 10px/1.6 monospace;background:#0f3a2f0d;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px;max-height:52vh;overflow:auto;user-select:text"></pre>
       <div class="frow"><label>الإصدار</label><b>.${__ver}</b></div>
       <div class="frow"><label>نسخة التطبيق</label><b>${safe(__appVer()||'متصفح')}</b></div>
             <div class="frow"><label>الحساب السحابي</label><b>${__cloudOn?'متصل بحساب':'غير متصل بحساب'}</b></div>
