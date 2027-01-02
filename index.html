@@ -3739,7 +3739,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.375000';
+const BUILD='2027-01-02.376000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -5710,8 +5710,14 @@ function render(){
       /* 2027-01-02.375000: لو الأسبوع مفيهوش رصيد محفوظ (r1_fr_) خالص — زي ما بيحصل لما اليوم يتفتح
          من السحابة والرصيد مش مرفوع — بنحسب النهاية = المرحل − النفوق − المباع بدل ما ناخد المرحل نفسه.
          قبل كده كان End = Start بالحرف فالنفوق يطلع صفر. */
-      if(!anyStored('r1_fr_'))endF=Math.max(0,startF-mortSumF-cullSumF);
-      if(!anyStored('r1_mr_'))endM=Math.max(0,startM-mortSumM-cullSumM);
+      /* 2027-01-02.376000: الرصيد المحفوظ لو أقدم من النفوق (اتكتب قبل ما النفوق يتسجّل) كان بيخلي
+         End = Start والنفوق صفر. دلوقتي النهاية = الأقل بين الرصيد المحفوظ والمحسوب (مرحّل + استلام − نفوق − مباع).
+         رصيد أقل من المحسوب (عدّ حقيقي) بيفضل زي ما هو. */
+      const recvSum=pre=>w.reduce((a,x)=>a+ls.reduce((b2,l)=>b2+num(x.data[pre+l]),0),0);
+      const calcEndF=Math.max(0,startF+recvSum('r1_in_')-mortSumF-cullSumF);
+      const calcEndM=Math.max(0,startM+recvSum('r1_mn_')-mortSumM-cullSumM);
+      if(!anyStored('r1_fr_'))endF=calcEndF;else if(endF>calcEndF)endF=calcEndF;
+      if(!anyStored('r1_mr_'))endM=calcEndM;else if(endM>calcEndM)endM=calcEndM;
       try{
         const __rec=pre=>w.reduce((a,x)=>a+ls.reduce((b2,l)=>b2+num(x.data[pre+l]),0),0);
         const __recF=__rec('r1_in_'),__recM=__rec('r1_mn_');
