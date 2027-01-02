@@ -3737,7 +3737,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.370000';
+const BUILD='2027-01-02.371000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -12644,11 +12644,186 @@ function bk7Card(){
     +((window.__trashAll?window.__trashAll():[]).map(function(e){return '<div class="devrow"><div class="devl"><b style="font-size:12px;font-weight:900;color:#214332">'+safe(window.__trashLabel?window.__trashLabel(e.key):e.key)+'</b><i class="devmeta">'+safe(devAgo(e.t))+'</i></div><div class="devm"><button class="devdel" data-trsrest="'+safe(e.key)+'">استرجاع</button></div></div>'}).join('')||'<div class="lgnone">السلة فاضية.</div>')
     +'</div>'
     +(a.length?'<div style="margin-top:6px">'+a.slice().reverse().map(function(d){return '<div class="lgrow"><span class="lgl">'+d+'</span><span class="lgw">نسخة محفوظة</span><span class="lgt"><button class="devoffb" data-bk7rest="'+safe(d)+'">استرجاع</button></span></div>'}).join('')+'</div>':'')
+    +bkcSection()
     +'</div>';
 }
+/* ===== 2027-01-02.370000: نسخة احتياطية يومية على السحابة (آخر ٧ أيام) + استرجاع أي يوم =====
+   مفيش أي لمسة على الأرقام ولا التقارير ولا قواعد Firestore:
+   النسخة بتتحفظ في نفس كولكشن المحطة، في مستند اسمه __bk:<التاريخ> (المزامنة بتتخطى أي مستند يبدأ بـ__)،
+   والفهرس في مستند __bkidx. صاحب المحطة/الخزنة بس اللي بيشوف ويسترجع. */
+const BKCD='__bk:',BKCIDX='__bkidx';
+window.__bkCloud={days:null,line:'',busy:0,go:'',goT:null,msg:''};
+function bkcDay(d){d=String(d||'');return d.length===10?(d.slice(8,10)+'-'+d.slice(5,7)+'-'+d.slice(0,4)):d}
+function bkcClock(t){try{var x=new Date(Number(t)||0);if(!t)return '';var h=x.getHours(),m=x.getMinutes();return (h<10?'0':'')+h+':'+(m<10?'0':'')+m}catch(e){return ''}}
+function bkcOk(){
+  try{
+    if(!__col||!__db)return false;
+    if(!window.__loaded)return false;
+    if(typeof __isMemberAcct==='function'&&__isMemberAcct())return false;
+    if(typeof __authEmail==='function'&&!__authEmail())return false;
+    return true;
+  }catch(e){return false}
+}
+function bkcIdxRead(){
+  return new Promise(function(res){
+    try{
+      __coll().doc(BKCIDX).get().then(function(d){
+        var a=null;
+        try{if(d&&d.exists){var raw=String((d.data()||{}).v||'');if(raw)a=JSON.parse(raw)}}catch(e){a=null}
+        res(Array.isArray(a)?a:null);
+      }).catch(function(){res(null)});
+    }catch(e){res(null)}
+  });
+}
+function bkcIdxWrite(a){
+  return new Promise(function(res){
+    try{__coll().doc(BKCIDX).set({v:JSON.stringify(a),ts:Date.now()}).then(function(){res(true)}).catch(function(){res(false)})}catch(e){res(false)}
+  });
+}
+/* الفهرس ممكن يكون مش موجود (أول مرة) أو تالف — بنبنيه من الكولكشن نفسه بدل ما نكتب فهرس فيه يوم واحد بس */
+function bkcIdxScan(){
+  return new Promise(function(res){
+    try{
+      __coll().get().then(function(q){
+        var b=[];
+        q.forEach(function(d){var id=String(d.id||'');if(id.indexOf(BKCD)!==0)return;var dd=d.data()||{};b.push({d:id.slice(BKCD.length),n:Number(dd.n)||0,t:Number(dd.ts)||0,sz:0})});
+        res(b);
+      }).catch(function(){res([])});
+    }catch(e){res([])}
+  });
+}
+/* رفع نسخة اليوم — مرة كل ساعة كتير عليها، وفورًا لو force */
+function bkcUpload(force){
+  return new Promise(function(res){
+    try{
+      if(!bkcOk())return res({ok:false,why:'noauth'});
+      var today=iso(new Date());
+      var last=null;try{last=JSON.parse(window.localStorage.getItem('__bkCloudAt')||'null')}catch(e){last=null}
+      if(!force&&last&&last.d===today&&(Date.now()-(Number(last.t)||0))<3600000)return res({ok:true,skip:1});
+      var snap=bk7Make();
+      if(!snap.days)return res({ok:false,why:'nodata'});
+      var payload=JSON.stringify(snap);
+      if(payload.length>900000)return res({ok:false,why:'big'});
+      bkcIdxRead().then(function(idx){return Array.isArray(idx)?idx:bkcIdxScan()}).then(function(idx){
+        var a=(Array.isArray(idx)?idx:[]).filter(function(x){return x&&x.d&&x.d!==today});
+        a.push({d:today,n:snap.days,t:Date.now(),sz:payload.length});
+        a.sort(function(x,y){return String(x.d)<String(y.d)?-1:1});
+        var drop=[];
+        while(a.length>7)drop.push(a.shift());
+        __coll().doc(BKCD+today).set({v:payload,ts:Date.now(),st:String(devStation()||'1'),n:snap.days}).then(function(){
+          try{window.localStorage.setItem('__bkCloudAt',JSON.stringify({d:today,t:Date.now()}))}catch(e){}
+          window.__bkCloud.days=a.slice().reverse();
+          var pd=drop.map(function(x){return __coll().doc(BKCD+x.d).delete().catch(function(){})});
+          Promise.all(pd).then(function(){
+            bkcIdxWrite(a).then(function(){res({ok:true,day:today,size:payload.length,pruned:drop.length})});
+          });
+        }).catch(function(e){res({ok:false,why:String((e&&e.code)||(e&&e.message)||e).slice(0,60)})});
+      });
+    }catch(e){res({ok:false,why:'err'})}
+  });
+}
+function bkcList(force){
+  return new Promise(function(res){
+    try{
+      if(!bkcOk())return res([]);
+      if(window.__bkCloud.days&&!force)return res(window.__bkCloud.days);
+      bkcIdxRead().then(function(idx){
+        if(Array.isArray(idx)){
+          var a=idx.filter(function(x){return x&&x.d}).sort(function(x,y){return String(x.d)<String(y.d)?1:-1});
+          window.__bkCloud.days=a;return res(a);
+        }
+        /* مفيش فهرس (أول مرة أو مستند الفهرس اتمسح): بنقرا الكولكشن مرة واحدة ونبني الفهرس */
+        __coll().get().then(function(q){
+          var b=[];
+          q.forEach(function(d){var id=String(d.id||'');if(id.indexOf(BKCD)!==0)return;var dd=d.data()||{};b.push({d:id.slice(BKCD.length),n:Number(dd.n)||0,t:Number(dd.ts)||0,sz:0})});
+          b.sort(function(x,y){return String(x.d)<String(y.d)?1:-1});
+          window.__bkCloud.days=b;
+          if(b.length)bkcIdxWrite(b.slice(0,7).slice().sort(function(x,y){return String(x.d)<String(y.d)?-1:1}));
+          res(b);
+        }).catch(function(){res([])});
+      });
+    }catch(e){res([])}
+  });
+}
+function bkcGet(day,cb){
+  try{__coll().doc(BKCD+day).get().then(function(d){cb(d&&d.exists?String((d.data()||{}).v||''):'')}).catch(function(){cb('')})}catch(e){cb('')}
+}
+/* الاسترجاع: بنرجّع القيم اللي في النسخة. الخانات اللي موجودة ومش في النسخة بتفضل زي ما هي (مفيش مسح). */
+function bkcApply(day){
+  bkcGet(day,function(raw){
+    var n=0;
+    try{
+      var o=JSON.parse(raw||'{}'),d=(o&&o.data)||{};
+      Object.keys(d).forEach(function(k){
+        var v=d[k];if(v===undefined||v===null)return;
+        try{
+          if(__isDataKey(k)){localStorage.setItem(k,String(v));n++}
+          else{var r=bk7Raw();if(r)r.setItem(k,String(v));n++}
+        }catch(e){}
+      });
+    }catch(e){}
+    window.__bkCloud.msg=n?('اتسترجع '+n+' خانة من نسخة يوم '+bkcDay(day)):'مقدرتش أسترجع — النسخة مش موجودة';
+    try{toast(window.__bkCloud.msg)}catch(e){}
+    try{render()}catch(e){}
+  });
+}
+function bkcSection(){
+  if(!bkcOk())return '';
+  var days=window.__bkCloud.days;
+  if(days===null&&!window.__bkCloud.busy){
+    window.__bkCloud.busy=1;
+    bkcList(false).then(function(){window.__bkCloud.busy=0;try{render()}catch(e){}});
+  }
+  /* آخر نسخة على السحابة من الفهرس نفسه (مش من علامة الجهاز) — عشان الجديد أو جهاز تاني يشوف الحقيقة */
+  var newest=(days&&days.length)?days[0]:null;
+  var line=newest?('آخر نسخة على السحابة: '+bkcDay(newest.d)+' '+bkcClock(newest.t)):'لسه مفيش نسخة على السحابة';
+  var rows=(days||[]).map(function(x){
+    var go=window.__bkCloud.go===x.d;
+    return '<div class="lgrow"><span class="lgl">'+safe(bkcDay(x.d))+'</span><span class="lgw">'+safe(bkcClock(x.t))+'</span><span class="lgt"><button class="devoffb'+(go?' on':'')+'" data-bkcrest="'+safe(x.d)+'">'+(go?'متأكد؟':'استرجاع')+'</button></span></div>';
+  }).join('');
+  return '<div style="margin-top:14px;padding-top:12px;border-top:1px solid #EEF5F2">'
+    +'<b style="font-size:12.5px">نسخة على السحابة</b>'
+    +'<small style="display:block;margin-top:4px;color:#6E857A;line-height:1.7">التطبيق بيرفع نسخة من بيانات المحطة على السحابة كل يوم لوحده، وبيحتفظ بآخر ٧ أيام. تقدر ترجّع بيانات أي يوم منهم.</small>'
+    +'<div class="lgnone">'+safe(line)+' · على السحابة: '+((days||[]).length)+' من ٧</div>'
+    +'<button class="print" data-bkcnow style="margin-top:10px;background:#214332;color:#D0A858">ارفع نسخة السحابة دلوقتي</button>'
+    +((days||[]).length?('<div style="margin-top:6px">'+rows+'</div>'):'')
+    +'</div>';
+}
+function bkcTick(){
+  try{if(!bkcOk())return;bkcUpload(false)}catch(e){}
+}
+try{document.addEventListener('visibilitychange',function(){try{if(document.visibilityState==='visible')bkcTick()}catch(e){}})}catch(e){}
+try{setTimeout(bkcTick,11000);setInterval(bkcTick,900000)}catch(e){}
 document.addEventListener('click',function(e){
-  const t=e.target&&e.target.closest?e.target.closest('[data-bk7now],[data-bk7rest]'):null;
+  const t=e.target&&e.target.closest?e.target.closest('[data-bk7now],[data-bk7rest],[data-bkcnow],[data-bkcrest]'):null;
   if(!t)return;
+  if(t.hasAttribute('data-bkcnow')){
+    try{toast('برفع نسخة السحابة…')}catch(x){}
+    bkcUpload(true).then(function(r){
+      var m=(r&&r.ok)?('اترفعت نسخة السحابة'+(r.pruned?(' — اتمسح '+r.pruned+' يوم قديم'):'')):('مقدرتش أرفع'+(r&&r.why==='big'?' — البيانات أكبر من مستند واحد':(r&&r.why==='noauth'?' — سجّل دخول الأول':'')));
+      try{toast(m)}catch(x){}
+      try{render()}catch(x){}
+    });
+    return;
+  }
+  if(t.hasAttribute('data-bkcrest')){
+    const d=t.getAttribute('data-bkcrest')||'';
+    if(!d)return;
+    if(window.__bkCloud.go!==d){
+      clearTimeout(window.__bkCloud.goT);
+      window.__bkCloud.go=d;
+      window.__bkCloud.goT=setTimeout(function(){window.__bkCloud.go='';try{render()}catch(x){}},6000);
+      try{toast('دوس تاني عشان تتأكد — هيرجع بيانات يوم '+bkcDay(d))}catch(x){}
+      try{render()}catch(x){}
+      return;
+    }
+    clearTimeout(window.__bkCloud.goT);window.__bkCloud.go='';
+    try{var sn=bk7Make();if(sn.days)bk7Save(iso(new Date()),JSON.stringify(sn))}catch(x){}
+    try{if(d!==iso(new Date()))bkcUpload(true)}catch(x){}
+    try{toast('برجّع بيانات يوم '+bkcDay(d)+'…')}catch(x){}
+    bkcApply(d);
+    return;
+  }
   if(t.hasAttribute('data-bk7now')){
     const r=bk7Run(true);
     try{toast(r?'اتعملت نسخة النهاردة — '+iso(new Date()):'مفيش بيانات كفاية')}catch(x){}
@@ -12666,7 +12841,7 @@ document.addEventListener('click',function(e){
   try{toast(ok?('اتسترجع: '+(window.__trashLabel?window.__trashLabel(k):k)):'مقدرتش أرجّعه')}catch(x){}
   try{render()}catch(x){}
 });
-setTimeout(function(){try{const r=bk7Run(false);if(r)try{bkNote('نسخة احتياطية النهاردة اتعملت')}catch(e){}}catch(e){}},7000);
+setTimeout(function(){try{const r=bk7Run(false);if(r)try{bkNote('نسخة احتياطية النهاردة اتعملت')}catch(e){}}catch(e){};try{bkcTick()}catch(e){}},7000);
 
 /* ===== .998000: تنبيه قبل الحفظ لو رقم شاذ ===== */
 function __prevDay(k){try{const d=new Date(k+'T12:00');d.setDate(d.getDate()-1);return iso(d)}catch(e){return ''}}
