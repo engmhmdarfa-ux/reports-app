@@ -3610,7 +3610,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.361000';
+const BUILD='2027-01-02.362000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -5109,6 +5109,22 @@ function homeRevCard(){
   +'</div>';
 }
 
+/* ===== 2027-01-02.362000: كارت «معلومة اليوم» في الرئيسية (نفس مصدر «كل يوم معلومة») ===== */
+function homeLearnCard(){
+  try{
+    var dt=iso(new Date());
+    var e=LRN_IDX[lrnPick(dt)];
+    if(!e)return '';
+    return '<div class="card hlearn">'
+      +'<div class="hlearnH"><span>معلومة اليوم</span><span class="hlearnTag">'+safe(e.h||'')+'</span></div>'
+      +'<div class="hlearnT">'+safe(e.t||'')+'</div>'
+      +(e.s?('<div class="hlearnS">'+safe(e.s)+'</div>'):'')
+      +lrnSafety(e.n)
+      +'<button type="button" class="hlearnBtn" data-tab="learn">افتح صفحة تعلم</button>'
+    +'</div>';
+  }catch(x){return ''}
+}
+
 var __revEdit=null;
 function revTab(){
   var dk=String($('date').value||'');
@@ -5458,7 +5474,7 @@ function render(){
   var __ageDisp=(tab==='week')?(__ageShow||''):(__wdone||'');
   if(document.activeElement!=$('age'))$('age').value=__ageDisp;
   if(tab=='home'){const s=stats(d,L),t=w.map(x=>stats(x.data,L).total),max=Math.max(...t,1);
-    $('view').innerHTML=syncLine()+homeAgeCard(__wdone)+'<div class="hmrow">'+homeRevCard()+homeProdCard()+'</div>'+wxCard()+homeAdds()+homeAya()+'<div class="hspacer"></div>'
+    $('view').innerHTML=syncLine()+homeAgeCard(__wdone)+'<div class="hmrow">'+homeRevCard()+homeProdCard()+'</div>'+wxCard()+homeAdds()+homeAya()+homeLearnCard()+'<div class="hspacer"></div>'
       }
   if(tab=='day'){
     const dtabs=[['init','الإدخالات أول مرة'],['slip','القسيمة'],['d1','تقرير يومي ١'],['d2','تقرير يومي ٢']];
@@ -21004,6 +21020,13 @@ window.__gateCheck=check;
 #tabbar button{font-size:10px!important;gap:2px!important}
 #tabbar button.on{flex:1 1 0!important;padding:0 3px!important;min-width:0!important;background:#EAF4EC!important;border-radius:14px!important}
 #tabbar button.on span{color:#1F5C3E!important}
+#view .hlearn{background:#EFF6EE;border-color:#D8E8D5}
+#view .hlearnH{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:900;color:#2F6B4A}
+#view .hlearnTag{display:inline-flex;align-items:center;background:#DCEBDA;color:#2F6B4A;border-radius:999px;padding:3px 9px;font-size:10px;font-weight:800;margin-inline-start:auto}
+#view .hlearnT{font-size:13px;font-weight:800;color:#214332;line-height:1.85;margin-top:8px}
+#view .hlearnS{font-size:11px;font-weight:700;color:#5B7061;line-height:1.8;margin-top:6px}
+#view .hlearn .lsafe{margin-top:8px;font-size:10.5px;font-weight:800;color:#7A5312;background:#FBEFD9;border:1px solid #F1D9A8;border-radius:10px;padding:6px 9px;line-height:1.7}
+#view .hlearnBtn{width:100%;padding:8px 10px;border-radius:12px;border:1px solid #CBE0C8;background:#E4F0E2;color:#2F6B4A;font-family:inherit;font-size:11.5px;font-weight:800;margin-top:9px}
 #view .hspacer{height:92px}
 </style>
 
