@@ -3610,7 +3610,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.352000';
+const BUILD='2027-01-02.353000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -4569,7 +4569,17 @@ function hcLastSlip(){
   const d0=new Date(iso(new Date())+'T12:00');
   for(let i=0;i<60;i++){const k=iso(d0),dd=load(k);
     if(dd&&Object.keys(dd).some(x=>/^(ok|birds|fridge)/.test(x))){
-      const st=stats(dd,L);return{k,n:d0.toLocaleDateString('ar-EG',{weekday:'long'}),eggs:st.total,prod:st.prod}}
+      const st=stats(dd,L);
+      /* 2027-01-02.353000: نسبتين منفصلتين لخط الإناث وخط الذكور — المقام رصيد إناث نفس اليوم، مش مجموع A–H */
+      const __pp=function(grp){
+        let den=0;
+        for(let i=0;i<grp.length;i++){const r=dd['r1_fr_'+grp[i]];
+          if(r===undefined||r===null||String(r).trim()==='')return '—';
+          den+=num(r)}
+        const eg=stats(dd,grp).total;
+        return (den>0&&eg)?window.__n2(eg/den*100)+'%':'—';
+      };
+      return{k,n:d0.toLocaleDateString('ar-EG',{weekday:'long'}),eggs:st.total,prodF:__pp(F),prodM:__pp(M)}}
     d0.setDate(d0.getDate()-1)}
   return null;
 }
@@ -4782,7 +4792,7 @@ function homeCards(w,age){
   if(ls){
     h+='<div class="card hc hclast" data-day="'+ls.k+'" data-dtab="slip" role="button" tabindex="0">'
       +'<small class="hct">آخر قسيمة</small>'
-      +'<div class="hcrow"><span>'+ls.n+' '+ls.k.split('-').reverse().join('-')+'</span><b>'+hcNum(ls.eggs)+' بيضة · '+ls.prod+'</b><i class="hch">›</i></div>'
+      +'<div class="hcrow"><span>'+ls.n+' '+ls.k.split('-').reverse().join('-')+'</span><b>'+hcNum(ls.eggs)+' بيضة · إناث '+ls.prodF+' · ذكور '+ls.prodM+'</b><i class="hch">›</i></div>'
       +'</div>';
   }
   // تنبيهات: من قيم التطبيق نفسه فقط
