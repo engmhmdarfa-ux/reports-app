@@ -3825,7 +3825,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.347000';
+const BUILD='2027-01-02.348000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -5232,34 +5232,6 @@ function __lockApply(){
   }catch(e){}
 }
 
-/* 2027-01-02.338000: render() بقى بيحافظ على مكان التمرير — قبل كده أي إعادة رسم
-   (تعديل خانة، أو وصول تحديث من السحابة) كانت بترجّع الصفحة وجداول التقرير لأولها. */
-var __renderRaw=render,__lastViewSig=null;
-function __viewSig(){try{return String(tab)+'|'+String(dtab)+'|'+String(wtab)+'|'+String($('date')?$('date').value:'')}catch(e){return ''}}
-render=function(){
-  var __sig=__viewSig(),__same=(__lastViewSig!==null&&__sig===__lastViewSig);
-  var __se=null;try{__se=document.scrollingElement||document.documentElement}catch(e){}
-  var __sy=0;try{__sy=window.scrollY||window.pageYOffset||(__se&&__se.scrollTop)||0}catch(e){}
-  var __bx=[];try{var __ns=document.querySelectorAll('#view .scroll');for(var __i=0;__i<__ns.length;__i++)__bx.push([__ns[__i].scrollTop,__ns[__i].scrollLeft])}catch(e){}
-  try{__renderRaw()}catch(e){try{console.error('render',e)}catch(x){}}
-  try{var __rb=document.getElementById('repBody');if(__rb){if(tab==='day'&&(dtab==='d1'||dtab==='d2'))__rb.setAttribute('data-flat','1');else __rb.removeAttribute('data-flat')}}catch(e){}
-  __lastViewSig=__sig;
-  if(!__same){try{window.scrollTo(0,0)}catch(e){}}
-  else{
-    try{if(__sy){window.scrollTo(0,__sy);if(__se)__se.scrollTop=__sy}}catch(e){}
-    var __restore=function(){try{if(__sy){window.scrollTo(0,__sy);if(__se&&Math.abs(__se.scrollTop-__sy)>1)__se.scrollTop=__sy}}catch(e){}
-      try{var __n2=document.querySelectorAll('#view .scroll');
-      for(var __j=0;__j<__n2.length&&__j<__bx.length;__j++){
-        if(__bx[__j][0]&&__n2[__j].scrollTop!==__bx[__j][0])__n2[__j].scrollTop=__bx[__j][0];
-        if(__bx[__j][1]&&__n2[__j].scrollLeft!==__bx[__j][1])__n2[__j].scrollLeft=__bx[__j][1];
-      }}catch(e){}};
-    __restore();
-    /* الجداول بتتبني من جديد، فممكن المتصفح يرجّع السكرول لأوله لحد ما يحسب المقاسات — بنعيد بعد فريم */
-    try{requestAnimationFrame(__restore)}catch(e){}
-    try{setTimeout(__restore,180)}catch(e){}
-  }
-};
-try{if(window.__app)window.__app.render=render}catch(e){}
 /* 2027-01-02.344000: تشخيص بيانات القطيع — قراءة بس، مفيش أي كتابة أو حذف */
 window.__flDiag=function(short){
   var L=[];
@@ -5342,18 +5314,6 @@ document.addEventListener('click',function(e){
   var p=document.getElementById('flDiag');if(!p)return;
   p.style.display='block';
   p.textContent=(window.__flDiag?window.__flDiag(false):'—');
-},true);
-/* 2027-01-02.338000: جداول التقرير اليومي بتتحرك بالجنب مع بعض — قبل كده كل جدول كان ليه سكرول لوحده
-   فالأعمدة كانت بتختلف من جدول لجدول والهيدر يتقطع. */
-document.addEventListener('scroll',function(e){
-  var el=e.target;
-  try{
-    if(!el||!el.classList||!el.classList.contains('scroll'))return;
-    var host=el.closest?el.closest('#repBody'):null;if(!host)return;
-    if(el.__mirror)return;
-    var ls=host.querySelectorAll('.scroll');
-    for(var i=0;i<ls.length;i++){var o=ls[i];if(o===el)continue;if(o.scrollLeft===el.scrollLeft)continue;o.__mirror=1;o.scrollLeft=el.scrollLeft;o.__mirror=0}
-  }catch(x){}
 },true);
 function render(){
   try{if(typeof wtsayMaybeStop==='function')wtsayMaybeStop(tab)}catch(e){}
@@ -15870,14 +15830,6 @@ window.__renderForce=function(){try{window.__pending=false;render()}catch(e){con
 window.__rerender=function(){try{
   if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)){window.__pending=true;return}
   render()}catch(e){console.warn('rr',e)}};
-/* 2027-01-02.339000: تحديث من السحابة وهو واقف على التقرير اليومي مايعيدش بناء الصفحة كلها —
-   كان ده اللي بيرجّع السكرول لأوله كل شوية. بنحدّث الخلايا المحسوبة في مكانها بس. */
-window.__rerenderSoft=function(){try{
-  if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){window.__pending=true;return}
-  if(tab==='day'&&(dtab==='d1'||dtab==='d2')){
-    try{live();return}catch(e){}
-  }
-  render()}catch(e){console.warn('rs',e)}};
 try{window.__app={secDef:secDef,IMPPENS:IMPPENS,impKey:impKey,render:render,load:load,SECDEF:SECDEF};window.__appErr='';}catch(e){window.__appErr=String(e&&e.message);}
 document.addEventListener('input',function(e){try{if(e.target&&e.target.dataset&&e.target.dataset.k)window.__lastCellKey=e.target.dataset.k}catch(x){}},true);
 document.addEventListener('focusout',function(){if(window.__pending){setTimeout(function(){try{
@@ -16163,7 +16115,7 @@ async function __go(){
         try{__delClean()}catch(e){}
       }
       try{if(ch&&window.__devBeat)window.__devBeat(true)}catch(e){}
-      if(ch&&(window.__rerenderSoft||window.__rerender))(window.__rerenderSoft||window.__rerender)()})}catch(e){console.warn('snap',e)}
+      if(ch&&window.__rerender)window.__rerender()})}catch(e){console.warn('snap',e)}
   }
   try{__resend()}catch(e){}
   if(!window.__booted){try{__app(__LS)}catch(e){console.error('boot',e)}}
@@ -19683,15 +19635,6 @@ window.__ocrSeed=function(){
 #view .scroll>table.drep:not(.r2) td.split .sp input,#view .scroll>table.drep:not(.r2) td.split input{width:calc(50% - 1px)!important;min-width:0!important;max-width:calc(50% - 1px)!important;flex:1 1 0!important;height:24px!important;line-height:22px!important;font-size:10px!important}
 #view .scroll>table.drep.r2 td,#view .scroll>table.drep.r2 th{min-width:50px!important;max-width:50px!important;padding:1px!important}
 #view .scroll>table.drep.r2 th.lblc{min-width:60px!important;max-width:60px!important;font-size:8.5px!important;white-space:normal!important;line-height:1.1!important}
-/* 2027-01-02.344000 (محلي — مش مرفوع): عمود «البيان» ثابت بعرض كامل في كل التقارير */
-#view .scroll table th.lbl,#view .scroll table td.lbl,
-#view .scroll table th.lblc,#view .scroll table td.lblc{
-  width:112px!important;min-width:112px!important;max-width:112px!important;
-  white-space:normal!important;overflow:visible!important;
-  font-size:10px!important;line-height:1.25!important;padding:2px 5px!important;
-  position:sticky!important;inset-inline-start:0!important;z-index:9!important;
-  background:var(--card)!important;box-shadow:1px 0 0 var(--line)!important;text-align:right!important}
-#view .scroll table th.lbl,#view .scroll table th.lblc{background:var(--bg)!important;font-weight:800!important}
 #view .scroll>table.drep.r2 td input{width:100%!important;min-width:0!important;height:28px!important;line-height:26px!important;font-size:12.5px!important;padding:0!important;box-sizing:border-box!important}
 /* 2026-12-29.196000: عدد الأعمدة الظاهرة مقفول على 5 (A–E) عند أي عرض شاشة — العرض محسوب من عرض الشاشة */
 #view .scroll>table.drep td:not([colspan]),#view .scroll>table.drep th:not([colspan]):not(.lblc){width:var(--colw,52px)!important;min-width:var(--colw,52px)!important;max-width:var(--colw,52px)!important}
@@ -19702,7 +19645,7 @@ window.__ocrSeed=function(){
 /* 2026-12-29.197000: الأسبوعي — أرقام أوضح (16px) وأسماء صفوف أكبر، والتصغير التلقائي خط أخير بس */
 #view .scroll>table.rep[dir="ltr"] td{font-size:16px!important;font-weight:700!important;padding:2px 2px!important;line-height:1.2!important}
 #view .scroll>table.rep[dir="ltr"] th{font-size:10px!important;line-height:1.15!important}
-#view .scroll>table.rep[dir="ltr"] th.lbl,#view .scroll>table.rep[dir="ltr"] td.lbl{font-size:10px!important;min-width:112px!important;max-width:112px!important;width:112px!important;white-space:normal!important;line-height:1.25!important;padding:2px 5px!important;position:sticky!important;inset-inline-start:0!important;z-index:9!important;background:var(--card)!important;box-shadow:1px 0 0 var(--line)!important;text-align:right!important;overflow:visible!important}
+#view .scroll>table.rep[dir="ltr"] th.lbl{font-size:10px!important;min-width:64px!important;max-width:64px!important;white-space:normal!important;line-height:1.15!important}
 #view .scroll>table.rep[dir="ltr"] td input.cellin{font-size:16px!important;font-weight:700!important;width:100%!important;max-width:100%!important;height:28px!important;line-height:26px!important;margin:0!important}
 #view .scroll>table.rep[dir="ltr"] td .sp2{display:flex!important;flex-direction:row!important;gap:2px!important;width:100%!important}
 #view .scroll>table.rep[dir="ltr"] td .sp2 input{font-size:14px!important;font-weight:700!important;width:calc(50% - 1px)!important;max-width:calc(50% - 1px)!important;min-width:0!important;height:28px!important;line-height:26px!important;padding:1px 2px!important;border:1.5px solid #214332!important;border-radius:6px!important;background:#fff!important;color:#214332!important}
