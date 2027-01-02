@@ -3069,6 +3069,8 @@ function __cacheRefill(){
   }catch(e){return 0}
 }
 window.__cacheRefill=__cacheRefill;
+/* 2027-01-02.373000: كشف الكاش — قايمة نسخ الأجهزة (bkDays) وlbkRestore بيقروا من window.__cache وكان مش متسجّل فالقايمة كانت فاضية */
+try{window.__cache=__cache}catch(e){}
 function __dataArrived(){
   /* 2026-12-29.009600: أول دخول بكود ومفيش ولا قطيع — يفتح على «تسجيل قطيعك» على طول */
   try{
@@ -3737,7 +3739,7 @@ function __stLabel(){
   }catch(e){try{return __stName()}catch(x){return ''}}
 }
 const __app=function(localStorage){
-const BUILD='2027-01-02.372000';
+const BUILD='2027-01-02.374000';
 /* 2026-12-29.047000: بعد ما المستخدم يدوس «تحديث» الرابط بيبقى فيه ?v=… — بنشيله عشان الفتح الجاي يفتح من الكاش */
 try{if(/[?&](upd=1|v=\d+)/.test(location.search))history.replaceState(null,'',location.pathname)}catch(e){}
 const L=['A','B','C','D','E','F','G','H'],F=L.slice(0,6),M=['G','H'];
@@ -5887,8 +5889,8 @@ function stdSaveDB(o){
 }
 function stdDefBind(){var b={};L.forEach(function(l){b[l]=(F.indexOf(l)>=0)?'L61':'L74'});return b}
 function stdBuiltIn(id){id=String(id);if(id==='L61')return{id:'L61',name:'L61',rows:STD.f,built:1};if(id==='L74')return{id:'L74',name:'L74',rows:STD.m,built:1};return null}
-function stdGet(id){var b=stdBuiltIn(id);if(b)return b;var db=stdDB();for(var i=0;i<db.list.length;i++){if(String(db.list[i].id)===String(id))return db.list[i]}return null}
-function stdAll(){var db=stdDB(),out=[stdBuiltIn('L61'),stdBuiltIn('L74')];db.list.forEach(function(s){out.push(s)});return out}
+function stdGet(id){var db=stdDB();for(var i=0;i<db.list.length;i++){if(String(db.list[i].id)===String(id))return db.list[i]}var b=stdBuiltIn(id);if(b)return b;return null}
+function stdAll(){var db=stdDB(),out=[stdGet('L61'),stdGet('L74')];db.list.forEach(function(s){if(String(s.id)==='L61'||String(s.id)==='L74')return;out.push(s)});return out}
 function stdBindMap(){var db=stdDB(),d=stdDefBind(),out={};L.forEach(function(l){var v=db.bind[l];out[l]=(v&&stdGet(v))?String(v):d[l]});return out}
 function stdLine(id){return stdGet(stdBindMap()[id])}
 function stdSexLine(g){return (g==='m')?M[0]:F[0]}
@@ -5897,6 +5899,17 @@ function stdFallback(g,age){return (STD[g]||[]).find(function(r){return r[0]==ag
 function std(g,a){var r=stdRowOf(stdLine(stdSexLine(g)),a);return r||stdFallback(g,a)}
 function stdC(col,g,a){var line=(col&&L.indexOf(String(col))>=0)?String(col):stdSexLine(g);var r=stdRowOf(stdLine(line),a);return r||stdFallback(g,a)||[]}
 var STDEDIT=null,__stdDelId='';
+/* 2027-01-02.374000: نسخة أرقام القياس قبل التعديل */
+function stdUndoGet(id){
+  try{
+    var k='qstd:undo:'+String(id),raw=null;
+    try{raw=window.localStorage.getItem(k)}catch(e){}
+    if(!raw){try{raw=__cache.get(k)}catch(e){}}
+    if(!raw)return null;
+    var o=JSON.parse(raw);
+    return (o&&o.rows)?o:null;
+  }catch(e){return null}
+}
 function stdEmptyRows(){var out=[];for(var a=22;a<=65;a++)out.push([a,0,0,0,0,0,0,0,0,0]);return out}
 function stdCopyRows(st){return (((st&&st.rows)||[]).map(function(x){return x.slice()}))}
 function stdNum(v){return String(v===null||v===undefined?'':v).replace(/[<>"&]/g,'')}
@@ -5924,7 +5937,8 @@ function stdTab(){
     h+='<div style="display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)">'
      +'<div style="flex:1 1 auto;min-width:0"><b style="display:block;font-size:13.5px">'+stdNum(s.name||s.id)+'</b>'
      +'<small style="display:block;margin-top:2px;font-size:11px;font-weight:700;color:var(--mute)">'+(used.length?('مربوط بخط '+used.join(' · ')):'مش مربوط بأي خط')+'</small></div>'
-     +'<button type="button" class="abtn" data-std="edit" data-id="'+stdNum(s.id)+'">'+(s.built?'عرض':'تعديل')+'</button>'
+     +(s.built?'<button type="button" class="abtn" data-std="edit" data-id="'+stdNum(s.id)+'">عرض</button>':'')
+     +'<button type="button" class="abtn" data-std="edit" data-edit="1" data-id="'+stdNum(s.id)+'">تعديل</button>'
      +'<button type="button" class="abtn" data-std="copy" data-id="'+stdNum(s.id)+'">نسخ</button></div>';
   });
   h+='<button type="button" class="print" data-std="new" style="margin-top:12px;background:var(--yolk);color:#214332">+ قياس جديد</button></div>';
@@ -5943,10 +5957,18 @@ function stdTab(){
   return h;
 }
 function stdEditView(){
-  var s=STDEDIT,ro=!!s.built,all=stdAll();
+  var s=STDEDIT,ro=!!s.built&&!s.editing,all=stdAll();
   var h='<div class="card"><div style="display:flex;align-items:center;gap:8px">'
    +'<b style="flex:1 1 auto;font-size:14px">'+(s.isNew?'قياس جديد':(ro?'عرض القياس':'تعديل القياس'))+'</b>'
    +'<button type="button" class="abtn" data-std="back">رجوع</button></div>';
+  /* 2027-01-02.374000: زرار الرجوع لأرقام القياس — بيظهر طول ما فيه نسخة محفوظة قبل تعديل */
+  var __undo=stdUndoGet(s.id);
+  if(__undo){
+    var __ut='';try{var __d=new Date(String(__undo.at||''));__ut=__d.getDate()+'-'+(__d.getMonth()+1)+'-'+__d.getFullYear()+' '+__d.getHours()+':'+(__d.getMinutes()<10?'0':'')+__d.getMinutes()}catch(e){}
+    h+='<div style="margin:10px 0;padding:10px;border:1px solid #E7BFB2;background:#FDF2EE;border-radius:12px">'
+      +'<div style="font-size:11.5px;font-weight:800;color:#8A4A3A;line-height:1.8">فيه نسخة من أرقام القياس دي محفوظة قبل آخر تعديل'+(__ut?(' — '+stdNum(__ut)):'')+'</div>'
+      +'<button type="button" class="print" data-std="undo" style="margin-top:8px;background:#FBE8E2;color:#A2402B;border:1px solid #E7BFB2">رجوع لأرقام القياس</button></div>';
+  }
   if(ro){
     h+='<div class="frow"><label>اسم القياس</label><b>'+stdNum(s.name||s.id)+'</b></div>';
   }else{
@@ -5984,7 +6006,7 @@ document.addEventListener('click',function(e){
   var act=String(b.getAttribute('data-std')||''),id=String(b.getAttribute('data-id')||'');
   e.preventDefault();
   if(act==='new'){STDEDIT=stdEditOf(null,1);STDEDIT.rows=stdEmptyRows();render();try{window.scrollTo(0,0)}catch(x){}return}
-  if(act==='edit'){var s=stdGet(id);if(!s)return;STDEDIT=stdEditOf(s,0);render();try{window.scrollTo(0,0)}catch(x){}return}
+  if(act==='edit'){var s=stdGet(id);if(!s)return;STDEDIT=stdEditOf(s,0);if(b.getAttribute('data-edit'))STDEDIT.editing=1;render();try{window.scrollTo(0,0)}catch(x){}return}
   if(act==='copy'){var s2=stdGet(id);if(!s2)return;STDEDIT=stdEditOf(s2,1);STDEDIT.id='s'+Date.now();STDEDIT.name=(String(s2.name||s2.id)+' — نسخة');delete STDEDIT.built;render();try{window.scrollTo(0,0)}catch(x){}return}
   if(act==='back'){STDEDIT=null;__stdDelId='';render();return}
   if(act==='fill'){
@@ -6000,6 +6022,27 @@ document.addEventListener('click',function(e){
     var nm=$('stdName')?String($('stdName').value||'').trim():'';
     if(!nm){toast('اكتب اسم القياس');return}
     var rows=stdRowsFromDom(STDEDIT.rows);
+    /* 2027-01-02.374000: تحذير قبل الحفظ لو القياس مربوط بخطوط — لازم دوسة تانية */
+    var __used=[];try{var __bm=stdBindMap();__used=L.filter(function(l){return String(__bm[l])===String(STDEDIT.id)})}catch(e){}
+    if(__used.length&&window.__stdSaveGo!==String(STDEDIT.id)){
+      window.__stdSaveGo=String(STDEDIT.id);
+      clearTimeout(window.__stdSaveT);
+      window.__stdSaveT=setTimeout(function(){window.__stdSaveGo='';try{render()}catch(e){}},9000);
+      try{toast('هيغيّر كل التقارير اللي بتستخدم القياس ده — '+__used.length+' خط ('+__used.join(' · ')+') · دوس تاني')}catch(e){}
+      return;
+    }
+    window.__stdSaveGo='';
+    /* نسخة كاملة من الأرقام القديمة قبل أي تعديل على قياس موجود (محلي + سحابة زي qstds) */
+    try{
+      var __old=(STDEDIT.isNew?null:stdGet(STDEDIT.id));
+      if(__old&&__old.rows){
+        var __pay=JSON.stringify({v:1,id:String(STDEDIT.id),at:new Date().toISOString(),name:String(__old.name||STDEDIT.id),rows:(__old.rows||[]).map(function(r){return r.slice()})});
+        var __uk='qstd:undo:'+String(STDEDIT.id);
+        window.localStorage.setItem(__uk,__pay);
+        try{__cache.set(__uk,__pay)}catch(e){}
+        try{if(typeof __put==='function')__put(__uk,__pay)}catch(e){}
+      }
+    }catch(e){}
     STDEDIT.name=nm;STDEDIT.rows=rows;delete STDEDIT.isNew;delete STDEDIT.built;
     var db=stdDB(),found=false;
     for(var i=0;i<db.list.length;i++){if(String(db.list[i].id)===String(STDEDIT.id)){db.list[i]=STDEDIT;found=true;break}}
@@ -6014,6 +6057,23 @@ document.addEventListener('click',function(e){
     db2.list=(db2.list||[]).filter(function(s){return String(s.id)!==did});
     Object.keys(db2.bind||{}).forEach(function(l){if(String(db2.bind[l])===did)delete db2.bind[l]});
     stdSaveDB(db2);STDEDIT=null;toast('اتمسح القياس');render();return;
+  }
+  if(act==='undo'){
+    if(!STDEDIT)return;
+    var __uk2='qstd:undo:'+String(STDEDIT.id),__raw=null;
+    try{__raw=window.localStorage.getItem(__uk2)}catch(e){}
+    if(!__raw){try{__raw=__cache.get(__uk2)}catch(e){}}
+    var __o=null;try{__o=JSON.parse(__raw||'null')}catch(e){}
+    if(!__o||!__o.rows){try{toast('مفيش نسخة محفوظة')}catch(e){};return}
+    var __db=stdDB(),__hit=false;
+    for(var __i=0;__i<__db.list.length;__i++){
+      if(String(__db.list[__i].id)===String(STDEDIT.id)){__db.list[__i].rows=(__o.rows||[]).map(function(r){return r.slice()});__db.list[__i].name=String(__o.name||__db.list[__i].name||STDEDIT.id);__hit=true;break}
+    }
+    if(!__hit)__db.list.push({id:String(STDEDIT.id),name:String(__o.name||STDEDIT.id),rows:(__o.rows||[]).map(function(r){return r.slice()})});
+    stdSaveDB(__db);
+    STDEDIT=stdEditOf(stdGet(STDEDIT.id),0);STDEDIT.editing=1;
+    try{toast('رجعت أرقام القياس القديمة')}catch(e){}
+    render();return;
   }
   if(act==='savebind'){
     var db3=stdDB();
@@ -12306,7 +12366,7 @@ function devTab(){
   h+='<div class="card"><b>نسخة احتياطية</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">التطبيق بياخد نسخة لوحده كل يوم على السحابة. تقدر ترجع لأي يوم بضغطة.</small>'
     +'<div style="display:flex;gap:8px;margin-top:10px"><button class="b-pill" data-bknow="1">'+(window.__bkBusy?'بتحفظ…':'نسخة دلوقتي')+'</button></div>'
     +(__bk.length?__bk.map(function(b){return '<div class="devrow"><div class="devl"><b style="font-size:12.5px;font-weight:900;color:#214332">يوم '+safe(b.day)+'</b><i class="devmeta">'+b.keys+' مستند · '+Math.round(b.size/1024)+' كيلو</i></div>'
-      +'<div class="devm"><button class="devdel'+(__bkGo===b.day?' on':'')+'" data-bkgo="'+safe(b.day)+'">'+(__bkGo===b.day?'متأكد؟':'رجوع لليوم ده')+'</button></div></div>'}).join('')
+      +'<div class="devm"><button class="devdel'+(__bkGo===b.day?' on':'')+'" data-bkgo="'+safe(b.day)+'">'+(__bkGo===b.day?'متأكد؟':'رجوع لكل البيانات لحالة يوم '+safe(b.day))+'</button></div></div>'}).join('')
       :'<div class="lgnone">لسه مفيش نسخ على السحابة.</div>')
     +'<div style="margin-top:12px;padding-top:10px;border-top:1px solid #EEF5F2"><b style="font-size:12.5px">نسخة على الجهاز</b><small style="display:block;margin-top:4px;color:#6E857A;line-height:1.7">التطبيق بياخد نسخة على نفس الجهاز كل دقيقتين، وبيمسك آخر 3.</small>'
     +(__lbk.length?__lbk.map(function(b,i){return '<div class="devrow"><div class="devl"><b style="font-size:12.5px;font-weight:800;color:#214332">'+(i===0?'أحدث نسخة':'نسخة أقدم')+'</b><i class="devmeta">'+safe(devAgo(b.t))+' · '+b.keys+' مستند · '+Math.round(b.size/1024)+' كيلو</i></div>'
@@ -12477,7 +12537,8 @@ document.addEventListener('click',function(e){
     if(__bkGo===__bd){clearTimeout(__bkGoT);__bkGo='';const __r=bkRestore(__bd);
       try{if(__r&&__r.ok)toast('رجعت نسخة يوم '+__bd);else toast((__r&&__r.msg)||'مقدرتش أرجع')}catch(x){};try{render()}catch(x){};return}
     __bkGo=__bd;clearTimeout(__bkGoT);__bkGoT=setTimeout(function(){__bkGo='';try{render()}catch(x){}},5000);
-    render();try{toast('دوس تاني عشان تتأكد')}catch(x){};return;
+    var __cnt=0;try{var __sn=JSON.parse(__cache.get('bk:'+__bd)||'null');__cnt=bkChangeCount(__sn&&__sn.data)}catch(x){__cnt=0}
+    render();try{toast('هيرجع كل البيانات لحالة يوم '+__bd+' — '+__cnt+' يوم هيتغيّر · دوس تاني')}catch(x){};return;
   }
   const __ap=e.target&&e.target.closest?e.target.closest('[data-devapp]'):null;
   if(__ap){const __aid=__ap.getAttribute('data-devapp');if(devApprove(__aid)){try{toast('اتوافق على الجهاز')}catch(x){}}return}
@@ -12639,6 +12700,11 @@ function bk7Card(){
   return '<div class="card"><b>نسخة احتياطية</b><small style="display:block;margin-top:6px;color:#6E857A;line-height:1.8">نسخة من بيانات المحطة (الأيام والقطيع والأعمار) في ملف JSON على الجهاز. بتتعمل لوحدها مرة كل يوم، والتطبيق بيحتفظ بآخر 7.</small>'
     +'<div class="lgnone">آخر نسخة: '+(last?('يوم '+last.slice(8,10)+'-'+last.slice(5,7)):'لسه مفيش')+' · محفوظ عندك: '+a.length+' من 7</div>'
     +'<button class="print" data-bk7now style="margin-top:10px;background:#214332;color:#D0A858">نزّل نسخة دلوقتي</button>'
+    +((function(){var u=bkUndoGet();if(!u)return '';var go=!!window.__bkUndoGo;
+        return '<div style="margin-top:12px;padding-top:10px;border-top:1px dashed #E4ECE9">'
+          +'<div class="lgnone" style="text-align:right">فيه استرجاع حصل قريب — الوضع اللي قبله محفوظ'+(u.label?(' (قبل: '+safe(String(u.label))+')'):'')+'</div>'
+          +'<button class="print" data-bkundo style="margin-top:8px;background:'+(go?'#A2402B':'#FBE8E2')+';color:'+(go?'#fff':'#A2402B')+';border:1px solid #E7BFB2">'+(go?'متأكد؟ هيرجع زي ما كان':'رجوع عن الاسترجاع')+'</button>'
+          +'</div>'})())
     +'<div style="margin-top:14px;padding-top:12px;border-top:1px solid #EEF5F2"><b style="font-size:12.5px">سلة المحذوفات</b><small style="display:block;margin-top:4px;color:#6E857A;line-height:1.7">أي مستند بيتشال من السحابة بيتحفظ هنا — آخر ٢٠ مستند أو ٣٠ يوم. دوس «استرجاع» يرجّعه زي ما كان.</small>'
     +((window.__trashAll?window.__trashAll():[]).map(function(e){return '<div class="devrow"><div class="devl"><b style="font-size:12px;font-weight:900;color:#214332">'+safe(window.__trashLabel?window.__trashLabel(e.key):e.key)+'</b><i class="devmeta">'+safe(devAgo(e.t))+'</i></div><div class="devm"><button class="devdel" data-trsrest="'+safe(e.key)+'">استرجاع</button></div></div>'}).join('')||'<div class="lgnone">السلة فاضية.</div>')
     +'</div>'
@@ -12647,6 +12713,21 @@ function bk7Card(){
     +'</div>';
 }
 /* ===== 2027-01-02.372000: «حول» — بند النسخة الاحتياطية يفتح نفس القسم، وزرار «المزيد» ===== */
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('[data-bkundo]'):null;
+  if(!t)return;
+  if(!window.__bkUndoGo){
+    window.__bkUndoGo=1;
+    clearTimeout(window.__bkUndoT);
+    window.__bkUndoT=setTimeout(function(){window.__bkUndoGo=0;try{render()}catch(x){}},6000);
+    try{toast('دوس تاني ترجع للوضع اللي كان قبل الاسترجاع')}catch(x){}
+    try{render()}catch(x){}
+    return;
+  }
+  clearTimeout(window.__bkUndoT);window.__bkUndoGo=0;
+  var n=bkUndoApply();
+  try{toast(n?('اترجعت حالة ما قبل الاسترجاع — '+n+' خانة'):'مفيش حاجة اترجعت')}catch(x){}
+});
 document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest?e.target.closest('[data-aboutmore]'):null;
   if(!t)return;
@@ -12783,6 +12864,55 @@ function bkcApply(day){
     try{render()}catch(e){}
   });
 }
+/* ===== 2027-01-02.373000: «رجوع عن الاسترجاع» — صورة كاملة للوضع الحالي قبل أي استرجاع =====
+   بتتحفظ على الجهاز بس (__bkundo) عشان متتزامنش كبيانات، وشكلها زي شكل النسخة + تاريخ، وبتنتهي بعد ٧ أيام. */
+const BKUNDO='__bkundo',BKUNDO_DAYS=7;
+function bkUndoSet(label){
+  try{
+    var snap=bk7Make();
+    if(!snap.days)return false;
+    var pay=JSON.stringify({v:1,station:snap.station,at:new Date().toISOString(),days:snap.days,data:snap.data,label:String(label||'')});
+    window.localStorage.setItem(BKUNDO,pay);
+    return true;
+  }catch(e){return false}
+}
+function bkUndoGet(){
+  try{
+    var raw=window.localStorage.getItem(BKUNDO);
+    if(!raw)return null;
+    var j=JSON.parse(raw);
+    if(!j||!j.data)return null;
+    var t=0;try{t=Date.parse(String(j.at||''))||0}catch(e){t=0}
+    if(t&&(Date.now()-t)>BKUNDO_DAYS*864e5){try{window.localStorage.removeItem(BKUNDO)}catch(e){};return null}
+    return j;
+  }catch(e){return null}
+}
+function bkUndoClear(){try{window.localStorage.removeItem(BKUNDO)}catch(e){}}
+function bkUndoApply(){
+  var j=bkUndoGet();if(!j)return 0;
+  var n=0,d=j.data||{};
+  Object.keys(d).forEach(function(k){
+    try{
+      if(__isDataKey(k)){localStorage.setItem(k,String(d[k]));n++}
+      else{var r=bk7Raw();if(r)r.setItem(k,String(d[k]));n++}
+    }catch(e){}
+  });
+  bkUndoClear();
+  try{render()}catch(e){}
+  return n;
+}
+/* كام يوم هيتغير فعلاً لو رجّعنا الصورة دي */
+function bkChangeCount(d){
+  var n=0;
+  try{
+    Object.keys(d||{}).forEach(function(k){
+      if(k.indexOf('day:')!==0)return;
+      var cur=null;try{cur=__cache.get(k)}catch(e){cur=null}
+      if(String(cur||'')!==String(d[k]))n++;
+    });
+  }catch(e){}
+  return n;
+}
 function bkcSection(){
   if(!bkcOk())return '';
   var days=window.__bkCloud.days;
@@ -12828,13 +12958,18 @@ document.addEventListener('click',function(e){
     if(window.__bkCloud.go!==d){
       clearTimeout(window.__bkCloud.goT);
       window.__bkCloud.go=d;
-      window.__bkCloud.goT=setTimeout(function(){window.__bkCloud.go='';try{render()}catch(x){}},6000);
-      try{toast('دوس تاني عشان تتأكد — هيرجع بيانات يوم '+bkcDay(d))}catch(x){}
+      window.__bkCloud.goT=setTimeout(function(){window.__bkCloud.go='';try{render()}catch(x){}},8000);
       try{render()}catch(x){}
+      /* 2027-01-02.373000: قبل التنفيذ بنقول كام يوم هيتغيّر فعلاً */
+      bkcGet(d,function(raw){
+        var cnt=0;try{var o=JSON.parse(raw||'{}');cnt=bkChangeCount(o&&o.data)}catch(x){cnt=0}
+        try{toast('هيرجع كل البيانات لحالة يوم '+bkcDay(d)+' — '+cnt+' يوم هيتغيّر · دوس تاني')}catch(x){}
+      });
       return;
     }
     clearTimeout(window.__bkCloud.goT);window.__bkCloud.go='';
     try{var sn=bk7Make();if(sn.days)bk7Save(iso(new Date()),JSON.stringify(sn))}catch(x){}
+    try{bkUndoSet('استرجاع نسخة يوم \u202A'+bkcDay(d)+'\u202C')}catch(x){}
     try{if(d!==iso(new Date()))bkcUpload(true)}catch(x){}
     try{toast('برجّع بيانات يوم '+bkcDay(d)+'…')}catch(x){}
     bkcApply(d);
@@ -15588,6 +15723,7 @@ function lbkRestore(slot){
     if(!raw)return {ok:false,msg:'مفيش نسخة'};
     const j=JSON.parse(raw);const d=j&&j.data;
     if(!d)return {ok:false,msg:'النسخة مش سليمة'};
+    try{bkUndoSet('رجوع لنسخة على الجهاز')}catch(e){}
     let n=0;
     Object.keys(d).forEach(function(k){if(bkKeep(k)){try{__put(k,d[k]);n++}catch(e){}}});
     try{render()}catch(e){}
@@ -15616,6 +15752,7 @@ function bkRestore(day){
     if(!raw)return {ok:false,msg:'مفيش نسخة لليوم ده'};
     const j=JSON.parse(raw);const d=(j&&j.data)?j.data:null;
     if(!d)return {ok:false,msg:'النسخة مش سليمة'};
+    try{bkUndoSet('رجوع لكل البيانات لحالة يوم \u202A'+day+'\u202C')}catch(e){}
     let n=0;
     Object.keys(d).forEach(function(k){if(bkKeep(k)){try{__put(k,d[k]);n++}catch(e){}}});
     try{render()}catch(e){}
